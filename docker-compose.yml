@@ -165,7 +165,8 @@ services:
     volumes:
     - go_files:/go/src/app/files
     - go_configs:/go/src/app/configs
-    - ${TP_AGENT_RUN_MOUNT:-./.tp-agent/run}:/run/tp-agent:ro
+    # Keep the source free of literal colons for preflight with --no-interpolate.
+    - ${TP_AGENT_RUN_MOUNT-./.tp-agent/run}:/run/tp-agent:ro
     - ./config/native/broker/plugin-token:/run/tp-broker/plugin-token:ro
     - ./config/native/broker/owner.crt:/run/tp-broker/trust/owner.crt:ro
     restart: unless-stopped

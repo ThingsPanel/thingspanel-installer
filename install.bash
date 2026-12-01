@@ -95,7 +95,7 @@ except Exception:
 }
 
 version_gte() {
-    printf '%s\n%s\n' "$2" "$1" | sort -V -C
+    printf '%s\n%s\n' "$2" "$1" | sort -V -c 2>/dev/null
 }
 
 run_privileged() {

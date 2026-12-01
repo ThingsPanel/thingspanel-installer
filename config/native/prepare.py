@@ -705,47 +705,6 @@ def bootstrap():
     print('Community, Broker and native database migrations are ready.')
 
 
-def pull_images(configured=None):
-    config = json.loads(command('docker', 'compose', 'config', '--format', 'json'))
-    configured = configured or {}
-    local_id = configured.get('TP_THINGSVIS_LOCAL_IMAGE_ID')
-    local_image = None
-    if local_id:
-        local_image = config['services'].get('thingsvis-server', {}).get('image')
-        if local_image != configured.get('TP_THINGSVIS_IMAGE') or re.fullmatch(r'sha256:[0-9a-f]{64}', local_id) is None:
-            raise RuntimeError('Local ThingsVis image selection does not match the reviewed configuration')
-        if command('docker', 'image', 'inspect', '--format', '{{.Id}}', local_image) != local_id:
-            raise RuntimeError('Local ThingsVis image identity differs; no registry fallback was attempted')
-    # Reviewed local images for the backend and the TDengine profile follow the
-    # same rule: an exact image ID is pinned, and a mismatch never falls back to a registry.
-    pinned = {}
-    for image_key, id_key in (('TP_BACKEND_IMAGE', 'TP_BACKEND_LOCAL_IMAGE_ID'), ('TP_TDENGINE_IMAGE', 'TP_TDENGINE_LOCAL_IMAGE_ID')):
-        identity = configured.get(id_key)
-        if not identity:
-            continue
-        reference = configured.get(image_key)
-        if not reference or re.fullmatch(r'sha256:[0-9a-f]{64}', identity) is None:
-            raise RuntimeError('Local image selection does not match the reviewed configuration: ' + id_key)
-        if command('docker', 'image', 'inspect', '--format', '{{.Id}}', reference) != identity:
-            raise RuntimeError('Local image identity differs; no registry fallback was attempted')
-        pinned[reference] = identity
-    images = dict.fromkeys(service['image'] for service in config['services'].values())
-    for image in images:
-        if image == local_image:
-            print('Using the explicitly selected local ThingsVis image identity.', flush=True)
-            continue
-        if image in pinned:
-            print('Using the pinned local image ' + image, flush=True)
-            continue
-        print('Pulling ' + image, flush=True)
-        for attempt in range(3):
-            result = subprocess.run(['docker', 'pull', image], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
-            if result.returncode == 0: break
-            if attempt == 2: raise RuntimeError('Image pull failed after 3 attempts: ' + image)
-            print('Registry connection failed; retrying the same image (' + str(attempt + 1) + '/3)', flush=True)
-            time.sleep(3)
-
-
 def apply_migrations(database, component, paths):
     sql(database, 'CREATE TABLE IF NOT EXISTS installer_migrations(component text NOT NULL,version int NOT NULL,checksum text NOT NULL,PRIMARY KEY(component,version))')
     for path in paths:
@@ -834,7 +793,7 @@ if __name__ == '__main__':
         raise SystemExit(0)
     env = configure()
     check_thingsvis_database()
-    if args.pull: pull_images(env)
+    if args.pull: update_files().pull_service_images(ROOT)
     if args.bootstrap: bootstrap()
     if args.refresh_devices: refresh(env)
     if args.verify: verify()

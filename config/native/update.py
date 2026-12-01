@@ -21,6 +21,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import time
 from urllib.parse import urlsplit
 import uuid
 import urllib.request
@@ -281,6 +282,72 @@ def run_command(args, root, *, data=None, extra_env=None):
         # Compose/prepare errors can include an interpolated password or URL.
         raise UpdateError('Installer command failed (exit %d)' % result.returncode)
     return result.stdout
+
+
+def pull_registry_image(root, image):
+    # Log only installer-owned messages; Docker errors may contain signed URLs.
+    for attempt in range(1, 7):
+        print('Pulling %s (attempt %d/6)' % (image, attempt), flush=True)
+        result = subprocess.run(['docker', 'pull', image], cwd=root, env=command_environment(root),
+                                stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        if result.returncode == 0:
+            return
+        detail = result.stderr.lower()
+        for marker, reason in ((b'no space left on device', 'insufficient Docker storage'),
+                               (b'manifest unknown', 'registry tag not found'),
+                               (b'no matching manifest', 'platform not supported by this image'),
+                               (b'unauthorized:', 'registry authorization failed'),
+                               (b'pull access denied', 'registry access denied')):
+            if marker in detail:
+                raise UpdateError('Cannot pull %s: %s' % (image, reason))
+        if attempt < 6:
+            delay = 3 * 2 ** (attempt - 1)
+            print('Registry request failed. Retrying in %d seconds.' % delay, flush=True)
+            time.sleep(delay)
+    raise UpdateError('Registry pull failed for %s after 6 attempts. Re-run the same installer command to resume.' % image)
+
+
+def pull_service_images(root, *, transaction=None, cached=False):
+    """Refresh tags once per operation. Legacy recovery and offline loads reuse local images."""
+    config = json.loads(run_command(['docker', 'compose', 'config', '--format', 'json'], root))
+    services = config['services']
+    images = dict.fromkeys(service['image'] for service in services.values())
+    if any(not isinstance(image, str) or not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9._:/@-]*', image)
+           for image in images):
+        raise UpdateError('Invalid image reference in Compose configuration')
+    env = dict(line.split('=', 1) for line in (root / '.env').read_text(encoding='utf-8').splitlines()
+               if '=' in line and not line.startswith('#'))
+    env.update(os.environ)
+    pins = {}
+    for key, service in (('TP_THINGSVIS', 'thingsvis-server'), ('TP_BACKEND', 'backend'), ('TP_TDENGINE', 'tdengine')):
+        identity = env.get(key + '_LOCAL_IMAGE_ID')
+        if identity:
+            image = env.get(key + '_IMAGE')
+            if (not image or not re.fullmatch(r'sha256:[0-9a-f]{64}', identity)
+                    or (service in services and services[service]['image'] != image)
+                    or (image in pins and pins[image] != identity)):
+                raise UpdateError('Invalid pinned local image selection: ' + key)
+            pins[image] = identity
+
+    data = transaction.load() if transaction else {}
+    recorded = data.get('pulled_images', {})
+    for image in dict.fromkeys([*pins, *images]):
+        inspect = ['docker', 'image', 'inspect', '--format', '{{.Id}}', image]
+        try:
+            local = run_command(inspect, root).decode().strip()
+        except UpdateError:
+            local = None
+        if image in pins:
+            if local != pins[image]:
+                raise UpdateError('Pinned local image identity differs; preserve the reviewed local selection')
+            continue
+        if local and (cached or (transaction and 'pulled_images' not in data) or recorded.get(image) == local):
+            print('Using local image ' + image, flush=True)
+            continue
+        pull_registry_image(root, image)
+        if 'pulled_images' in data:
+            recorded[image] = run_command(inspect, root).decode().strip()
+            transaction.save(data)
 
 
 def environment(value):
@@ -789,11 +856,14 @@ class Transaction:
                     self.root, plugin_trust_root, allow_download=False)
             context = {'TP_INSTALLER_ACTIVE_OPERATION': data['operation']}
             prepare = [sys.executable, str(self.root / 'config/native/prepare.py')]
+            run_command(prepare, self.root, extra_env=context)
+            pull_service_images(self.root, transaction=self, cached=load_offline_images(self.root))
             run_command(prepare + ['--bootstrap', '--refresh-devices'], self.root, extra_env=context)
             agent_started = activate_plugin_agent(self.root, plugin_trust_root, managed, catalog)
-            run_command(['docker', 'compose', 'up', '-d', '--wait', '--wait-timeout', '240'], self.root)
+            run_command(['docker', 'compose', 'up', '-d', '--pull', 'never', '--wait', '--wait-timeout', '240'], self.root)
             restart_services_with_replaced_mounts(self.root)
             run_command(prepare + ['--verify'], self.root, extra_env=context)
+            data = self.load()  # Native preparation and image pulls updated the journal.
             data['phase'] = 'complete'
             self.save(data)
         if agent_started:
@@ -816,6 +886,7 @@ class Transaction:
                     for entry in data['files']:
                         if not same(file_info(safe_target(self.root, entry['path'])), entry['new']):
                             raise UpdateError('Managed file changed before activation: ' + entry['path'])
+                    data['pulled_images'] = {}
                     data['phase'] = 'activation_started'
                     self.save(data)
                     self.checkpoint('activation_started')
@@ -873,7 +944,7 @@ def restart_services_with_replaced_mounts(root):
         print('Restarting services whose mounted files were replaced: ' + ', '.join(stale), flush=True)
         run_command(['docker', 'compose', 'restart'] + stale, root)
         # Services sharing another service's network namespace need to follow it.
-        run_command(['docker', 'compose', 'up', '-d', '--wait', '--wait-timeout', '240'], root)
+        run_command(['docker', 'compose', 'up', '-d', '--pull', 'never', '--wait', '--wait-timeout', '240'], root)
     return stale
 
 
@@ -1136,30 +1207,7 @@ def load_previous_plugin_bundle(root, rejected, trust, platform):
     return active, trust, catalog, False
 
 
-def activate_native(root, plugin_trust_root=None, *, enable_plugin_bundle=False,
-                    source='https://install.thingspanel.io'):
-    """Existing native entry point, after commit, under the same process lock."""
-    prepare = [sys.executable, str(root / 'config/native/prepare.py')]
-    current = Transaction(root).load()
-    if current is None or current['phase'] != 'activation_started':
-        raise UpdateError('Native activation requires its persistent operation')
-    # New install/upgrade flow uses the pinned managed bundle. Older root-level
-    # files may be partial or require an obsolete out-of-band key; they remain
-    # untouched and cannot block the current platform activation.
-    catalog = False if enable_plugin_bundle else verify_plugin_agent_bundle(root, plugin_trust_root)
-    managed = None
-    if catalog:
-        preload_plugin_images(root, catalog)
-    elif enable_plugin_bundle:
-        managed = prepare_plugin_images_for_activation(
-            root, plugin_trust_root, allow_download=True, source=source)
-    context = {'TP_INSTALLER_ACTIVE_OPERATION': current['operation']}
-
-    def native(*args):
-        return run_command(prepare + list(args), root, extra_env=context)
-
-    print('Preparing native configuration (configuration rollback ends here).', flush=True)
-    native()
+def load_offline_images(root):
     archive = root / 'images.tar'
     parts = sorted(root.glob('images.tar.part-*'))
     loaded = False
@@ -1185,13 +1233,39 @@ def activate_native(root, plugin_trust_root=None, *, enable_plugin_bundle=False,
             process.wait()
         if not loaded:
             print('Offline image load failed; trying the configured registry.', flush=True)
-    if not loaded:
-        print('Pulling the selected component images.', flush=True)
-        native('--pull')
+    return loaded
+
+
+def activate_native(root, plugin_trust_root=None, *, enable_plugin_bundle=False,
+                    source='https://install.thingspanel.io'):
+    """Existing native entry point, after commit, under the same process lock."""
+    prepare = [sys.executable, str(root / 'config/native/prepare.py')]
+    current = Transaction(root).load()
+    if current is None or current['phase'] != 'activation_started':
+        raise UpdateError('Native activation requires its persistent operation')
+    # New install/upgrade flow uses the pinned managed bundle. Older root-level
+    # files may be partial or require an obsolete out-of-band key; they remain
+    # untouched and cannot block the current platform activation.
+    catalog = False if enable_plugin_bundle else verify_plugin_agent_bundle(root, plugin_trust_root)
+    managed = None
+    if catalog:
+        preload_plugin_images(root, catalog)
+    elif enable_plugin_bundle:
+        managed = prepare_plugin_images_for_activation(
+            root, plugin_trust_root, allow_download=True, source=source)
+    context = {'TP_INSTALLER_ACTIVE_OPERATION': current['operation']}
+
+    def native(*args):
+        return run_command(prepare + list(args), root, extra_env=context)
+
+    print('Preparing native configuration (configuration rollback ends here).', flush=True)
+    native()
+    loaded = load_offline_images(root)
+    pull_service_images(root, transaction=Transaction(root), cached=loaded)
     print('Applying the existing native migration and service preparation.', flush=True)
     native('--bootstrap', '--refresh-devices')
     agent_started = activate_plugin_agent(root, plugin_trust_root, managed, catalog)
-    run_command(['docker', 'compose', 'up', '-d', '--wait', '--wait-timeout', '240'], root)
+    run_command(['docker', 'compose', 'up', '-d', '--pull', 'never', '--wait', '--wait-timeout', '240'], root)
     restart_services_with_replaced_mounts(root)
     native('--verify')
     return agent_started

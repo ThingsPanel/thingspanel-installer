@@ -4,6 +4,7 @@
 
 # 环境变量（含密码，绝对不入库）
 .env
+.thingsvis-seed.*
 *.env.local
 config/native/owner-tokens.json
 config/native/services.json

@@ -292,7 +292,7 @@ def deployment_secret(current, key):
 
 
 def thingsvis_auth_settings(current):
-    """Rotate once only when the verified-SSO artifact is explicitly selected.
+    """Rotate once for the bundled verified-SSO image or an explicitly reviewed override.
 
     The target is a release-owner assertion bound to its reviewed image lock;
     it is not a claim that this installer has verified a registry signature.
@@ -301,6 +301,11 @@ def thingsvis_auth_settings(current):
     recorded = current.get('TP_THINGSVIS_AUTH_POLICY', '')
     target = os.environ.get('TP_THINGSVIS_AUTH_POLICY_TARGET', current.get('TP_THINGSVIS_AUTH_POLICY_TARGET', ''))
     selected = os.environ.get('TP_THINGSVIS_IMAGE', current.get('TP_THINGSVIS_IMAGE', ''))
+    image = selected.strip().strip("'\"").split('@', 1)[0]
+    # Older images print the seed password and reset the account on every boot.
+    version = re.search(r':v1\.0\.(\d+)(?:\.|-|$)', image)
+    if version and int(version.group(1)) < 24:
+        raise RuntimeError('Choose ThingsVis v1.0.24 or newer before supplying an admin seed password')
     local_id = os.environ.get('TP_THINGSVIS_LOCAL_IMAGE_ID', current.get('TP_THINGSVIS_LOCAL_IMAGE_ID', ''))
     if local_id and (not selected or re.fullmatch(r'sha256:[0-9a-f]{64}', local_id) is None):
         raise RuntimeError('A local ThingsVis image requires its exact Docker image ID and selected image')
@@ -311,9 +316,11 @@ def thingsvis_auth_settings(current):
         raise RuntimeError('Unknown ThingsVis auth policy; preserve the existing deployment')
     if recorded and target != policy:
         raise RuntimeError('A secured ThingsVis deployment cannot silently downgrade its auth policy')
+    # Compose now defaults to a reviewed release. Do not persist its tag in .env:
+    # that would pin all subsequent upgrades to the image used on first install.
+    if not target and (not image or image == 'registry.cn-hangzhou.aliyuncs.com/thingspanel/thingsvis-server:v1.0.25.1'):
+        target = policy
     if target == policy:
-        if not selected or selected.split('@', 1)[0].endswith(':v1.0.23'):
-            raise RuntimeError('Select the reviewed secure ThingsVis image before upgrading the auth policy')
         # Prior accept-all SSO could mint signed tokens even with a strong
         # custom key. No old key is safe to carry across this policy boundary.
         if not recorded:
@@ -341,7 +348,9 @@ def configure():
     envfile = ROOT / '.env'
     text = envfile.read_text(encoding='utf-8') if envfile.exists() else ''
     current = dict(line.split('=', 1) for line in text.splitlines() if '=' in line and not line.startswith('#'))
-    auth_keys = ('TP_THINGSVIS_AUTH_SECRET', 'TP_THINGSVIS_AUTH_POLICY', 'TP_THINGSVIS_AUTH_POLICY_TARGET', 'TP_THINGSVIS_IMAGE', 'TP_THINGSVIS_LOCAL_IMAGE_ID')
+    seed_key = 'TP_THINGSVIS_SEED_ADMIN_PASSWORD'
+    auth_keys = ('TP_THINGSVIS_AUTH_SECRET', seed_key, 'TP_THINGSVIS_AUTH_POLICY', 'TP_THINGSVIS_AUTH_POLICY_TARGET',
+                 'TP_THINGSVIS_IMAGE', 'TP_THINGSVIS_LOCAL_IMAGE_ID')
     for key in auth_keys:
         matches = [line.split('=', 1)[1] for line in text.splitlines()
                    if '=' in line and line.split('=', 1)[0].strip() == key]
@@ -350,6 +359,12 @@ def configure():
         if matches:
             current[key] = matches[0]
     auth = thingsvis_auth_settings(current)
+    # Generate independently of the signing key, including during the one-time SSO rotation.
+    auth[seed_key] = deployment_secret(current, seed_key)
+    seed = secret_value(auth[seed_key], seed_key, True)
+    if (len(set(seed)) < 6 or seed == current.get('TP_THINGSVIS_AUTH_SECRET', '').strip().strip("'\"")
+            or seed == secret_value(auth['TP_THINGSVIS_AUTH_SECRET'], 'TP_THINGSVIS_AUTH_SECRET', True)):
+        raise RuntimeError(seed_key + ' must be unique and contain at least six distinct characters')
     integration_keys = ('TP_MARKETINSTALL_PROVIDER_TOKEN', 'TP_MARKETINSTALL_THINGSVIS_IDENTITY_TOKEN',
                         'TP_MARKETINSTALL_THINGSVIS_TOKEN')
     integration = {key: deployment_secret(current, key) for key in integration_keys}

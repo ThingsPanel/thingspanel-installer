@@ -244,7 +244,7 @@ check_ports() {
     local ports=("$HTTP_PORT" "$MQTT_PORT")
     for port in "${ports[@]}"; do
         if command_exists ss; then
-            if ss -tuln 2>/dev/null | grep -q ":${port} "; then
+            if grep -q ":${port} " < <(ss -tuln 2>/dev/null); then
                 warn "端口 ${port} 已被占用，可通过 HTTP_PORT= 或 MQTT_PORT= 指定其他端口"
             else
                 success "端口 $port 可用"

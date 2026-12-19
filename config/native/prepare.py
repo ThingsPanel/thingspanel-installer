@@ -366,7 +366,7 @@ def configure():
         json.dumps({'main': base64.b64encode(secrets.token_bytes(32)).decode()}).encode()).decode()
     if os.name == 'nt' and not (ROOT / '.tp-agent/state/state.json').exists():
         defaults['TP_AGENT_RUN_MOUNT'] = 'agent_run'
-    for plugin in ('SMTP', 'UNIPUSH'):
+    for plugin in ('SMTP', 'UNIPUSH', 'WEBHOOK'):
         key = 'TP_NOTIFICATION_' + plugin + '_ADAPTER_TOKEN'
         defaults[key] = deployment_secret(current, key)
     defaults['METADATA_CREDENTIAL_ACTIVE_KEY_REF'] = 'main'
@@ -440,7 +440,7 @@ def configure():
         (CONFIG / 'internal.key').chmod(0o600)
     system_ca = Path('/etc/ssl/certs/ca-certificates.crt')
     bundle = (system_ca.read_bytes() if system_ca.exists() else b'') + b'\n' + certificate.read_bytes()
-    for name in ('notification-smtp', 'notification-unipush'):
+    for name in ('notification-smtp', 'notification-unipush', 'notification-webhook', 'notification-dingtalk'):
         identity = CONFIG / (name + '.pem')
         if not identity.exists():
             with tempfile.TemporaryDirectory(prefix='tp-notification-tls-') as temp:
@@ -758,9 +758,13 @@ def verify():
                 with socket.create_connection(('127.0.0.1', published[target]), timeout=2):
                     pass
             command('docker', 'compose', 'exec', '-T', 'automation-scheduler', 'test', '-f', '/tmp/last-tick-ok')
+            expected_plugins = ["thingspanel.smtp", "thingspanel.unipush"]
+            if "notification-webhook" in rendered["services"]:
+                expected_plugins.append("thingspanel.legacywebhook")
+            ids = ", ".join("'" + value + "'" for value in expected_plugins)
             plugins = sql('notification', "SELECT count(DISTINCT plugin_id) FROM notification_plugin_registrations "
-                          "WHERE plugin_id IN ('thingspanel.smtp', 'thingspanel.unipush')")
-            if plugins != '2':
+                          "WHERE plugin_id IN (" + ids + ")")
+            if plugins != str(len(expected_plugins)):
                 raise RuntimeError('Default notification plugins are not registered yet')
             print('Web API, native API, notification auth and scheduler are ready.')
             return

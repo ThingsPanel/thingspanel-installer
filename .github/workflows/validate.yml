@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'docker-compose.yml'
+      - 'docker-compose.notification.yml'
       - 'niginx.conf'
       - 'install.sh'
       - 'install.ps1'
@@ -43,7 +44,7 @@ jobs:
           TP_AUTOMATION_TOKEN=syntax-check-only
           TP_MQTT_USER=syntax-check-only
           TP_MQTT_PASSWORD=syntax-check-only
-          TP_PROTOCOL_MQTT_USER=syntax-check-only
+          TP_PROTOCOL_MQTT_USER=protocol-syntax-check
           TP_PROTOCOL_MQTT_PASSWORD=syntax-check-only
           TP_NATIVE_DB_PASSWORD=syntax-check-only
           TP_NOTIFICATION_KEYRING_B64=syntax-check-only
@@ -52,6 +53,13 @@ jobs:
 
       - name: Validate docker-compose syntax
         run: docker compose config --quiet
+
+      - name: Validate coordinated notification images and settings
+        env:
+          TP_NOTIFICATION_FRONTEND_IMAGE: fixture-ui:new
+          TP_NOTIFICATION_CORE_IMAGE: fixture-core:new
+          TP_BACKEND_IMAGE: fixture-go:new
+        run: docker compose -f docker-compose.yml -f docker-compose.notification.yml config --quiet
 
       - name: Validate nginx config syntax
         run: |

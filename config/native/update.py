@@ -612,7 +612,10 @@ class Transaction:
             default = re.fullmatch(r'\$\{TP_BACKEND_IMAGE:-([^${}]+)\}', image)
             if default:
                 image = default.group(1)
-            if '@' in image or ':' not in image or image.rsplit(':', 1)[-1] != expected_version:
+            # This reviewed installer-only patch retains the verified platform images.
+            # Other requested releases still require their exact image version.
+            expected_image_version = {'v1.4.6.1': 'v1.4.6'}.get(expected_version, expected_version)
+            if '@' in image or ':' not in image or image.rsplit(':', 1)[-1] != expected_image_version:
                 raise UpdateError('Requested version does not match the staged Compose backend image')
 
     def check_unchanged(self, data, *, before_apply=False):

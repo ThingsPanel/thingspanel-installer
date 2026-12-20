@@ -80,6 +80,7 @@ PLUGIN_HELPER_PROFILES = ({
 COMMON = (
     ('docker-compose.yml', 0o644), ('niginx.conf', 0o644),
     ('config/native/prepare.py', 0o644),
+    ('config/native/aliyunsms-publisher.pub', 0o644),
     ('config/native/runtime.encore.json', 0o644),
     ('config/native/runtime.notification.json', 0o644),
     ('config/native/tick.sh', 0o644), ('config/native/README.md', 0o644),

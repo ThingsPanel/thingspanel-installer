@@ -440,7 +440,7 @@ def configure():
         (CONFIG / 'internal.key').chmod(0o600)
     system_ca = Path('/etc/ssl/certs/ca-certificates.crt')
     bundle = (system_ca.read_bytes() if system_ca.exists() else b'') + b'\n' + certificate.read_bytes()
-    for name in ('notification-smtp', 'notification-unipush', 'notification-webhook', 'notification-dingtalk', 'notification-aliyunsms', 'notification-aliyunvoice'):
+    for name in ('notification-smtp', 'notification-unipush', 'notification-webhook', 'notification-dingtalk', 'notification-aliyunsms', 'notification-aliyunvoice', 'notification-wecom'):
         identity = CONFIG / (name + '.pem')
         if not identity.exists():
             with tempfile.TemporaryDirectory(prefix='tp-notification-tls-') as temp:

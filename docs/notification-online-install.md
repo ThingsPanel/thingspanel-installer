@@ -19,3 +19,7 @@
 通知核心和自动化使用同一版原生镜像。Gin 和自动化通过 Docker 内部的 frontend:8443 请求服务凭据、读取策略快照并投递事件，信任准备程序为本机生成的证书。不要向宿主机发布 8443。更新配置后应重建 backend、encore-api 和 frontend，并检查新租户在尚无可用渠道时能打开快速配置，默认策略接口应返回成功且没有默认项。
 
 只允许超管卸载钉钉群机器人。先停用引用它的策略和渠道，撤销租户授权，等待在途发送完成，再停用插件并卸载。历史记录保留，原账号和授权不再可用。重装后需要重新授权与配置。SMTP、UniPush 和通用 Webhook 不提供卸载操作。
+
+## 阿里云短信插件 1.0.1
+
+配套镜像还需包含支持 TP_INSTALL_PLUGIN=aliyunsms 的安装服务。notification-aliyunsms 使用独立状态卷、独立发布公钥和 aliyunsms.sock，与钉钉共用 socket 目录。内部 TLS 地址为 https://notification-aliyunsms:5443，代理至容器内 5004；不发布宿主机端口。自定义 TP_NOTIFICATION_PLUGIN_ORIGINS 时需加入此地址。保留既有钉钉证书和公钥。安装后由超管授权租户并配置短信签名、模板和凭据；真实发送会产生费用，隔离验收不填写真实密钥或外发。

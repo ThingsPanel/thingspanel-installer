@@ -1,6 +1,6 @@
 services:
   frontend:
-    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-vue:v1.4.7
+    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-vue:v1.4.8
     ports:
     - ${HTTP_PORT:-8080}:8080
     - ${TP_PORT_HTTP_ADAPTER:-19090}:19090
@@ -97,7 +97,7 @@ services:
     networks:
     - thingspanel_network
   backend:
-    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.7}
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
     ports:
     - ${TP_PORT_BACKEND:-9999}:9999
     environment:
@@ -241,7 +241,7 @@ services:
       retries: 10
       start_period: 60s
   broker-owner:
-    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-mosquitto:v1.4.7
+    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-mosquitto:v1.4.8
     command:
     - owner
     restart: unless-stopped
@@ -272,7 +272,7 @@ services:
       timeout: 3s
       retries: 12
   mosquitto:
-    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-mosquitto:v1.4.7
+    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-mosquitto:v1.4.8
     command:
     - broker
     restart: unless-stopped
@@ -291,7 +291,7 @@ services:
     - ./config/native/broker/owner.crt:/run/tp-broker/trust/owner.crt:ro
     - ./config/native/broker:/run/secrets:ro
   encore-api:
-    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-encore:v1.4.7
+    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-encore:v1.4.8
     restart: unless-stopped
     networks:
     - thingspanel_network
@@ -324,7 +324,7 @@ services:
       postgres:
         condition: service_healthy
   notification-smtp:
-    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.7}
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
     entrypoint: ["/usr/local/bin/notification-smtp"]
     restart: unless-stopped
     read_only: true
@@ -344,7 +344,7 @@ services:
     - notification_smtp_settings:/settings
     - ./config/native/notification-smtp.pem:/run/identity.pem:ro
   notification-unipush:
-    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.7}
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
     entrypoint: ["/usr/local/bin/notification-unipush"]
     restart: unless-stopped
     read_only: true
@@ -370,7 +370,7 @@ services:
     - ./config/native/notification-unipush.pem:/run/identity.pem:ro
     - ./config/native/internal-ca.pem:/run/internal-ca.pem:ro
   notification-webhook:
-    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.7}
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
     entrypoint: [/usr/local/bin/notification-legacywebhook]
     restart: unless-stopped
     read_only: true
@@ -389,7 +389,7 @@ services:
       - notification_webhook_settings:/settings
       - ./config/native/notification-webhook.pem:/run/identity.pem:ro
   notification-dingtalk:
-    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.7}
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
     entrypoint: [/usr/local/bin/notification-installer, serve, /usr/local/share/notification-publisher.pub, /catalog, /state]
     restart: unless-stopped
     read_only: true
@@ -403,7 +403,7 @@ services:
     environment:
       TP_INSTALL_SOCKET_DIR: /ipc
   notification-aliyunsms:
-    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.7}
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
     entrypoint: [/usr/local/bin/notification-installer, serve, /usr/local/share/notification-publisher.pub, /catalog, /state]
     restart: unless-stopped
     read_only: true
@@ -419,7 +419,7 @@ services:
       TP_INSTALL_PLUGIN: aliyunsms
       TP_INSTALL_SOCKET_DIR: /ipc
   notification-aliyunvoice:
-    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.7}
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
     entrypoint: [/usr/local/bin/notification-installer, serve, /usr/local/share/notification-publisher.pub, /catalog, /state]
     restart: unless-stopped
     read_only: true
@@ -436,7 +436,7 @@ services:
       TP_INSTALL_SOCKET_DIR: /ipc
   # Signed WeCom packages use their own publisher key, TLS identity and state volume.
   notification-wecom:
-    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.7}
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
     entrypoint: [/usr/local/bin/notification-installer, serve, /usr/local/share/notification-publisher.pub, /catalog, /state]
     restart: unless-stopped
     read_only: true
@@ -451,8 +451,64 @@ services:
     environment:
       TP_INSTALL_PLUGIN: wecom
       TP_INSTALL_SOCKET_DIR: /ipc
+  # Restricted lifecycle control; only this service receives the Docker socket.
+  notification-manager:
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
+    container_name: ${COMPOSE_PROJECT_NAME:-thingspanel}-notification-manager
+    entrypoint: [/bin/sh, -ec]
+    command:
+      - |
+        if [ ! -x /usr/local/bin/notification-gateway ]; then
+          rm -f /runtime/gateway
+          echo 'Generic notification runtime unavailable in this backend image; legacy plugins continue.'
+          exec sleep infinity
+        fi
+        cp /usr/local/bin/notification-gateway /runtime/gateway.next
+        chmod 755 /runtime/gateway.next
+        mv /runtime/gateway.next /runtime/gateway
+        exec /usr/local/bin/notification-gateway manager
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [thingspanel_network]
+    environment:
+      TP_GATEWAY_STATE: /state
+      TP_INSTALL_SOCKET_DIR: /ipc
+      TP_CATALOG_URL: https://r.thingspanel.cn/downloads/notification/catalog/
+      TP_CATALOG_PUBLIC_KEY: /etc/thingspanel/catalog-root.pub
+      TP_GATEWAY_CONTAINER: ${COMPOSE_PROJECT_NAME:-thingspanel}-notification-gateway
+      TP_MANAGER_CONTAINER: ${COMPOSE_PROJECT_NAME:-thingspanel}-notification-manager
+      TP_PLUGIN_IMAGE: alpine:3.21
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - notification_generic_state:/state
+      - notification_generic_runtime:/runtime
+      - notification_socket:/ipc
+  notification-gateway:
+    image: alpine:3.21
+    container_name: ${COMPOSE_PROJECT_NAME:-thingspanel}-notification-gateway
+    entrypoint: [/bin/sh, -ec]
+    command:
+      - |
+        while [ ! -x /runtime/gateway ]; do sleep 5; done
+        exec /runtime/gateway serve
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [thingspanel_network]
+    environment:
+      TP_GATEWAY_STATE: /state
+    volumes:
+      - notification_generic_state:/state:ro
+      - notification_generic_runtime:/runtime:ro
+      - ./config/native/notification-gateway.pem:/run/identity.pem:ro
+    depends_on:
+      notification-manager:
+        condition: service_started
   notification-core:
-    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-encore:v1.4.7
+    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-encore:v1.4.8
     restart: unless-stopped
     networks:
     - thingspanel_network
@@ -482,7 +538,7 @@ services:
       NOTIFICATION_DEFAULT_WEBHOOK_BOOTSTRAP: "true"
       NOTIFICATION_DEFAULT_WEBHOOK_PLUGIN_ORIGIN: https://notification-webhook:5443
       NOTIFICATION_DEFAULT_WEBHOOK_PLUGIN_TOKEN: ${TP_NOTIFICATION_WEBHOOK_ADAPTER_TOKEN:?generated by native preparation}
-      NOTIFICATION_PLUGIN_ALLOWED_ORIGINS: '${TP_NOTIFICATION_PLUGIN_ORIGINS:-["https://notification-smtp:5443","https://notification-unipush:5443","https://notification-webhook:5443","https://notification-dingtalk:5443","https://notification-aliyunsms:5443","https://notification-aliyunvoice:5443","https://notification-wecom:5443"]}'
+      NOTIFICATION_PLUGIN_ALLOWED_ORIGINS: '${TP_NOTIFICATION_PLUGIN_ORIGINS:-["https://notification-smtp:5443","https://notification-unipush:5443","https://notification-webhook:5443","https://notification-dingtalk:5443","https://notification-aliyunsms:5443","https://notification-aliyunvoice:5443","https://notification-wecom:5443","https://notification-gateway:5443"]}'
       NOTIFICATION_PLUGIN_ALLOWED_CIDRS: '${TP_NOTIFICATION_PLUGIN_CIDRS:-["172.16.0.0/12","10.0.0.0/8","192.168.0.0/16","fc00::/7"]}'
       NOTIFICATION_LEGACY_BASE_URL: https://frontend:8443
       NOTIFICATION_SERVICE_TOKEN: ${TP_NOTIFICATION_SERVICE_TOKEN:?generated by native preparation}
@@ -503,7 +559,7 @@ services:
       notification-unipush:
         condition: service_started
   automation-scheduler:
-    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.7
+    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8
     entrypoint:
     - /bin/sh
     - /run/config/tick.sh
@@ -535,6 +591,8 @@ volumes:
   notification_voice_installer:
   notification_wecom_installer:
   notification_sms_installer:
+  notification_generic_state:
+  notification_generic_runtime:
   notification_socket:
   agent_run: null
   go_files: null

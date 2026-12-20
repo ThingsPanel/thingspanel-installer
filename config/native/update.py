@@ -81,6 +81,7 @@ COMMON = (
     ('docker-compose.yml', 0o644), ('niginx.conf', 0o644),
     ('config/native/prepare.py', 0o644),
     ('config/native/aliyunsms-publisher.pub', 0o644),
+    ('config/native/aliyunvoice-publisher.pub', 0o644),
     ('config/native/runtime.encore.json', 0o644),
     ('config/native/runtime.notification.json', 0o644),
     ('config/native/tick.sh', 0o644), ('config/native/README.md', 0o644),
@@ -576,6 +577,11 @@ class Transaction:
                 if relative == 'config/native/aliyunsms-publisher.pub':
                     # This raw Ed25519 key is binary. Only accept the reviewed publisher.
                     if hashlib.sha256(path.read_bytes()).hexdigest() != '73f2af48a7053026a1f2635300d0b7187e1cb1e23fd48061ef465633c9bf2404':
+                        raise ValueError()
+                    continue
+                if relative == 'config/native/aliyunvoice-publisher.pub':
+                    # This raw Ed25519 key is binary. Only accept the reviewed publisher.
+                    if hashlib.sha256(path.read_bytes()).hexdigest() != '556e387a243f0c218476663653d251dffd3b8db2bcc4c25ddf49104ad6b800b1':
                         raise ValueError()
                     continue
                 text = path.read_text(encoding='utf-8-sig')

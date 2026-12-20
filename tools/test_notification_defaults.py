@@ -19,7 +19,7 @@ class NotificationDefaults(unittest.TestCase):
         self.assertEqual({tag for _, tag in images}, {version})
 
     def test_default_stack_requires_no_image_overlay(self):
-        for service in ('smtp', 'unipush', 'webhook', 'dingtalk', 'aliyunsms', 'core'):
+        for service in ('smtp', 'unipush', 'webhook', 'dingtalk', 'aliyunsms', 'aliyunvoice', 'core'):
             self.assertIn(f'\n  notification-{service}:\n', self.compose)
         for plugin in ('SMTP', 'UNIPUSH', 'WEBHOOK'):
             self.assertIn(f'NOTIFICATION_DEFAULT_{plugin}_BOOTSTRAP: "true"', self.compose)

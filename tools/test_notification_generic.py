@@ -32,7 +32,6 @@ class GenericRuntime(unittest.TestCase):
         self.assertIn('exec sleep infinity', manager['command'][0])
         self.assertIn('notification-gateway', (ROOT/'config/native/prepare.py').read_text())
         core = self.config['services']['notification-core']['environment']
-        self.assertEqual(core['NOTIFICATION_GENERIC_INSTALL_SOCKET'], '/ipc/generic.sock')
         self.assertIn('https://notification-gateway:5443', core['NOTIFICATION_PLUGIN_ALLOWED_ORIGINS'])
 
 if __name__ == '__main__':

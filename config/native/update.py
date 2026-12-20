@@ -573,6 +573,11 @@ class Transaction:
         for relative, _ in self.artifacts:
             path = stage / relative
             try:
+                if relative == 'config/native/aliyunsms-publisher.pub':
+                    # This raw Ed25519 key is binary. Only accept the reviewed publisher.
+                    if hashlib.sha256(path.read_bytes()).hexdigest() != '73f2af48a7053026a1f2635300d0b7187e1cb1e23fd48061ef465633c9bf2404':
+                        raise ValueError()
+                    continue
                 text = path.read_text(encoding='utf-8-sig')
                 if '\x00' in text or not text.strip():
                     raise ValueError()

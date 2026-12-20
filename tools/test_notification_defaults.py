@@ -29,3 +29,25 @@ class NotificationDefaults(unittest.TestCase):
         self.assertIn('NOTIFICATION_INSTALL_SOCKET: /ipc/install.sock', self.compose)
         self.assertIn('NOTIFICATION_SOURCE_BRIDGE_ENABLED=true', self.compose)
         self.assertIn('TP_NOTIFICATION_URL: https://frontend:8443', self.compose)
+
+    def test_installer_stages_only_reviewed_binary_sms_key(self):
+        import importlib.util
+        import tempfile
+        from unittest.mock import patch
+
+        spec = importlib.util.spec_from_file_location('notification_updater', ROOT / 'config/native/update.py')
+        updater = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(updater)
+        key = 'config/native/aliyunsms-publisher.pub'
+        for platform in ('posix', 'windows'):
+            with tempfile.TemporaryDirectory() as temp, patch.object(updater, 'render_with_fallback'):
+                op = updater.Transaction(Path(temp), platform=platform)
+                self.assertIn(key, dict(op.artifacts))
+                op.validate(ROOT, None)
+                stage = Path(temp) / 'test-stage'
+                for name, _ in op.artifacts:
+                    dest = stage / name
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes(b'x' * 32 if name == key else (ROOT / name).read_bytes())
+                with self.assertRaisesRegex(updater.UpdateError, 'aliyunsms-publisher'):
+                    op.validate(stage, None)

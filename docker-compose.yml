@@ -434,6 +434,7 @@ services:
     environment:
       TP_INSTALL_PLUGIN: aliyunvoice
       TP_INSTALL_SOCKET_DIR: /ipc
+  # Signed WeCom packages use their own publisher key, TLS identity and state volume.
   notification-wecom:
     image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.6}
     entrypoint: [/usr/local/bin/notification-installer, serve, /usr/local/share/notification-publisher.pub, /catalog, /state]

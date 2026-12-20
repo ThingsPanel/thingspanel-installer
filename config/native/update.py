@@ -82,6 +82,7 @@ COMMON = (
     ('config/native/prepare.py', 0o644),
     ('config/native/aliyunsms-publisher.pub', 0o644),
     ('config/native/aliyunvoice-publisher.pub', 0o644),
+    ('config/native/wecom-publisher.pub', 0o644),
     ('config/native/runtime.encore.json', 0o644),
     ('config/native/runtime.notification.json', 0o644),
     ('config/native/tick.sh', 0o644), ('config/native/README.md', 0o644),
@@ -577,6 +578,11 @@ class Transaction:
                 if relative == 'config/native/aliyunsms-publisher.pub':
                     # This raw Ed25519 key is binary. Only accept the reviewed publisher.
                     if hashlib.sha256(path.read_bytes()).hexdigest() != '73f2af48a7053026a1f2635300d0b7187e1cb1e23fd48061ef465633c9bf2404':
+                        raise ValueError()
+                    continue
+                if relative == 'config/native/wecom-publisher.pub':
+                    # This raw Ed25519 key is binary. Only accept the reviewed publisher.
+                    if hashlib.sha256(path.read_bytes()).hexdigest() != '2ae5e44721850dcc19c11a1b51f8df64354de2d06053a5c0c6e04d22636a9321':
                         raise ValueError()
                     continue
                 if relative == 'config/native/aliyunvoice-publisher.pub':

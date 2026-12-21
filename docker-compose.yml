@@ -188,7 +188,7 @@ services:
       retries: 24
       start_period: 30s
   thingspanel-mcp:
-    image: ghcr.io/thingspanel/thingspanel-mcp:v0.2.0
+    image: ghcr.io/thingspanel/thingspanel-mcp:v0.2.0@sha256:87e9efd220a0d69f19ee7a6d14c9866b73dff9c8b37b4a89eee0d08c9936d297
     environment:
     - THINGSPANEL_MANAGED_HTTP=1
     - THINGSPANEL_ENCORE_BASE_URL=http://encore-api:14000

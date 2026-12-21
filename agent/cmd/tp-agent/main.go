@@ -10,7 +10,6 @@ import (
 	"flag"
 	"fmt"
 	"log"
-	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -20,6 +19,7 @@ import (
 	"time"
 
 	agent "thingspanel-installer-agent-state"
+	"thingspanel-installer-agent-state/internal/control"
 )
 
 func main() {
@@ -75,7 +75,7 @@ func main() {
 	if *statePath == "" || *socket == "" || *tokenFile == "" || (*profilesFile == "" && *catalogFile == "") {
 		log.Fatal("-state, -socket, -token-file and one of -profiles or -catalog are required")
 	}
-	token, err := readToken(*tokenFile)
+	token, err := control.ReadToken(*tokenFile)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -143,7 +143,7 @@ func main() {
 			log.Printf("catalog is not usable yet: %v", err)
 		}
 	}
-	listener, err := listenPrivate(*socket)
+	listener, err := control.ListenPrivate(*socket)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -156,7 +156,7 @@ func main() {
 		if *systemSocket == *socket || *systemTokenFile == *tokenFile {
 			log.Fatal("the system role needs its own socket and token file")
 		}
-		systemToken, err := readToken(*systemTokenFile)
+		systemToken, err := control.ReadToken(*systemTokenFile)
 		if err != nil {
 			log.Fatalf("system token: %v", err)
 		}
@@ -213,7 +213,7 @@ func main() {
 			systemService.EnableScopeStatus(syncer)
 			scopeSyncer = syncer
 		}
-		systemListener, err := listenPrivate(*systemSocket)
+		systemListener, err := control.ListenPrivate(*systemSocket)
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -249,29 +249,3 @@ func main() {
 
 // agentVersion is set at build time: -ldflags "-X main.agentVersion=v0.3.0".
 var agentVersion = "dev"
-
-// listenPrivate serves a Unix socket readable only by its owner, replacing a stale socket of a previous run.
-func listenPrivate(path string) (net.Listener, error) {
-	if info, err := os.Lstat(path); err == nil && info.Mode()&os.ModeSocket != 0 {
-		_ = os.Remove(path)
-	}
-	oldMask := syscall.Umask(0177)
-	defer syscall.Umask(oldMask)
-	return net.Listen("unix", path)
-}
-
-func readToken(path string) (string, error) {
-	info, err := os.Lstat(path)
-	if err != nil || !info.Mode().IsRegular() || info.Mode().Perm()&0077 != 0 {
-		return "", fmt.Errorf("token file must be a regular file with mode 0600")
-	}
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return "", err
-	}
-	token := strings.TrimSpace(string(raw))
-	if len(token) < 32 {
-		return "", fmt.Errorf("token must be at least 32 characters")
-	}
-	return token, nil
-}

@@ -4,7 +4,6 @@ package agent
 
 import (
 	"context"
-	"crypto/subtle"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,6 +11,8 @@ import (
 	"net/http"
 	"strings"
 	"time"
+
+	"thingspanel-installer-agent-state/internal/control"
 )
 
 // Service is the Agent's control API. It is served only over a private Unix socket and every
@@ -71,6 +72,7 @@ type apiResponse struct {
 
 func (s *Service) Handler() http.Handler {
 	mux := http.NewServeMux()
+	control.RegisterNodeRed(mux, s.token)
 	routes := map[string]func(context.Context, apiRequest) (apiResponse, error){
 		"/v1/accept-generation": s.acceptGeneration,
 		"/v1/prepare":           s.prepare,
@@ -119,12 +121,7 @@ func (s *Service) Handler() http.Handler {
 }
 
 func (s *Service) authorized(r *http.Request) bool {
-	header := r.Header.Get("Authorization")
-	const prefix = "Bearer "
-	if !strings.HasPrefix(header, prefix) {
-		return false
-	}
-	return subtle.ConstantTimeCompare([]byte(strings.TrimPrefix(header, prefix)), s.token) == 1
+	return control.Authorized(r, s.token)
 }
 
 func write(w http.ResponseWriter, status int, body apiResponse) {

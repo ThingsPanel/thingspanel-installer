@@ -26,3 +26,13 @@ tp-app-agent -socket /run/tp-app/agent.sock -token-file /run/tp-app/token
 通过私有 Unix socket 发送 POST /v1/applications/node-red，使用 Authorization 头，值为 Bearer 加空格及令牌。JSON 请求示例为 `{"instance_id":"tp-nr-example","operation":"status"}`。实例必须完全匹配。只支持 status、install、enable、disable、upgrade、uninstall，不接受附加参数。变更后再读取状态及集成包版本，示例为 `{"state":"enabled","version":"0.1.0"}`。状态还包括 disabled、failed、uninstalled。未安装或旧实例未标注时版本为空。变更操作持锁执行，独立超时 15 分钟，浏览器断开不会中止变更。管理脚本仅通过 status 和 version 分别提供单行值，version 不对调用方开放。
 
 401 表示鉴权失败，400 表示参数无效，409 表示正在执行其他操作，502 表示管理脚本失败或返回值异常。请求超时后先查询状态，避免重复发起变更。测试使用临时脚本，执行 `go test ./internal/control` 无需操作实际 Docker 实例。
+
+## Linux amd64 一次性部署
+
+同机运行社区版后端、Docker Compose v2、Python 3.9+ 和 systemd，后端需具备访问代理私有目录的权限。在 [0.1.4 发布页](https://github.com/ThingsPanel/thingspanel-node-red/releases/tag/v0.1.4) 下载集成包、tp-app-agent、install-node-red-agent.sh 至同一目录，先核对发布校验和。由运维人员用实际租户 ID 和两个不同的 HTTPS 源执行以下命令。
+
+```sh
+sudo bash install-node-red-agent.sh TENANT_ID https://platform.example.org https://editor.example.org
+```
+
+将生成的 /opt/thingspanel-node-red-agent/backend.env 加载到同机后端，编辑器使用独立 HTTPS 源反代 127.0.0.1:1881 并转发 WebSocket。平台地址须在容器内可访问。首次安装由支持自动授权的社区后端创建实例密钥，代理只把凭据文件开放给容器的 1000 组。保留私有目录和 Docker 数据卷，升级时只替换已校验的 package 并在平台选择升级。禁止在已有实例上重新初始化。

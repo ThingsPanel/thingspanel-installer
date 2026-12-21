@@ -17,6 +17,8 @@ class NotificationDefaults(unittest.TestCase):
         # Only the reviewed installer patch reuses the preceding platform images.
         image_version = {'v1.4.6.1': 'v1.4.6'}.get(version, version)
         images = re.findall(r'/thingspanel/(thingspanel-[a-z]+):([^}\s]+)', self.compose)
+        # The MCP sidecar is independently versioned and may ship between platform releases.
+        images = [(name, tag) for name, tag in images if name != 'thingspanel-mcp']
         self.assertEqual({name for name, _ in images}, {
             'thingspanel-go', 'thingspanel-vue', 'thingspanel-encore', 'thingspanel-mosquitto'})
         self.assertEqual({tag for _, tag in images}, {image_version})

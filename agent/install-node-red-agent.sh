@@ -32,6 +32,11 @@ cat >bin/manage <<'MANAGE'
 #!/bin/sh
 set -eu
 case "$1" in
+    status|version)
+        if [ -S /var/run/docker.sock ] && [ -z "${DOCKER_HOST:-}${DOCKER_CONTEXT:-}" ]; then
+            /opt/thingspanel-node-red-agent/bin/tp-app-agent -read "$1" && exit 0
+        fi
+        ;;
     install|enable|upgrade)
         test -f "$TP_API_KEY_FILE" && test ! -L "$TP_API_KEY_FILE" || exit 1
         chgrp 1000 "$TP_API_KEY_FILE"

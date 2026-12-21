@@ -7,6 +7,7 @@ import (
 	"flag"
 	"log"
 	"net/http"
+	"os"
 	"time"
 
 	"thingspanel-installer-agent-state/internal/control"
@@ -15,7 +16,14 @@ import (
 func main() {
 	socket := flag.String("socket", "", "private Unix socket")
 	file := flag.String("token-file", "", "private token file")
+	read := flag.String("read", "", "read status or version from the local Docker daemon")
 	flag.Parse()
+	if *read != "" {
+		if !readInstance(*read) {
+			os.Exit(1)
+		}
+		return
+	}
 	token, err := control.ReadToken(*file)
 	if err != nil {
 		log.Fatal(err)

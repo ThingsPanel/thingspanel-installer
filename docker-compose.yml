@@ -189,7 +189,6 @@ services:
       start_period: 30s
   thingspanel-mcp:
     image: ghcr.io/thingspanel/thingspanel-mcp:v0.2.0
-    command: ["thingspanel-mcp", "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8765"]
     environment:
     - THINGSPANEL_MANAGED_HTTP=1
     - THINGSPANEL_ENCORE_BASE_URL=http://encore-api:14000

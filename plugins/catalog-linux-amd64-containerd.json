@@ -101,16 +101,18 @@
       "version": "1.2.1"
     },
     {
-      "description": "Connect Modbus TCP and RTU gateways and their subdevices.",
+      "description": "Poll approved Modbus TCP devices directly or connect TCP and RTU gateways and their subdevices.",
       "display_name": "Modbus",
       "entrypoint": "/app/tp-plugin-modbus",
       "env": [
+        "MODBUS_SERVER_ADDRESS=0.0.0.0:1502",
         "MODBUS_CONFIG_FILE=/app/config.yaml",
         "MODBUS_THINGSPANEL_MANAGED=true",
         "MODBUS_THINGSPANEL_ADDRESS=http://backend:9999",
         "MODBUS_MQTT_BROKER=tcp://mosquitto:1883"
       ],
       "env_from_stack": {
+        "MODBUS_DIRECT_ALLOWED_TARGETS": "TP_MODBUS_DIRECT_ALLOWED_TARGETS",
         "MODBUS_MQTT_PASSWORD": "TP_MODBUS_MQTT_PASSWORD",
         "MODBUS_MQTT_USERNAME": "TP_MODBUS_MQTT_USER"
       },
@@ -122,10 +124,10 @@
       "identity": {
         "token_env": "MODBUS_THINGSPANEL_TOKEN"
       },
-      "image_archive_sha256": "0f643aa982ce555471d1a8c36d96134531c3c9ab91c80329812863151ff814de",
-      "image_id": "sha256:47cad9a474a29245faaa29b0bd32999acfd88c9139cb3552f487f707956cf186",
+      "image_archive_sha256": "11384f0fefee9d3d82536d56774dd90d37001c04bc02c1109a2975734c00c947",
+      "image_id": "sha256:3c4ac6ce81a4a2fdd941b176eac889e54be8ab6e0de998aabbee7b728eaf2c6b",
       "image_platform": "linux/amd64",
-      "installer_commit": "00375f1cbf76edaef0ffb42d57f1a171d4a038d0",
+      "installer_commit": "9de2cc75138ca3dd8476d5fd2dd2967f0c289cc5",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -142,12 +144,12 @@
           "service_type": 1
         }
       },
-      "source_commit": "1d3dfcceb51d42b21466549c891271cd5d76d6aa",
-      "version": "1.0.1"
+      "source_commit": "bc604b09f31aaeb49a4fe587094c11886f64614b",
+      "version": "1.0.2"
     }
   ],
-  "published_at": 1795319555,
-  "release_tag": "plugin-modbus-v1.0.1",
+  "published_at": 1797913412,
+  "release_tag": "plugin-modbus-v1.0.2",
   "schema": "thingspanel.plugin-catalog.v1",
   "target_platform": "linux/amd64",
   "version": "1.3.0"

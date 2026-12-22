@@ -287,7 +287,32 @@ def run_command(args, root, *, data=None, extra_env=None):
     return result.stdout
 
 
+# Official multi-platform index, shared by the gateway and isolated plugin containers.
+ALPINE_INDEX = 'sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab'
+
+
+def pull_alpine(root, image):
+    # Keep the Compose name unchanged. Never trust a mirror's mutable tag.
+    for registry in ('docker.m.daocloud.io', 'docker.io'):
+        source = registry + '/library/alpine@' + ALPINE_INDEX
+        print('Pulling Alpine 3.21 from ' + registry, flush=True)
+        try:
+            result = subprocess.run(['docker', 'pull', source], cwd=root,
+                                    env=command_environment(root), timeout=75,
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        except subprocess.TimeoutExpired:
+            continue
+        if result.returncode == 0:
+            run_command(['docker', 'tag', source, image], root)
+            return
+        if b'no space left on device' in result.stderr.lower():
+            raise UpdateError('Cannot pull Alpine: insufficient Docker storage')
+    raise UpdateError('Alpine 3.21 unavailable from DaoCloud and Docker Hub. Check network access and retry.')
+
+
 def pull_registry_image(root, image):
+    if image == 'alpine:3.21':
+        return pull_alpine(root, image)
     # Log only installer-owned messages; Docker errors may contain signed URLs.
     for attempt in range(1, 7):
         print('Pulling %s (attempt %d/6)' % (image, attempt), flush=True)

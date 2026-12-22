@@ -38,6 +38,30 @@ class InstallerPullTests(unittest.TestCase):
         self.pulls.append(image)
         self.cache[image] = 'new-id'
 
+    def test_alpine_uses_verified_index_and_restores_compose_name(self):
+        for first in (CompletedProcess([], 0), update.subprocess.TimeoutExpired('docker', 75),
+                      CompletedProcess([], 1, stderr=b'unauthorized: mirror')):
+            with patch.object(update.subprocess, 'run', side_effect=[first, CompletedProcess([], 0)]) as pull, \
+                    patch.object(update, 'run_command') as tag:
+                update.pull_registry_image(self.root, 'alpine:3.21')
+                registries = ['docker.m.daocloud.io']
+                if isinstance(first, Exception) or first.returncode:
+                    registries.append('docker.io')
+                sources = [r + '/library/alpine@' + update.ALPINE_INDEX for r in registries]
+                self.assertEqual([c.args[0] for c in pull.call_args_list],
+                                 [['docker', 'pull', source] for source in sources])
+                tag.assert_called_once_with(['docker', 'tag', sources[-1], 'alpine:3.21'], self.root)
+
+    def test_alpine_failure_never_retags(self):
+        for error, attempts in ((b'no space left on device', 1), (b'network unavailable', 2)):
+            with patch.object(update.subprocess, 'run', return_value=CompletedProcess([], 1, stderr=error)) as pull, \
+                    patch.object(update, 'run_command') as tag, self.assertRaises(update.UpdateError):
+                try:
+                    update.pull_registry_image(self.root, 'alpine:3.21')
+                finally:
+                    self.assertEqual(pull.call_count, attempts)
+                    tag.assert_not_called()
+
     def prepare(self, pull=None):
         with patch.object(update, 'run_command', self.docker), patch.object(
                 update, 'pull_registry_image', pull or self.pull):

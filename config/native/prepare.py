@@ -546,7 +546,7 @@ def query_managed_scopes():
             SELECT 'http-adapter' AS plugin_id, id, tenant_id FROM eligible
                 WHERE protocol_type = 'HTTP' AND device_type = '1'
             UNION ALL
-            SELECT 'modbus', id, tenant_id FROM modbus WHERE device_type = '2'
+            SELECT 'modbus', id, tenant_id FROM modbus WHERE device_type = '2' OR (device_type = '1' AND protocol_type = 'MODBUS_TCP')
             UNION ALL
             SELECT 'modbus', child.id, child.tenant_id FROM modbus child
                 JOIN modbus gateway ON gateway.id = child.parent_id AND gateway.tenant_id = child.tenant_id
@@ -591,7 +591,9 @@ def sync_scope(env, restart=None):
     mosquitto shares broker-owner's network namespace, so the order is fixed:
     owner first (it reads services.json at start), mosquitto second. Returns True when something changed.
     """
-    restart = restart or (lambda service_name: command('docker', 'compose', 'restart', service_name))
+    restart = restart or (lambda service_name: (
+        command('docker', 'compose', 'up', '-d', '--no-deps', '--force-recreate', service_name)
+        if service_name == 'mosquitto' else command('docker', 'compose', 'restart', service_name)))
     files = update_files()
     state = ROOT / '.thingspanel-update'
     files.private_directory(state)

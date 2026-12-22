@@ -1,17 +1,19 @@
 {
   "id": "modbus",
   "display_name": "Modbus",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "kind": "service",
-  "description": "Connect Modbus TCP and RTU gateways and their subdevices.",
+  "description": "Poll approved Modbus TCP devices directly or connect TCP and RTU gateways and their subdevices.",
   "entrypoint": "/app/tp-plugin-modbus",
   "env": [
+    "MODBUS_SERVER_ADDRESS=0.0.0.0:1502",
     "MODBUS_CONFIG_FILE=/app/config.yaml",
     "MODBUS_THINGSPANEL_MANAGED=true",
     "MODBUS_THINGSPANEL_ADDRESS=http://backend:9999",
     "MODBUS_MQTT_BROKER=tcp://mosquitto:1883"
   ],
   "env_from_stack": {
+    "MODBUS_DIRECT_ALLOWED_TARGETS": "TP_MODBUS_DIRECT_ALLOWED_TARGETS",
     "MODBUS_MQTT_USERNAME": "TP_MODBUS_MQTT_USER",
     "MODBUS_MQTT_PASSWORD": "TP_MODBUS_MQTT_PASSWORD"
   },

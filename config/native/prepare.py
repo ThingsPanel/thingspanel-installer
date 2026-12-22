@@ -591,7 +591,9 @@ def sync_scope(env, restart=None):
     mosquitto shares broker-owner's network namespace, so the order is fixed:
     owner first (it reads services.json at start), mosquitto second. Returns True when something changed.
     """
-    restart = restart or (lambda service_name: command('docker', 'compose', 'restart', service_name))
+    restart = restart or (lambda service_name: (
+        command('docker', 'compose', 'up', '-d', '--no-deps', '--force-recreate', service_name)
+        if service_name == 'mosquitto' else command('docker', 'compose', 'restart', service_name)))
     files = update_files()
     state = ROOT / '.thingspanel-update'
     files.private_directory(state)

@@ -111,6 +111,14 @@ docker compose -f /opt/thingspanel/docker-compose.yml down --rmi all -v --remove
 
 ## 升级
 
+在线安装和升级会优先从 DaoCloud 拉取通知网关所需的 Alpine 3.21，失败后自动尝试 Docker Hub。两个来源使用同一官方多架构镜像摘要。离线安装仍优先使用镜像包。
+
+旧版升级入口绑定了当时的更新器摘要。若提示入口和更新器版本不一致，请从官网获取最新升级入口并放在原安装目录运行，保留原有配置及数据卷。Linux 示例：
+
+```bash
+cd /opt/thingspanel && curl -fsSL https://install.thingspanel.io/upgrade.sh -o upgrade-latest.sh && bash upgrade-latest.sh
+```
+
 ```bash
 # Linux / macOS
 /opt/thingspanel/upgrade.sh

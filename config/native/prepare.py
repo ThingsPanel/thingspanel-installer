@@ -362,6 +362,7 @@ def configure():
                 'TP_PROTOCOL_MQTT_USER': 'tp-community-protocols', 'TP_PROTOCOL_MQTT_PASSWORD': secrets.token_hex(32),
                 'TP_DEPLOYMENT_ID': 'community', 'TP_BROKER_CELL': CELL, 'TP_BROKER_INSTANCE': INSTANCE, 'TP_MQTT_CLIENT_ID': CLIENT,
                 'TP_NOTIFICATION_KEYRING_B64': base64.b64encode(json.dumps({'main': base64.b64encode(secrets.token_bytes(32)).decode()}).encode()).decode()}
+    defaults['TP_MODBUS_DIRECT_ALLOWED_TARGETS'] = 'disabled'
     defaults['METADATA_CREDENTIAL_KEYRING_B64'] = base64.b64encode(
         json.dumps({'main': base64.b64encode(secrets.token_bytes(32)).decode()}).encode()).decode()
     if os.name == 'nt' and not (ROOT / '.tp-agent/state/state.json').exists():

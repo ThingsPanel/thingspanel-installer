@@ -911,6 +911,7 @@ class Transaction:
             run_command(prepare, self.root, extra_env=context)
             pull_service_images(self.root, transaction=self, cached=load_offline_images(self.root))
             run_command(prepare + ['--bootstrap', '--refresh-devices'], self.root, extra_env=context)
+            upgrade_service_voucher_148(self.root)
             agent_started = activate_plugin_agent(self.root, plugin_trust_root, managed, catalog)
             run_command(['docker', 'compose', 'up', '-d', '--pull', 'never', '--wait', '--wait-timeout', '240'], self.root)
             restart_services_with_replaced_mounts(self.root)
@@ -1290,6 +1291,66 @@ def load_offline_images(root):
     return loaded
 
 
+# The v1.4.8 backend's image migrations create a short voucher field. Keep this
+# compatibility step separate from the image's immutable migration ledger.
+VOUCHER_148_SQL = b"""
+BEGIN;
+SET LOCAL lock_timeout = '10s';
+SET LOCAL statement_timeout = '120s';
+DO $voucher$
+DECLARE
+    target oid := pg_catalog.to_regclass('public.service_access');
+BEGIN
+    IF target IS NULL OR NOT EXISTS (
+        SELECT 1 FROM pg_catalog.pg_class
+        WHERE oid = target AND relkind = 'r' AND NOT relispartition
+    ) THEN
+        RETURN;
+    END IF;
+    -- PostgreSQL varchar(N) stores N + VARHDRSZ (4) in atttypmod.
+    IF EXISTS (
+        SELECT 1 FROM pg_catalog.pg_attribute
+        WHERE attrelid = target AND attname = 'voucher' AND NOT attisdropped
+          AND atttypid = 'pg_catalog.varchar'::regtype AND atttypmod = 999 + 4
+          AND attinhcount = 0 AND attgenerated = ''
+    ) THEN
+        LOCK TABLE ONLY public.service_access IN ACCESS EXCLUSIVE MODE;
+        IF target = pg_catalog.to_regclass('public.service_access') AND EXISTS (
+            SELECT 1 FROM pg_catalog.pg_attribute
+            WHERE attrelid = target AND attname = 'voucher' AND NOT attisdropped
+              AND atttypid = 'pg_catalog.varchar'::regtype AND atttypmod = 999 + 4
+              AND attinhcount = 0 AND attgenerated = ''
+        ) THEN
+            ALTER TABLE ONLY public.service_access ALTER COLUMN voucher TYPE text;
+        END IF;
+    END IF;
+END
+$voucher$;
+COMMIT;
+"""
+
+
+def upgrade_service_voucher_148(root):
+    """Run only against the bundled v1.4.8 platform PostgreSQL database."""
+    services = json.loads(run_command(['docker', 'compose', 'config', '--format', 'json'], root))['services']
+    backend = services['backend']
+    if backend.get('image', '').rsplit('/', 1)[-1] != 'thingspanel-go:v1.4.8' or 'postgres' not in services:
+        return
+    env = backend['environment']
+    for prefix, database in (('GOTP_DB_PSQL_', 'DBNAME'), ('GOTP_RELATIONAL_POSTGRES_PLATFORM_', 'DATABASE')):
+        if prefix + 'HOST' not in env and prefix != 'GOTP_DB_PSQL_':
+            continue
+        if (env.get(prefix + 'HOST') != 'postgres' or str(env.get(prefix + 'PORT')) != '5432'
+                or env.get(prefix + database) != 'ThingsPanel'):
+            return
+    try:
+        run_command(['docker', 'compose', 'exec', '-T', 'postgres', 'psql', '-X', '-qAt',
+                     '-U', 'postgres', '-d', 'ThingsPanel', '-v', 'ON_ERROR_STOP=1'], root, data=VOUCHER_148_SQL)
+    except UpdateError:
+        raise UpdateError('Could not upgrade public.service_access.voucher on v1.4.8. '
+                          'Check PostgreSQL locks and permissions, then resume installation.') from None
+
+
 def activate_native(root, plugin_trust_root=None, *, enable_plugin_bundle=False,
                     source='https://install.thingspanel.io'):
     """Existing native entry point, after commit, under the same process lock."""
@@ -1318,6 +1379,7 @@ def activate_native(root, plugin_trust_root=None, *, enable_plugin_bundle=False,
     pull_service_images(root, transaction=Transaction(root), cached=loaded)
     print('Applying the existing native migration and service preparation.', flush=True)
     native('--bootstrap', '--refresh-devices')
+    upgrade_service_voucher_148(root)
     agent_started = activate_plugin_agent(root, plugin_trust_root, managed, catalog)
     run_command(['docker', 'compose', 'up', '-d', '--pull', 'never', '--wait', '--wait-timeout', '240'], root)
     restart_services_with_replaced_mounts(root)

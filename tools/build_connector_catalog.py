@@ -13,7 +13,7 @@ import plugin_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = ROOT / 'packaging/connector-release.json'
-TAG = 'plugin-connectors-v1.0.0'
+TAG = 'plugin-connectors-v1.0.1'
 BASE = {'homeassistant', 'http-adapter', 'modbus'}
 ARCHES = ('amd64', 'arm64')
 MAX_IMAGE = 512 << 20
@@ -156,6 +156,15 @@ def build(args):
             if store == 'containerd':
                 item['image_id'] = lock['connectors'][item['id']]['images'][args.arch]['manifest_id']
             baseline['plugins'].append(item)
+        previous = plugin_catalog.load_verified(ROOT / 'plugins' / 'connectors' / filename, args.trust_root)
+        require(previous['release_tag'] == 'plugin-connectors-v1.0.0' and now > previous['published_at'],
+                'unexpected prior signed catalog')
+        require(len(baseline['plugins']) == len(previous['plugins']) == 51, 'unexpected connector count')
+        for entry, old in zip(baseline['plugins'], previous['plugins']):
+            checked = dict(entry)
+            if checked['id'] not in BASE:
+                checked['installer_commit'] = old['installer_commit']
+            require(checked == old, 'maintenance release changed plugin settings or archive')
         plugin_catalog.validate_catalog_bundle(baseline)
         (args.out / filename).write_text(json.dumps(baseline, sort_keys=True, indent=2, ensure_ascii=False) + '\n')
 

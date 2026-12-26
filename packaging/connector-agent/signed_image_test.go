@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"runtime"
 	"strings"
 	"testing"
@@ -120,5 +121,80 @@ func TestImageJobSurvivesRPCAndCoalesces(t *testing.T) {
 	defer jobs.mu.Unlock()
 	if len(jobs.running) != 0 {
 		t.Fatal("finished transfer still registered")
+	}
+}
+
+func TestArchiveRetryAndResume(t *testing.T) {
+	for _, tc := range []struct {
+		name, header, body string
+		status             int
+		ok                 bool
+	}{
+		{"resume", "bytes 3-5/6", "ned", 206, true},
+		{"ignored", "", "signed", 200, true},
+		{"wrong offset", "bytes 2-4/6", "ned", 206, false},
+		{"wrong total", "bytes 3-5/8", "ned", 206, false},
+		{"wrong digest", "bytes 3-5/6", "bad", 206, false},
+		{"oversized", "bytes 3-5/6", "nedd", 206, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f, err := os.CreateTemp(t.TempDir(), "archive")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer f.Close()
+			attempts := 0
+			c := &http.Client{Transport: imageTransport(func(req *http.Request) (*http.Response, error) {
+				attempts++
+				switch attempts {
+				case 1:
+					return nil, io.ErrUnexpectedEOF
+				case 2:
+					return imageResponse(503, "unavailable"), nil
+				case 3:
+					r := imageResponse(200, "sig")
+					r.ContentLength = 6
+					return r, nil
+				case 4:
+					if req.Header.Get("Range") != "bytes=3-" || req.Header.Get("Accept-Encoding") != "identity" {
+						t.Fatal("missing range")
+					}
+					r := imageResponse(tc.status, tc.body)
+					r.Header = http.Header{"Content-Range": []string{tc.header}}
+					return r, nil
+				default:
+					t.Fatal("retried after definitive result")
+					return nil, nil
+				}
+			})}
+			e := CatalogEntry{ID: "fins", ArchiveSize: 6, ArchiveSHA: fmt.Sprintf("%x", sha256.Sum256([]byte("signed")))}
+			err = fetchArchive(context.Background(), c, "https://github.com/example", e, f, 0)
+			if (err == nil) != tc.ok || attempts != 4 {
+				t.Fatalf("%d attempts, err=%v", attempts, err)
+			}
+			if tc.ok {
+				b, err := io.ReadAll(f)
+				if err != nil || string(b) != "signed" {
+					t.Fatal("wrong verified content")
+				}
+			}
+		})
+	}
+}
+func TestArchiveRetryBound(t *testing.T) {
+	f, err := os.CreateTemp(t.TempDir(), "archive")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	attempts := 0
+	c := &http.Client{Transport: imageTransport(func(*http.Request) (*http.Response, error) { attempts++; return nil, io.ErrUnexpectedEOF })}
+	if fetchArchive(context.Background(), c, "https://github.com/example", CatalogEntry{}, f, 0) != errImagePending || attempts != 5 {
+		t.Fatal("unbounded retry")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if fetchArchive(ctx, c, "https://github.com/example", CatalogEntry{}, f, 0) != context.Canceled || attempts != 5 {
+		t.Fatal("cancellation ignored")
 	}
 }

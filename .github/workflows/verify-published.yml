@@ -34,11 +34,12 @@ jobs:
           PYTHONPATH=tools python3 -B - <<'PY'
           import os, pathlib, tempfile, connector_bundle as b, time
           root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          (root/'private-stage').mkdir(mode=0o700)
           platform='linux/'+os.environ['ARCH']
           for store in [False,True]:
               for i in range(3):
                   try:
-                      obj=b.stage_plugin_bundle(platform, trust_root=root/'root.pem',stage_parent=root,containerd=store,connectors=True)
+                      obj=b.stage_plugin_bundle(platform, trust_root=root/'root.pem',stage_parent=root/'private-stage',containerd=store,connectors=True)
                       break
                   except Exception as e:
                       if i==2:raise

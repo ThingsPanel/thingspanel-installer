@@ -1,0 +1,124 @@
+name: Sign reviewed device connector catalogs
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: sign-connectors-1-0-0
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ThingsPanel/thingspanel-installer'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    # GitHub requires push access to read draft assets, which are not yet public.
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [amd64, arm64]
+    env:
+      ARCH: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Read reviewed source revision
+        id: kit
+        run: |
+          set -euo pipefail
+          source_sha=$(jq -r '.source_commit' packaging/connector-release.json)
+          [[ "$source_sha" =~ ^[a-f0-9]{40}$ ]]
+          echo "revision=$source_sha" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ThingsPanel/thingspanel-connector-kit
+          ref: ${{ steps.kit.outputs.revision }}
+          path: connector-kit
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1f2f5a96cf5617b468460634e0616d25e8fecafc
+          path: agent-source
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Test and build the pinned Agent with on-demand delivery
+        run: |
+          set -euo pipefail
+          mkdir -p images out
+          test "$(git -C connector-kit rev-parse HEAD)" = "$(jq -r .source_commit packaging/connector-release.json)"
+          git -C agent-source apply --unidiff-zero "$GITHUB_WORKSPACE/packaging/connector-agent.patch"
+          cp packaging/connector-agent/signed_image*.go agent-source/agent/
+          (cd agent-source/agent && go test -timeout 180s ./... && GOOS=linux GOARCH="$ARCH" CGO_ENABLED=0 go build -trimpath -buildvcs=false -o "$GITHUB_WORKSPACE/out/tp-agent-linux-$ARCH" ./cmd/tp-agent)
+      - name: Fetch candidate archives without running any connector code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh release view plugin-connectors-v1.0.0 --json isDraft --jq .isDraft)" = true
+          gh release download plugin-modbus-v1.0.2 --pattern "*-image-linux-$ARCH.tar" --dir images
+          gh release download plugin-connectors-v1.0.0 --pattern "*-image-linux-$ARCH.tar" --dir candidates
+          for file in candidates/*-image-linux-"$ARCH".tar; do
+            test ! -e "images/${file##*/}"
+            mv "$file" images/
+          done
+      - name: Check pinned archives, source manifests, baseline signatures and both Docker layouts
+        run: |
+          set -euo pipefail
+          python3 -c 'import sys; sys.path.insert(0, "config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
+          python3 tools/build_connector_catalog.py --arch "$ARCH" --source connector-kit --images images --out out --installer-commit "$GITHUB_SHA" --trust-root "$RUNNER_TEMP/root.pem"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checked-connector-${{ matrix.arch }}
+          path: out/*
+          retention-days: 3
+
+  sign:
+    needs: prepare
+    if: github.ref == 'refs/heads/main' && github.repository == 'ThingsPanel/thingspanel-installer'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: checked-connector-*
+          merge-multiple: true
+          path: out
+      - name: Verify candidate set
+        run: |
+          set -euo pipefail
+          python3 -c 'import sys; sys.path.insert(0, "config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
+          test "$(find out -type f -name 'catalog-*.json' | wc -l)" -eq 4
+          for arch in amd64 arm64; do
+            for suffix in '' '-containerd'; do
+              file=out/catalog-linux-$arch$suffix.json
+              test "$(jq -r .agent_sha256 "$file")" = "$(sha256sum "out/tp-agent-linux-$arch" | cut -d' ' -f1)"
+              test "$(jq -r .release_tag "$file")" = 'plugin-connectors-v1.0.0'
+            done
+          done
+      - name: Sign the reviewed catalogs with the existing publisher
+        env:
+          SIGNING_KEY: ${{ secrets.TP_PLUGIN_CATALOG_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SIGNING_KEY" > "$key"
+          unset SIGNING_KEY
+          for file in out/catalog-*.json; do
+            openssl dgst -sha256 -sign "$key" -out "$file.sig" "$file"
+            python3 tools/plugin_catalog.py verify --trust-root "$RUNNER_TEMP/root.pem" --catalog "$file"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-connector-catalogs
+          path: out/*
+          retention-days: 14

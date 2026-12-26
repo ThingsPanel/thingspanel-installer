@@ -1,0 +1,44 @@
+name: Build pinned DLMS and OMS runtimes
+on:
+  push:
+    branches: [codex/connector-distribution-48]
+    paths: ['.github/workflows/connector-runtimes.yml']
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    env:
+      ARCHS: ${{ matrix.arch }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ThingsPanel/thingspanel-connector-kit
+          ref: 432df3714ec7e8718b458be5a1629ce65c58633a
+          persist-credentials: false
+      - name: Build both native runtime layers
+        run: |
+          set -eu
+          mkdir -p dist/official/logs
+          bash tools/official/runtime.sh || { tail -60 dist/official/logs/*.runtime; exit 1; }
+          cd dist/official
+          test -s "dlms-$ARCHS.tar"
+          test -s "oms-$ARCHS.tar"
+          sha256sum *.tar > "checksums-$ARCHS.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runtimes-${{ matrix.arch }}
+          path: |
+            dist/official/*.tar
+            dist/official/checksums-*.txt
+          retention-days: 1
+          compression-level: 2

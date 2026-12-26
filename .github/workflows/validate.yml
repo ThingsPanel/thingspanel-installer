@@ -114,3 +114,24 @@ jobs:
           cd agent-source/agent
           go test -timeout 180s ./...
           CGO_ENABLED=0 go build -trimpath -buildvcs=false -o "$RUNNER_TEMP/tp-agent" ./cmd/tp-agent
+
+  voucher-postgres:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:14
+        env:
+          POSTGRES_DB: voucher_fixture
+          POSTGRES_HOST_AUTH_METHOD: trust
+        options: >-
+          --health-cmd "pg_isready -U postgres -d voucher_fixture"
+          --health-interval 3s --health-timeout 5s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify voucher migration on an isolated database
+        run: python3 -B tools/check_voucher_postgres.py "${{ job.services.postgres.id }}"

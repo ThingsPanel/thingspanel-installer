@@ -35,7 +35,7 @@ if (-not (Get-Command openssl -ErrorAction SilentlyContinue)) {
 
 $REPO     = "ThingsPanel/thingspanel-installer"
 $RAW_BASE = "https://install.thingspanel.io"
-$UPDATE_ENGINE_SHA256 = "b31157648ed871cd401e44af07006bf7c15aec133f0f6bf1504476e70de3cd40"
+$UPDATE_ENGINE_SHA256 = "481d2066e7b5a2bb768de2b4c982fb8dc234631dcb42fc2fdbec492283cdb66c"
 
 function Write-Info    ($m) { Write-Host "[INFO]  $m" -ForegroundColor Cyan }
 function Write-Success ($m) { Write-Host "[OK]    $m" -ForegroundColor Green }

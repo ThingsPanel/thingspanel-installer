@@ -98,8 +98,10 @@ BROKER_TLS_FILES = ('config/native/broker/owner.pem', 'config/native/broker/owne
 BROKER_ACTIVATION_FILES = ('config/native/broker/plugin-token', 'config/native/broker/owner-tokens.json',
                            'config/native/broker/services.json')
 PRE_TLS_WATCHED = LEGACY_WATCHED + ('config/native/owner-tokens.json', 'config/native/services.json') + BROKER_ACTIVATION_FILES
-ACTIVATION_FILES = ('.env',) + BROKER_ACTIVATION_FILES + BROKER_TLS_FILES
-WATCHED = PRE_TLS_WATCHED + BROKER_TLS_FILES
+NATIVE_OWNER_FILES = ('config/native/platform-owner.json', 'config/native/platform-messages.yaml', 'config/native/reader-ca.pem')
+PRE_NATIVE_WATCHED = PRE_TLS_WATCHED + BROKER_TLS_FILES
+ACTIVATION_FILES = ('.env',) + BROKER_ACTIVATION_FILES + BROKER_TLS_FILES + NATIVE_OWNER_FILES
+WATCHED = PRE_NATIVE_WATCHED + NATIVE_OWNER_FILES
 
 
 def make_directories(path, mode=0o755):
@@ -557,7 +559,7 @@ class Transaction:
                         raise ValueError()
                 if value['mode'] > 0o7777:
                     raise ValueError()
-            if not isinstance(data['watched'], dict) or set(data['watched']) not in (set(WATCHED), set(PRE_TLS_WATCHED), set(LEGACY_WATCHED)):
+            if not isinstance(data['watched'], dict) or set(data['watched']) not in (set(WATCHED), set(PRE_NATIVE_WATCHED), set(PRE_TLS_WATCHED), set(LEGACY_WATCHED)):
                 raise ValueError()
             for value in data['watched'].values():
                 fingerprint(value, nullable=True)

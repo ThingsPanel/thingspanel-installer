@@ -31,3 +31,13 @@ cd /opt/thingspanel
 docker compose ps
 docker compose logs --tail=100
 ```
+
+## v1.4.9 native gateway owner
+
+The default stack uses the published `thingspanel-go:v1.4.9`, `thingspanel-encore:v1.4.9`, `thingspanel-mosquitto:v1.4.9`, and `thingspanel-vue:v1.4.9` images. It requires no local binary overlay. The backend image must contain its configuration messages, Community SQL, `pkg/global/global.go`, and the Encore automation, device metadata, notification, and connector catalog migrations. Its executable must expose the standalone Community Encore HTTP owner on port 9999, including the existing `--version` command.
+
+`prepare.py` generates the platform owner JSON inside `config/native` with mode 0600. It points to the existing `ThingsPanel` database and Redis device cache database 1. The installer creates separate column-read-only PostgreSQL identities for current/history readings and the simulator; existing elevated roles are refused. Gateway runtime identity is derived from this installation's deployment ID. Broker evidence credentials remain private and distinct from the MQTT accounts.
+
+The generated owner JSON, message file, and internal trust bundle participate in the installer's existing recovery transaction. Do not copy these generated files between installations. Bootstrap extracts connector catalog migrations and messages from the selected backend image before starting the native owner. The backend adopts the dictionary schema before the Encore platform owner can become ready.
+
+Before publication, validate a clean installation using the actual v1.4.9 registry images, then check login, dictionary reads, provider listing, gateway activation and child membership, MQTT telemetry, current/history readings, and simulator sending. Configuration and unit checks alone do not establish that published image acceptance has passed.

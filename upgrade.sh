@@ -9,7 +9,7 @@ set -euo pipefail
 INSTALL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="ThingsPanel/thingspanel-installer"
 RAW_BASE="https://install.thingspanel.io"
-UPDATE_ENGINE_SHA256="b31157648ed871cd401e44af07006bf7c15aec133f0f6bf1504476e70de3cd40"
+UPDATE_ENGINE_SHA256="481d2066e7b5a2bb768de2b4c982fb8dc234631dcb42fc2fdbec492283cdb66c"
 
 RED='\033[0;31m'; YELLOW='\033[1;33m'; GREEN='\033[0;32m'
 BLUE='\033[0;34m'; BOLD='\033[1m'; RESET='\033[0m'

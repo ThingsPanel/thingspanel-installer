@@ -14,7 +14,8 @@ import tempfile
 import time
 import urllib.request
 import urllib.error
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, quote
+import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / 'config/native'
@@ -362,6 +363,16 @@ def configure():
                 'TP_PROTOCOL_MQTT_USER': 'tp-community-protocols', 'TP_PROTOCOL_MQTT_PASSWORD': secrets.token_hex(32),
                 'TP_DEPLOYMENT_ID': 'community', 'TP_BROKER_CELL': CELL, 'TP_BROKER_INSTANCE': INSTANCE, 'TP_MQTT_CLIENT_ID': CLIENT,
                 'TP_NOTIFICATION_KEYRING_B64': base64.b64encode(json.dumps({'main': base64.b64encode(secrets.token_bytes(32)).decode()}).encode()).decode()}
+    for key in ('TP_BROKER_EVIDENCE_TOKEN', 'TP_BROKER_PUBLISHED_EVIDENCE_TOKEN', 'TP_NATIVE_READINGS_PASSWORD', 'TP_NATIVE_SIMULATOR_PASSWORD'):
+        defaults[key] = deployment_secret(current, key)
+    dep = current.get('TP_DEPLOYMENT_ID', defaults['TP_DEPLOYMENT_ID'])
+    defaults['TP_GATEWAY_RUNTIME_PROVIDER_ID'] = str(uuid.uuid5(uuid.NAMESPACE_OID, 'thingspanel/community/runtime/' + dep))
+    if current.get('TP_GATEWAY_RUNTIME_PROVIDER_ID', defaults['TP_GATEWAY_RUNTIME_PROVIDER_ID']) != defaults['TP_GATEWAY_RUNTIME_PROVIDER_ID']:
+        raise RuntimeError('Gateway runtime provider does not match this deployment')
+    reader_password = current.get('TP_NATIVE_READINGS_PASSWORD', defaults['TP_NATIVE_READINGS_PASSWORD'])
+    defaults['TP_NATIVE_READINGS_DSN'] = 'postgresql://tp_native_readings:' + quote(reader_password, safe='') + '@postgres:5432/ThingsPanel?sslmode=disable'
+    simulator_password = current.get('TP_NATIVE_SIMULATOR_PASSWORD', defaults['TP_NATIVE_SIMULATOR_PASSWORD'])
+    defaults['TP_NATIVE_SIMULATOR_DSN'] = 'postgresql://tp_native_simulator:' + quote(simulator_password, safe='') + '@postgres:5432/ThingsPanel?sslmode=disable'
     defaults['TP_MODBUS_DIRECT_ALLOWED_TARGETS'] = 'disabled'
     defaults['METADATA_CREDENTIAL_KEYRING_B64'] = base64.b64encode(
         json.dumps({'main': base64.b64encode(secrets.token_bytes(32)).decode()}).encode()).decode()
@@ -453,7 +464,48 @@ def configure():
         public = command('openssl', 'x509', '-in', str(identity), '-outform', 'PEM')
         bundle += b'\n' + public.encode('ascii') + b'\n'
     (CONFIG / 'internal-ca.pem').write_bytes(bundle)
+    configure_platform_owner(current)
     return current
+
+
+def configure_platform_owner(env):
+    config = {'databaseURL': 'postgresql://postgres:' + quote(env['TP_DATABASE_PASSWORD'], safe='') + '@postgres:5432/ThingsPanel?sslmode=disable',
+              'expectedDatabase': 'ThingsPanel', 'schema': 'public',
+              'messagesFile': '/run/config/platform-messages.yaml',
+              'gatewayRedisURL': 'redis://:redis@redis:6379/1'}
+    save('platform-owner.json', config)
+    certificate = CONFIG / 'internal.crt'
+    broker_ca = CONFIG / 'broker/owner.crt'
+    write_configuration_file(CONFIG / 'reader-ca.pem', certificate.read_bytes() + b'\n' + broker_ca.read_bytes(), 0o644)
+
+
+def provision_native_readings(env):
+    password = env['TP_NATIVE_READINGS_PASSWORD']
+    if not re.fullmatch(r'[A-Za-z0-9_-]{32,256}', password):
+        raise RuntimeError('Native readings password is invalid')
+    grants = {'devices': 'id,tenant_id',
+              'telemetry_current_datas': 'device_id,tenant_id,key,ts,number_v,bool_v,string_v',
+              'telemetry_datas': 'device_id,tenant_id,key,ts,number_v,bool_v,string_v',
+              'attribute_datas': 'id,device_id,tenant_id,key,ts,number_v,bool_v,string_v',
+              'event_datas': 'id,tenant_id,device_id,identify,ts,data'}
+    body = "DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='tp_native_readings') THEN CREATE ROLE tp_native_readings LOGIN; END IF; END $$;\n"
+    body += "DO $$ BEGIN IF EXISTS (SELECT FROM pg_roles WHERE rolname='tp_native_readings' AND (rolsuper OR rolcreaterole OR rolcreatedb OR rolreplication OR rolbypassrls)) OR EXISTS (SELECT FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.member WHERE r.rolname='tp_native_readings') THEN RAISE EXCEPTION 'Native reader role has unexpected privileges'; END IF; END $$;\n"
+    body += "ALTER ROLE tp_native_readings PASSWORD '" + password + "'; GRANT CONNECT ON DATABASE \"ThingsPanel\" TO tp_native_readings; GRANT USAGE ON SCHEMA public TO tp_native_readings;\n"
+    for table, columns in grants.items():
+        body += 'GRANT SELECT (' + columns + ') ON public.' + table + ' TO tp_native_readings;\n'
+    sql('ThingsPanel', body)
+
+
+def provision_native_simulator(env):
+    password = env['TP_NATIVE_SIMULATOR_PASSWORD']
+    if not re.fullmatch(r'[A-Za-z0-9_-]{32,256}', password):
+        raise RuntimeError('Native simulator password is invalid')
+    body = "DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='tp_native_simulator') THEN CREATE ROLE tp_native_simulator LOGIN; END IF; END $$;\n"
+    body += "DO $$ BEGIN IF EXISTS (SELECT FROM pg_roles WHERE rolname='tp_native_simulator' AND (rolsuper OR rolcreaterole OR rolcreatedb OR rolreplication OR rolbypassrls)) OR EXISTS (SELECT FROM pg_auth_members m JOIN pg_roles r ON r.oid=m.member WHERE r.rolname='tp_native_simulator') THEN RAISE EXCEPTION 'Native reader role has unexpected privileges'; END IF; END $$;\n"
+    body += "ALTER ROLE tp_native_simulator PASSWORD '" + password + "'; GRANT CONNECT ON DATABASE \"ThingsPanel\" TO tp_native_simulator; GRANT USAGE ON SCHEMA public TO tp_native_simulator;\n"
+    for table, columns in {'devices': 'id,tenant_id,voucher', 'users': 'id,tenant_id,status', 'casbin_rule': 'ptype,v0,v1,v2'}.items():
+        body += 'GRANT SELECT (' + columns + ') ON public.' + table + ' TO tp_native_simulator;\n'
+    sql('ThingsPanel', body)
 
 
 def service(env, targets):
@@ -671,13 +723,15 @@ def bootstrap():
             markers = image_markers(container)
             for source, target in [('sql', 'community'), ('encore-api/automation/migrations', 'automation'),
                                    ('encore-api/devicemetadata/migrations', 'device_metadata'),
-                                   ('encore-api/l3-core/notification/migrations', 'notification'), ('pkg/global/global.go', 'global.go')]:
+                                   ('encore-api/l3-core/notification/migrations', 'notification'), ('pkg/global/global.go', 'global.go'), ('configs/messages.yaml', 'platform-messages.yaml'),
+                                   ('encore-api/l3-core/connectorcatalog/migrations', 'connector_runtime')]:
                 try:
                     command('docker', 'cp', container + ':/go/src/app/' + source, str(stage / target))
                 except RuntimeError as error:
                     raise RuntimeError('Could not copy /go/src/app/' + source + ' from backend image ' + image) from error
         finally:
             command('docker', 'rm', container)
+        write_configuration_file(CONFIG / 'platform-messages.yaml', (stage / 'platform-messages.yaml').read_bytes(), 0o600)
         target_version = int(re.search(r'VERSION_NUMBER\s*=\s*(\d+)', (stage / 'global.go').read_text()).group(1))
         # CasbinInit runs before CheckVersion in the backend and creates this adapter table.
         sql('ThingsPanel', 'CREATE TABLE IF NOT EXISTS casbin_rule(id bigserial PRIMARY KEY,ptype varchar(100),v0 varchar(100),v1 varchar(100),v2 varchar(100),v3 varchar(100),v4 varchar(100),v5 varchar(100));')
@@ -692,7 +746,7 @@ def bootstrap():
         # Idempotent (CREATE ... IF NOT EXISTS) and checksum-recorded. Old image: skip + log. New image missing it: fail.
         apply_migrations('ThingsPanel', EXTRA_COMMUNITY_COMPONENT, required_extra_sql(stage / 'community', markers, image))
         apply_migrations('ThingsPanel', 'broker', sorted((stage / 'community/broker').glob('[0-9]*.sql'), key=lambda p: int(p.name.split('_')[0])))
-        for database in ['device_metadata', 'automation', 'notification']:
+        for database in ['device_metadata', 'automation', 'notification', 'connector_runtime']:
             if sql('postgres', "SELECT count(*) FROM pg_database WHERE datname='" + database + "'") == '0':
                 sql('postgres', 'CREATE DATABASE "' + database + '"')
             sql(database, 'CREATE EXTENSION IF NOT EXISTS pgcrypto')
@@ -705,6 +759,9 @@ def bootstrap():
                     raise RuntimeError('Native database is newer than selected image: ' + database)
             apply_migrations(database, database, paths)
             sql(database, 'CREATE TABLE IF NOT EXISTS schema_migrations(version bigint PRIMARY KEY,dirty boolean NOT NULL); DELETE FROM schema_migrations; INSERT INTO schema_migrations VALUES(' + str(max(int(p.name.split('_')[0]) for p in paths)) + ',false);')
+    env = dict(line.split('=', 1) for line in (ROOT / '.env').read_text().splitlines() if '=' in line and not line.startswith('#'))
+    provision_native_readings(env)
+    provision_native_simulator(env)
     print('Community, Broker and native database migrations are ready.')
 
 

@@ -17,7 +17,7 @@ HTTP_PORT="${HTTP_PORT:-8080}"
 MQTT_PORT="${MQTT_PORT:-1883}"
 MIN_DOCKER_VERSION="20.10"
 SUDO_CMD=""
-UPDATE_ENGINE_SHA256="b31157648ed871cd401e44af07006bf7c15aec133f0f6bf1504476e70de3cd40"
+UPDATE_ENGINE_SHA256="481d2066e7b5a2bb768de2b4c982fb8dc234631dcb42fc2fdbec492283cdb66c"
 
 # ── 颜色输出 ──────────────────────────────────────────────────────────────────
 RED='\033[0;31m'; YELLOW='\033[1;33m'; GREEN='\033[0;32m'

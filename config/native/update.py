@@ -51,6 +51,12 @@ HwERLCSb0Ng2n3l4djp5nlaxGQdYZFcwGZJ0UhdPyohfgnwpGnu6eZKicw==
 # profiles here when changing helper code so an offline last-good bundle can
 # still be restored by a later updater.
 PLUGIN_HELPER_PROFILES = ({
+    'tools/connector_bundle.py': 'dca5af8a5666cb3f943bf979abfa8b0ad20e65f30b89ec61de2a098b5f96b033',
+    'tools/plugin_catalog.py': '136ae3a7dd18d0544317fdcd1388015f82e30bb5894222e1daaf09bf75a33987',
+    'config/native/release_manifest.py': '717abbe4a5a52e949042913d5aec5ea349ce41ce1afab814965eecae717b9374',
+    'tools/agent_host.py': '5612836119c4a1a0f03fb1142d61ecf43a6742df83186e4ebb50bf86557c766d',
+    'tools/scope_sync.py': 'f995ff0d2fdc23225aadceb9be78709493fd1a5f8f6094173086d63e8cf5e4c1',
+}, {
     'tools/plugin_bundle.py': 'd699d622d128259df560a5a18e9d1710621ad4bddec3d0158e51e0f8d5e29733',
     'tools/plugin_catalog.py': '136ae3a7dd18d0544317fdcd1388015f82e30bb5894222e1daaf09bf75a33987',
     'config/native/release_manifest.py': '717abbe4a5a52e949042913d5aec5ea349ce41ce1afab814965eecae717b9374',
@@ -1056,7 +1062,8 @@ def load_plugin_helpers(helper_root):
         catalog_module = importlib.util.module_from_spec(catalog_spec)
         sys.modules['plugin_catalog'] = catalog_module
         catalog_spec.loader.exec_module(catalog_module)
-        spec = importlib.util.spec_from_file_location('tp_plugin_bundle_bootstrap', helper_root / 'tools/plugin_bundle.py')
+        module_path = 'tools/connector_bundle.py' if 'tools/connector_bundle.py' in profile else 'tools/plugin_bundle.py'
+        spec = importlib.util.spec_from_file_location('tp_plugin_bundle_bootstrap', helper_root / module_path)
         module = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = module
         spec.loader.exec_module(module)
@@ -1161,7 +1168,7 @@ def prepare_optional_plugin(root, supplied_trust_root=None, *, allow_download=Fa
         return (refresh_helpers or same_release or candidate['published_at'] > previous['published_at']) and previous_ids <= candidate_ids
 
     def current_helpers(bundle):
-        return all(file_info(bundle / path)['sha256'] == digest
+        return all((info := file_info(bundle / path)) is not None and info['sha256'] == digest
                    for path, digest in PLUGIN_HELPER_PROFILES[0].items())
 
     if pending is not None:
@@ -1190,7 +1197,8 @@ def prepare_optional_plugin(root, supplied_trust_root=None, *, allow_download=Fa
                 raise UpdateError('Downloaded plugin helper does not match the installer pin: ' + relative)
         helpers = load_plugin_helpers(helper_root)
         staged = helpers.stage_plugin_bundle(platform, trust_root=trust, stage_parent=parent,
-                                             accept_catalog=accept_catalog, containerd=containerd)
+                                             accept_catalog=accept_catalog, containerd=containerd,
+                                             connectors=True)
         if staged is None:
             return current
         bundle = helpers.arrange_staged_bundle(staged)
@@ -1362,6 +1370,9 @@ def preload_plugin_images(root, catalog):
         if entry.get('image_platform') != target:
             raise UpdateError('%s image platform does not match Docker' % plugin_id)
 
+        if entry.get('delivery') == 'on-demand':
+            # Verified by the signed Agent at prepare time, never through caller-supplied URLs.
+            continue
         archive = safe_target(root, 'plugins/%s-image.tar' % plugin_id)
         info = file_info(archive)
         if info is None or info['sha256'] != entry.get('image_archive_sha256'):

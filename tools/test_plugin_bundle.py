@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-import plugin_bundle
+import connector_bundle as plugin_bundle
 
 
 spec = importlib.util.spec_from_file_location(
@@ -17,6 +17,18 @@ spec.loader.exec_module(update)
 
 
 class PluginBundleTests(unittest.TestCase):
+    def test_updated_and_prior_helper_profiles_remain_retrievable(self):
+        import shutil
+        repo = Path(__file__).resolve().parents[1]
+        for profile in update.PLUGIN_HELPER_PROFILES[:2]:
+            with tempfile.TemporaryDirectory() as root:
+                for name in profile:
+                    path = Path(root) / name
+                    path.parent.mkdir(exist_ok=True, parents=True)
+                    shutil.copyfile(repo / name, path)
+                helpers = update.load_plugin_helpers(root)
+                self.assertEqual(Path(helpers.__file__).relative_to(root).as_posix(), next(iter(profile)))
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -90,6 +102,32 @@ class PluginBundleTests(unittest.TestCase):
                 for plugin_id in plugins:
                     self.assertEqual(plugin_bundle.image_archive(root, plugin_id).read_bytes(), plugin_id.encode())
                 self.assertEqual((root / 'bin/tp-agent').read_bytes(), b'agent')
+
+    def test_connectors_are_deferred_without_changing_existing_preload(self):
+        catalog = self.catalog('arm64', ('homeassistant', 'http-adapter', 'modbus', 'fins'))
+        catalog['release_tag'] = 'plugin-connectors-v1.0.0'
+        catalog['plugins'][-1].update(delivery='on-demand', image_archive_size=8192)
+        bundle = self.download_bundle('arm64', catalog)
+        root = plugin_bundle.arrange_staged_bundle(bundle)
+        self.assertNotIn('fins-image-linux-arm64.tar', self.downloads)
+        self.assertEqual(len(bundle.image_archives), 3)
+        self.assertEqual(len(bundle.catalog['plugins']), 4)
+        with patch.object(update, 'run_command', return_value=b'linux/aarch64') as docker:
+            docker.side_effect = [b'linux/aarch64'] + [
+                (entry['image_id'] + ' linux/arm64').encode() for entry in catalog['plugins'][:3]]
+            self.assertTrue(update.preload_plugin_images(root, catalog))
+        self.assertEqual(docker.call_count, 4)
+
+    def test_deferred_mode_rejects_baseline_plugins_and_malformed_metadata(self):
+        for plugin_id, size, mode in [('homeassistant', 10, 'on-demand'), ('fins', True, 'on-demand'),
+                                      ('fins', 0, 'on-demand'), ('fins', 1 << 30, 'on-demand'),
+                                      ('fins', 10, 'optional')]:
+            with self.subTest(plugin_id=plugin_id, size=size, mode=mode):
+                catalog = self.catalog('amd64', (plugin_id,))
+                catalog['release_tag'] = 'plugin-connectors-v1.0.0'
+                catalog['plugins'][0].update(delivery=mode, image_archive_size=size)
+                with self.assertRaisesRegex(plugin_bundle.PluginBundleError, 'delivery policy'):
+                    self.download_bundle('amd64', catalog)
 
     def test_wrong_modbus_archive_rejects_the_whole_candidate(self):
         catalog = self.catalog('amd64', ('homeassistant', 'http-adapter', 'modbus'))

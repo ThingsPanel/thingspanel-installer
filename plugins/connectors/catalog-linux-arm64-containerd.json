@@ -1,5 +1,5 @@
 {
-  "agent_sha256": "3005f9262197a79ebf93065d34b31578e97e0cdd4060704a027446d4fffcc61f",
+  "agent_sha256": "99882cf93a7d7e090ee0d76aa637538bc1a2d9590a690adae927149b63329c64",
   "expires_at": 2109866398,
   "image_store": "containerd",
   "plugins": [
@@ -172,7 +172,7 @@
       "image_archive_size": 3000320,
       "image_id": "sha256:c69d590d4c8f879762ca0b7ece1ae80b1d782bcb369b9e20d5d2257b9c9ec07f",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -216,7 +216,7 @@
       "image_archive_size": 3153920,
       "image_id": "sha256:3cc8b1a8b45994653a1f14d9eaa2f04bab2183f820e3f0e20de922002a91cb5a",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -260,7 +260,7 @@
       "image_archive_size": 3143680,
       "image_id": "sha256:0694ad913a08a024d22d11f4b37e0770e93841d8817b538b5ac151daa293c838",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -304,7 +304,7 @@
       "image_archive_size": 3112960,
       "image_id": "sha256:3aafbea17c95d28621c6bdd7172c91ce462dac10c7d69660c7cc489e6b6282bf",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -348,7 +348,7 @@
       "image_archive_size": 3000320,
       "image_id": "sha256:9efa48fcb31e261b47f6814c6b05f410c7eb237fa594924a3dee56815914b7e3",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -392,7 +392,7 @@
       "image_archive_size": 2990080,
       "image_id": "sha256:930d549102f074eada5d402cf5b357f358fcec65741c9be465e88e3f6a70e53d",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -436,7 +436,7 @@
       "image_archive_size": 3000320,
       "image_id": "sha256:205ad16ce0e65ae5296cc95e473e28af694c84bcfff61df0f6be2d6b5756f34e",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -480,7 +480,7 @@
       "image_archive_size": 56832000,
       "image_id": "sha256:6f22b09280bf439caa850765d3a6f304a8bf512e7fe86382656856cc64d494c4",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -524,7 +524,7 @@
       "image_archive_size": 3000320,
       "image_id": "sha256:c4615fc1476cc4d41e26038cfda37678cc2e873f3b136f17162911ce8ca82351",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -568,7 +568,7 @@
       "image_archive_size": 3143680,
       "image_id": "sha256:8e0d5a971621a8c42435e42e015c780694ef1ca3f4218fb21670ba26d6fed04a",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -612,7 +612,7 @@
       "image_archive_size": 4495360,
       "image_id": "sha256:08e75924075fa411611751c60acd0133a067bf0f8173aeefcdfe3ca4cb77a819",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -656,7 +656,7 @@
       "image_archive_size": 3000320,
       "image_id": "sha256:732300499100ca9bdac6e73469da4c0c8992f8a528fd780866210b46918257b7",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -700,7 +700,7 @@
       "image_archive_size": 4618240,
       "image_id": "sha256:1af61d7b08e97de9900a6f22a955fdd2625c3283950aeb17920449e61c562d4d",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -744,7 +744,7 @@
       "image_archive_size": 3133440,
       "image_id": "sha256:37453fe9b6781ed2c51966bc3210c861498a435d4959b38d2e85fe7e3d39a062",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -788,7 +788,7 @@
       "image_archive_size": 3000320,
       "image_id": "sha256:2dcbfec698cb5ffda7fa15669c9d7a7b9fde9775533b212bb4faee55d5bbba65",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -832,7 +832,7 @@
       "image_archive_size": 3041280,
       "image_id": "sha256:0c1b96b3b520cdb3e4b78d252c934ef39a468bfe21301eb0056c30b18f838aa8",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -876,7 +876,7 @@
       "image_archive_size": 3000320,
       "image_id": "sha256:041e9530093eab61677f5c404cd5bd5e668e1d0c413f522ca3a811e19434b5cd",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -920,7 +920,7 @@
       "image_archive_size": 4014080,
       "image_id": "sha256:14592660e80ac8e2fae8cf52374509996f0b2100ba3f13752c812a201090ceeb",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -964,7 +964,7 @@
       "image_archive_size": 3102720,
       "image_id": "sha256:c9039ac576d33960bca56bb1f1007707848fd91648befa86561fcd527e856be7",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1008,7 +1008,7 @@
       "image_archive_size": 3000320,
       "image_id": "sha256:43bdace8b351fdbadad4ef622e60c14c2519f6ab24bf6022fe6652533cb3803e",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1052,7 +1052,7 @@
       "image_archive_size": 3092480,
       "image_id": "sha256:e59ba268f11c585dd7ac66535ee54876a36b38280037f93e348d6289ccc5eef4",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1096,7 +1096,7 @@
       "image_archive_size": 3133440,
       "image_id": "sha256:0fcfed8694477a028eb6053b9bd837f43623635187efe53968b96a7e1d733cdc",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1140,7 +1140,7 @@
       "image_archive_size": 3082240,
       "image_id": "sha256:a5ebf6a5de2ea2b143f30cdd773ff17149bce7fcbdc4e86d2ea5fb1af58ac2df",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1184,7 +1184,7 @@
       "image_archive_size": 3000320,
       "image_id": "sha256:48ae2d5db7093fe011bd1ec8a063b892163f5c60b435648d7716f0463832ac3c",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1228,7 +1228,7 @@
       "image_archive_size": 3000320,
       "image_id": "sha256:9459b3105b01563e077a5a30d05edcab9c5d04894ca12aaaefb6653ce6e670c4",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1272,7 +1272,7 @@
       "image_archive_size": 3215360,
       "image_id": "sha256:c13e8604d7239569859f672db35a4621b99505bbafef17399bc6ba0bab9a48cd",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1316,7 +1316,7 @@
       "image_archive_size": 3000320,
       "image_id": "sha256:de29baa4dab9d2c8f83f4eba5727e83749fe17c927136d09259bc71dd0b27db6",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1360,7 +1360,7 @@
       "image_archive_size": 3000320,
       "image_id": "sha256:33bb19a5f4fd9f42e691109de8115094a28b9d6fb4259d93e753864860e07de7",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1404,7 +1404,7 @@
       "image_archive_size": 3041280,
       "image_id": "sha256:54f4dd2d67f0f484017050bc6538e8de384c167eac2f0524c0684319211075d3",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1448,7 +1448,7 @@
       "image_archive_size": 3000320,
       "image_id": "sha256:be669bcc82dbf35c51cd26c2bd7f08ba12bcdc57d9a5c6aeb77954d29c016c26",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1492,7 +1492,7 @@
       "image_archive_size": 2990080,
       "image_id": "sha256:8506f59121e4dc7a0227d8a8cfa275ab31ec14e7fb9f6755c67cf5f6e49b7e94",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1536,7 +1536,7 @@
       "image_archive_size": 2990080,
       "image_id": "sha256:6b20113bc021a3ac16e73e74512fdf7d4d134b424a8dd535f4f44c7a36326bc9",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1580,7 +1580,7 @@
       "image_archive_size": 3000320,
       "image_id": "sha256:e48092fbc9fb31a39c734d0877cbd2995e19abb74b9c349be9285740773d3e77",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1624,7 +1624,7 @@
       "image_archive_size": 3399680,
       "image_id": "sha256:b3744c6d7512e6a29d89b45510bb79ca4a88bd7cc962ce67411dc2759b3f5caf",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1668,7 +1668,7 @@
       "image_archive_size": 37836800,
       "image_id": "sha256:ff827e526d1e3867f3e05d7cedbc20b4ed1b72c2b5a68c720550bc96a2411bbc",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1712,7 +1712,7 @@
       "image_archive_size": 3307520,
       "image_id": "sha256:2a6b1610f7a0d6ac3649d5575e3e9fc61e1483a8d6f8d28c8925f7c5bc2ea8e9",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1756,7 +1756,7 @@
       "image_archive_size": 3061760,
       "image_id": "sha256:9d6743dc084846c0cf5cca7a84147a30d4144ea519973456eb18f0e617ce00a6",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1800,7 +1800,7 @@
       "image_archive_size": 3123200,
       "image_id": "sha256:893bb677b89639762c54c580d61bf714f9a179016fba5c2b9f3495a92a4839e6",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1844,7 +1844,7 @@
       "image_archive_size": 3102720,
       "image_id": "sha256:2a4bee70dfedd4e9c63b77bbe37c61000f80d5a428064c227f036ad5c224f863",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1888,7 +1888,7 @@
       "image_archive_size": 3010560,
       "image_id": "sha256:18898110f358ca63173ee89f68f9a62751448bc00100a9f6c9037bae14300272",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1932,7 +1932,7 @@
       "image_archive_size": 4096000,
       "image_id": "sha256:b63bfaaab96d9ace2d1bb329162c4d6f89290e4db7f3b06c8e5c8a687428dc5b",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -1976,7 +1976,7 @@
       "image_archive_size": 3061760,
       "image_id": "sha256:6f248638e0888071d33c79255da154e6e6794b369d4eae16b39032f03f583ce7",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2020,7 +2020,7 @@
       "image_archive_size": 2990080,
       "image_id": "sha256:f058ba98613b58064f29c93bd4a6334b310679e914ed63a6d57b38ac0e089052",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2064,7 +2064,7 @@
       "image_archive_size": 2990080,
       "image_id": "sha256:3882d2d9536d7033d7da17c78b97c01a15ce4eec4b800a76f5066828ee220226",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2108,7 +2108,7 @@
       "image_archive_size": 3297280,
       "image_id": "sha256:7a0b434df43c90c1a42984f7d60443201cf9bbb316db5bea7d5e762c7400853c",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2152,7 +2152,7 @@
       "image_archive_size": 3153920,
       "image_id": "sha256:819c3803684d5bbda28b312ae061a261904277dadea2865ed6b911e9809b24b5",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2196,7 +2196,7 @@
       "image_archive_size": 2990080,
       "image_id": "sha256:60ffcbe43b5f56675f010fa2fc55ca8653f6454e3c23a0ff4d50fff2d5f04d44",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2240,7 +2240,7 @@
       "image_archive_size": 3000320,
       "image_id": "sha256:88fac574e0c851c8ca321eb9bbbe9a9ca395e984b8d5a9aaa320eb2d4808b5fd",
       "image_platform": "linux/arm64",
-      "installer_commit": "ddfd186eefb4629ac2f7fb76504e55dfad3bb2e1",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2260,8 +2260,8 @@
       "version": "1.0.0"
     }
   ],
-  "published_at": 1798267258,
-  "release_tag": "plugin-connectors-v1.0.0",
+  "published_at": 1798268815,
+  "release_tag": "plugin-connectors-v1.0.1",
   "schema": "thingspanel.plugin-catalog.v1",
   "target_platform": "linux/arm64",
   "version": "1.4.0"

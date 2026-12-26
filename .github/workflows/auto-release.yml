@@ -31,6 +31,10 @@ jobs:
           fi
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+      - name: Verify public installation files before publishing
+        timeout-minutes: 20
+        run: python3 tools/verify_install_site.py
+
       - name: Create simple release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -53,5 +57,5 @@ jobs:
         run: |
           gh workflow run release.yml \
             --repo "$GITHUB_REPOSITORY" \
-            --ref main \
+            --ref "$VERSION" \
             -f version="$VERSION"

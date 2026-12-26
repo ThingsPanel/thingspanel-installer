@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"net/url"
 	"os"
@@ -57,38 +58,16 @@ func (engine *UnixDockerEngine) ensureSignedImage(ctx context.Context, e Catalog
 		return ErrPreparationPolicy
 	}
 	location := fmt.Sprintf("https://github.com/ThingsPanel/thingspanel-installer/releases/download/%s/%s-image-linux-%s.tar", e.releaseTag, e.ID, runtime.GOARCH)
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, location, nil)
-	if err != nil {
-		return err
-	}
-	resp, err := client.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return errImagePending
-	}
-	if resp.ContentLength >= 0 && resp.ContentLength != e.ArchiveSize {
-		return ErrPreparationPolicy
-	}
 	file, err := os.CreateTemp("", "tp-verified-image-*")
 	if err != nil {
 		return err
 	}
 	defer os.Remove(file.Name())
 	defer file.Close()
-	h := sha256.New()
-	n, err := io.Copy(io.MultiWriter(file, h), io.LimitReader(resp.Body, e.ArchiveSize+1))
-	if err != nil || n < e.ArchiveSize {
-		return errImagePending
-	}
-	if n != e.ArchiveSize || hex.EncodeToString(h.Sum(nil)) != e.ArchiveSHA {
-		return ErrPreparationPolicy
-	}
-	if _, err = file.Seek(0, io.SeekStart); err != nil {
+	if err = fetchArchive(ctx, client, location, e, file, time.Second); err != nil {
 		return err
 	}
+	n := e.ArchiveSize
 	// Send the same verified descriptor to the local daemon, never an unverified network stream.
 	load, err := http.NewRequestWithContext(ctx, http.MethodPost, "http://docker"+dockerPreparationAPI+"/images/load?quiet=1", io.LimitReader(file, n))
 	if err != nil {
@@ -164,4 +143,105 @@ func (jobs *imageJobs) wait(ctx context.Context, digest string, load func(contex
 	case <-timer.C:
 		return errImagePending
 	}
+}
+
+// Retry only transport and temporary service failures. A partial download
+// belongs to this job alone and is never exposed to Docker before verification.
+func fetchArchive(ctx context.Context, client *http.Client, location string, entry CatalogEntry, file *os.File, backoff time.Duration) error {
+	ctx, cancel := context.WithTimeout(ctx, 8*time.Minute)
+	defer cancel()
+	for attempt := 0; attempt < 5; attempt++ {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+		offset, err := file.Seek(0, io.SeekEnd)
+		if err != nil {
+			return err
+		}
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, location, nil)
+		if err != nil {
+			return err
+		}
+		req.Header.Set("Accept-Encoding", "identity")
+		if offset > 0 {
+			req.Header.Set("Range", fmt.Sprintf("bytes=%d-", offset))
+		}
+		resp, err := client.Do(req)
+		reason := "transport"
+		if err == nil {
+			err = writeArchivePart(resp, file, offset, entry.ArchiveSize)
+			resp.Body.Close()
+			if err == nil {
+				if _, err = file.Seek(0, io.SeekStart); err != nil {
+					return err
+				}
+				h := sha256.New()
+				n, err := io.Copy(h, file)
+				if err != nil {
+					return err
+				}
+				if n != entry.ArchiveSize || hex.EncodeToString(h.Sum(nil)) != entry.ArchiveSHA {
+					log.Printf("plugin %s: archive integrity check failed", entry.ID)
+					return ErrPreparationPolicy
+				}
+				_, err = file.Seek(0, io.SeekStart)
+				return err
+			}
+			if !errors.Is(err, errImagePending) {
+				return err
+			}
+			reason = fmt.Sprintf("HTTP %d or interrupted body", resp.StatusCode)
+		}
+		// Never log redirect URLs, proxy configuration or transport errors carrying signed URLs.
+		log.Printf("plugin %s: download attempt %d/5 interrupted (%s)", entry.ID, attempt+1, reason)
+		if attempt == 4 {
+			break
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(backoff << attempt):
+		}
+	}
+	return errImagePending
+}
+
+func writeArchivePart(resp *http.Response, file *os.File, offset, size int64) error {
+	switch resp.StatusCode {
+	case http.StatusPartialContent:
+		if offset == 0 || resp.Header.Get("Content-Range") != fmt.Sprintf("bytes %d-%d/%d", offset, size-1, size) {
+			return ErrPreparationPolicy
+		}
+	case http.StatusOK:
+		if offset > 0 {
+			// A server is allowed to ignore Range and return the whole asset.
+			if err := file.Truncate(0); err != nil {
+				return err
+			}
+			if _, err := file.Seek(0, io.SeekStart); err != nil {
+				return err
+			}
+			offset = 0
+		}
+	default:
+		if resp.StatusCode == http.StatusRequestTimeout || resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode >= 500 {
+			return errImagePending
+		}
+		return ErrPreparationPolicy
+	}
+	remaining := size - offset
+	if remaining <= 0 || resp.ContentLength >= 0 && resp.ContentLength != remaining {
+		return ErrPreparationPolicy
+	}
+	n, err := io.Copy(file, io.LimitReader(resp.Body, remaining+1))
+	if n > remaining {
+		return ErrPreparationPolicy
+	}
+	if n < remaining {
+		return errImagePending
+	}
+	if err != nil {
+		return err
+	}
+	return nil
 }

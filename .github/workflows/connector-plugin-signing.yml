@@ -63,14 +63,29 @@ jobs:
           gh release download plugin-modbus-v1.0.2 --pattern "*-image-linux-$ARCH.tar" --dir images
           gh release download plugin-connectors-v1.0.0 --pattern "*-image-linux-$ARCH.tar" --dir candidates
           for file in candidates/*-image-linux-"$ARCH".tar; do
-            test ! -e "images/${file##*/}"
-            mv "$file" images/
+            if test -e "images/${file##*/}"; then
+              cmp "$file" "images/${file##*/}"
+            else
+              mv "$file" images/
+            fi
           done
       - name: Check pinned archives, source manifests, baseline signatures and both Docker layouts
         run: |
           set -euo pipefail
           python3 -c 'import sys; sys.path.insert(0, "config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
           python3 tools/build_connector_catalog.py --arch "$ARCH" --source connector-kit --images images --out out --installer-commit "$GITHUB_SHA" --trust-root "$RUNNER_TEMP/root.pem"
+      - name: Retain byte-identical baseline archives in the new draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh release view plugin-connectors-v1.0.0 --json isDraft --jq .isDraft)" = true
+          for id in ha http modbus; do
+            file="$id-image-linux-$ARCH.tar"
+            if ! test -e "candidates/$file"; then
+              gh release upload plugin-connectors-v1.0.0 "images/$file"
+            fi
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: checked-connector-${{ matrix.arch }}

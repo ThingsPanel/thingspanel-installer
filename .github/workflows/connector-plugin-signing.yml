@@ -3,7 +3,7 @@ on: workflow_dispatch
 permissions:
   contents: read
 concurrency:
-  group: sign-connectors-1-0-0
+  group: sign-connectors-1-0-1
   cancel-in-progress: false
 
 jobs:
@@ -54,38 +54,35 @@ jobs:
           git -C agent-source apply --unidiff-zero "$GITHUB_WORKSPACE/packaging/connector-agent.patch"
           cp packaging/connector-agent/signed_image*.go agent-source/agent/
           (cd agent-source/agent && go test -timeout 180s ./... && GOOS=linux GOARCH="$ARCH" CGO_ENABLED=0 go build -trimpath -buildvcs=false -o "$GITHUB_WORKSPACE/out/tp-agent-linux-$ARCH" ./cmd/tp-agent)
-      - name: Fetch candidate archives without running any connector code
+      - name: Read immutable archives from the previous public release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(gh release view plugin-connectors-v1.0.0 --json isDraft --jq .isDraft)" = true
-          gh release download plugin-modbus-v1.0.2 --pattern "*-image-linux-$ARCH.tar" --dir images
-          gh release download plugin-connectors-v1.0.0 --pattern "*-image-linux-$ARCH.tar" --dir candidates
-          for file in candidates/*-image-linux-"$ARCH".tar; do
-            if test -e "images/${file##*/}"; then
-              cmp "$file" "images/${file##*/}"
-            else
-              mv "$file" images/
-            fi
-          done
+          test "$(gh release view plugin-connectors-v1.0.1 --json isDraft --jq .isDraft)" = true
+          gh release download plugin-connectors-v1.0.0 --pattern "*-image-linux-$ARCH.tar" --dir images
+          test "$(find images -name '*.tar' | wc -l)" -eq 51
       - name: Check pinned archives, source manifests, baseline signatures and both Docker layouts
         run: |
           set -euo pipefail
           python3 -c 'import sys; sys.path.insert(0, "config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
           python3 tools/build_connector_catalog.py --arch "$ARCH" --source connector-kit --images images --out out --installer-commit "$GITHUB_SHA" --trust-root "$RUNNER_TEMP/root.pem"
-      - name: Retain byte-identical baseline archives in the new draft
+      - name: Retain all 51 byte-identical plugin images per architecture in the new draft
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test "$(gh release view plugin-connectors-v1.0.0 --json isDraft --jq .isDraft)" = true
-          for id in ha http modbus; do
-            file="$id-image-linux-$ARCH.tar"
-            if ! test -e "candidates/$file"; then
-              gh release upload plugin-connectors-v1.0.0 "images/$file"
+          test "$(gh release view plugin-connectors-v1.0.1 --json isDraft --jq .isDraft)" = true
+          release=$(gh release view plugin-connectors-v1.0.1 --json databaseId --jq .databaseId)
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$release/assets?per_page=100" --jq '.[]|[.name,.digest]|@tsv' > "$RUNNER_TEMP/existing"
+          todo=()
+          for file in images/*-image-linux-"$ARCH".tar; do
+            digest=$(sha256sum "$file" | cut -d' ' -f1)
+            if ! grep -Fxq "$(printf '%s\tsha256:%s' "${file##*/}" "$digest")" "$RUNNER_TEMP/existing"; then
+              todo+=("$file")
             fi
           done
+          if (( ${#todo[@]} )); then gh release upload plugin-connectors-v1.0.1 "${todo[@]}"; fi
       - uses: actions/upload-artifact@v4
         with:
           name: checked-connector-${{ matrix.arch }}
@@ -115,7 +112,7 @@ jobs:
             for suffix in '' '-containerd'; do
               file=out/catalog-linux-$arch$suffix.json
               test "$(jq -r .agent_sha256 "$file")" = "$(sha256sum "out/tp-agent-linux-$arch" | cut -d' ' -f1)"
-              test "$(jq -r .release_tag "$file")" = 'plugin-connectors-v1.0.0'
+              test "$(jq -r .release_tag "$file")" = 'plugin-connectors-v1.0.1'
             done
           done
       - name: Sign the reviewed catalogs with the existing publisher

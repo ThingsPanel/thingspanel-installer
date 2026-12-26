@@ -1293,7 +1293,7 @@ def load_offline_images(root):
     return loaded
 
 
-# The v1.4.8 backend's image migrations create a short voucher field. Keep this
+# The v1.4.8 and v1.4.9 image migrations create a short voucher field. Keep this
 # compatibility step separate from the image's immutable migration ledger.
 VOUCHER_148_SQL = b"""
 BEGIN;
@@ -1333,10 +1333,10 @@ COMMIT;
 
 
 def upgrade_service_voucher_148(root):
-    """Run only against the bundled v1.4.8 platform PostgreSQL database."""
+    """Run only against the bundled v1.4.8/v1.4.9 platform PostgreSQL database."""
     services = json.loads(run_command(['docker', 'compose', 'config', '--format', 'json'], root))['services']
     backend = services['backend']
-    if backend.get('image', '').rsplit('/', 1)[-1] != 'thingspanel-go:v1.4.8' or 'postgres' not in services:
+    if backend.get('image', '').rsplit('/', 1)[-1] not in ('thingspanel-go:v1.4.8', 'thingspanel-go:v1.4.9') or 'postgres' not in services:
         return
     env = backend['environment']
     for prefix, database in (('GOTP_DB_PSQL_', 'DBNAME'), ('GOTP_RELATIONAL_POSTGRES_PLATFORM_', 'DATABASE')):
@@ -1349,7 +1349,7 @@ def upgrade_service_voucher_148(root):
         run_command(['docker', 'compose', 'exec', '-T', 'postgres', 'psql', '-X', '-qAt',
                      '-U', 'postgres', '-d', 'ThingsPanel', '-v', 'ON_ERROR_STOP=1'], root, data=VOUCHER_148_SQL)
     except UpdateError:
-        raise UpdateError('Could not upgrade public.service_access.voucher on v1.4.8. '
+        raise UpdateError('Could not upgrade public.service_access.voucher on the selected compatible release. '
                           'Check PostgreSQL locks and permissions, then resume installation.') from None
 
 

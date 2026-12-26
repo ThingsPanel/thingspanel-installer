@@ -22,7 +22,7 @@ Encore/通知核心共用 `thingspanel-encore:v1.4.0`；Mosquitto/Owner 共用 `
 
 当前 Compose 为全新安装准备受管插件入口。超管在「设备 → 插件安装」启用插件后，HTTP 设备可访问 19090 端口的上报、轮询和回执接口，Modbus 网关从 502 端口连接。插件健康和表单回调在 Compose 网络内访问。
 
-公开站点当前发布 Home Assistant 目录。发布此 Compose 时需要同时交付 amd64、arm64 的三插件签名目录和对应 Release 制品，才能从页面安装 HTTP 和 Modbus。受管 Modbus 制品流程见 [Modbus 接入说明](../../docs/MODBUS-MANAGED.md)。
+新版安装器从 `plugins/connectors/` 获取适配 Linux amd64、arm64 及 Docker classic、containerd 的签名目录，保留旧版 `plugins/` 目录和下载工具。全新安装只预载 Home Assistant、HTTP 和 Modbus。其他设备插件在管理员首次安装时由 Agent 从 GitHub Release 下载对应架构的镜像，校验已签名目录中的大小、SHA-256 和载入后的镜像 ID。请确保 Agent 可通过 HTTPS 访问 github.com 和 release-assets.githubusercontent.com。已载入的镜像可以复用，升级下载失败时保留已激活目录。部分协议仍需要独立网桥或现场网关，详见各插件说明。受管 Modbus 制品流程见 [Modbus 接入说明](../../docs/MODBUS-MANAGED.md)。
 
 查看运行状态和错误：
 

@@ -27,7 +27,7 @@ $REPO          = "ThingsPanel/thingspanel-installer"
 $RAW_BASE      = "https://install.thingspanel.io"
 $INSTALL_DIR   = [IO.Path]::GetFullPath($InstallDir)
 $MIN_DOCKER_VER = "20.10"
-$UPDATE_ENGINE_SHA256 = "e4648c3a4eb8a7f96c0df5de961f210222031d4d16ebcee430b7687674795391"
+$UPDATE_ENGINE_SHA256 = "8a303ce4d778bf1172d72eba9d05d0563e78406955457d28700129cf91d1b1d3"
 
 function Write-Info    ($m) { Write-Host "[INFO]  $m" -ForegroundColor Cyan }
 function Write-Success ($m) { Write-Host "[OK]    $m" -ForegroundColor Green }

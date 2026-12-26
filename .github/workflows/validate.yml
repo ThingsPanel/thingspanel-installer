@@ -83,7 +83,10 @@ jobs:
           additional_files: 'install.sh upgrade.sh uninstall.sh install.bash'
 
   connector-agent:
-    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 10
     permissions:
       contents: read
@@ -105,8 +108,9 @@ jobs:
           set -eu
           git -C agent-source apply --unidiff-zero "$GITHUB_WORKSPACE/packaging/connector-agent.patch"
           cp packaging/connector-agent/signed_image*.go agent-source/agent/
+          export TP_TEST_CONNECTORS_ROOT="$GITHUB_WORKSPACE"
+          export TP_TEST_CONNECTORS_TRUST="$RUNNER_TEMP/root.pem"
+          python3 -B -c 'import sys; sys.path.insert(0, "config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$TP_TEST_CONNECTORS_TRUST"
           cd agent-source/agent
           go test -timeout 180s ./...
-          for arch in arm64 amd64; do
-            GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -trimpath -buildvcs=false -o "$RUNNER_TEMP/agent-$arch" ./cmd/tp-agent
-          done
+          CGO_ENABLED=0 go build -trimpath -buildvcs=false -o "$RUNNER_TEMP/tp-agent" ./cmd/tp-agent

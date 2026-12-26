@@ -1,0 +1,84 @@
+name: Verify and stage signed connector assets
+on:
+  push:
+    branches: [codex/stage-connector-recovery]
+    paths: ['.github/workflows/stage-connectors-once.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  validate:
+    strategy:
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1f2f5a96cf5617b468460634e0616d25e8fecafc
+          path: agent-source
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed-connector-catalogs
+          path: plugins/connectors
+          run-id: 51913197839
+          github-token: ${{ github.token }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Validate all signed profiles using the release Agent
+        run: |
+          set -euo pipefail
+          git -C agent-source apply --unidiff-zero "$GITHUB_WORKSPACE/packaging/connector-agent.patch"
+          cp packaging/connector-agent/signed_image*.go agent-source/agent/
+          export TP_TEST_CONNECTORS_ROOT="$GITHUB_WORKSPACE"
+          export TP_TEST_CONNECTORS_TRUST="$RUNNER_TEMP/root.pem"
+          python3 -B -c 'import sys; sys.path.insert(0, "config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$TP_TEST_CONNECTORS_TRUST"
+          arch=$(go env GOARCH)
+          docker network create tp_verify_agent_fixture
+          curl --fail --silent --show-error --retry 3 --location "https://github.com/ThingsPanel/thingspanel-installer/releases/download/plugin-connectors-v1.0.0/mavlink-image-linux-$arch.tar" -o mavlink.tar
+          test "$(sha256sum mavlink.tar | cut -d' ' -f1)" = "$(jq -r --arg arch "$arch" '.connectors.mavlink.images[$arch].image_archive_sha256' packaging/connector-release.json)"
+          docker load -i mavlink.tar
+          (cd agent-source/agent && go test -v -run '^Test(AcceptMarketSignedProfiles|SignedDelayedMAVLink)$' .)
+          for c in plugins/connectors/catalog-*.json; do
+            python3 -B tools/plugin_catalog.py verify --trust-root "$TP_TEST_CONNECTORS_TRUST" --catalog "$c"
+            a=$(jq -r .target_platform "$c" | cut -d/ -f2)
+            test "$(jq -r .agent_sha256 "$c")" = "$(sha256sum "plugins/connectors/tp-agent-linux-$a" | cut -d' ' -f1)"
+            test "$(jq -r .release_tag "$c")" = plugin-connectors-v1.0.1
+            test "$(jq '.plugins|length' "$c")" = 51
+          done
+  stage:
+    needs: validate
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed-connector-catalogs
+          path: signed
+          run-id: 51913197839
+          github-token: ${{ github.token }}
+      - name: Upload verified files only to the fixed draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ThingsPanel/thingspanel-installer
+        run: |
+          set -euo pipefail
+          test "$(gh release view plugin-connectors-v1.0.1 --json isDraft --jq .isDraft)" = true
+          gh release upload plugin-connectors-v1.0.1 signed/tp-agent-linux-{amd64,arm64} signed/catalog-linux-{amd64,arm64}{,-containerd}.json{,.sig}
+          cd signed
+          sha256sum * > ../SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-public-catalogs
+          path: |
+            signed/catalog-*
+            SHA256SUMS
+          retention-days: 1

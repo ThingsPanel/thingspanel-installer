@@ -1,0 +1,60 @@
+name: Smoke test published connector files
+on:
+  push:
+    branches: [codex/verify-connector-recovery]
+    paths: ['.github/workflows/verify-published.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1f2f5a96cf5617b468460634e0616d25e8fecafc
+          path: agent-source
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Fetch and verify both public catalogs and stage the unmodified installer payloads
+        run: |
+          set -euo pipefail
+          python3 -B -c 'import sys; sys.path.insert(0, "config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
+          export ARCH=$(go env GOARCH)
+          PYTHONPATH=tools python3 -B - <<'PY'
+          import os, pathlib, tempfile, connector_bundle as b, time
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          (root/'private-stage').mkdir(mode=0o700)
+          platform='linux/'+os.environ['ARCH']
+          for store in [False,True]:
+              for i in range(3):
+                  try:
+                      obj=b.stage_plugin_bundle(platform, trust_root=root/'root.pem',stage_parent=root/'private-stage',containerd=store,connectors=True)
+                      break
+                  except Exception as e:
+                      if i==2:raise
+                      print(str(e)[:120]);time.sleep(20)
+              assert len(obj.image_archives)==3
+              p=b.arrange_staged_bundle(obj)
+              c=b.verify_active_bundle(p,root/'root.pem',platform,require_unexpired=True)
+              assert len(c['plugins'])==51 and c['release_tag']=='plugin-connectors-v1.0.1'
+              print(platform, c.get('image_store','classic'),len(c['plugins']), 'signed, preloaded', list(obj.image_archives))
+          PY
+      - name: Fetch a previously absent signed image and verify its Docker identity
+        run: |
+          set -euo pipefail
+          git -C agent-source apply --unidiff-zero "$GITHUB_WORKSPACE/packaging/connector-agent.patch"
+          cp packaging/connector-agent/signed_image*.go agent-source/agent/
+          export TP_TEST_CONNECTORS_ROOT="$GITHUB_WORKSPACE"
+          export TP_TEST_CONNECTORS_TRUST="$RUNNER_TEMP/root.pem"
+          (cd agent-source/agent && go test -timeout 600s -v -run '^TestPublishedImage$' .)

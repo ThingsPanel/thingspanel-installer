@@ -166,13 +166,12 @@ jobs:
 
       - name: Generate SHA256 checksums
         run: |
-          cd dist
-          touch SHA256SUMS.txt
-          find . -type f \( -name "*.exe" -o -name "*.pkg" \) | sort | while read f; do
-            sha256sum "$f" >> SHA256SUMS.txt
-          done
-          sha256sum ../install.sh >> SHA256SUMS.txt
-          cat SHA256SUMS.txt
+          set -euo pipefail
+          mkdir dist/checksums
+          cp dist/macos/*.pkg dist/windows/*.exe install.sh upgrade.sh uninstall.sh dist/checksums/
+          cd dist/checksums
+          sha256sum *.pkg *.exe install.sh upgrade.sh uninstall.sh > ../SHA256SUMS.txt
+          sha256sum -c ../SHA256SUMS.txt
 
       - name: Create Release
         uses: softprops/action-gh-release@v2

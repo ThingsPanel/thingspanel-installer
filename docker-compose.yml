@@ -1,6 +1,6 @@
 services:
   frontend:
-    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-vue:v1.4.9
+    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-vue:v1.4.8
     ports:
     - ${HTTP_PORT:-8080}:8080
     - ${TP_PORT_HTTP_ADAPTER:-19090}:19090
@@ -97,7 +97,7 @@ services:
     networks:
     - thingspanel_network
   backend:
-    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.9}
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
     ports:
     - ${TP_PORT_BACKEND:-9999}:9999
     environment:
@@ -242,7 +242,7 @@ services:
       retries: 10
       start_period: 60s
   broker-owner:
-    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-mosquitto:v1.4.9
+    image: ${TP_BROKER_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-mosquitto:v1.4.8}
     command:
     - owner
     restart: unless-stopped
@@ -275,7 +275,7 @@ services:
       timeout: 3s
       retries: 12
   mosquitto:
-    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-mosquitto:v1.4.9
+    image: ${TP_BROKER_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-mosquitto:v1.4.8}
     command:
     - broker
     restart: unless-stopped
@@ -294,7 +294,7 @@ services:
     - ./config/native/broker/owner.crt:/run/tp-broker/trust/owner.crt:ro
     - ./config/native/broker:/run/secrets:ro
   encore-api:
-    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-encore:v1.4.9
+    image: ${TP_ENCORE_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-encore:v1.4.8}
     restart: unless-stopped
     networks:
     - thingspanel_network
@@ -342,7 +342,7 @@ services:
       postgres:
         condition: service_healthy
   notification-smtp:
-    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.9}
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
     entrypoint: ["/usr/local/bin/notification-smtp"]
     restart: unless-stopped
     read_only: true
@@ -362,7 +362,7 @@ services:
     - notification_smtp_settings:/settings
     - ./config/native/notification-smtp.pem:/run/identity.pem:ro
   notification-unipush:
-    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.9}
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
     entrypoint: ["/usr/local/bin/notification-unipush"]
     restart: unless-stopped
     read_only: true
@@ -388,7 +388,7 @@ services:
     - ./config/native/notification-unipush.pem:/run/identity.pem:ro
     - ./config/native/internal-ca.pem:/run/internal-ca.pem:ro
   notification-webhook:
-    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.9}
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
     entrypoint: [/usr/local/bin/notification-legacywebhook]
     restart: unless-stopped
     read_only: true
@@ -407,7 +407,7 @@ services:
       - notification_webhook_settings:/settings
       - ./config/native/notification-webhook.pem:/run/identity.pem:ro
   notification-dingtalk:
-    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.9}
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
     entrypoint: [/usr/local/bin/notification-installer, serve, /usr/local/share/notification-publisher.pub, /catalog, /state]
     restart: unless-stopped
     read_only: true
@@ -421,7 +421,7 @@ services:
     environment:
       TP_INSTALL_SOCKET_DIR: /ipc
   notification-aliyunsms:
-    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.9}
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
     entrypoint: [/usr/local/bin/notification-installer, serve, /usr/local/share/notification-publisher.pub, /catalog, /state]
     restart: unless-stopped
     read_only: true
@@ -437,7 +437,7 @@ services:
       TP_INSTALL_PLUGIN: aliyunsms
       TP_INSTALL_SOCKET_DIR: /ipc
   notification-aliyunvoice:
-    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.9}
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
     entrypoint: [/usr/local/bin/notification-installer, serve, /usr/local/share/notification-publisher.pub, /catalog, /state]
     restart: unless-stopped
     read_only: true
@@ -454,7 +454,7 @@ services:
       TP_INSTALL_SOCKET_DIR: /ipc
   # Signed WeCom packages use their own publisher key, TLS identity and state volume.
   notification-wecom:
-    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.9}
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
     entrypoint: [/usr/local/bin/notification-installer, serve, /usr/local/share/notification-publisher.pub, /catalog, /state]
     restart: unless-stopped
     read_only: true
@@ -471,7 +471,7 @@ services:
       TP_INSTALL_SOCKET_DIR: /ipc
   # Restricted lifecycle control; only this service receives the Docker socket.
   notification-manager:
-    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.9}
+    image: ${TP_BACKEND_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8}
     container_name: ${COMPOSE_PROJECT_NAME:-thingspanel}-notification-manager
     entrypoint: [/bin/sh, -ec]
     command:
@@ -526,7 +526,7 @@ services:
       notification-manager:
         condition: service_started
   notification-core:
-    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-encore:v1.4.9
+    image: ${TP_ENCORE_IMAGE:-registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-encore:v1.4.8}
     restart: unless-stopped
     networks:
     - thingspanel_network
@@ -577,7 +577,7 @@ services:
       notification-unipush:
         condition: service_started
   automation-scheduler:
-    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.9
+    image: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.8
     entrypoint:
     - /bin/sh
     - /run/config/tick.sh

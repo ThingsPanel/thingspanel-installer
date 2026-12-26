@@ -1,0 +1,82 @@
+diff --git a/agent/catalog.go b/agent/catalog.go
+index bf18ac5..c916d03 100644
+--- a/agent/catalog.go
++++ b/agent/catalog.go
+@@ -44,11 +44,16 @@ type CatalogEntry struct {
+-	ID           string                      `json:"id"`
+-	Version      string                      `json:"version"`
+-	Description  string                      `json:"description"`
+-	ImageID      string                      `json:"image_id"`
+-	Entrypoint   string                      `json:"entrypoint"`
+-	Args         []string                    `json:"args"`
+-	Env          []string                    `json:"env"`
+-	EnvFromStack map[string]string           `json:"env_from_stack"`
+-	EnvGenerated map[string]int              `json:"env_generated"`
+-	EnvUser      map[string]CatalogUserField `json:"env_user"`
+-	Health       *struct {
++	Delivery      string `json:"delivery"`
++	ArchiveSHA    string `json:"image_archive_sha256"`
++	ArchiveSize   int64  `json:"image_archive_size"`
++	ImagePlatform string `json:"image_platform"`
++	releaseTag    string
++	ID            string                      `json:"id"`
++	Version       string                      `json:"version"`
++	Description   string                      `json:"description"`
++	ImageID       string                      `json:"image_id"`
++	Entrypoint    string                      `json:"entrypoint"`
++	Args          []string                    `json:"args"`
++	Env           []string                    `json:"env"`
++	EnvFromStack  map[string]string           `json:"env_from_stack"`
++	EnvGenerated  map[string]int              `json:"env_generated"`
++	EnvUser       map[string]CatalogUserField `json:"env_user"`
++	Health        *struct {
+@@ -180,3 +185,4 @@ func (c *CatalogSource) Entries() ([]CatalogEntry, error) {
+-		Schema    string         `json:"schema"`
+-		ExpiresAt int64          `json:"expires_at"`
+-		Plugins   []CatalogEntry `json:"plugins"`
++		ReleaseTag string         `json:"release_tag"`
++		Schema     string         `json:"schema"`
++		ExpiresAt  int64          `json:"expires_at"`
++		Plugins    []CatalogEntry `json:"plugins"`
+@@ -190 +196,2 @@ func (c *CatalogSource) Entries() ([]CatalogEntry, error) {
+-		if e.validate() != nil || seen[e.ID] {
++		e.releaseTag = doc.ReleaseTag
++		if e.validate() != nil || !e.validDelivery() || seen[e.ID] {
+diff --git a/agent/service.go b/agent/service.go
+index c4a10f9..7d7c66b 100644
+--- a/agent/service.go
++++ b/agent/service.go
+@@ -21,0 +22 @@ type Service struct {
++	images    imageJobs
+@@ -63,2 +64,2 @@ type apiResponse struct {
+-	OK          bool              `json:"ok"`
+-	Error       string            `json:"error,omitempty"`
++	OK          bool                    `json:"ok"`
++	Error       string                  `json:"error,omitempty"`
+@@ -66,4 +67,4 @@ type apiResponse struct {
+-	Activation  *ActivationRecord `json:"activation,omitempty"`
+-	Stopped     []string          `json:"stopped,omitempty"`
+-	Catalog     []PublicEntry     `json:"catalog,omitempty"`
+-	Keys        []string          `json:"keys,omitempty"`
++	Activation  *ActivationRecord       `json:"activation,omitempty"`
++	Stopped     []string                `json:"stopped,omitempty"`
++	Catalog     []PublicEntry           `json:"catalog,omitempty"`
++	Keys        []string                `json:"keys,omitempty"`
+@@ -137,0 +139,2 @@ func statusFor(err error) int {
++	case errors.Is(err, errImagePending):
++		return http.StatusServiceUnavailable
+@@ -170,0 +174,14 @@ func (s *Service) prepare(ctx context.Context, r apiRequest) (apiResponse, error
++		if entry.Delivery == "on-demand" {
++			engine, ok := s.preparer.engine.(*UnixDockerEngine)
++			if !ok {
++				return apiResponse{}, ErrPreparationPolicy
++			}
++			if err := s.images.wait(ctx, entry.ArchiveSHA, func(bg context.Context) error {
++				return engine.ensureSignedImage(bg, entry, releaseClient)
++			}); err != nil {
++				if errors.Is(err, ErrPreparationPolicy) {
++					return apiResponse{}, ErrPreparationPolicy
++				}
++				return apiResponse{}, errImagePending
++			}
++		}

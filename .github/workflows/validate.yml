@@ -20,6 +20,7 @@ on:
       - 'plugins/**'
       - 'packaging/**'
       - '.github/workflows/validate.yml'
+      - '.github/workflows/connector-plugin-signing.yml'
       - '.github/workflows/release.yml'
 
 jobs:
@@ -80,3 +81,32 @@ jobs:
         with:
           scandir: '.'
           additional_files: 'install.sh upgrade.sh uninstall.sh install.bash'
+
+  connector-agent:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 1f2f5a96cf5617b468460634e0616d25e8fecafc
+          path: agent-source
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Test the release Agent with the signed image loader
+        run: |
+          set -eu
+          git -C agent-source apply --unidiff-zero "$GITHUB_WORKSPACE/packaging/connector-agent.patch"
+          cp packaging/connector-agent/signed_image*.go agent-source/agent/
+          cd agent-source/agent
+          go test -timeout 180s ./...
+          for arch in arm64 amd64; do
+            GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -trimpath -buildvcs=false -o "$RUNNER_TEMP/agent-$arch" ./cmd/tp-agent
+          done

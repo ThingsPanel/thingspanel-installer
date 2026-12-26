@@ -20,6 +20,7 @@ on:
       - 'plugins/**'
       - 'packaging/**'
       - '.github/workflows/validate.yml'
+      - '.github/workflows/connector-plugin-signing.yml'
       - '.github/workflows/release.yml'
 
 jobs:

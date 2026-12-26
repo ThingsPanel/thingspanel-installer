@@ -15,6 +15,7 @@ import (
 	"regexp"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 )
 
@@ -30,7 +31,7 @@ func (e CatalogEntry) validDelivery() bool {
 		e.ArchiveSize > 0 && e.ArchiveSize <= maxArchiveBytes)
 }
 
-var releaseClient = &http.Client{Timeout: 45 * time.Second, CheckRedirect: func(req *http.Request, via []*http.Request) error {
+var releaseClient = &http.Client{Timeout: 8 * time.Minute, CheckRedirect: func(req *http.Request, via []*http.Request) error {
 	u := req.URL
 	if len(via) > 4 || u.Scheme != "https" || u.User != nil || (u.Host != "github.com" && u.Host != "release-assets.githubusercontent.com" && u.Host != "objects.githubusercontent.com") {
 		return errors.New("untrusted release redirect")
@@ -65,7 +66,10 @@ func (engine *UnixDockerEngine) ensureSignedImage(ctx context.Context, e Catalog
 		return err
 	}
 	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK || (resp.ContentLength >= 0 && resp.ContentLength != e.ArchiveSize) {
+	if resp.StatusCode != http.StatusOK {
+		return errImagePending
+	}
+	if resp.ContentLength >= 0 && resp.ContentLength != e.ArchiveSize {
 		return ErrPreparationPolicy
 	}
 	file, err := os.CreateTemp("", "tp-verified-image-*")
@@ -76,7 +80,10 @@ func (engine *UnixDockerEngine) ensureSignedImage(ctx context.Context, e Catalog
 	defer file.Close()
 	h := sha256.New()
 	n, err := io.Copy(io.MultiWriter(file, h), io.LimitReader(resp.Body, e.ArchiveSize+1))
-	if err != nil || n != e.ArchiveSize || hex.EncodeToString(h.Sum(nil)) != e.ArchiveSHA {
+	if err != nil || n < e.ArchiveSize {
+		return errImagePending
+	}
+	if n != e.ArchiveSize || hex.EncodeToString(h.Sum(nil)) != e.ArchiveSHA {
 		return ErrPreparationPolicy
 	}
 	if _, err = file.Seek(0, io.SeekStart); err != nil {
@@ -89,7 +96,8 @@ func (engine *UnixDockerEngine) ensureSignedImage(ctx context.Context, e Catalog
 	}
 	load.Header.Set("Content-Type", "application/x-tar")
 	load.ContentLength = n
-	result, err := engine.client.Do(load)
+	loader := &http.Client{Transport: engine.client.Transport, CheckRedirect: engine.client.CheckRedirect, Timeout: 90 * time.Second}
+	result, err := loader.Do(load)
 	if err != nil {
 		return err
 	}
@@ -103,4 +111,57 @@ func (engine *UnixDockerEngine) ensureSignedImage(ctx context.Context, e Catalog
 		return ErrPreparationPolicy
 	}
 	return nil
+}
+
+// A slow download must outlive a single prepare RPC, but may never prepare
+// a container or retain caller credentials in the background. A later retry
+// rechecks the catalog and the loaded image before activating the plugin.
+var errImagePending = errors.New("signed plugin image pending")
+
+type imageJob struct {
+	done chan struct{}
+	err  error
+}
+type imageJobs struct {
+	mu      sync.Mutex
+	running map[string]*imageJob
+}
+
+func (jobs *imageJobs) wait(ctx context.Context, digest string, load func(context.Context) error) error {
+	if ctx.Err() != nil {
+		return errImagePending
+	}
+	jobs.mu.Lock()
+	if jobs.running == nil {
+		jobs.running = make(map[string]*imageJob)
+	}
+	job := jobs.running[digest]
+	if job == nil {
+		if len(jobs.running) >= 3 {
+			jobs.mu.Unlock()
+			return errImagePending
+		}
+		job = &imageJob{done: make(chan struct{})}
+		jobs.running[digest] = job
+		go func() {
+			bg, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+			defer cancel()
+			job.err = load(bg)
+			jobs.mu.Lock()
+			delete(jobs.running, digest)
+			close(job.done)
+			jobs.mu.Unlock()
+		}()
+	}
+	jobs.mu.Unlock()
+	timer := time.NewTimer(35 * time.Second)
+	defer timer.Stop()
+	select {
+	case <-job.done:
+		return job.err
+	case <-ctx.Done():
+		return errImagePending
+	case <-timer.C:
+		return errImagePending
+	}
 }

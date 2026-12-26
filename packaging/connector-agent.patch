@@ -43,15 +43,17 @@ index bf18ac5..c916d03 100644
 +		e.releaseTag = doc.ReleaseTag
 +		if e.validate() != nil || !e.validDelivery() || seen[e.ID] {
 diff --git a/agent/service.go b/agent/service.go
-index c4a10f9..5407b21 100644
+index c4a10f9..7d7c66b 100644
 --- a/agent/service.go
 +++ b/agent/service.go
-@@ -63,2 +63,2 @@ type apiResponse struct {
+@@ -21,0 +22 @@ type Service struct {
++	images    imageJobs
+@@ -63,2 +64,2 @@ type apiResponse struct {
 -	OK          bool              `json:"ok"`
 -	Error       string            `json:"error,omitempty"`
 +	OK          bool                    `json:"ok"`
 +	Error       string                  `json:"error,omitempty"`
-@@ -66,4 +66,4 @@ type apiResponse struct {
+@@ -66,4 +67,4 @@ type apiResponse struct {
 -	Activation  *ActivationRecord `json:"activation,omitempty"`
 -	Stopped     []string          `json:"stopped,omitempty"`
 -	Catalog     []PublicEntry     `json:"catalog,omitempty"`
@@ -60,13 +62,21 @@ index c4a10f9..5407b21 100644
 +	Stopped     []string                `json:"stopped,omitempty"`
 +	Catalog     []PublicEntry           `json:"catalog,omitempty"`
 +	Keys        []string                `json:"keys,omitempty"`
-@@ -170,0 +171,9 @@ func (s *Service) prepare(ctx context.Context, r apiRequest) (apiResponse, error
+@@ -137,0 +139,2 @@ func statusFor(err error) int {
++	case errors.Is(err, errImagePending):
++		return http.StatusServiceUnavailable
+@@ -170,0 +174,14 @@ func (s *Service) prepare(ctx context.Context, r apiRequest) (apiResponse, error
 +		if entry.Delivery == "on-demand" {
 +			engine, ok := s.preparer.engine.(*UnixDockerEngine)
 +			if !ok {
 +				return apiResponse{}, ErrPreparationPolicy
 +			}
-+			if err := engine.ensureSignedImage(ctx, entry, releaseClient); err != nil {
-+				return apiResponse{}, errors.New("signed plugin image unavailable")
++			if err := s.images.wait(ctx, entry.ArchiveSHA, func(bg context.Context) error {
++				return engine.ensureSignedImage(bg, entry, releaseClient)
++			}); err != nil {
++				if errors.Is(err, ErrPreparationPolicy) {
++					return apiResponse{}, ErrPreparationPolicy
++				}
++				return apiResponse{}, errImagePending
 +			}
 +		}

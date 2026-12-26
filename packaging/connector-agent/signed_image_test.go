@@ -11,6 +11,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 type imageTransport func(*http.Request) (*http.Response, error)
@@ -78,5 +79,46 @@ func TestSignedImageDelivery(t *testing.T) {
 		if releaseClient.CheckRedirect(r, nil) == nil {
 			t.Fatal("unsafe redirect accepted")
 		}
+	}
+}
+
+func TestImageJobSurvivesRPCAndCoalesces(t *testing.T) {
+	var jobs imageJobs
+	started, finish := make(chan struct{}), make(chan struct{})
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	first := make(chan error, 1)
+	go func() {
+		first <- jobs.wait(ctx, "digest", func(bg context.Context) error {
+			close(started)
+			<-finish
+			return bg.Err()
+		})
+	}()
+	<-started
+	cancel()
+	if err := <-first; err != errImagePending || statusFor(err) != 503 {
+		t.Fatal("request did not yield retryable status")
+	}
+	jobs.mu.Lock()
+	job := jobs.running["digest"]
+	jobs.mu.Unlock()
+	if job == nil {
+		t.Fatal("request cancellation stopped background transfer")
+	}
+	ctx2, cancel2 := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel2()
+	if jobs.wait(ctx2, "digest", func(context.Context) error { return nil }) != errImagePending {
+		t.Fatal("retry started another transfer")
+	}
+	close(finish)
+	<-job.done
+	if job.err != nil {
+		t.Fatal(job.err)
+	}
+	jobs.mu.Lock()
+	defer jobs.mu.Unlock()
+	if len(jobs.running) != 0 {
+		t.Fatal("finished transfer still registered")
 	}
 }

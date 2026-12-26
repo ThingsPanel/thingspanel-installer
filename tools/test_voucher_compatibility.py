@@ -1,4 +1,4 @@
-"""Verify the v1.4.8 installer does not migrate an unrelated database."""
+"""Verify the compatible-release installer does not migrate an unrelated database."""
 import importlib.util
 import json
 from pathlib import Path
@@ -23,14 +23,27 @@ class VoucherCompatibilityTests(unittest.TestCase):
         return call.call_args_list
 
     def test_selected_platform(self):
-        calls = self.invoke()
-        self.assertEqual(len(calls), 2)
-        self.assertEqual(calls[-1].kwargs['data'], update.VOUCHER_148_SQL)
-        self.assertIn('ON_ERROR_STOP=1', calls[-1].args[0])
-        self.assertIn('ThingsPanel', calls[-1].args[0])
+        for version in ('v1.4.8', 'v1.4.9'):
+            with self.subTest(version=version):
+                calls = self.invoke(image='mirror/thingspanel-go:' + version)
+                self.assertEqual(len(calls), 2)
+                self.assertEqual(calls[-1].kwargs['data'], update.VOUCHER_148_SQL)
+                self.assertIn('ON_ERROR_STOP=1', calls[-1].args[0])
+                self.assertIn('ThingsPanel', calls[-1].args[0])
 
     def test_different_release_or_external_database(self):
-        for kw in [{'image': 'mirror/thingspanel-go:v1.4.9'}, {'GOTP_DB_PSQL_HOST': 'external'},
+        for kw in [{'image': 'mirror/thingspanel-go:v1.4.10'}, {'image': 'mirror/thingspanel-go:v1.4.9-rc.1'},
+                   {'image': 'mirror/thingspanel-go@sha256:abc'}, {'image': 'mirror/custom-go:v1.4.9'}, {'GOTP_DB_PSQL_HOST': 'external'},
                    {'GOTP_RELATIONAL_POSTGRES_PLATFORM_DATABASE': 'other'}, {'GOTP_DB_PSQL_PORT': '5433'}]:
             with self.subTest(kw=kw):
                 self.assertEqual(len(self.invoke(**kw)), 1)
+
+    def test_149_keeps_external_database_and_port_guards(self):
+        for changes in ({'GOTP_DB_PSQL_HOST': 'external'},
+                        {'GOTP_RELATIONAL_POSTGRES_PLATFORM_HOST': 'external'},
+                        {'GOTP_RELATIONAL_POSTGRES_PLATFORM_DATABASE': 'other'},
+                        {'GOTP_DB_PSQL_DBNAME': 'other'},
+                        {'GOTP_DB_PSQL_PORT': '5433'},
+                        {'GOTP_RELATIONAL_POSTGRES_PLATFORM_PORT': '5433'}):
+            with self.subTest(changes=changes):
+                self.assertEqual(len(self.invoke(image='mirror/thingspanel-go:v1.4.9', **changes)), 1)

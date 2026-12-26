@@ -10,7 +10,9 @@
     "authn",
     "thingmodel",
     "devicemetadata",
-    "automation"
+    "automation",
+    "connectorcatalog",
+    "platformconfig"
   ],
   "hosted_gateways": [],
   "sql_servers": [
@@ -39,6 +41,13 @@
           "username": "postgres",
           "password": {
             "$env": "DB_NOTIFICATION_PASSWORD"
+          }
+        },
+        "connector_runtime": {
+          "name": "connector_runtime",
+          "username": "postgres",
+          "password": {
+            "$env": "DB_DEVICE_METADATA_PASSWORD"
           }
         }
       }

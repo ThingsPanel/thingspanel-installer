@@ -98,8 +98,10 @@ BROKER_TLS_FILES = ('config/native/broker/owner.pem', 'config/native/broker/owne
 BROKER_ACTIVATION_FILES = ('config/native/broker/plugin-token', 'config/native/broker/owner-tokens.json',
                            'config/native/broker/services.json')
 PRE_TLS_WATCHED = LEGACY_WATCHED + ('config/native/owner-tokens.json', 'config/native/services.json') + BROKER_ACTIVATION_FILES
-ACTIVATION_FILES = ('.env',) + BROKER_ACTIVATION_FILES + BROKER_TLS_FILES
-WATCHED = PRE_TLS_WATCHED + BROKER_TLS_FILES
+NATIVE_OWNER_FILES = ('config/native/platform-owner.json', 'config/native/platform-messages.yaml', 'config/native/reader-ca.pem')
+PRE_NATIVE_WATCHED = PRE_TLS_WATCHED + BROKER_TLS_FILES
+ACTIVATION_FILES = ('.env',) + BROKER_ACTIVATION_FILES + BROKER_TLS_FILES + NATIVE_OWNER_FILES
+WATCHED = PRE_NATIVE_WATCHED + NATIVE_OWNER_FILES
 
 
 def make_directories(path, mode=0o755):
@@ -557,7 +559,7 @@ class Transaction:
                         raise ValueError()
                 if value['mode'] > 0o7777:
                     raise ValueError()
-            if not isinstance(data['watched'], dict) or set(data['watched']) not in (set(WATCHED), set(PRE_TLS_WATCHED), set(LEGACY_WATCHED)):
+            if not isinstance(data['watched'], dict) or set(data['watched']) not in (set(WATCHED), set(PRE_NATIVE_WATCHED), set(PRE_TLS_WATCHED), set(LEGACY_WATCHED)):
                 raise ValueError()
             for value in data['watched'].values():
                 fingerprint(value, nullable=True)
@@ -1291,7 +1293,7 @@ def load_offline_images(root):
     return loaded
 
 
-# The v1.4.8 backend's image migrations create a short voucher field. Keep this
+# The v1.4.8 and v1.4.9 image migrations create a short voucher field. Keep this
 # compatibility step separate from the image's immutable migration ledger.
 VOUCHER_148_SQL = b"""
 BEGIN;
@@ -1331,10 +1333,10 @@ COMMIT;
 
 
 def upgrade_service_voucher_148(root):
-    """Run only against the bundled v1.4.8 platform PostgreSQL database."""
+    """Run only against the bundled v1.4.8/v1.4.9 platform PostgreSQL database."""
     services = json.loads(run_command(['docker', 'compose', 'config', '--format', 'json'], root))['services']
     backend = services['backend']
-    if backend.get('image', '').rsplit('/', 1)[-1] != 'thingspanel-go:v1.4.8' or 'postgres' not in services:
+    if backend.get('image', '').rsplit('/', 1)[-1] not in ('thingspanel-go:v1.4.8', 'thingspanel-go:v1.4.9') or 'postgres' not in services:
         return
     env = backend['environment']
     for prefix, database in (('GOTP_DB_PSQL_', 'DBNAME'), ('GOTP_RELATIONAL_POSTGRES_PLATFORM_', 'DATABASE')):
@@ -1347,7 +1349,7 @@ def upgrade_service_voucher_148(root):
         run_command(['docker', 'compose', 'exec', '-T', 'postgres', 'psql', '-X', '-qAt',
                      '-U', 'postgres', '-d', 'ThingsPanel', '-v', 'ON_ERROR_STOP=1'], root, data=VOUCHER_148_SQL)
     except UpdateError:
-        raise UpdateError('Could not upgrade public.service_access.voucher on v1.4.8. '
+        raise UpdateError('Could not upgrade public.service_access.voucher on the selected compatible release. '
                           'Check PostgreSQL locks and permissions, then resume installation.') from None
 
 

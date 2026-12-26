@@ -37,3 +37,8 @@ packaging/macos/.build/
 # 临时补丁脚本（本地开发工具，不提交）
 patch_*.py
 rewrite_*.py
+
+# Generated native owner configuration and internal trust bundle
+config/native/platform-owner.json
+config/native/platform-messages.yaml
+config/native/reader-ca.pem

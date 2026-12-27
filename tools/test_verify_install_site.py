@@ -10,6 +10,8 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(check(root, read), [])
         self.assertEqual(check(root, lambda n: b"old" if n == "VERSION" else read(n)), ["VERSION"])
 
+        self.assertEqual(check(root, lambda n: b"old" if n == "niginx.conf" else read(n)), ["niginx.conf"])
+
         def timeout(name):
             if name == "docker-compose.yml":
                 raise TimeoutError()

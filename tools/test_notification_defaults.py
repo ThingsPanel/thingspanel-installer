@@ -19,7 +19,9 @@ class NotificationDefaults(unittest.TestCase):
         images = re.findall(r'/thingspanel/(thingspanel-[a-z]+):([^}\s]+)', self.compose)
         self.assertEqual({name for name, _ in images}, {
             'thingspanel-go', 'thingspanel-vue', 'thingspanel-encore', 'thingspanel-mosquitto'})
-        self.assertEqual({tag for _, tag in images}, {image_version})
+        for name, tag in images:
+            expected = 'v1.4.9' if version == 'v1.4.10' and name != 'thingspanel-vue' else image_version
+            self.assertEqual(tag, expected, name)
 
     def test_default_stack_requires_no_image_overlay(self):
         for service in ('smtp', 'unipush', 'webhook', 'dingtalk', 'aliyunsms', 'aliyunvoice', 'wecom', 'core'):
@@ -100,5 +102,17 @@ class NotificationDefaults(unittest.TestCase):
                 for rejected in ('v1.4.5.1', 'v1.4.6.2', 'v1.4.7'):
                     with self.assertRaisesRegex(updater.UpdateError, 'Requested version'):
                         op.validate(ROOT, rejected)
+            mixed = image('v1.4.9')
+            mixed['services']['frontend'] = {'image': 'mirror/thingspanel-vue:v1.4.10'}
+            with patch.object(updater, 'render_with_fallback', return_value=mixed):
+                op.validate(ROOT, 'v1.4.10')
+                with self.assertRaisesRegex(updater.UpdateError, 'frontend image'):
+                    op.validate(ROOT, 'v1.4.9')
+                mixed['services']['backend']['image'] = 'mirror/thingspanel-go:v1.4.10'
+                with self.assertRaisesRegex(updater.UpdateError, 'backend image'):
+                    op.validate(ROOT, 'v1.4.10')
+                mixed['services']['frontend']['image'] = 'mirror/thingspanel-vue:v1.4.9'
+                with self.assertRaisesRegex(updater.UpdateError, 'frontend image'):
+                    op.validate(ROOT, 'v1.4.10')
             with patch.object(updater, 'render_with_fallback', return_value=image('v1.2.12.1')):
                 op.validate(ROOT, 'v1.2.12.1')

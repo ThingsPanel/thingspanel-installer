@@ -7,9 +7,16 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"testing"
 )
+
+const apacheRelease = "plugin-connectors-v1.0.3"
+
+type reviewedConnector struct {
+	SourceCommit string `json:"source_commit"`
+}
 
 func TestAcceptMarketSignedProfiles(t *testing.T) {
 	root := os.Getenv("TP_TEST_CONNECTORS_ROOT")
@@ -21,6 +28,12 @@ func TestAcceptMarketSignedProfiles(t *testing.T) {
 		raw, err := os.ReadFile(path)
 		var catalog struct {
 			ReleaseTag string `json:"release_tag"`
+			Version    string `json:"version"`
+			Plugins    []struct {
+				ID           string `json:"id"`
+				Version      string `json:"version"`
+				SourceCommit string `json:"source_commit"`
+			} `json:"plugins"`
 		}
 		if err != nil || json.Unmarshal(raw, &catalog) != nil {
 			t.Fatal("missing catalog release tag")
@@ -36,6 +49,23 @@ func TestAcceptMarketSignedProfiles(t *testing.T) {
 		all, err := src.Entries()
 		if err != nil || len(all) != len(expected)+3 {
 			t.Fatalf("%d entries %v", len(all), err)
+		}
+		if catalog.ReleaseTag == apacheRelease {
+			if catalog.Version != "1.5.1" {
+				t.Fatalf("unexpected catalog version %q", catalog.Version)
+			}
+			updated := 0
+			for _, plugin := range catalog.Plugins {
+				if pin := expected[plugin.ID].SourceCommit; pin != "" {
+					if plugin.Version != "1.0.1" || plugin.SourceCommit != pin {
+						t.Fatalf("unreviewed update for %s", plugin.ID)
+					}
+					updated++
+				}
+			}
+			if updated != 18 {
+				t.Fatalf("expected 18 updated plugins, got %d", updated)
+			}
 		}
 		secrets, err := OpenSecretStore(filepath.Join(t.TempDir(), "secrets.json"))
 		if err != nil {
@@ -65,19 +95,19 @@ func TestAcceptMarketSignedProfiles(t *testing.T) {
 
 // A release selects its reviewed lock set; activating a new signed catalog must
 // not weaken the old catalog's exact ID and profile-count checks.
-func expectedSignedConnectorIDs(root, tag string) (map[string]json.RawMessage, error) {
-	if tag != "plugin-connectors-v1.0.0" && tag != "plugin-connectors-v1.0.1" && tag != "plugin-connectors-v1.0.2" {
+func expectedSignedConnectorIDs(root, tag string) (map[string]reviewedConnector, error) {
+	if tag != "plugin-connectors-v1.0.0" && tag != "plugin-connectors-v1.0.1" && tag != "plugin-connectors-v1.0.2" && tag != apacheRelease {
 		return nil, fmt.Errorf("unsupported connector release %q", tag)
 	}
-	read := func(name string, count int) (map[string]json.RawMessage, string, string, error) {
+	read := func(name string, count int) (map[string]reviewedConnector, string, string, error) {
 		raw, err := os.ReadFile(filepath.Join(root, "packaging", name))
 		if err != nil {
 			return nil, "", "", err
 		}
 		var lock struct {
-			Connectors  map[string]json.RawMessage `json:"connectors"`
-			ReleaseTag  string                     `json:"release_tag"`
-			PreviousTag string                     `json:"previous_tag"`
+			Connectors  map[string]reviewedConnector `json:"connectors"`
+			ReleaseTag  string                       `json:"release_tag"`
+			PreviousTag string                       `json:"previous_tag"`
 		}
 		if err := json.Unmarshal(raw, &lock); err != nil {
 			return nil, "", "", err
@@ -91,13 +121,30 @@ func expectedSignedConnectorIDs(root, tag string) (map[string]json.RawMessage, e
 	if err != nil {
 		return nil, err
 	}
-	if tag == "plugin-connectors-v1.0.2" {
+	if tag == "plugin-connectors-v1.0.2" || tag == apacheRelease {
 		additions, release, previous, err := read("mihome-release.json", 18)
 		if err != nil {
 			return nil, err
 		}
-		if release != tag || previous != "plugin-connectors-v1.0.1" {
+		if release != "plugin-connectors-v1.0.2" || previous != "plugin-connectors-v1.0.1" {
 			return nil, fmt.Errorf("incremental lock release relationship mismatch")
+		}
+		if tag == apacheRelease {
+			updates, current, parent, err := read("apache-connectors.json", 18)
+			if err != nil {
+				return nil, err
+			}
+			if current != tag || parent != release {
+				return nil, fmt.Errorf("update lock release relationship mismatch")
+			}
+			validCommit := regexp.MustCompile("^[0-9a-f]{40}$")
+			for id, update := range updates {
+				prior, ok := additions[id]
+				if !ok || !validCommit.MatchString(update.SourceCommit) || prior.SourceCommit == update.SourceCommit {
+					return nil, fmt.Errorf("invalid source replacement for %q", id)
+				}
+			}
+			additions = updates
 		}
 		for id, entry := range additions {
 			if _, duplicate := expected[id]; duplicate {
@@ -122,7 +169,15 @@ func TestSignedConnectorReleaseExpectations(t *testing.T) {
 		{"original51", "plugin-connectors-v1.0.0", "missing-increment", 51},
 		{"maintenance51", "plugin-connectors-v1.0.1", "invalid-increment", 51},
 		{"incremental69", "plugin-connectors-v1.0.2", "", 69},
-		{"unknown-release", "plugin-connectors-v1.0.3", "", 0},
+		{"updated69", apacheRelease, "", 69},
+		{"unknown-release", "plugin-connectors-v1.0.4", "", 0},
+		{"missing-update", apacheRelease, "missing-update", 0},
+		{"wrong-update-parent", apacheRelease, "wrong-update-parent", 0},
+		{"wrong-update-release", apacheRelease, "wrong-update-release", 0},
+		{"wrong-update-id", apacheRelease, "wrong-update-id", 0},
+		{"incomplete-update", apacheRelease, "incomplete-update", 0},
+		{"missing-update-pin", apacheRelease, "missing-update-pin", 0},
+		{"stale-update-pin", apacheRelease, "stale-update-pin", 0},
 		{"missing-increment", "plugin-connectors-v1.0.2", "missing-increment", 0},
 		{"wrong-parent", "plugin-connectors-v1.0.2", "wrong-parent", 0},
 		{"wrong-release", "plugin-connectors-v1.0.2", "wrong-release", 0},
@@ -137,25 +192,42 @@ func TestSignedConnectorReleaseExpectations(t *testing.T) {
 				t.Fatal(err)
 			}
 			original := map[string]json.RawMessage{}
-			additions := map[string]json.RawMessage{}
+			additions := map[string]reviewedConnector{}
+			updates := map[string]reviewedConnector{}
 			for i := 0; i < 48; i++ {
 				original[fmt.Sprintf("original-%02d", i)] = json.RawMessage(`{}`)
 			}
 			for i := 0; i < 18; i++ {
-				additions[fmt.Sprintf("new-%02d", i)] = json.RawMessage(`{}`)
+				id := fmt.Sprintf("new-%02d", i)
+				additions[id] = reviewedConnector{SourceCommit: fmt.Sprintf("%040x", i+1)}
+				updates[id] = reviewedConnector{SourceCommit: fmt.Sprintf("%040x", i+101)}
 			}
 			release, previous := "plugin-connectors-v1.0.2", "plugin-connectors-v1.0.1"
+			current, parent := apacheRelease, release
 			switch tc.mutation {
+			case "wrong-update-parent":
+				parent = previous
+			case "wrong-update-release":
+				current = release
+			case "wrong-update-id":
+				updates["unrelated"] = updates["new-00"]
+				delete(updates, "new-00")
+			case "incomplete-update":
+				delete(updates, "new-00")
+			case "missing-update-pin":
+				updates["new-00"] = reviewedConnector{}
+			case "stale-update-pin":
+				updates["new-00"] = additions["new-00"]
 			case "wrong-parent":
 				previous = "plugin-connectors-v1.0.0"
 			case "wrong-release":
 				release = "plugin-connectors-v1.0.3"
 			case "duplicate":
 				delete(additions, "new-00")
-				additions["original-00"] = json.RawMessage(`{}`)
+				additions["original-00"] = reviewedConnector{}
 			case "reserved":
 				delete(additions, "new-00")
-				additions["modbus"] = json.RawMessage(`{}`)
+				additions["modbus"] = reviewedConnector{}
 			case "incomplete-original":
 				delete(original, "original-00")
 			}
@@ -176,6 +248,9 @@ func TestSignedConnectorReleaseExpectations(t *testing.T) {
 					write("mihome-release.json", map[string]any{"connectors": additions, "release_tag": release, "previous_tag": previous})
 				}
 			}
+			if tc.mutation != "missing-update" {
+				write("apache-connectors.json", map[string]any{"connectors": updates, "release_tag": current, "previous_tag": parent})
+			}
 			expected, err := expectedSignedConnectorIDs(root, tc.tag)
 			if tc.want == 0 {
 				if err == nil {
@@ -192,9 +267,12 @@ func TestSignedConnectorReleaseExpectations(t *testing.T) {
 				}
 			}
 			if tc.want == 69 {
-				for id := range additions {
-					if _, ok := expected[id]; !ok {
-						t.Fatal("lost added connector", id)
+				if tc.tag == apacheRelease {
+					additions = updates
+				}
+				for id, reviewed := range additions {
+					if pin, ok := expected[id]; !ok || pin != reviewed {
+						t.Fatal("lost reviewed connector", id)
 					}
 				}
 			}

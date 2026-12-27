@@ -1,0 +1,119 @@
+name: Rebuild and sign 18 Apache connectors
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: connectors-1-0-3
+  cancel-in-progress: false
+env:
+  TAG: plugin-connectors-v1.0.3
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ThingsPanel/thingspanel-installer'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Rebuild both architectures from fixed public commits
+        run: |
+          python3 tools/refresh_connector_catalog.py checkout
+          python3 tools/build_apache_images.py
+          test "$(find images -name '*.tar' | wc -l)" = 36
+      - name: Verify old signatures and update the same IDs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release download plugin-connectors-v1.0.2 -p '*-image-linux-*.tar' -p 'tp-agent-linux-*' --skip-existing --dir images
+          test "$(find images -type f | wc -l)" = 140
+          python3 -c 'import sys; sys.path.insert(0,"config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
+          python3 tools/refresh_connector_catalog.py build --revision "$GITHUB_SHA" --trust-root "$RUNNER_TEMP/root.pem"
+          cp images/tp-agent-linux-* out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-catalogs-103
+          path: out/*
+          retention-days: 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: archives-103
+          path: images/*.tar
+          compression-level: 0
+          retention-days: 2
+
+  sign:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.repository == 'ThingsPanel/thingspanel-installer'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-catalogs-103
+          path: out
+      - name: Verify candidate set
+        run: |
+          set -euo pipefail
+          python3 -c 'import sys; sys.path.insert(0, "config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
+          test "$(find out -type f -name 'catalog-*.json' | wc -l)" -eq 4
+          for arch in amd64 arm64; do
+            for suffix in '' '-containerd'; do
+              file=out/catalog-linux-$arch$suffix.json
+              test "$(jq -r .agent_sha256 "$file")" = "$(sha256sum "out/tp-agent-linux-$arch" | cut -d' ' -f1)"
+              test "$(jq -r .release_tag "$file")" = 'plugin-connectors-v1.0.3'
+            done
+          done
+      - name: Sign the reviewed catalogs with the existing publisher
+        env:
+          SIGNING_KEY: ${{ secrets.TP_PLUGIN_CATALOG_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SIGNING_KEY" > "$key"
+          unset SIGNING_KEY
+          for file in out/catalog-*.json; do
+            openssl dgst -sha256 -sign "$key" -out "$file.sig" "$file"
+            python3 tools/plugin_catalog.py verify --trust-root "$RUNNER_TEMP/root.pem" --catalog "$file"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-catalogs-103
+          path: out/*
+          retention-days: 14
+
+  stage:
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: archives-103
+          path: images
+      - uses: actions/download-artifact@v4
+        with:
+          name: signed-catalogs-103
+          path: out
+      - name: Upload only to the unpublished draft and verify all assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 -c 'import sys; sys.path.insert(0,"config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
+          python3 tools/publish_mihome_release.py upload --tag "$TAG" --images images --signed out --trust-root "$RUNNER_TEMP/root.pem"

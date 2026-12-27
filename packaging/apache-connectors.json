@@ -1,0 +1,132 @@
+{
+  "release_tag": "plugin-connectors-v1.0.3",
+  "previous_tag": "plugin-connectors-v1.0.2",
+  "connectors": {
+    "xiaomi": {
+      "label": "米家 Xiaomi",
+      "repository": "ThingsPanel/thingspanel-device-connector-xiaomi",
+      "source_path": "service-connector",
+      "source_commit": "7931efd6228a42d297830559c41329601b56ca10",
+      "template_sha256": "41d93cde453273e4bcc831ccbcb33a4e62cf5cd3d402d0b2b5048ef60ed74d92"
+    },
+    "go2rtc": {
+      "label": "go2rtc",
+      "repository": "ThingsPanel/thingspanel-adapter-go2rtc",
+      "source_path": "service-connector",
+      "source_commit": "87c07052d08940d6cf7ec1e01e73519d593000d3",
+      "template_sha256": "d317bbdc7298bb85121000850a0ccae47a6863493405a98472833e1d3ef6ea7b"
+    },
+    "xiaomi-mina": {
+      "label": "小爱音箱MiNA",
+      "repository": "ThingsPanel/thingspanel-plugin-xiaomi-mina",
+      "source_path": ".",
+      "source_commit": "4dc5944e0ac97e9ea39e322e58a98b829595e5fb",
+      "template_sha256": "3ff739417df562cba8bd259a614ace9c9b623e1bdd7a6e59b13407117b4d61d1"
+    },
+    "xiaomi-router": {
+      "label": "小米路由器",
+      "repository": "ThingsPanel/thingspanel-plugin-xiaomi-router",
+      "source_path": ".",
+      "source_commit": "52deced6cf75b0972d1f253f6363c21e6a9b1bb4",
+      "template_sha256": "ade0267b03919d606592f78cd601afc1900b0b393734bdd46e9898e7c5154372"
+    },
+    "mijia-camera-cloud": {
+      "label": "米家摄像头云端",
+      "repository": "ThingsPanel/thingspanel-plugin-mijia-camera-cloud",
+      "source_path": ".",
+      "source_commit": "ab5954843cda79ab565b46ebdd0802c8fbb8f938",
+      "template_sha256": "1382075f89d26fa9bd72a6d5867063908bf0394afa59af76019a925de5dbbaca"
+    },
+    "gree-lan": {
+      "label": "格力局域网",
+      "repository": "ThingsPanel/thingspanel-plugin-gree-lan",
+      "source_path": ".",
+      "source_commit": "1f8b3f14718ac7ad4ff75c34618604e4ee3d594c",
+      "template_sha256": "46234b33db2f5e5e55afbd80b1a536567e562c88be02007c1b59742493fc9f9a"
+    },
+    "gree-cloud": {
+      "label": "格力云端",
+      "repository": "ThingsPanel/thingspanel-plugin-gree-cloud",
+      "source_path": ".",
+      "source_commit": "b211244e7d8752804e37203805c07e081e6a6379",
+      "template_sha256": "8da7a8ea919ed9d509307ea643c5c4007eef8da51eb095e21b37d8488cae5e31"
+    },
+    "midea-lan": {
+      "label": "美的局域网",
+      "repository": "ThingsPanel/thingspanel-plugin-midea-lan",
+      "source_path": ".",
+      "source_commit": "899cb1912c29043db177b53d9c500acef03e3cdb",
+      "template_sha256": "a59bad6e9250c9e528243402448e93b009733586985a2a454f67549854b56a16"
+    },
+    "midea-cloud": {
+      "label": "美的云端",
+      "repository": "ThingsPanel/thingspanel-plugin-midea-cloud",
+      "source_path": ".",
+      "source_commit": "512ce9fc6e2ca1de90d8b082a3dd694c38c41fdb",
+      "template_sha256": "799fcda1c0fe59bab90a14ae23d11b06d9d352b581583166a96ce411bea6c6c5"
+    },
+    "haier-cloud": {
+      "label": "海尔智家",
+      "repository": "ThingsPanel/thingspanel-plugin-haier-cloud",
+      "source_path": ".",
+      "source_commit": "9e9e0a7aeef6c2d109543213550e6abfc61c2b9f",
+      "template_sha256": "fa3b5778593addd8c4f298e9f807fb8b49f4f7e70fa0bf71783437789f226f9a"
+    },
+    "tuya-cloud": {
+      "label": "涂鸦云端",
+      "repository": "ThingsPanel/thingspanel-plugin-tuya-cloud",
+      "source_path": ".",
+      "source_commit": "43ac01561345ecac022b8eeddac1621be7a7c086",
+      "template_sha256": "a6f4b29e97e48f30e1939c8b1f9a7f4c1bc66baeaa76eeabf8ae5a327e3bf8c3"
+    },
+    "roborock-lan": {
+      "label": "石头局域网",
+      "repository": "ThingsPanel/thingspanel-plugin-roborock-lan",
+      "source_path": ".",
+      "source_commit": "94f5acb2de9969706647e2cacdd12e8f5e2afcff",
+      "template_sha256": "a1d39b65e84e061f356b68068fa03234928c9e9b3653158e5ccbca3d6679769a"
+    },
+    "roborock-cloud": {
+      "label": "石头云端",
+      "repository": "ThingsPanel/thingspanel-plugin-roborock-cloud",
+      "source_path": ".",
+      "source_commit": "4c7aa5776fff452fe067df500445ffa13abc19fc",
+      "template_sha256": "c5a8cf48dcf8acee95e1146855057f1280a8b40ac8e3541e9f7c969b392759ec"
+    },
+    "csg-power": {
+      "label": "南方电网",
+      "repository": "ThingsPanel/thingspanel-plugin-csg-power",
+      "source_path": ".",
+      "source_commit": "2dfefd883c4cae269f1e27542157b1982fc20e08",
+      "template_sha256": "d4979cfc99a7743d7674eb1ab8d4062fcc6f5b12aa2cc0f2618232a7db090e51"
+    },
+    "stategrid-power": {
+      "label": "网上国网",
+      "repository": "ThingsPanel/thingspanel-plugin-stategrid-power",
+      "source_path": ".",
+      "source_commit": "1fdb0e36f5d8c4815765bea47520db4704a61ce0",
+      "template_sha256": "f6c294797c81054cb0a7e68e8ebbe4629e119c6dbdfd5def0f8407e73b024313"
+    },
+    "guizhou-gas": {
+      "label": "贵州燃气",
+      "repository": "ThingsPanel/thingspanel-plugin-guizhou-gas",
+      "source_path": ".",
+      "source_commit": "9a57b294174a28d6fcf56fafa6be27cf302e7fc6",
+      "template_sha256": "eb65af739b64358e18698f45cb231422eb67733d49fdf4e081061accec287a01"
+    },
+    "open-meteo": {
+      "label": "Open-Meteo气象",
+      "repository": "ThingsPanel/thingspanel-plugin-open-meteo",
+      "source_path": ".",
+      "source_commit": "e5d83ac38720f76e4dd20f07a4ac550ed866f817",
+      "template_sha256": "92f2aff0ddca2384842b0766629d2e6306c62cdafa51daf9c1e2873e8d99ac03"
+    },
+    "qweather": {
+      "label": "和风天气",
+      "repository": "ThingsPanel/thingspanel-plugin-qweather",
+      "source_path": ".",
+      "source_commit": "9f7bd742df00c3aa8786e36e2c1cb147ad0085dc",
+      "template_sha256": "6800e3c32fe161d1f946c5a790d4a3d1095412aff11aa072cf2406c37ed18d48"
+    }
+  }
+}

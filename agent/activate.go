@@ -34,8 +34,10 @@ var (
 )
 
 const (
-	activationVersion = 1
-	maxGrantTTL       = 24 * time.Hour
+	activationVersion         = 1
+	maxGrantTTL               = 24 * time.Hour
+	activationConfirmTimeout  = 4 * time.Second
+	activationConfirmInterval = 100 * time.Millisecond
 )
 
 type activationEngine interface {
@@ -313,6 +315,9 @@ func (a *Activator) Activate(ctx context.Context, instance string, generation ui
 		case a.now().Unix() >= record.LeaseExpires:
 			return ErrLeaseExpired
 		}
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 		if record.Started {
 			out = *record
 			return nil
@@ -327,28 +332,91 @@ func (a *Activator) Activate(ctx context.Context, instance string, generation ui
 				return ErrNotPrepared
 			}
 		}
-		// Intent is durable before the daemon call: a lost reply is then resolved by
-		// inspection, never by a blind second start.
-		record.StartIntent = true
-		if err := a.saveLocked(disk); err != nil {
-			return err
+		var startErr error
+		if !record.StartIntent {
+			// Re-check the accepted generation and lease after querying preparation,
+			// before persisting intent and dispatching the single start.
+			if err := a.checkActivationConfirmation(ctx, record); err != nil {
+				return err
+			}
+			// Intent is durable before the daemon call: a lost reply is resolved
+			// by inspection, never by a blind second start, including on replay.
+			record.StartIntent = true
+			if err := a.saveLocked(disk); err != nil {
+				return err
+			}
+			if err := a.checkActivationConfirmation(ctx, record); err != nil {
+				return err
+			}
+			startErr = a.engine.startContainer(ctx, record.ContainerID)
 		}
-		startErr := a.engine.startContainer(ctx, record.ContainerID)
-		container, exists, inspectErr := a.engine.inspectContainer(ctx, record.ContainerName)
-		if inspectErr != nil || !exists || container.ID != record.ContainerID {
-			return ErrActivationUnresolved
+
+		// Docker may acknowledge start before the running state is observable, or
+		// an inspect reply may be transiently unavailable. Confirm only by scoped
+		// read-only inspection, under the activation lock, with a hard deadline.
+		confirmCtx, cancel := context.WithTimeout(ctx, activationConfirmTimeout)
+		defer cancel()
+		for {
+			if err := a.checkActivationConfirmation(confirmCtx, record); err != nil {
+				if ctx.Err() == nil && errors.Is(err, context.DeadlineExceeded) {
+					return ErrActivationUnresolved
+				}
+				return err
+			}
+			container, exists, inspectErr := a.engine.inspectContainer(confirmCtx, record.ContainerName)
+			if err := a.checkActivationConfirmation(ctx, record); err != nil {
+				return err
+			}
+			if confirmCtx.Err() != nil {
+				return ErrActivationUnresolved
+			}
+			// A name that no longer resolves, or a different observed identity,
+			// is not a transient start state and must fail closed immediately.
+			if (container.ID != "" && container.ID != record.ContainerID) ||
+				(inspectErr == nil && (!exists || container.ID != record.ContainerID)) {
+				return ErrActivationUnresolved
+			}
+			if inspectErr == nil && container.State.Running {
+				record.Started = true
+				out = *record
+				return a.saveLocked(disk)
+			}
+			select {
+			case <-confirmCtx.Done():
+				if err := a.checkActivationConfirmation(ctx, record); err != nil {
+					return err
+				}
+				if inspectErr == nil && startErr != nil {
+					return startErr
+				}
+				return ErrActivationUnresolved
+			case <-time.After(activationConfirmInterval):
+			}
 		}
-		if container.State.Running {
-			record.Started = true
-			out = *record
-			return a.saveLocked(disk)
-		}
-		if startErr != nil {
-			return startErr
-		}
-		return ErrActivationUnresolved
 	})
 	return out, err
+}
+
+// checkActivationConfirmation runs with the activation lock held. Revocation
+// cannot change the record under that lock; the generation store has its own
+// lock, so acceptance and the clock are checked after every observation.
+func (a *Activator) checkActivationConfirmation(ctx context.Context, record *ActivationRecord) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if err := a.accepted(record.Instance, record.Generation); err != nil {
+		return err
+	}
+	if record.Revoked {
+		return ErrRevoked
+	}
+	if record.StopIntent {
+		return ErrActivationUnresolved
+	}
+	if a.now().Unix() >= record.LeaseExpires {
+		return ErrLeaseExpired
+	}
+	return nil
 }
 
 // Revoke permanently ends the generation. The revocation is durable before the

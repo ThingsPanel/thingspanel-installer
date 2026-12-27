@@ -110,7 +110,10 @@ def main(args):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--tag', choices=(TAG, 'plugin-connectors-v1.0.3'), default=TAG)
     parser.add_argument('phase', choices=('check', 'upload', 'publish', 'activate'))
     for field in ('signed', 'images', 'trust-root'):
         parser.add_argument('--' + field, required=True, type=Path)
-    main(parser.parse_args())
+    args = parser.parse_args()
+    TAG = args.tag
+    main(args)

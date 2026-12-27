@@ -1,0 +1,114 @@
+name: Sign reviewed MiHome incremental catalogs
+on: workflow_dispatch
+permissions:
+  contents: read
+concurrency:
+  group: sign-connectors-1-0-2
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ThingsPanel/thingspanel-installer'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    # GitHub requires push access to read draft assets, which are not yet public.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrieve pinned public sources and immutable release archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p repos images out
+          test "$(gh release view plugin-connectors-v1.0.2 --json isDraft --jq .isDraft)" = true
+          gh release download plugin-connectors-v1.0.1 --pattern '*-image-linux-*.tar' --pattern 'tp-agent-linux-*' --dir images
+          python3 - <<'PYCODE'
+          import json, re, subprocess, sys
+          sys.path.insert(0, "tools")
+          from build_incremental_connector_catalog import source_location
+          from pathlib import Path
+          lock = json.loads(Path('packaging/mihome-release.json').read_text())
+          for name, item in lock['connectors'].items():
+              assert re.fullmatch('[a-z0-9][a-z0-9-]{0,51}', name)
+              repo_name, source_path = source_location(name)
+              assert item['repository'] == 'ThingsPanel/' + repo_name and item['source_path'] == source_path
+              assert re.fullmatch('[a-f0-9]{40}', item['source_commit'])
+              subprocess.run(['gh', 'release', 'download', lock['release_tag'], '--pattern', name + '-image-linux-*.tar', '--dir', 'images'], check=True)
+              target = 'repos/' + repo_name
+              subprocess.run(['git', 'clone', 'https://github.com/' + item['repository'] + '.git', target], check=True)
+              subprocess.run(['git', '-C', target, 'checkout', '--detach', item['source_commit']], check=True)
+          PYCODE
+          python3 -c 'import sys; sys.path.insert(0, "config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
+          python3 tools/build_incremental_connector_catalog.py build --repos repos --images images --lock packaging/mihome-release.json --out out --installer-commit "$GITHUB_SHA" --trust-root "$RUNNER_TEMP/root.pem"
+          cp images/tp-agent-linux-* out/
+      - name: Retain all existing plugin archives and Agent binaries in the new draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh release view plugin-connectors-v1.0.2 --json isDraft --jq .isDraft)" = true
+          release=$(gh release view plugin-connectors-v1.0.2 --json databaseId --jq .databaseId)
+          gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$release/assets?per_page=100" --jq '.[]|[.name,.digest]|@tsv' > "$RUNNER_TEMP/existing"
+          todo=()
+          for file in images/*-image-linux-*.tar images/tp-agent-linux-*; do
+            digest=$(sha256sum "$file" | cut -d' ' -f1)
+            if ! grep -Fxq "$(printf '%s\tsha256:%s' "${file##*/}" "$digest")" "$RUNNER_TEMP/existing"; then
+              todo+=("$file")
+            fi
+          done
+          if (( ${#todo[@]} )); then gh release upload plugin-connectors-v1.0.2 "${todo[@]}"; fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: checked-mihome-catalogs
+          path: out/*
+          retention-days: 3
+
+  sign:
+    needs: prepare
+    if: github.ref == 'refs/heads/main' && github.repository == 'ThingsPanel/thingspanel-installer'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: checked-mihome-*
+          merge-multiple: true
+          path: out
+      - name: Verify candidate set
+        run: |
+          set -euo pipefail
+          python3 -c 'import sys; sys.path.insert(0, "config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
+          test "$(find out -type f -name 'catalog-*.json' | wc -l)" -eq 4
+          for arch in amd64 arm64; do
+            for suffix in '' '-containerd'; do
+              file=out/catalog-linux-$arch$suffix.json
+              test "$(jq -r .agent_sha256 "$file")" = "$(sha256sum "out/tp-agent-linux-$arch" | cut -d' ' -f1)"
+              test "$(jq -r .release_tag "$file")" = 'plugin-connectors-v1.0.2'
+            done
+          done
+      - name: Sign the reviewed catalogs with the existing publisher
+        env:
+          SIGNING_KEY: ${{ secrets.TP_PLUGIN_CATALOG_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SIGNING_KEY" > "$key"
+          unset SIGNING_KEY
+          for file in out/catalog-*.json; do
+            openssl dgst -sha256 -sign "$key" -out "$file.sig" "$file"
+            python3 tools/plugin_catalog.py verify --trust-root "$RUNNER_TEMP/root.pem" --catalog "$file"
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: signed-mihome-catalogs
+          path: out/*
+          retention-days: 14

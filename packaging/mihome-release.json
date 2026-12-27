@@ -1,0 +1,384 @@
+{
+  "release_tag": "plugin-connectors-v1.0.2",
+  "previous_tag": "plugin-connectors-v1.0.1",
+  "connectors": {
+    "xiaomi": {
+      "label": "米家 Xiaomi",
+      "repository": "ThingsPanel/thingspanel-device-connector-xiaomi",
+      "source_path": "service-connector",
+      "source_commit": "33fe537459abcde79ac23915a352c33586f6ef5b",
+      "template_sha256": "41d93cde453273e4bcc831ccbcb33a4e62cf5cd3d402d0b2b5048ef60ed74d92",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:aaf8b0452a85d49f92a8e4b5fe50d84d87f5d3468512c55b888eecd812a3f663",
+          "manifest_id": "sha256:2bc84cebeb8d929c311fbdb8eb0fb46516e47a5f83e94e9735010b1a4b6fee9e",
+          "image_archive_size": 3379200,
+          "image_archive_sha256": "e68f883314c85189ab2dc05039b60b20fadce167d3e94435fca9d3140b36e0d0"
+        },
+        "arm64": {
+          "image_id": "sha256:0cdd7440fcec421f65cab7aea153a94d76f2a4754348cbc74ebbe5b73a9d85d4",
+          "manifest_id": "sha256:196a19e4a1d46cdb5c89720fbadb0305a8c53e2a88e4bfed31944d4b1b4c48d2",
+          "image_archive_size": 3051520,
+          "image_archive_sha256": "d16049b8d740bd08148fb7b4607121ecb1d363f9afeb39730673bb75d17fcffa"
+        }
+      }
+    },
+    "go2rtc": {
+      "label": "go2rtc",
+      "repository": "ThingsPanel/thingspanel-adapter-go2rtc",
+      "source_path": "service-connector",
+      "source_commit": "4be436a52a95c21514fed74f1461387262cbee04",
+      "template_sha256": "d317bbdc7298bb85121000850a0ccae47a6863493405a98472833e1d3ef6ea7b",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:511e6fa067235b9bc4affc53a63a0ca1f763ab59842e15c3422562882984466d",
+          "manifest_id": "sha256:481218544d3359d1365da003c1f4d54802558dd2effa94a6575afa35e89a300a",
+          "image_archive_size": 3328000,
+          "image_archive_sha256": "82252d69825800fcfafbb5ecc4b1dcba1eb411c5301d43be98fe162b7296b340"
+        },
+        "arm64": {
+          "image_id": "sha256:67eb39b7058ea39e25f678e4621dbeadd0050f7c5c5b0cd8207f931e2621df67",
+          "manifest_id": "sha256:c76251fcb76f7098ea6402e90fb63889446f9f5e1cbd1c51b96cc7cd56467af9",
+          "image_archive_size": 3010560,
+          "image_archive_sha256": "a43b03dc04c8da38e858b55f3340c92451f4230b329374bc0177f49dfdb23cc9"
+        }
+      }
+    },
+    "xiaomi-mina": {
+      "label": "小爱音箱MiNA",
+      "repository": "ThingsPanel/thingspanel-plugin-xiaomi-mina",
+      "source_path": ".",
+      "source_commit": "78188ec864084ceddeca941923fa50529cd00afc",
+      "template_sha256": "3ff739417df562cba8bd259a614ace9c9b623e1bdd7a6e59b13407117b4d61d1",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:9e7501ad397a85cfd8a68cb782b393dd140f0e381748066afd3446c02038396a",
+          "manifest_id": "sha256:3aaae07f6f6bf6b5e403f2a832a04920e7b82284afa5236b5d8663dcadddc0e4",
+          "image_archive_size": 3338240,
+          "image_archive_sha256": "4a557f866c1c4cff1ece5895d09d0b58d2cdc9da3d22da71cfe82544cc9ff8f9"
+        },
+        "arm64": {
+          "image_id": "sha256:c51db32e2d1028ac5f9f27ca026f07c687736261958cc663e0e94e3b69410ea0",
+          "manifest_id": "sha256:b7e6dad8d60de6fb165ebb161f17ea2733da2bb843c139a05e5836212ab94238",
+          "image_archive_size": 3010560,
+          "image_archive_sha256": "6ab812455a1fb2da3946828dfac0d781489e938799bce324fac2952047e8ee91"
+        }
+      }
+    },
+    "xiaomi-router": {
+      "label": "小米路由器",
+      "repository": "ThingsPanel/thingspanel-plugin-xiaomi-router",
+      "source_path": ".",
+      "source_commit": "ecdff0d8a439c634016f8e0d390e02eabe4817bc",
+      "template_sha256": "ade0267b03919d606592f78cd601afc1900b0b393734bdd46e9898e7c5154372",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:f3ff533670efc0cdc186743de48eea759fbeea3fa5b35f71cc0c2f2734f58d04",
+          "manifest_id": "sha256:ff4d669a855ff185b12a93d5a3503ed63b38a6a487f59d188a781e9e3f5f30b8",
+          "image_archive_size": 3328000,
+          "image_archive_sha256": "1eafd6237daf637f75949a690b2ccd4b082c5d6ce5115e71f960166c2651b300"
+        },
+        "arm64": {
+          "image_id": "sha256:40e35010de5372d015f3d2fe0cae506c174574832e710b5d6ec1d467e53c5efc",
+          "manifest_id": "sha256:2373bd0fd30cf69d473ff20b176fb1e74dbeae45ac71e4ed88df8b3a3755da61",
+          "image_archive_size": 3000320,
+          "image_archive_sha256": "663fa24d1f847c8842f32b1bfd9b693b10573cdd4018257c08c7727ceefed872"
+        }
+      }
+    },
+    "mijia-camera-cloud": {
+      "label": "米家摄像头云端",
+      "repository": "ThingsPanel/thingspanel-plugin-mijia-camera-cloud",
+      "source_path": ".",
+      "source_commit": "ed410a437035f09b179d14fcf80b8b4aab18b9ab",
+      "template_sha256": "1382075f89d26fa9bd72a6d5867063908bf0394afa59af76019a925de5dbbaca",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:3dae448e1ed83c4fcd03457e6203cbfa96780d0db5c9b3cb1d66689df3b658e0",
+          "manifest_id": "sha256:7c7f2360184ea24c00582011c5595ace51c0104aeb4503f155acca86bde405c8",
+          "image_archive_size": 3450880,
+          "image_archive_sha256": "067c431692b7afbecc265148d38bb4067425c44117330e29cd290a69dccd3a20"
+        },
+        "arm64": {
+          "image_id": "sha256:7a16cccddf7567f5e3c9fdd13fe447461fdfcb7b1eab8094bb0fd1e4189758f4",
+          "manifest_id": "sha256:59f8aea6b3f5ff6310fac14fc72b551cd1096200370f9419a15b529d98ea8b64",
+          "image_archive_size": 3112960,
+          "image_archive_sha256": "9d239c69098ecfa0a00942622e77d51550d6ee676fd324834872017467d47d65"
+        }
+      }
+    },
+    "gree-lan": {
+      "label": "格力局域网",
+      "repository": "ThingsPanel/thingspanel-plugin-gree-lan",
+      "source_path": ".",
+      "source_commit": "1f18f7f2ba626bd885058a852c38bee3b84c5b2f",
+      "template_sha256": "46234b33db2f5e5e55afbd80b1a536567e562c88be02007c1b59742493fc9f9a",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:dd6f2842c864faa1e47ad8bf45618e37ba0bb25a1744235fda5eaca22cd39dcc",
+          "manifest_id": "sha256:62f26c88a1dba253ef9a3a98d2f03e4c912d46d9993a100f528a7506c6763aa3",
+          "image_archive_size": 3338240,
+          "image_archive_sha256": "310ec0470552c7b33722d3880dba203ee366988122a440fccb4cec4284fca92a"
+        },
+        "arm64": {
+          "image_id": "sha256:b4beb6278273007e03d60a6832cebe3a1a336cc6eac825c6eac6b25d9a7d7dad",
+          "manifest_id": "sha256:e86e7ae68075cb512b4839b0d196e5ab3423b77003228c30490502740d4d1321",
+          "image_archive_size": 3010560,
+          "image_archive_sha256": "792048984ba6ea47186045a76ce2e0809c8cad9722c06d581caae6dfaed09d97"
+        }
+      }
+    },
+    "gree-cloud": {
+      "label": "格力云端",
+      "repository": "ThingsPanel/thingspanel-plugin-gree-cloud",
+      "source_path": ".",
+      "source_commit": "8118a00ecdef0ae5bda6e90231e006c170e42097",
+      "template_sha256": "8da7a8ea919ed9d509307ea643c5c4007eef8da51eb095e21b37d8488cae5e31",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:716f0613c6467b2e2e886fcdce0615b9a5822f35dbb9e258a4a3477de1375d50",
+          "manifest_id": "sha256:f830fe56c4f8b9fce056e7c6a70d61add5ea1c75bbcc709624aee95bb182c8d9",
+          "image_archive_size": 3379200,
+          "image_archive_sha256": "7805f755df16421019898ba55fe3993e1a8b1b872cc23c37ede27d61e9be8663"
+        },
+        "arm64": {
+          "image_id": "sha256:85f9c1f4bf492642c079e8886bd3b83c0a3b86a9d00b7fc5d8c6c6a816e199d7",
+          "manifest_id": "sha256:ff1c64a1e10b4aab29376fdfc4237d240639f14a38dd0376c86139a5cae8cac9",
+          "image_archive_size": 3051520,
+          "image_archive_sha256": "959f915bd0cd32fdfb59d45c1088e7b14898c743082caa5a16ebf124fb563799"
+        }
+      }
+    },
+    "midea-lan": {
+      "label": "美的局域网",
+      "repository": "ThingsPanel/thingspanel-plugin-midea-lan",
+      "source_path": ".",
+      "source_commit": "f953175b3987e79d6cc20e671b5f75de541cb1fc",
+      "template_sha256": "a59bad6e9250c9e528243402448e93b009733586985a2a454f67549854b56a16",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:5d82b7e928b979344733440db30152502120ae6e984125bdfccfe0410f28b092",
+          "manifest_id": "sha256:3cdfe085ab67cc1601c62ff44753d59cdb5e311e6bf8eed198556d7db45f3c43",
+          "image_archive_size": 3348480,
+          "image_archive_sha256": "2c6b074b59e517ba33c4e8fe261fcbbe54479b2bc667013e2ae705322c53809f"
+        },
+        "arm64": {
+          "image_id": "sha256:eff694dcb7474eaa39c29e00086504d5844d20d73b9c13aac17deb0b4c30c47d",
+          "manifest_id": "sha256:a7e2dc282dad3e556b736a4bac84edbe397930d8291c0b98bab782c959c9e6e0",
+          "image_archive_size": 3020800,
+          "image_archive_sha256": "7585170100eda4c8c26961402eb30f4b97bc9bda379d3adfda33df92109a516d"
+        }
+      }
+    },
+    "midea-cloud": {
+      "label": "美的云端",
+      "repository": "ThingsPanel/thingspanel-plugin-midea-cloud",
+      "source_path": ".",
+      "source_commit": "2701a99d82405c9a3ac5454a50e17c86574e1508",
+      "template_sha256": "799fcda1c0fe59bab90a14ae23d11b06d9d352b581583166a96ce411bea6c6c5",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:47f938ad26f03ee11ad7d7332a22e409abbefaeefa7cd0fb1c9e178b3c4cfb14",
+          "manifest_id": "sha256:4b09720b12f52210538e025e81a7f25d4e9feaa73d86c95139a8d255b1fc9f6c",
+          "image_archive_size": 3338240,
+          "image_archive_sha256": "c0fda5f7cb454ce809fd1c59de1f4faec1dac48bd55673c1ac99bbb7f7efe1d0"
+        },
+        "arm64": {
+          "image_id": "sha256:7157ee0fd827d500f56aaa7ba9d8cd2068b9004a12ad5957580719e0f31795c3",
+          "manifest_id": "sha256:37d4097c76f8c920a4ca3b1c7f4048de65f7db49fbba897a117fa6ef32f64d52",
+          "image_archive_size": 3020800,
+          "image_archive_sha256": "de3863252913f8118afe0ddb90e818b7039c7c6cdcf7cbbdf055b7b460a363b3"
+        }
+      }
+    },
+    "haier-cloud": {
+      "label": "海尔智家",
+      "repository": "ThingsPanel/thingspanel-plugin-haier-cloud",
+      "source_path": ".",
+      "source_commit": "9e5ad0cda190589596f3dd40ff49947a8a271991",
+      "template_sha256": "fa3b5778593addd8c4f298e9f807fb8b49f4f7e70fa0bf71783437789f226f9a",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:e24dc5a6f4de611b7e8c5bc4ab6373cb573c2fcfe32ecb119cf505d8fdb90b4a",
+          "manifest_id": "sha256:26f3947310284a5751811cd6753a113716311404dec1af49edd0f399cc5f04d9",
+          "image_archive_size": 3338240,
+          "image_archive_sha256": "ea6174f0eaa41d0a56379ee595310b271ce8c4fa982c301ddbd355d5b7212770"
+        },
+        "arm64": {
+          "image_id": "sha256:fa1afb98b34fa022bf08be1a02f6f74d4339757ddd043003dc1f0e858b2e9c3b",
+          "manifest_id": "sha256:42d3c6115908394705955234fa5d5b8e99ef3b2bd89a067bed591c42d6ff0500",
+          "image_archive_size": 3020800,
+          "image_archive_sha256": "41875286a72bf6ce792dd5f2c2a5751af75b4a2ee7b66dae47e4caab44f76bf8"
+        }
+      }
+    },
+    "tuya-cloud": {
+      "label": "涂鸦云端",
+      "repository": "ThingsPanel/thingspanel-plugin-tuya-cloud",
+      "source_path": ".",
+      "source_commit": "c4c1a601f606b09ea34e011b9eb1601aaea4f244",
+      "template_sha256": "a6f4b29e97e48f30e1939c8b1f9a7f4c1bc66baeaa76eeabf8ae5a327e3bf8c3",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:b759d5ad921a83fc3b010cb4487dfb3987f3c2e73e62d6637134032511083be2",
+          "manifest_id": "sha256:423aef22b2a2500c0872929d0ec4dd03a0da6ef42620b4e86ef35c2ac17f1a66",
+          "image_archive_size": 3338240,
+          "image_archive_sha256": "cd39c6cd55b295963d1e5f4586fe79e0a1f39cf2e2c7379ca2842788d82a5636"
+        },
+        "arm64": {
+          "image_id": "sha256:2298de44f3978ce6cc8ef014fc1a1baeb14d426381e7e62d7db5f3655b9a562c",
+          "manifest_id": "sha256:721444403f1431c22f68dfcb35aa66ee0bf958e2a58eb35f30700edad205dbe1",
+          "image_archive_size": 3010560,
+          "image_archive_sha256": "a0d3d4929a116d61d4260cb9201c6164a29d2ca66989b235c285237cd556e53a"
+        }
+      }
+    },
+    "roborock-lan": {
+      "label": "石头局域网",
+      "repository": "ThingsPanel/thingspanel-plugin-roborock-lan",
+      "source_path": ".",
+      "source_commit": "ebefb6ea90879a14e21d3e9cb306b46c65782631",
+      "template_sha256": "a1d39b65e84e061f356b68068fa03234928c9e9b3653158e5ccbca3d6679769a",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:a3444f477ca630c426d55f914f197d52052fe89ee06a78ef9cb1cf6c39b6fe91",
+          "manifest_id": "sha256:38c1076e037d9faa48bae6794df3e087f3b642819a0bbd95da9b1d3f5b0e495c",
+          "image_archive_size": 3348480,
+          "image_archive_sha256": "6a31d15d161ad8c39993290b90e2c553381661cc14d576b11b3530379b948732"
+        },
+        "arm64": {
+          "image_id": "sha256:b01b749b93dac75305067f961bbd5b7e5712c715896315e5c3c48fc8454d0631",
+          "manifest_id": "sha256:14a6887c1f56f4764d830842b0e47f4e81fadb938376eb4b2841781a8f8ff3b0",
+          "image_archive_size": 3020800,
+          "image_archive_sha256": "4011720f39d81bf2bca716eb1c548d55e2ee1f19be2b3ba7393c6b34a601f2e6"
+        }
+      }
+    },
+    "roborock-cloud": {
+      "label": "石头云端",
+      "repository": "ThingsPanel/thingspanel-plugin-roborock-cloud",
+      "source_path": ".",
+      "source_commit": "964d80ee069228d8fda2293edf94a34c885050db",
+      "template_sha256": "c5a8cf48dcf8acee95e1146855057f1280a8b40ac8e3541e9f7c969b392759ec",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:f6d3cd236d1cf6a9a80a2a0b37ee632ccda089419e1a177d9dfbb69b97f89399",
+          "manifest_id": "sha256:7be976e482243312d55499394cbd50e7f70698728169a3458cd8be5dbf4b7f9b",
+          "image_archive_size": 3338240,
+          "image_archive_sha256": "1dbb936229ac1ceb508e7c2f7589e20ba22202d408441c691fd36f9e5e2c16bc"
+        },
+        "arm64": {
+          "image_id": "sha256:32191e1ddc160e773913d2589394a8c42f285438e7bc2484b3a24601a7376978",
+          "manifest_id": "sha256:5c0bedc9fe5a37cc60ed6ad299c56d9d176b82c4bcd276d87c344927da42c007",
+          "image_archive_size": 3020800,
+          "image_archive_sha256": "de163eab4112ff64177be2bda7597ac80c328a8ce56b2bdd2eacf68d544abb76"
+        }
+      }
+    },
+    "csg-power": {
+      "label": "南方电网",
+      "repository": "ThingsPanel/thingspanel-plugin-csg-power",
+      "source_path": ".",
+      "source_commit": "265dfb122fe47651a2b5debb6edd5377dfed4056",
+      "template_sha256": "d4979cfc99a7743d7674eb1ab8d4062fcc6f5b12aa2cc0f2618232a7db090e51",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:1d272f3e0a2a50f1868a1ff9730ada63417fd36c4a951bd34839cb62d5707acb",
+          "manifest_id": "sha256:50ef2afd085b84065f5645ea4356cbe7005610b47ea76d5be0f8591e58f5a977",
+          "image_archive_size": 3338240,
+          "image_archive_sha256": "b409ab8afe4704f0b7dc1e1bb770a1c9cd65e8268149deea99cb6de43f8e2e02"
+        },
+        "arm64": {
+          "image_id": "sha256:73ca4856cb853aa1349779be33f7d6584cc2bac2587048137e84c6a1e23d5c9b",
+          "manifest_id": "sha256:4b5f3444ec12806559cec7c923b4793f5eff374bd81db0b247133027cb9a33a5",
+          "image_archive_size": 3010560,
+          "image_archive_sha256": "735b3a12e32b75d8063e99639bf6ecdc7a51b4d6f1f8d7e526a2bedce283ed40"
+        }
+      }
+    },
+    "stategrid-power": {
+      "label": "网上国网",
+      "repository": "ThingsPanel/thingspanel-plugin-stategrid-power",
+      "source_path": ".",
+      "source_commit": "61841f15c2e498a1e1cb662260166b0abdc6f235",
+      "template_sha256": "f6c294797c81054cb0a7e68e8ebbe4629e119c6dbdfd5def0f8407e73b024313",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:8de86ccb666a2080f52744c44f5b3e921a862ee18c26452a04a0fefd608bf65a",
+          "manifest_id": "sha256:3fc2d39bb673110f3fa59be44fcf083819284d060534802efb59455a5e3900f8",
+          "image_archive_size": 3563520,
+          "image_archive_sha256": "78c87f32d27c1ddb515fa3910400bbbd52700fd34fba3ab135beb577791e58bc"
+        },
+        "arm64": {
+          "image_id": "sha256:88a815b76c0fec2e0a47e94131524a5a5baeaa0c46ce8dd01bc422792d014ee1",
+          "manifest_id": "sha256:4721910237ec519c88d9c5c14cd7704ab44eda2170bb6717a6b27ddd29572b7d",
+          "image_archive_size": 3174400,
+          "image_archive_sha256": "d23257bb9f64dc93e7edad6123ca859d51a2ebc33b59312155c2409c1d423950"
+        }
+      }
+    },
+    "guizhou-gas": {
+      "label": "贵州燃气",
+      "repository": "ThingsPanel/thingspanel-plugin-guizhou-gas",
+      "source_path": ".",
+      "source_commit": "5ef8370369d8b0e19fd9682571c20961bff74557",
+      "template_sha256": "eb65af739b64358e18698f45cb231422eb67733d49fdf4e081061accec287a01",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:de3641f9bb9389a1121d23aabbd3c4467c681a991b9921e2996a1e43f08a5e57",
+          "manifest_id": "sha256:fe5bebfed24cce79d8ae311c91b7035fd97935a329d4996ef8630e2207db2c8b",
+          "image_archive_size": 3328000,
+          "image_archive_sha256": "3adab76353dc4988dc20e732e3c083ffe4221d3a003124bc016c1134150af93d"
+        },
+        "arm64": {
+          "image_id": "sha256:1f9b17e2de97a8f548c648f47a2405ae3cb825584c7aec74d8a2691598fab30a",
+          "manifest_id": "sha256:d1d583c9b36910d1d54b249c1f4460642042df72d09d32acdb1116d3b48a2b4c",
+          "image_archive_size": 3010560,
+          "image_archive_sha256": "7547105f41bcb2edd98464e7c5584ae8a528526569702f0bab7e07cb6d70a502"
+        }
+      }
+    },
+    "open-meteo": {
+      "label": "Open-Meteo气象",
+      "repository": "ThingsPanel/thingspanel-plugin-open-meteo",
+      "source_path": ".",
+      "source_commit": "3e0e7c9a97d9ecdf14ae548f9367c67828a026df",
+      "template_sha256": "92f2aff0ddca2384842b0766629d2e6306c62cdafa51daf9c1e2873e8d99ac03",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:951dd432ad2d4e6107e57297e25cf48ce619aca27473fbc1086dc50f68f61759",
+          "manifest_id": "sha256:a85120321b3b52b58dd2c47ddeacd0cae000ef996a432746b9278585df11b641",
+          "image_archive_size": 3338240,
+          "image_archive_sha256": "9543b70bc6c27c8f038aba01ac8daee80cad461154b99f26b2f22ec95d86e243"
+        },
+        "arm64": {
+          "image_id": "sha256:7c71d58bd0bdf0f920e00651f6dac9e495641801f9a7147bf62d2a3b529823bd",
+          "manifest_id": "sha256:66941125f63f3947f07ae16308f8158c43592979808a70c344285f8658008e9a",
+          "image_archive_size": 3010560,
+          "image_archive_sha256": "692cf2b3e964a96422144331e740960d4754263d2d609eafbdff528593671112"
+        }
+      }
+    },
+    "qweather": {
+      "label": "和风天气",
+      "repository": "ThingsPanel/thingspanel-plugin-qweather",
+      "source_path": ".",
+      "source_commit": "240e613c159e14c6fc03097f951e6cca7e6eb018",
+      "template_sha256": "6800e3c32fe161d1f946c5a790d4a3d1095412aff11aa072cf2406c37ed18d48",
+      "images": {
+        "amd64": {
+          "image_id": "sha256:750cbb0b14d84d6af7b061c86ce1f31800caa39d2ff7e9cc053a85a40742e236",
+          "manifest_id": "sha256:815f264586313725c0b57415152f3ce221cb3730071ad376e157bf750cd30d28",
+          "image_archive_size": 3328000,
+          "image_archive_sha256": "4a5df1d3efdef235ef3ddc1877f6aff849b81e0028b59d649cdbdafabfdebcc3"
+        },
+        "arm64": {
+          "image_id": "sha256:42e0e967730fb7ce81f056a9b311b117f2a4b5cfa5e995d93fcb63720bbe80a6",
+          "manifest_id": "sha256:eed95ae87a231384e7e2dccb746b944ffea03a7791bf5fafed721ccfc1651c4a",
+          "image_archive_size": 3010560,
+          "image_archive_sha256": "c76ef207fd3a11adcd5de67a4603ee82651af35995175f8b24150d6896ba361d"
+        }
+      }
+    }
+  }
+}

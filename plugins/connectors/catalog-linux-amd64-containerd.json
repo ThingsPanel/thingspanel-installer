@@ -2280,11 +2280,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "b409ab8afe4704f0b7dc1e1bb770a1c9cd65e8268149deea99cb6de43f8e2e02",
+      "image_archive_sha256": "30c461fcd616ec712f0a357c2f315a4cd3b25940bf973e0467c97fca1db4e542",
       "image_archive_size": 3338240,
-      "image_id": "sha256:50ef2afd085b84065f5645ea4356cbe7005610b47ea76d5be0f8591e58f5a977",
+      "image_id": "sha256:d7cca8d7f99a8ed4c5b1dd63ff26539cbc72fc4448296d5bc601c2f30d547819",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2300,8 +2300,8 @@
           "service_type": 2
         }
       },
-      "source_commit": "265dfb122fe47651a2b5debb6edd5377dfed4056",
-      "version": "1.0.0"
+      "source_commit": "2dfefd883c4cae269f1e27542157b1982fc20e08",
+      "version": "1.0.1"
     },
     {
       "args": [],
@@ -2324,11 +2324,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "82252d69825800fcfafbb5ecc4b1dcba1eb411c5301d43be98fe162b7296b340",
+      "image_archive_sha256": "e5004813bffb3a8079f3d9dd4c9e7ff4671ff22b4edee73edd522aaa7f047eed",
       "image_archive_size": 3328000,
-      "image_id": "sha256:481218544d3359d1365da003c1f4d54802558dd2effa94a6575afa35e89a300a",
+      "image_id": "sha256:93c0dd8ee9c4ce71607198a41e8772569062d5fa6256f1f089b4b1e2ff35c61b",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2344,8 +2344,8 @@
           "service_type": 2
         }
       },
-      "source_commit": "4be436a52a95c21514fed74f1461387262cbee04",
-      "version": "1.0.0"
+      "source_commit": "87c07052d08940d6cf7ec1e01e73519d593000d3",
+      "version": "1.0.1"
     },
     {
       "args": [],
@@ -2368,11 +2368,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "7805f755df16421019898ba55fe3993e1a8b1b872cc23c37ede27d61e9be8663",
-      "image_archive_size": 3379200,
-      "image_id": "sha256:f830fe56c4f8b9fce056e7c6a70d61add5ea1c75bbcc709624aee95bb182c8d9",
+      "image_archive_sha256": "dff49f76390afb1a3994f28cea4dd5a1b99826d57264dcb2acc057acc38f55dd",
+      "image_archive_size": 3348480,
+      "image_id": "sha256:f86a5f2612f81f7346d54e9dff017e6c42f76e43008da56a77a976f623330eee",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2388,8 +2388,8 @@
           "service_type": 2
         }
       },
-      "source_commit": "8118a00ecdef0ae5bda6e90231e006c170e42097",
-      "version": "1.0.0"
+      "source_commit": "b211244e7d8752804e37203805c07e081e6a6379",
+      "version": "1.0.1"
     },
     {
       "args": [],
@@ -2412,11 +2412,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "310ec0470552c7b33722d3880dba203ee366988122a440fccb4cec4284fca92a",
+      "image_archive_sha256": "29f15a8b9cc7f90a034dc507a49b433f91d8c8654be273db5091593c2d957452",
       "image_archive_size": 3338240,
-      "image_id": "sha256:62f26c88a1dba253ef9a3a98d2f03e4c912d46d9993a100f528a7506c6763aa3",
+      "image_id": "sha256:5126701740fbd6aa5783237521ee9303a4c85543dd285bfabae39deed5d97f0c",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2432,8 +2432,8 @@
           "service_type": 2
         }
       },
-      "source_commit": "1f18f7f2ba626bd885058a852c38bee3b84c5b2f",
-      "version": "1.0.0"
+      "source_commit": "1f8b3f14718ac7ad4ff75c34618604e4ee3d594c",
+      "version": "1.0.1"
     },
     {
       "args": [],
@@ -2456,11 +2456,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "3adab76353dc4988dc20e732e3c083ffe4221d3a003124bc016c1134150af93d",
-      "image_archive_size": 3328000,
-      "image_id": "sha256:fe5bebfed24cce79d8ae311c91b7035fd97935a329d4996ef8630e2207db2c8b",
+      "image_archive_sha256": "5844e8f7bd29dd9e2c7e362a64c07c4df4f1034819bbfe80fa2fb8a27abc0803",
+      "image_archive_size": 3338240,
+      "image_id": "sha256:609857f6de6b16467eeeacde6706f1561a67465b743080010b8234c2766d5b73",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2476,8 +2476,8 @@
           "service_type": 2
         }
       },
-      "source_commit": "5ef8370369d8b0e19fd9682571c20961bff74557",
-      "version": "1.0.0"
+      "source_commit": "9a57b294174a28d6fcf56fafa6be27cf302e7fc6",
+      "version": "1.0.1"
     },
     {
       "args": [],
@@ -2500,11 +2500,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "ea6174f0eaa41d0a56379ee595310b271ce8c4fa982c301ddbd355d5b7212770",
-      "image_archive_size": 3338240,
-      "image_id": "sha256:26f3947310284a5751811cd6753a113716311404dec1af49edd0f399cc5f04d9",
+      "image_archive_sha256": "bb3754db388f0033492f2191ff33db7e3223c3c16b383ddd1cbf60ce9dc3f70c",
+      "image_archive_size": 3348480,
+      "image_id": "sha256:09cd16373ee2662d501fc73dfc3ac56461c1ece1cd9bd33885614fce752a9cca",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2520,8 +2520,8 @@
           "service_type": 2
         }
       },
-      "source_commit": "9e5ad0cda190589596f3dd40ff49947a8a271991",
-      "version": "1.0.0"
+      "source_commit": "9e9e0a7aeef6c2d109543213550e6abfc61c2b9f",
+      "version": "1.0.1"
     },
     {
       "args": [],
@@ -2544,11 +2544,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "c0fda5f7cb454ce809fd1c59de1f4faec1dac48bd55673c1ac99bbb7f7efe1d0",
+      "image_archive_sha256": "a1119a8cbfa3e2510621d86c41c9936e4b9bdbfa37824613d8a0ff0f0c3f8707",
       "image_archive_size": 3338240,
-      "image_id": "sha256:4b09720b12f52210538e025e81a7f25d4e9feaa73d86c95139a8d255b1fc9f6c",
+      "image_id": "sha256:81ed06a46fdc5db966cfa0ee9a29673d7be5c171bbf42ef9025e5e8c7a53a215",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2564,8 +2564,8 @@
           "service_type": 2
         }
       },
-      "source_commit": "2701a99d82405c9a3ac5454a50e17c86574e1508",
-      "version": "1.0.0"
+      "source_commit": "512ce9fc6e2ca1de90d8b082a3dd694c38c41fdb",
+      "version": "1.0.1"
     },
     {
       "args": [],
@@ -2588,11 +2588,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "2c6b074b59e517ba33c4e8fe261fcbbe54479b2bc667013e2ae705322c53809f",
+      "image_archive_sha256": "11209a51930c2cdaae3232c080696a8b5f6e3a528db9c312e4e6c500623da104",
       "image_archive_size": 3348480,
-      "image_id": "sha256:3cdfe085ab67cc1601c62ff44753d59cdb5e311e6bf8eed198556d7db45f3c43",
+      "image_id": "sha256:67541f566f1349d46e796b8efc8939e1ad1bb4f7ef706af867c1504e2d7c54cc",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2608,8 +2608,8 @@
           "service_type": 2
         }
       },
-      "source_commit": "f953175b3987e79d6cc20e671b5f75de541cb1fc",
-      "version": "1.0.0"
+      "source_commit": "899cb1912c29043db177b53d9c500acef03e3cdb",
+      "version": "1.0.1"
     },
     {
       "args": [],
@@ -2632,11 +2632,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "067c431692b7afbecc265148d38bb4067425c44117330e29cd290a69dccd3a20",
-      "image_archive_size": 3450880,
-      "image_id": "sha256:7c7f2360184ea24c00582011c5595ace51c0104aeb4503f155acca86bde405c8",
+      "image_archive_sha256": "3911a7b0cfb6dee1aeedb8ac82d5fdd78deb38c652a22501ea5750dda58e742d",
+      "image_archive_size": 3348480,
+      "image_id": "sha256:236dcaf32eb31df71fbcbcb366fb85ed3a423e67a2101037a662d5b2ed9055f6",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2652,8 +2652,8 @@
           "service_type": 2
         }
       },
-      "source_commit": "ed410a437035f09b179d14fcf80b8b4aab18b9ab",
-      "version": "1.0.0"
+      "source_commit": "ab5954843cda79ab565b46ebdd0802c8fbb8f938",
+      "version": "1.0.1"
     },
     {
       "args": [],
@@ -2676,11 +2676,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "9543b70bc6c27c8f038aba01ac8daee80cad461154b99f26b2f22ec95d86e243",
+      "image_archive_sha256": "17ca1f1de138d83d11c5c577e1380038d0ca9db80eb5ab176f4394c4d99b7f6a",
       "image_archive_size": 3338240,
-      "image_id": "sha256:a85120321b3b52b58dd2c47ddeacd0cae000ef996a432746b9278585df11b641",
+      "image_id": "sha256:f3cc42b68dd58a8b87fe582fbc5f84d7823a98d8601ae73085f4708ff3d86b5c",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2696,8 +2696,8 @@
           "service_type": 2
         }
       },
-      "source_commit": "3e0e7c9a97d9ecdf14ae548f9367c67828a026df",
-      "version": "1.0.0"
+      "source_commit": "e5d83ac38720f76e4dd20f07a4ac550ed866f817",
+      "version": "1.0.1"
     },
     {
       "args": [],
@@ -2720,11 +2720,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "4a5df1d3efdef235ef3ddc1877f6aff849b81e0028b59d649cdbdafabfdebcc3",
-      "image_archive_size": 3328000,
-      "image_id": "sha256:815f264586313725c0b57415152f3ce221cb3730071ad376e157bf750cd30d28",
+      "image_archive_sha256": "c324a191d80438428c8a19049c0880af92f026306fb4c4213cf1756a43586f28",
+      "image_archive_size": 3338240,
+      "image_id": "sha256:b0e43349bad77ef2aa7f95be62145de0bc0a51d8a370ac7f1e56d6e2ade6ff69",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2740,8 +2740,8 @@
           "service_type": 2
         }
       },
-      "source_commit": "240e613c159e14c6fc03097f951e6cca7e6eb018",
-      "version": "1.0.0"
+      "source_commit": "9f7bd742df00c3aa8786e36e2c1cb147ad0085dc",
+      "version": "1.0.1"
     },
     {
       "args": [],
@@ -2764,11 +2764,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "1dbb936229ac1ceb508e7c2f7589e20ba22202d408441c691fd36f9e5e2c16bc",
-      "image_archive_size": 3338240,
-      "image_id": "sha256:7be976e482243312d55499394cbd50e7f70698728169a3458cd8be5dbf4b7f9b",
+      "image_archive_sha256": "8a09ecf85e23f0872f3b685ab72c8d1006ebf9f14200b77876a7611003475e8b",
+      "image_archive_size": 3440640,
+      "image_id": "sha256:c61c4101b68137d7138c6af4810094bf7d260822c9ee6d833c05157a1a8d95b0",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2784,8 +2784,8 @@
           "service_type": 2
         }
       },
-      "source_commit": "964d80ee069228d8fda2293edf94a34c885050db",
-      "version": "1.0.0"
+      "source_commit": "4c7aa5776fff452fe067df500445ffa13abc19fc",
+      "version": "1.0.1"
     },
     {
       "args": [],
@@ -2808,11 +2808,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "6a31d15d161ad8c39993290b90e2c553381661cc14d576b11b3530379b948732",
-      "image_archive_size": 3348480,
-      "image_id": "sha256:38c1076e037d9faa48bae6794df3e087f3b642819a0bbd95da9b1d3f5b0e495c",
+      "image_archive_sha256": "f79be7a9f671c4ec220c83baf3ce13d79682907119c9e7332d5dd7139e75a216",
+      "image_archive_size": 3450880,
+      "image_id": "sha256:c6214ad8a391ca7360b24f5313b2e388e168fdc83115b25dbe0a1ff056d6c027",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2828,8 +2828,8 @@
           "service_type": 2
         }
       },
-      "source_commit": "ebefb6ea90879a14e21d3e9cb306b46c65782631",
-      "version": "1.0.0"
+      "source_commit": "94f5acb2de9969706647e2cacdd12e8f5e2afcff",
+      "version": "1.0.1"
     },
     {
       "args": [],
@@ -2852,11 +2852,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "78c87f32d27c1ddb515fa3910400bbbd52700fd34fba3ab135beb577791e58bc",
-      "image_archive_size": 3563520,
-      "image_id": "sha256:3fc2d39bb673110f3fa59be44fcf083819284d060534802efb59455a5e3900f8",
+      "image_archive_sha256": "cbd5b21bfe9028e62ff64ab1173e51cb5de0384f799a2ec15d487eaebff69a95",
+      "image_archive_size": 3573760,
+      "image_id": "sha256:293bb74cbcbec7c9e09d0e5a391af6586d6ba4a2024d40168df6d072c8ce403e",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2872,8 +2872,8 @@
           "service_type": 2
         }
       },
-      "source_commit": "61841f15c2e498a1e1cb662260166b0abdc6f235",
-      "version": "1.0.0"
+      "source_commit": "1fdb0e36f5d8c4815765bea47520db4704a61ce0",
+      "version": "1.0.1"
     },
     {
       "args": [],
@@ -2896,11 +2896,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "cd39c6cd55b295963d1e5f4586fe79e0a1f39cf2e2c7379ca2842788d82a5636",
+      "image_archive_sha256": "51f1490c3fea687bc40899ab1f1bb815b9cc72915d00ad7aef96d29171fa8fa5",
       "image_archive_size": 3338240,
-      "image_id": "sha256:423aef22b2a2500c0872929d0ec4dd03a0da6ef42620b4e86ef35c2ac17f1a66",
+      "image_id": "sha256:67f34df664c4f79b27c806a49aea60718d04e4d9c82861cb79888c0c9d392fd2",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2916,8 +2916,8 @@
           "service_type": 2
         }
       },
-      "source_commit": "c4c1a601f606b09ea34e011b9eb1601aaea4f244",
-      "version": "1.0.0"
+      "source_commit": "43ac01561345ecac022b8eeddac1621be7a7c086",
+      "version": "1.0.1"
     },
     {
       "args": [],
@@ -2940,11 +2940,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "e68f883314c85189ab2dc05039b60b20fadce167d3e94435fca9d3140b36e0d0",
-      "image_archive_size": 3379200,
-      "image_id": "sha256:2bc84cebeb8d929c311fbdb8eb0fb46516e47a5f83e94e9735010b1a4b6fee9e",
+      "image_archive_sha256": "45e5c02f4b61ec9907305dda5541312f7505bf419ef5f495d13c6037adab9a8e",
+      "image_archive_size": 3358720,
+      "image_id": "sha256:d9c1f6e4c23c028669afbd6f615fbc31cd4c0a5f619256ff3ee8c2f255853f96",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -2960,8 +2960,8 @@
           "service_type": 2
         }
       },
-      "source_commit": "33fe537459abcde79ac23915a352c33586f6ef5b",
-      "version": "1.0.0"
+      "source_commit": "7931efd6228a42d297830559c41329601b56ca10",
+      "version": "1.0.1"
     },
     {
       "args": [],
@@ -2984,11 +2984,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "4a557f866c1c4cff1ece5895d09d0b58d2cdc9da3d22da71cfe82544cc9ff8f9",
+      "image_archive_sha256": "5f15b7636b2a25acb10790c1fa31f562846bde5ed10372de090f344041453efa",
       "image_archive_size": 3338240,
-      "image_id": "sha256:3aaae07f6f6bf6b5e403f2a832a04920e7b82284afa5236b5d8663dcadddc0e4",
+      "image_id": "sha256:8d59afe699f1d0b43423ff43d738c88dfa62b9039f46fd09c32e6a4ecbbe44f0",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -3004,8 +3004,8 @@
           "service_type": 2
         }
       },
-      "source_commit": "78188ec864084ceddeca941923fa50529cd00afc",
-      "version": "1.0.0"
+      "source_commit": "4dc5944e0ac97e9ea39e322e58a98b829595e5fb",
+      "version": "1.0.1"
     },
     {
       "args": [],
@@ -3028,11 +3028,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "1eafd6237daf637f75949a690b2ccd4b082c5d6ce5115e71f960166c2651b300",
-      "image_archive_size": 3328000,
-      "image_id": "sha256:ff4d669a855ff185b12a93d5a3503ed63b38a6a487f59d188a781e9e3f5f30b8",
+      "image_archive_sha256": "53524b92700303a598c65132a0c49bc71bfe20bff6620d07728dd7d6f7042790",
+      "image_archive_size": 3338240,
+      "image_id": "sha256:c772af2133d448e2ebc04b238e60a27033bf6d455581a1f6fb603479ce09c563",
       "image_platform": "linux/amd64",
-      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -3048,13 +3048,13 @@
           "service_type": 2
         }
       },
-      "source_commit": "ecdff0d8a439c634016f8e0d390e02eabe4817bc",
-      "version": "1.0.0"
+      "source_commit": "52deced6cf75b0972d1f253f6363c21e6a9b1bb4",
+      "version": "1.0.1"
     }
   ],
-  "published_at": 1798343445,
-  "release_tag": "plugin-connectors-v1.0.2",
+  "published_at": 1798379642,
+  "release_tag": "plugin-connectors-v1.0.3",
   "schema": "thingspanel.plugin-catalog.v1",
   "target_platform": "linux/amd64",
-  "version": "1.5.0"
+  "version": "1.5.1"
 }

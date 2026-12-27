@@ -645,9 +645,13 @@ class Transaction:
             default = re.fullmatch(r'\$\{TP_BACKEND_IMAGE:-([^${}]+)\}', image)
             if default:
                 image = default.group(1)
-            # This reviewed installer-only patch retains the verified platform images.
-            # Other requested releases still require their exact image version.
-            expected_image_version = {'v1.4.6.1': 'v1.4.6'}.get(expected_version, expected_version)
+            # v1.4.10 updates only the frontend. Require its tag as well to
+            # distinguish it from v1.4.9 when both share the same backend.
+            if expected_version in ('v1.4.9', 'v1.4.10'):
+                frontend = config['services'].get('frontend', {}).get('image', '')
+                if frontend.rsplit('/', 1)[-1] != 'thingspanel-vue:' + expected_version:
+                    raise UpdateError('Requested version does not match the staged Compose frontend image')
+            expected_image_version = {'v1.4.6.1': 'v1.4.6', 'v1.4.10': 'v1.4.9'}.get(expected_version, expected_version)
             if '@' in image or ':' not in image or image.rsplit(':', 1)[-1] != expected_image_version:
                 raise UpdateError('Requested version does not match the staged Compose backend image')
 

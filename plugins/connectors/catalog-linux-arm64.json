@@ -2257,11 +2257,803 @@
       },
       "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
       "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "南方电网 ThingsPanel connector",
+      "display_name": "南方电网 [csg-power]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=csg-power",
+        "CONNECTOR_INSTANCE_ID=csg-power-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "csg-power",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "735b3a12e32b75d8063e99639bf6ecdc7a51b4d6f1f8d7e526a2bedce283ed40",
+      "image_archive_size": 3010560,
+      "image_id": "sha256:73ca4856cb853aa1349779be33f7d6584cc2bac2587048137e84c6a1e23d5c9b",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "csg-power",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/csg-power/"
+          },
+          "description": "南方电网 ThingsPanel connector",
+          "name": "南方电网 [csg-power]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "265dfb122fe47651a2b5debb6edd5377dfed4056",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "go2rtc 视频流状态 ThingsPanel connector",
+      "display_name": "go2rtc [go2rtc]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=go2rtc",
+        "CONNECTOR_INSTANCE_ID=go2rtc-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "go2rtc",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "a43b03dc04c8da38e858b55f3340c92451f4230b329374bc0177f49dfdb23cc9",
+      "image_archive_size": 3010560,
+      "image_id": "sha256:67eb39b7058ea39e25f678e4621dbeadd0050f7c5c5b0cd8207f931e2621df67",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "go2rtc",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/go2rtc/"
+          },
+          "description": "go2rtc 视频流状态 ThingsPanel connector",
+          "name": "go2rtc [go2rtc]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "4be436a52a95c21514fed74f1461387262cbee04",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "格力云端 ThingsPanel connector",
+      "display_name": "格力云端 [gree-cloud]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=gree-cloud",
+        "CONNECTOR_INSTANCE_ID=gree-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "gree-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "959f915bd0cd32fdfb59d45c1088e7b14898c743082caa5a16ebf124fb563799",
+      "image_archive_size": 3051520,
+      "image_id": "sha256:85f9c1f4bf492642c079e8886bd3b83c0a3b86a9d00b7fc5d8c6c6a816e199d7",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "gree-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/gree-cloud/"
+          },
+          "description": "格力云端 ThingsPanel connector",
+          "name": "格力云端 [gree-cloud]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "8118a00ecdef0ae5bda6e90231e006c170e42097",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "格力 V1 空调局域网只读采集，使用已有授权会话",
+      "display_name": "格力局域网 [gree-lan]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=gree-lan",
+        "CONNECTOR_INSTANCE_ID=gree-lan-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "gree-lan",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "792048984ba6ea47186045a76ce2e0809c8cad9722c06d581caae6dfaed09d97",
+      "image_archive_size": 3010560,
+      "image_id": "sha256:b4beb6278273007e03d60a6832cebe3a1a336cc6eac825c6eac6b25d9a7d7dad",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "gree-lan",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/gree-lan/"
+          },
+          "description": "格力 V1 空调局域网只读采集，使用已有授权会话",
+          "name": "格力局域网 [gree-lan]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "1f18f7f2ba626bd885058a852c38bee3b84c5b2f",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "贵州燃气 ThingsPanel connector",
+      "display_name": "贵州燃气 [guizhou-gas]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=guizhou-gas",
+        "CONNECTOR_INSTANCE_ID=guizhou-gas-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "guizhou-gas",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "7547105f41bcb2edd98464e7c5584ae8a528526569702f0bab7e07cb6d70a502",
+      "image_archive_size": 3010560,
+      "image_id": "sha256:1f9b17e2de97a8f548c648f47a2405ae3cb825584c7aec74d8a2691598fab30a",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "guizhou-gas",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/guizhou-gas/"
+          },
+          "description": "贵州燃气 ThingsPanel connector",
+          "name": "贵州燃气 [guizhou-gas]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "5ef8370369d8b0e19fd9682571c20961bff74557",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "海尔智家空调只读接入（已授权会话）",
+      "display_name": "海尔智家 [haier-cloud]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=haier-cloud",
+        "CONNECTOR_INSTANCE_ID=haier-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "haier-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "41875286a72bf6ce792dd5f2c2a5751af75b4a2ee7b66dae47e4caab44f76bf8",
+      "image_archive_size": 3020800,
+      "image_id": "sha256:fa1afb98b34fa022bf08be1a02f6f74d4339757ddd043003dc1f0e858b2e9c3b",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "haier-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/haier-cloud/"
+          },
+          "description": "海尔智家空调只读接入（已授权会话）",
+          "name": "海尔智家 [haier-cloud]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "9e5ad0cda190589596f3dd40ff49947a8a271991",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "美的云端 ThingsPanel connector",
+      "display_name": "美的云端 [midea-cloud]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=midea-cloud",
+        "CONNECTOR_INSTANCE_ID=midea-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "midea-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "de3863252913f8118afe0ddb90e818b7039c7c6cdcf7cbbdf055b7b460a363b3",
+      "image_archive_size": 3020800,
+      "image_id": "sha256:7157ee0fd827d500f56aaa7ba9d8cd2068b9004a12ad5957580719e0f31795c3",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "midea-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/midea-cloud/"
+          },
+          "description": "美的云端 ThingsPanel connector",
+          "name": "美的云端 [midea-cloud]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "2701a99d82405c9a3ac5454a50e17c86574e1508",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "美的局域网 0xAC 空调 V2/V3 基础状态只读接入",
+      "display_name": "美的局域网 [midea-lan]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=midea-lan",
+        "CONNECTOR_INSTANCE_ID=midea-lan-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "midea-lan",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "7585170100eda4c8c26961402eb30f4b97bc9bda379d3adfda33df92109a516d",
+      "image_archive_size": 3020800,
+      "image_id": "sha256:eff694dcb7474eaa39c29e00086504d5844d20d73b9c13aac17deb0b4c30c47d",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "midea-lan",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/midea-lan/"
+          },
+          "description": "美的局域网 0xAC 空调 V2/V3 基础状态只读接入",
+          "name": "美的局域网 [midea-lan]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "f953175b3987e79d6cc20e671b5f75de541cb1fc",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "米家摄像头云端 ThingsPanel connector",
+      "display_name": "米家摄像头云端 [mijia-camera-cloud]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=mijia-camera-cloud",
+        "CONNECTOR_INSTANCE_ID=mijia-camera-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "mijia-camera-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "9d239c69098ecfa0a00942622e77d51550d6ee676fd324834872017467d47d65",
+      "image_archive_size": 3112960,
+      "image_id": "sha256:7a16cccddf7567f5e3c9fdd13fe447461fdfcb7b1eab8094bb0fd1e4189758f4",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "mijia-camera-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/mijia-camera-cloud/"
+          },
+          "description": "米家摄像头云端 ThingsPanel connector",
+          "name": "米家摄像头云端 [mijia-camera-cloud]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "ed410a437035f09b179d14fcf80b8b4aab18b9ab",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Open-Meteo气象 ThingsPanel connector",
+      "display_name": "Open-Meteo气象 [open-meteo]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=open-meteo",
+        "CONNECTOR_INSTANCE_ID=open-meteo-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "open-meteo",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "692cf2b3e964a96422144331e740960d4754263d2d609eafbdff528593671112",
+      "image_archive_size": 3010560,
+      "image_id": "sha256:7c71d58bd0bdf0f920e00651f6dac9e495641801f9a7147bf62d2a3b529823bd",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "open-meteo",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/open-meteo/"
+          },
+          "description": "Open-Meteo气象 ThingsPanel connector",
+          "name": "Open-Meteo气象 [open-meteo]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "3e0e7c9a97d9ecdf14ae548f9367c67828a026df",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "和风天气 ThingsPanel connector",
+      "display_name": "和风天气 [qweather]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=qweather",
+        "CONNECTOR_INSTANCE_ID=qweather-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "qweather",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "c76ef207fd3a11adcd5de67a4603ee82651af35995175f8b24150d6896ba361d",
+      "image_archive_size": 3010560,
+      "image_id": "sha256:42e0e967730fb7ce81f056a9b311b117f2a4b5cfa5e995d93fcb63720bbe80a6",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "qweather",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/qweather/"
+          },
+          "description": "和风天气 ThingsPanel connector",
+          "name": "和风天气 [qweather]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "240e613c159e14c6fc03097f951e6cca7e6eb018",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "石头云端 ThingsPanel connector",
+      "display_name": "石头云端 [roborock-cloud]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=roborock-cloud",
+        "CONNECTOR_INSTANCE_ID=roborock-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "roborock-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "de163eab4112ff64177be2bda7597ac80c328a8ce56b2bdd2eacf68d544abb76",
+      "image_archive_size": 3020800,
+      "image_id": "sha256:32191e1ddc160e773913d2589394a8c42f285438e7bc2484b3a24601a7376978",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "roborock-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/roborock-cloud/"
+          },
+          "description": "石头云端 ThingsPanel connector",
+          "name": "石头云端 [roborock-cloud]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "964d80ee069228d8fda2293edf94a34c885050db",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "石头局域网 ThingsPanel connector",
+      "display_name": "石头局域网 [roborock-lan]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=roborock-lan",
+        "CONNECTOR_INSTANCE_ID=roborock-lan-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "roborock-lan",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "4011720f39d81bf2bca716eb1c548d55e2ee1f19be2b3ba7393c6b34a601f2e6",
+      "image_archive_size": 3020800,
+      "image_id": "sha256:b01b749b93dac75305067f961bbd5b7e5712c715896315e5c3c48fc8454d0631",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "roborock-lan",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/roborock-lan/"
+          },
+          "description": "石头局域网 ThingsPanel connector",
+          "name": "石头局域网 [roborock-lan]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "ebefb6ea90879a14e21d3e9cb306b46c65782631",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "网上国网 ThingsPanel connector",
+      "display_name": "网上国网 [stategrid-power]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=stategrid-power",
+        "CONNECTOR_INSTANCE_ID=stategrid-power-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "stategrid-power",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "d23257bb9f64dc93e7edad6123ca859d51a2ebc33b59312155c2409c1d423950",
+      "image_archive_size": 3174400,
+      "image_id": "sha256:88a815b76c0fec2e0a47e94131524a5a5baeaa0c46ce8dd01bc422792d014ee1",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "stategrid-power",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/stategrid-power/"
+          },
+          "description": "网上国网 ThingsPanel connector",
+          "name": "网上国网 [stategrid-power]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "61841f15c2e498a1e1cb662260166b0abdc6f235",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "涂鸦云端 ThingsPanel connector",
+      "display_name": "涂鸦云端 [tuya-cloud]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=tuya-cloud",
+        "CONNECTOR_INSTANCE_ID=tuya-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "tuya-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "a0d3d4929a116d61d4260cb9201c6164a29d2ca66989b235c285237cd556e53a",
+      "image_archive_size": 3010560,
+      "image_id": "sha256:2298de44f3978ce6cc8ef014fc1a1baeb14d426381e7e62d7db5f3655b9a562c",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "tuya-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/tuya-cloud/"
+          },
+          "description": "涂鸦云端 ThingsPanel connector",
+          "name": "涂鸦云端 [tuya-cloud]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "c4c1a601f606b09ea34e011b9eb1601aaea4f244",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "小米设备只读接入，支持米家 MIoT 云端温湿度计和 miIO 局域网插座",
+      "display_name": "米家 Xiaomi [xiaomi]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=xiaomi",
+        "CONNECTOR_INSTANCE_ID=xiaomi-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "xiaomi",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "d16049b8d740bd08148fb7b4607121ecb1d363f9afeb39730673bb75d17fcffa",
+      "image_archive_size": 3051520,
+      "image_id": "sha256:0cdd7440fcec421f65cab7aea153a94d76f2a4754348cbc74ebbe5b73a9d85d4",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "xiaomi",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/xiaomi/"
+          },
+          "description": "小米设备只读接入，支持米家 MIoT 云端温湿度计和 miIO 局域网插座",
+          "name": "米家 Xiaomi [xiaomi]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "33fe537459abcde79ac23915a352c33586f6ef5b",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "小爱音箱MiNA ThingsPanel connector",
+      "display_name": "小爱音箱MiNA [xiaomi-mina]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=xiaomi-mina",
+        "CONNECTOR_INSTANCE_ID=xiaomi-mina-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "xiaomi-mina",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "6ab812455a1fb2da3946828dfac0d781489e938799bce324fac2952047e8ee91",
+      "image_archive_size": 3010560,
+      "image_id": "sha256:c51db32e2d1028ac5f9f27ca026f07c687736261958cc663e0e94e3b69410ea0",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "xiaomi-mina",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/xiaomi-mina/"
+          },
+          "description": "小爱音箱MiNA ThingsPanel connector",
+          "name": "小爱音箱MiNA [xiaomi-mina]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "78188ec864084ceddeca941923fa50529cd00afc",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "小米路由器 ThingsPanel connector",
+      "display_name": "小米路由器 [xiaomi-router]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=xiaomi-router",
+        "CONNECTOR_INSTANCE_ID=xiaomi-router-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "xiaomi-router",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "663fa24d1f847c8842f32b1bfd9b693b10573cdd4018257c08c7727ceefed872",
+      "image_archive_size": 3000320,
+      "image_id": "sha256:40e35010de5372d015f3d2fe0cae506c174574832e710b5d6ec1d467e53c5efc",
+      "image_platform": "linux/arm64",
+      "installer_commit": "d8bb3db8d7f3531914e85b087affd0b860cce2e8",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "xiaomi-router",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/xiaomi-router/"
+          },
+          "description": "小米路由器 ThingsPanel connector",
+          "name": "小米路由器 [xiaomi-router]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "ecdff0d8a439c634016f8e0d390e02eabe4817bc",
+      "version": "1.0.0"
     }
   ],
-  "published_at": 1798268815,
-  "release_tag": "plugin-connectors-v1.0.1",
+  "published_at": 1798343445,
+  "release_tag": "plugin-connectors-v1.0.2",
   "schema": "thingspanel.plugin-catalog.v1",
   "target_platform": "linux/arm64",
-  "version": "1.4.0"
+  "version": "1.5.0"
 }

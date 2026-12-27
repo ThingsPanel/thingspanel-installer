@@ -65,7 +65,10 @@ class IncrementalReleaseTests(unittest.TestCase):
                     target.write_text(json.dumps(cat))
                     sign(target)
 
-            names = [(name, name) for name in 'xiaomi go2rtc xiaomi-mina xiaomi-router mijia-camera-cloud gree-lan gree-cloud midea-lan midea-cloud haier-cloud tuya-cloud roborock-lan roborock-cloud csg-power stategrid-power guizhou-gas open-meteo qweather'.split()]
+            reviewed = json.loads((real_root / 'packaging/mihome-release.json').read_text())
+            names = [(name, item['label']) for name, item in reviewed['connectors'].items()]
+            plan = root / 'release.tsv'
+            plan.write_text(''.join(f'{name}\t{label}\tsynthetic fixture\n' for name, label in names))
             self.assertEqual(len(names), 18)
             template = dict(id='open-meteo',version='1.0.0',kind='service',entrypoint='/app',args=[],
                 image_id='sha256:'+'0'*64,env=['CONNECTOR_SERVICE_IDENTIFIER=open-meteo','CONNECTOR_INSTANCE_ID=open-meteo-1','THINGSPANEL_BACKEND_URL=http://backend:9999','TP_MQTT_BROKER=tcp://mosquitto:1883'],
@@ -79,7 +82,7 @@ class IncrementalReleaseTests(unittest.TestCase):
                 (target / 'plugin-catalog-entry.example.json').write_text(raw)
                 for arch in ('amd64','arm64'):
                     self.archive(images / build.asset(name,arch), name, arch)
-            args = SimpleNamespace(plan=real_root.parent / 'release.tsv', repos=repos, images=images,
+            args = SimpleNamespace(plan=plan, repos=repos, images=images,
                 lock=root/'lock.json', out=signed, trust_root=trust, installer_commit='b'*40)
 
             def git(argv, **kwargs):

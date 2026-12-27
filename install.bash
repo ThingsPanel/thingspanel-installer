@@ -136,7 +136,7 @@ ensure_install_dir_access() {
     fi
 
     if ! command_exists sudo; then
-        error "当前用户没有权限写入 ${INSTALL_DIR}，且未找到 sudo。请使用有权限的用户运行，或设置 INSTALL_DIR 到可写目录。"
+        error "当前用户没有权限写入 ${INSTALL_DIR}，且未找到 sudo。请联系管理员检查安装目录和服务文件权限。"
     fi
 
     SUDO_CMD="sudo"
@@ -190,6 +190,9 @@ PY
     fi
     if ! run_privileged "${args[@]}"; then
         [ -z "$temporary" ] || rm -rf "$temporary"
+        if [ "$OS" = Linux ] && [ -z "$SUDO_CMD" ] && [ "$(id -u)" -ne 0 ]; then
+            warn "当前安装使用普通用户。若 broker-owner 或通知服务反复重启，请让管理员检查容器能否读取挂载的证书和密钥。安装目录可写不代表服务有读取权限。请勿放宽密钥权限。"
+        fi
         error "安装未完成；请保留 .thingspanel-update 中的恢复记录。"
     fi
     [ -z "$temporary" ] || rm -rf "$temporary"

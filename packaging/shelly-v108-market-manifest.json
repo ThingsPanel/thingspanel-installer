@@ -1,0 +1,57 @@
+{
+  "plugin_id": "shelly-local",
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "license": "Apache-2.0",
+  "repository_url": "https://github.com/ThingsPanel/thingspanel-connector-shelly-local",
+  "category": "device",
+  "content": {
+    "use_cases": [
+      "获取 Shelly Gen1/Gen2+ 原生本地组件状态、功率、电量和分相计量。",
+      "对已明确支持的继电器或插座按绑定启用开关控制，并独立回读实际状态。",
+      "采集 Shelly i3/i4 输入状态和明确授权的被动输入事件；不伪造按键状态或设备控制。"
+    ],
+    "prerequisites": [
+      "ThingsPanel 1.4.10 受控实例；设备所有者提供已识别的 Shelly 型号、origin 及既有合法认证。",
+      "运营者配置 SHELLY_ALLOWED_CIDRS 精确授权设备网络。HTTP 仅用于获授权可信隔离 LAN，优先标准有效证书 HTTPS。",
+      "确认目标设备是兼容继电器/插座、非关键负载。计量专用组件、收费 Shelly Top AC、未识别型号不开放控制。"
+    ],
+    "setup_steps": [
+      "从正式签名目录安装插件，配置 SHELLY_ALLOWED_CIDRS，再建立 Shelly 接入点。",
+      "发现并绑定准确 MAC 与单独设备组件；查看当前及历史监测数据。",
+      "只有目标绑定获明确授权时设置 control_enabled 布尔值为 true；控制默认关闭，不以接入点全局授权代替设备绑定。",
+      "配置固定 set_power Boolean 命令 value；下发后查看独立状态及新鲜平台数据。取消授权时修改该目标绑定配置。",
+      "对支持输入事件的精确组件单独授权 input_events_enabled；默认关闭。以设备上报的真实事件为准，按键模式可能没有连续电平状态。"
+    ],
+    "faq": [
+      {
+        "question": "已有设备升级后会不会意外控制？",
+        "answer": "既有绑定的升级应通过平台明确执行，控制和输入事件均需单资产明确授权。前一版本 1.0.2 的代表性隔离升级验证原绑定、配置、历史保留，升级无未经请求写入；本 1.0.3 候选已在隔离原版平台清洁安装及合成设备验收，未验已有版本升级或实际设备。"
+      },
+      {
+        "question": "升级会自动覆盖已安装版本吗？",
+        "answer": "不会。管理员应先在系统插件安装管理中核对已安装版本和允许网段；按平台支持的更新操作明确更新，保留原配置并核对监测和控制授权状态。控制默认关闭。"
+      },
+      {
+        "question": "收到命令回执就代表设备已经执行吗？",
+        "answer": "只有独立读取到实际目标状态一致才确认控制成功；失败、超时、撤销权限或者状态不一致均不能视为已执行。"
+      },
+      {
+        "question": "输入设备可以执行开关控制吗？",
+        "answer": "i3/i4 是输入设备，本身没有继电器。本插件只报告其真实输入状态和支持的被动事件，不调用触发、配置修改或写指令。需要控制继电器应使用明确支持的独立控制组件。"
+      },
+      {
+        "question": "所有按键都一定能记录、查看历史吗？",
+        "answer": "Gen1 来源事件仅短时可见，轮询尽力捕获而非保证无损；Gen2+ 经认证被动事件并校验来源与通道。原版合成验收确认事件及回执真实持久存储，未将缺失的租户事件历史 API/页面当成已支持。真实设备、固件及现场事件完整性需另验。"
+      }
+    ]
+  },
+  "version": "1.0.3",
+  "name": "Shelly 本地组件监测、输入事件与授权开关控制",
+  "summary": "Shelly Gen1/Gen2+ 本地多组件监测，支持功率、电量、分相计量、开关状态；支持明确授权的继电器/插座开关控制与独立读回。新增经型号识别的 i3/Plus i4/Plus i4 DC/i4 Gen3 输入状态和按绑定授权的输入事件。输入设备本身无继电器，不提供写控制。Gen1 短时事件依赖采样，尽力捕获而非无损记录；Gen2+ 认证事件按来源、通道校验。确切 1.0.3 AMD64 候选镜像在原版 ThingsPanel 1.4.10 合成设备验收覆盖 11 个监测、4 条继电器命令及真实持久事件，实际签名默认目录与真机尚待验收。",
+  "changelog": "1.0.3 候选：增加 i3/i4 输入状态；按设备绑定显式授权的输入事件、重复事件去重、撤权及跨租户隔离；既有继电器控制及功率/电量监测回归通过。原版平台事件记录真实持久存储，原版租户设备事件历史查询页面/API缺失，不能浏览历史事件。真机未验。",
+  "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-shelly-local/blob/858da57e8dc9aefa92fc173d4ff7c86c75c25dde/README.md",
+  "image": "ghcr.io/thingspanel/thingspanel-connector-shelly-local@sha256:4b6db89b621a1cd68d76ce06c6a1a5f9219e95642cecdd24e9a9dadb555e5a78"
+}

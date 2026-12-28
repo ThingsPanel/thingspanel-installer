@@ -45,6 +45,12 @@ def load_review(path=LOCK):
                 'missing reviewed candidate metadata: '+name)
         for receipt,(run,_) in zip((h['build_evidence'],h['stock_acceptance_evidence']),RUNS[name]):
             require(receipt['run']==run and receipt['attempt']==1,'wrong source/packaged proof: '+name)
+    receipt = lock['root_review_receipt_sha256']
+    if receipt is not None:
+        receipt_path = path.with_name('control-v106-root-review.json')
+        prior.regular(receipt_path)
+        require(prior.hex64(receipt) and prior.digest(receipt_path)==receipt,
+                'independent maintainer review receipt bytes changed')
     return lock
 
 

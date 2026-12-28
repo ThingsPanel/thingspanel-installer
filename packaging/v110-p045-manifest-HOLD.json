@@ -1,0 +1,68 @@
+{
+  "plugin_id": "shelly-local",
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "license": "Apache-2.0",
+  "repository_url": "https://github.com/ThingsPanel/thingspanel-connector-shelly-local",
+  "category": "device",
+  "content": {
+    "use_cases": [
+      "获取 Shelly Gen1/Gen2+ 本地组件状态、功率、电量和分相计量。",
+      "对明确支持且现场授权的继电器或插座进行开关控制，并独立读取实际状态。",
+      "采集 i3/i4 输入状态与获授权的被动设备事件；按输入通道分别绑定。",
+      "通过 Plus Add-on 采集三个确切 Gen2 EU 宿主外置温度的独立逻辑探头，保留真实负温和零值。"
+    ],
+    "prerequisites": [
+      "ThingsPanel 1.4.10 兼容安装目录；设备所有者提供准确 Shelly 型号、既有合法认证及 API 地址。",
+      "运营者配置 SHELLY_ALLOWED_CIDRS 精确授权设备网络。HTTP 仅用于可信隔离网络，优先使用有效证书的 HTTPS。",
+      "开关控制仅适用于明确支持的继电器或插座、现场授权的非关键负载。计量专用组件和输入设备不提供写控制；收费候选 Shelly Top AC 不包含在此版本内。",
+      "输入系列限 i3 SHIX3-1、Plus i4 SNSN-0024X、Plus i4 DC SNSN-0D24X、i4 Gen3 S3SN-0024X；具体固件、实物接线和设备权限由现场确认。",
+      "温度宿主限 Plus1 SNSW-001X16EU、Plus1PM SNSW-001P16EU、Plus2PM SNSW-002P16EU，已配置外置探头及合法 Digest 设备认证；不修改探头映射或厂商配置。"
+    ],
+    "setup_steps": [
+      "从正式签名目录安装 Shelly 插件，配置 SHELLY_ALLOWED_CIDRS，再建立 Shelly 接入点。",
+      "按准确 MAC、组件或输入通道发现并分别绑定设备；查看当前和历史监测值。",
+      "只有兼容继电器或插座已明确获得授权时，在单设备绑定设置 control_enabled=true，并通过 set_power Boolean 命令下发明确开关值。独立回读状态后再确认成功。",
+      "需要被动输入事件时，对支持的单设备绑定设置 input_events_enabled=true；默认关闭，撤销即停止后续处理。按钮模式或禁用输入不会虚构连续电平状态。",
+      "另建温度专用接入点，明确 temperature_addon=true，设备协议不启用 control_enabled 或 input_events_enabled。发现 MAC/temperature:100–199 并逐个绑定；摄氏华氏值均来自设备。换探头或映射后须现场核实。"
+    ],
+    "faq": [
+      {
+        "question": "升级后会自动控制设备吗？",
+        "answer": "控制和输入事件默认关闭，必须在具体设备绑定中明确启用。管理员应按平台支持的版本更新流程操作，保留并核对已有配置与授权，禁止用接入点全局授权替代单设备授权。"
+      },
+      {
+        "question": "收到开关命令回执就表示实际执行了吗？",
+        "answer": "独立读取实际目标状态一致才确认控制成功；超时、撤权或状态不一致均不能视为已执行。现场关键负载需另有安全措施。"
+      },
+      {
+        "question": "i3/i4 输入设备能控制开关吗？",
+        "answer": "i3/i4 是输入设备，本身无继电器，此插件采集输入状态及支持的被动事件，不调用触发或配置写指令。控制独立开关请使用明确支持的继电器或插座组件。"
+      },
+      {
+        "question": "所有按键均保证记录及查看历史吗？",
+        "answer": "Gen1 事件码只短时可见，轮询尽力捕获而非保证无损；Gen2/3 观察已认证的设备通知，按来源、通道及类型验证。原版平台目前没有租户历史事件查询 API/界面。"
+      },
+      {
+        "question": "外置温度探头能否控制宿主或改温度？",
+        "answer": "温度探头仅提供真实遥测，不支持写入、阈值/偏移配置或 OEM webhook。经型号和现场授权的宿主独立继电器控制仍走原模式。误发探头命令可能被平台接受进入队列，合成验收全部关联为 failed/device_ack_timeout；不是立即权限拒绝，实际无上游写入尝试。"
+      },
+      {
+        "question": "为什么85°C或空值时没有温度？",
+        "answer": "DS18B20复位初值与真实85°C存在歧义；当前接口无法区分，保守抑制全部85°C（含真实值）。缺测、读错、错组件、摄华不一致不报告实际温度，不补零；非安全报警用途。"
+      },
+      {
+        "question": "本次是否已完成实机和原生便携模板验收？",
+        "answer": "实际精确候选镜像在原版1.4.10 Linux AMD64合成环境已验证三宿主、18绑定及解绑、6有效温度现值历史在线、12无效无假数据、既有11监测/4命令/输入事件回归。真实硬件、ARM64实际平台、默认公开签名安装与原生便携模板尚待验证。"
+      }
+    ]
+  },
+  "version": "1.0.4",
+  "name": "Shelly 本地监测、授权开关控制、输入事件与外置温度",
+  "summary": "免费 P045 延续功率、电量、分相计量、计量组件真实监测和明确授权的单通道继电器/插座开关控制（默认关闭）。保留 T030 四款精确 i3/i4 输入状态及授权被动设备事件，Gen1 尽力观察、Gen2/3 认证通知；平台没有租户历史事件浏览 API/UI。新增 T220 三款确切 Gen2 EU Plus1/Plus1PM/Plus2PM 外置温度100–199独立遥测模式（默认关闭，需授权 Digest），有效负温/零及摄氏华氏均来源于设备，空值错误不伪造，85°C 复位歧义保守抑制。探头无控制、不配置 OEM webhook，原宿主控制和事件范围不变；计量组件、收费 Top AC 和未核权型号不扩。真实官方1.4.10 AMD64 source-only 合成测试通过；精确1.0.4候选镜像已在官方原版1.4.10 Linux AMD64隔离合成环境完成全链路；非正式默认签名目录、真机或原生模板迁移验收。",
+  "changelog": "1.0.4 候选免费增量：三款已核 Gen2 EU 宿主 Plus Add-on 外置温度，独立显式授权模式；负温/零值、摄氏/华氏一致性校验、错误空值及85°C歧义保守抑制。真实原版合成源候选18绑定/6有效现值历史/12无效不造值、解绑、跨租户拒绝、零上游变更尝试成功。三误发探头命令实际仍为关联 failed/device_ack_timeout，不宣称立即权限拒绝。原11监测、4开关命令和T030事件回归通过；精确1.0.4 AMD64候选镜像已真实平台验收，正式默认签名目录和真机待验。设备模板原生portable服务关联另行处理。",
+  "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-shelly-local/blob/518cc0735cc83e3d53ea6cb7e1e85fcd55f2176a/README.md",
+  "image": "ghcr.io/thingspanel/thingspanel-connector-shelly-local@sha256:c183a7bce6885a3298250aac09ad3d2a15a944e2fbe9d2fb68cf15d59d17e215"
+}

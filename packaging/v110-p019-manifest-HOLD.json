@@ -1,0 +1,55 @@
+{
+  "plugin_id": "homematic-local",
+  "version": "1.0.2",
+  "name": "Homematic CCU 本地监测与授权 HmIP-PSM 开关控制",
+  "category": "device",
+  "repository_url": "https://github.com/ThingsPanel/thingspanel-connector-homematic-local",
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "image": "ghcr.io/thingspanel/thingspanel-connector-homematic-local@sha256:bb76a8e0b90f566832c57bf357c4e62d208333c63c682bdf481888021ad66137",
+  "summary": "Homematic CCU 原生 XML-RPC 本地功率、电量、电压、电流、频率（可选字段）及开关状态监测。明确授权的普通 HmIP-PSM 计量插座可通过 ON/OFF 开关指令控制，具有独立的输出状态反馈。固定反馈2、执行3、计量6通道，可信 TLS、明确 CIDR 和 CCU 账户。未知型号或安全关键负载不支持控制。",
+  "license": "Apache-2.0",
+  "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-homematic-local/blob/3d7aec8f512f9ca15490c6412fd4db6cd93dde29/README.md",
+  "changelog": "1.0.2：在现有功率、电量及可选开关状态监测基础上，增加明确授权的 HmIP-PSM 普通计量插座开关控制，独立状态反馈确认执行结果；保留原监测参数与默认为未授权控制的行为。",
+  "content": {
+    "use_cases": [
+      "CCU 本地电能及状态监测。",
+      "已知 HmIP-PSM 普通非关键负载插座经设备绑定授权开关；不启用未知设备或安全关键负载。"
+    ],
+    "prerequisites": [
+      "既有 CCU 已获设备所有者授权的地址、用户名和密码。",
+      "运营人员设置单设备 IP CIDR；控制需经有效 CA/IP SAN 的 HTTPS。",
+      "HmIP-PSM 明确 meterchannel=6、switchchannel=3、statechannel=2。"
+    ],
+    "setup_steps": [
+      "安装经正式签名的支持版本并配置 HOMEMATIC_ALLOWED_CIDRS。",
+      "设置接入点监测参数，发现并绑定稳定外部设备号。默认不授权控制。",
+      "只有已确认普通插座绑定，在设备配置明确 control_enabled=true；独立 set_power Boolean 命令。",
+      "命令后核对独立输出、当前和历史；不一致/超时/撤销不认为成功。"
+    ],
+    "faq": [
+      {
+        "question": "所有 Homematic 设备都可以控制吗？",
+        "answer": "不可以。仅明确识别的普通 HmIP-PSM 计量插座及经授权绑定开放 Boolean 开关控制，固定计量6、执行3、反馈2通道。门锁、安防、加热、充电调度及其他未知设备不支持控制。"
+      },
+      {
+        "question": "控制成功如何确认？",
+        "answer": "命令必须经过该设备绑定明确授权，并通过独立输出状态读取确认。超时、失联、错误输入、状态不一致或撤销授权时不得认为设备已执行。"
+      },
+      {
+        "question": "旧设备升级会被自动控制吗？",
+        "answer": "不会。控制默认关闭，不因监测设备已有绑定或接入点设置自动启用。只有经设备所有者明确授权的目标绑定、准确型号及独立控制通道才可启用。"
+      },
+      {
+        "question": "使用什么网络和认证？",
+        "answer": "运营者设置明确允许的设备网段，提供已获授权的 CCU 账户。控制必须使用证书有效的 HTTPS。仅监测的旧 CCU 如只能使用 HTTP，应限制在获授权可信隔离网络，切勿暴露公网。"
+      },
+      {
+        "question": "真机和固件是否已经验证？",
+        "answer": "目前未完成真实设备、固件及现场负载验收。安装前请核实实际型号、通道、证书及设备所有者授权，不用于安全关键负载。"
+      }
+    ]
+  }
+}

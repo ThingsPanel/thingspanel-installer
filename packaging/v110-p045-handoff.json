@@ -1,0 +1,328 @@
+{
+  "schema": "tp819-candidate-archive-handoff-v1",
+  "status": "review-only/HOLD release; exact packaged synthetic AMD64 stock acceptance PASS; exact dual-arch original registry archives verified, official signed/default Pages/market1.0.4 not published; formal P0451.0.3 approved; PR3 still draft unmerged",
+  "task": "P045",
+  "id": "shelly-local",
+  "version": "1.0.4",
+  "source_commit": "518cc0735cc83e3d53ea6cb7e1e85fcd55f2176a",
+  "repository": "ThingsPanel/thingspanel-connector-shelly-local",
+  "source_template": {
+    "id": "shelly-local",
+    "version": "1.0.4",
+    "kind": "service",
+    "description": "Shelly local monitoring (including T220 external temperature), scoped relay/socket control and passive authorized i3/i4 input events (1.0.4 candidate example)",
+    "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "image_platform": "linux/arm64",
+    "entrypoint": "/app",
+    "args": [],
+    "env": [
+      "CONNECTOR_SERVICE_IDENTIFIER=shelly-local",
+      "CONNECTOR_INSTANCE_ID=shelly-local-1",
+      "THINGSPANEL_BACKEND_URL=http://backend:9999",
+      "TP_MQTT_BROKER=tcp://mosquitto:1883",
+      "SERVICE_SYNC_INTERVAL=10s"
+    ],
+    "health": {
+      "port": 9001,
+      "path": "/health"
+    },
+    "platform": {
+      "binding": "none",
+      "service_identifier": "shelly-local",
+      "http_port": 9001,
+      "service_plugin": {
+        "name": "shelly-local",
+        "service_type": 2,
+        "description": "Shelly local monitoring (including T220 external temperature), scoped relay/socket control and passive authorized i3/i4 input events (1.0.4 candidate example)",
+        "config": {
+          "sub_topic_prefix": "plugin/shelly-local/",
+          "http_address": "{alias}:{http_port}"
+        }
+      }
+    },
+    "identity": {
+      "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+    },
+    "env_user": {
+      "SHELLY_ALLOWED_CIDRS": {
+        "required": true,
+        "secret": false,
+        "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+        "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*"
+      }
+    }
+  },
+  "source_template_sha256": "1f98c3ae0372cebc93524a93a97f8ad530b5eed4961fd39f9fb2359766c87165",
+  "template": {
+    "id": "shelly-local",
+    "version": "1.0.4",
+    "kind": "service",
+    "description": "Shelly local monitoring (including T220 external temperature), scoped relay/socket control and passive authorized i3/i4 input events (1.0.4 candidate example)",
+    "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "image_platform": "linux/arm64",
+    "entrypoint": "/app",
+    "args": [],
+    "env": [
+      "CONNECTOR_SERVICE_IDENTIFIER=shelly-local",
+      "CONNECTOR_INSTANCE_ID=shelly-local-1",
+      "THINGSPANEL_BACKEND_URL=http://backend:9999",
+      "TP_MQTT_BROKER=tcp://mosquitto:1883",
+      "SERVICE_SYNC_INTERVAL=10s"
+    ],
+    "health": {
+      "port": 9001,
+      "path": "/health"
+    },
+    "platform": {
+      "binding": "none",
+      "service_identifier": "shelly-local",
+      "http_port": 9001,
+      "service_plugin": {
+        "name": "shelly-local",
+        "service_type": 2,
+        "description": "Shelly local monitoring (including T220 external temperature), scoped relay/socket control and passive authorized i3/i4 input events (1.0.4 candidate example)",
+        "config": {
+          "sub_topic_prefix": "plugin/shelly-local/",
+          "http_address": "{alias}:{http_port}"
+        }
+      },
+      "network_alias": "shelly-local"
+    },
+    "identity": {
+      "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+    },
+    "env_user": {
+      "SHELLY_ALLOWED_CIDRS": {
+        "required": true,
+        "secret": false,
+        "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+        "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*"
+      }
+    },
+    "delivery": "on-demand"
+  },
+  "template_sha256": "8afa18da5cf63c6f784b8cf89d33eb6a6dfb3c0cade11060bd1306293d1fb03b",
+  "source_license_sha256": {
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "NOTICE": "33f28ad1b2956565e97a375bf7b9544c19b3ae6b31fa4751a9277369f6dd1cdf",
+    "LICENSE_SCOPE.md": "4a90905048e1273488ae3e587c97ac4c09089ead8124f4c61698a8114c87d02b",
+    "licenses/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+    "licenses/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+    "licenses/evcc-MIT-reference.txt": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+    "licenses/go-stdlib-LICENSE.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+    "licenses/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "licenses/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "licenses/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "licenses/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+    "licenses/p001-derived-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "licenses/sdk-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "licenses/sdk-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+  },
+  "public_index": "ghcr.io/thingspanel/thingspanel-connector-shelly-local@sha256:c183a7bce6885a3298250aac09ad3d2a15a944e2fbe9d2fb68cf15d59d17e215",
+  "registry_index_sha256": "c183a7bce6885a3298250aac09ad3d2a15a944e2fbe9d2fb68cf15d59d17e215",
+  "images": {
+    "amd64": {
+      "image_id": "sha256:516108c882f4bd2e2ddb176871836a5ec2fcdd673220ed078327686ead6295ef",
+      "manifest_id": "sha256:68c8d5405340df18b63bae62f2852ed17a195480fa18a387b85de9dcf22eb986",
+      "image_archive_size": 6778880,
+      "image_archive_sha256": "a3979ac7d08d47b7e6e830602e01bcbca9e831b24c88dca422ed7c3b897b0036",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-shelly-local:compatibility-test-amd64",
+      "release_asset": "shelly-local-image-linux-amd64.tar",
+      "license_file_sha256": {
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/third-party/evcc-MIT-reference.txt": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+        "licenses/third-party/go-stdlib-LICENSE.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+        "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/third-party/p001-derived-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/sdk-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/sdk-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/thingspanel-first-party/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/thingspanel-first-party/LICENSE_SCOPE.md": "4a90905048e1273488ae3e587c97ac4c09089ead8124f4c61698a8114c87d02b",
+        "licenses/thingspanel-first-party/NOTICE": "33f28ad1b2956565e97a375bf7b9544c19b3ae6b31fa4751a9277369f6dd1cdf"
+      },
+      "app_sha256": "2febae1b0618ea3b4f40c5b7521f3c19de786f532449235bc1ef9e01ff3754ff",
+      "diff_ids": [
+        "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2",
+        "sha256:53d241a78fec72918deed7bf8b4deda4b6269893703ab5c4b03016b87d1e7ea6",
+        "sha256:580e08aca4b3e9e61c6c90fe74dffa31c2ef1a49da4418212c50e7c9dcd6bba3",
+        "sha256:0968988ab9cd7a53160d29dcb8b7abc89c5561fd58b4e058b7bcf8d6b54464e3",
+        "sha256:c276785b796fe85c3decdc8d69e10499581ba54179c79a6fbb2ce68c79d279a4",
+        "sha256:9048e7efabfa2354ab306bf71f7ab6a77d5f47478fab794974075a0c906c1e86"
+      ],
+      "registry_layers": [
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:25f1d6b1951ac8eb3740558fe94cb83d377bdadf95fd9f98b50d2e1b96130471",
+          "size": 3630321
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:382666be1359cf980c96a4608f9bcc5e3f3be2074ed0bbae50bfd03491094bd0",
+          "size": 243138
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:f8931012cee8c090507bf0dce3bef59a9b483633725365ba129bf93bccfbe0eb",
+          "size": 2863171
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:1235ecdcab6901e2cb34661e95e40fb68b59b598a8ae6800953d1a1b170711d8",
+          "size": 4783
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:e04a308118aa38d7a70dae1799f9250f8feee01188bf0dc866e6799d12a7d409",
+          "size": 12260
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:a0b49a153b393a0fe8673c5cb31c55e2fb695678f3d17f8f4c2d5b8939a5ee6e",
+          "size": 5990
+        }
+      ],
+      "registry_child_descriptor": {
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "digest": "sha256:68c8d5405340df18b63bae62f2852ed17a195480fa18a387b85de9dcf22eb986",
+        "size": 1432,
+        "platform": {
+          "architecture": "amd64",
+          "os": "linux"
+        }
+      },
+      "stock_metadata_and_entry_checks": "PASS classic/containerd; original public registry manifest/config/compressed layers/decoded diffIDs exact; 3 first-party+11 third-party, stdlib notices, root duplicates and ELF app exact; no rebuild"
+    },
+    "arm64": {
+      "image_id": "sha256:ff95b91fd5e4eea7fd7d90df436b3f67911a2b3ddbb7fbf47ed140c1b4ab1e92",
+      "manifest_id": "sha256:52942c305f31b51fc862783e0c224e3533e24450e8eccef9773b3dcc44490d37",
+      "image_archive_size": 7024640,
+      "image_archive_sha256": "cb1d127926f44467a12adba8fa33dbdbf3e4a792c3c0ca4d1a4645bd29af8aa4",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-shelly-local:compatibility-test-arm64",
+      "release_asset": "shelly-local-image-linux-arm64.tar",
+      "license_file_sha256": {
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/third-party/evcc-MIT-reference.txt": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+        "licenses/third-party/go-stdlib-LICENSE.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+        "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/third-party/p001-derived-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/sdk-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/sdk-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/thingspanel-first-party/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/thingspanel-first-party/LICENSE_SCOPE.md": "4a90905048e1273488ae3e587c97ac4c09089ead8124f4c61698a8114c87d02b",
+        "licenses/thingspanel-first-party/NOTICE": "33f28ad1b2956565e97a375bf7b9544c19b3ae6b31fa4751a9277369f6dd1cdf"
+      },
+      "app_sha256": "3198d753575395785de8e931915150c1e4c764cd868683371f1586e5b93340b5",
+      "diff_ids": [
+        "sha256:88b4fba61c4c714a2fc173ddf7e9324a257304696830bf41ad28ecc58c11c95f",
+        "sha256:346464c39379b09c56626d8baa655ecee2441542459a0219a2a054b9ce126898",
+        "sha256:8e6e1017d73fff819fa41e47f46dbb8f5341e0cecad9b2051bfeb641e8c9218a",
+        "sha256:0c9dc8b3b9133067da0197286d430cc318370a8c80c90f45acc7683db54d322a",
+        "sha256:f82a28dbdcf35393d65fa2277e724f2dce4ce46e4381811d0aae05da75507919",
+        "sha256:9ad03473f7b15272c73a9c1fac6e3f75ed5bc785145d76f33916f7a35d969dca"
+      ],
+      "registry_layers": [
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:3f26bc2dec0b515f1c2818f6e13a8f1da1f88179a008445d4e587233386bff78",
+          "size": 4092319
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:9e47046220de611840d94c01b33063d6fc0a04809692638d1ec8e7dceb4276c8",
+          "size": 245790
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:70cb041e53c643f938639b544a8ba95a83d9ddcfb5bdc653c1a6a1170b60cabd",
+          "size": 2641963
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:330e8a3bbe9786bcda40685c3d0559addbd60b77977c569861ca7cca1f27d198",
+          "size": 4783
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:4d53ad545704146dab91758d98628f918c0627bed3d481b14924e2de8b85616a",
+          "size": 12258
+        },
+        {
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "digest": "sha256:7bd919c93aa14634cdd732030e651511f087e015c644827d0d3cb2a744f7e5a1",
+          "size": 5990
+        }
+      ],
+      "registry_child_descriptor": {
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "digest": "sha256:52942c305f31b51fc862783e0c224e3533e24450e8eccef9773b3dcc44490d37",
+        "size": 1432,
+        "platform": {
+          "architecture": "arm64",
+          "os": "linux"
+        }
+      },
+      "stock_metadata_and_entry_checks": "PASS classic/containerd; original public registry manifest/config/compressed layers/decoded diffIDs exact; 3 first-party+11 third-party, stdlib notices, root duplicates and ELF app exact; no rebuild"
+    }
+  },
+  "stock_validator_commit": "a2c8b50b8caea78b704056494ee2a0445151c03b",
+  "stock_validator_files": {
+    "build_connector_catalog.py": "4d39038010fb2d4e801af6db9ea444998b5ee1aba641b7dba71081ce17b8eeea",
+    "plugin_bundle.py": "d699d622d128259df560a5a18e9d1710621ad4bddec3d0158e51e0f8d5e29733",
+    "plugin_catalog.py": "136ae3a7dd18d0544317fdcd1388015f82e30bb5894222e1daaf09bf75a33987"
+  },
+  "build_evidence": {
+    "run": 52350142170,
+    "attempt": 1,
+    "artifact_id": 18073546086,
+    "sha256": "0cee068bc789c29e818ca11795d2996be10e09ffde190fb8194874b52036a33d"
+  },
+  "technical_acceptance_evidence": {
+    "run": 52346922834,
+    "attempt": 1,
+    "source": "766880f08cfe893dc4c604c88c978742efcd68c9",
+    "sha256": "4cf6293551331891eafbdd8b6273f646083a8449b0bb87a3db212bf0e75e4eb2",
+    "scope": "source-only temporary local synthetic image and version1.0.3 marker"
+  },
+  "packaged_stock_acceptance_evidence": {
+    "run": 52350905343,
+    "attempt": 1,
+    "artifact_id": 18074836582,
+    "artifact_digest": "sha256:5ef10c4bc788d027f54f28811c2e3c41f87aa56947786d3330056c2b252fdd94",
+    "sha256": "02c9f9d2d4bbbd1c87139a290f2a01d55f44dda129abe214c59b5da488543218",
+    "harness_commit": "518cc0735cc83e3d53ea6cb7e1e85fcd55f2176a",
+    "packaged_source_commit": "518cc0735cc83e3d53ea6cb7e1e85fcd55f2176a",
+    "registry_child": "sha256:68c8d5405340df18b63bae62f2852ed17a195480fa18a387b85de9dcf22eb986",
+    "registry_config": "sha256:516108c882f4bd2e2ddb176871836a5ec2fcdd673220ed078327686ead6295ef",
+    "scope": "exact 1.0.4 installed AMD64 immutable index selected config, 11 full previous monitors, four native scoped relay commands and negative, T030 durable input events, T220 three hosts 18 actual bindings, 6 measured/12 invalid, actual Digest and permission negatives, wrong sensor command terminal failed device_ack_timeout no upstream writes, unbind all; no real hardware/public default"
+  },
+  "note": "No signing, main merge or formal release; template portable provider/service association remains HOLD.",
+  "market_manifest_draft": "manifest.ready-HOLD.json",
+  "market_manifest_sha256": "9fa13ad31585b369e67d0fe7d1febb4059f5d921b7d26104d40ac5a3bd6d5d19",
+  "market_manifest_content_source_sha256": "30a23ac4538eb21eb9cc7a31176c8923f9d5ac56ea0f2a843e9a16655f150f8a",
+  "stock_acceptance_evidence": {
+    "run": 52350905343,
+    "attempt": 1,
+    "artifact_id": 18074836582,
+    "artifact_digest": "sha256:5ef10c4bc788d027f54f28811c2e3c41f87aa56947786d3330056c2b252fdd94",
+    "sha256": "02c9f9d2d4bbbd1c87139a290f2a01d55f44dda129abe214c59b5da488543218",
+    "harness_commit": "518cc0735cc83e3d53ea6cb7e1e85fcd55f2176a",
+    "packaged_source_commit": "518cc0735cc83e3d53ea6cb7e1e85fcd55f2176a",
+    "registry_child": "sha256:68c8d5405340df18b63bae62f2852ed17a195480fa18a387b85de9dcf22eb986",
+    "registry_config": "sha256:516108c882f4bd2e2ddb176871836a5ec2fcdd673220ed078327686ead6295ef",
+    "scope": "exact 1.0.4 installed AMD64 immutable index selected config, 11 full previous monitors, four native scoped relay commands and negative, T030 durable input events, T220 three hosts 18 actual bindings, 6 measured/12 invalid, actual Digest and permission negatives, wrong sensor command terminal failed device_ack_timeout no upstream writes, unbind all; no real hardware/public default"
+  },
+  "cover_prior_public_sha256": "ed8a0eadc021b1c695a24312fdd6a9c5324e2eed6178fdbaca1ad70c580de96a",
+  "prior_preflight_sha256": "bad3c2a99dee8b50f2a0725dbce74b94d1d356f0c6ba70d95c377647747082e4",
+  "v109_signed_baseline_review_sha256": "8e0c229201707880a6941e8e96c90a6794bf29315b2e21e087f861cd5fddd1e2",
+  "public_market_readonly_sha256": "b51c06b5d5fcd5b44435a0d8ef63371fe3490a57da632e4eb782254d1d20dc57",
+  "source_merge_receipt": null,
+  "release_status": "HOLD pending root PR base retarget and normal merge, batch v110 signed official review and actual default on-demand stock check; no template publish"
+}

@@ -1,0 +1,365 @@
+{
+  "schema": "tp819-candidate-archive-handoff-v1",
+  "task": "P019",
+  "id": "homematic-local",
+  "version": "1.0.2",
+  "source_commit": "a1ab86ebeb09bb52fa2e065ebaf937877c458489",
+  "repository": "ThingsPanel/thingspanel-connector-homematic-local",
+  "template": {
+    "id": "homematic-local",
+    "version": "1.0.2",
+    "kind": "service",
+    "description": "Homematic CCU 本地计量监测与明确授权 HmIP-PSM 普通插座开关控制，独立输出反馈；1.0.2 候选（未正式发布）",
+    "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "image_platform": "linux/arm64",
+    "entrypoint": "/app",
+    "args": [],
+    "env": [
+      "CONNECTOR_SERVICE_IDENTIFIER=homematic-local",
+      "CONNECTOR_INSTANCE_ID=homematic-local-1",
+      "THINGSPANEL_BACKEND_URL=http://backend:9999",
+      "TP_MQTT_BROKER=tcp://mosquitto:1883",
+      "SERVICE_SYNC_INTERVAL=10s"
+    ],
+    "health": {
+      "port": 9001,
+      "path": "/health"
+    },
+    "platform": {
+      "binding": "none",
+      "service_identifier": "homematic-local",
+      "http_port": 9001,
+      "service_plugin": {
+        "name": "homematic-local",
+        "service_type": 2,
+        "description": "Homematic CCU 本地计量监测与明确授权 HmIP-PSM 普通插座开关控制，独立输出反馈；1.0.2 候选（未正式发布）",
+        "config": {
+          "sub_topic_prefix": "plugin/homematic-local/",
+          "http_address": "{alias}:{http_port}"
+        }
+      },
+      "network_alias": "homematic-local"
+    },
+    "identity": {
+      "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+    },
+    "env_user": {
+      "HOMEMATIC_ALLOWED_CIDRS": {
+        "required": true,
+        "secret": false,
+        "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+        "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*"
+      }
+    },
+    "delivery": "on-demand"
+  },
+  "template_sha256": "e410c21d38164800559625bbb69a855b0b78d9977e59a5218b2f6cb4045b16fb",
+  "source_template_sha256": "6e4afc078488d301e08135a39ccf5197045e3864294b7537075bedc2b23dbeb0",
+  "source_license_sha256": {
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "NOTICE": "0d7765327b8b74cb455dce2a8f4a0f9f8fc1e9806dab23d479d68085559a8fc3",
+    "LICENSE_SCOPE.md": "f84d4b81b1a08a129317a14c11d192fe0bd212c8c2f220c20c50e1f1308c3dfe",
+    "licenses/README.md": "2287d7fd70972bf193579783c4e80067342261b0b87cebf409095d9460217440",
+    "licenses/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+    "licenses/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+    "licenses/evcc-reference-MIT.txt": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+    "licenses/golang-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "licenses/golang-net-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "licenses/golang-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "licenses/golang-sync-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "licenses/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+    "licenses/sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "licenses/sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+  },
+  "public_index": "ghcr.io/thingspanel/thingspanel-connector-homematic-local@sha256:bb76a8e0b90f566832c57bf357c4e62d208333c63c682bdf481888021ad66137",
+  "images": {
+    "amd64": {
+      "image_id": "sha256:9ed8de5f732821172cd67545b536ec935bc93c3810b1cc25045a7ba0ac09166b",
+      "manifest_id": "sha256:f2c933337f3d030a88a0d259f7f98e8ba5da8968cf93f23afaf9d048f0a6b7f9",
+      "image_archive_size": 6768640,
+      "image_archive_sha256": "07ca9f3ba06351c09dd2c7b9c6496a19cc98bd0bbc1a73734659faa66702cda5",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-homematic-local:compatibility-test-amd64",
+      "release_asset": "homematic-local-image-linux-amd64.tar",
+      "license_file_sha256": {
+        "licenses/README.md": "2287d7fd70972bf193579783c4e80067342261b0b87cebf409095d9460217440",
+        "licenses/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/evcc-reference-MIT.txt": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+        "licenses/golang-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/golang-net-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/golang-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/golang-sync-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/go-stdlib-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/thingspanel-first-party/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/thingspanel-first-party/LICENSE_SCOPE.md": "f84d4b81b1a08a129317a14c11d192fe0bd212c8c2f220c20c50e1f1308c3dfe",
+        "licenses/thingspanel-first-party/NOTICE": "0d7765327b8b74cb455dce2a8f4a0f9f8fc1e9806dab23d479d68085559a8fc3"
+      },
+      "app_sha256": "ecafb85bc5b85d15f5887eb083803cfaf1bd384bcd27d02797a0554904f571e5",
+      "stock_metadata_and_entry_checks": "PASS classic/containerd; original immutable OCI descriptors/config/compressed layers and diffIDs; no rebuild/import"
+    },
+    "arm64": {
+      "image_id": "sha256:4c7609f56e61134a6e31e73e04d74fc490826a806c2a601dd973b1c90885d562",
+      "manifest_id": "sha256:88d1448b3b10ac22efd0afb66807aff4a15592fcd70fa322da46728b96db027b",
+      "image_archive_size": 7014400,
+      "image_archive_sha256": "bfef46bf23a5c3151a446c5a480536104314d794bcff7548a4493041425eec28",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-homematic-local:compatibility-test-arm64",
+      "release_asset": "homematic-local-image-linux-arm64.tar",
+      "license_file_sha256": {
+        "licenses/README.md": "2287d7fd70972bf193579783c4e80067342261b0b87cebf409095d9460217440",
+        "licenses/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/evcc-reference-MIT.txt": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+        "licenses/golang-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/golang-net-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/golang-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/golang-sync-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/go-stdlib-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/thingspanel-first-party/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/thingspanel-first-party/LICENSE_SCOPE.md": "f84d4b81b1a08a129317a14c11d192fe0bd212c8c2f220c20c50e1f1308c3dfe",
+        "licenses/thingspanel-first-party/NOTICE": "0d7765327b8b74cb455dce2a8f4a0f9f8fc1e9806dab23d479d68085559a8fc3"
+      },
+      "app_sha256": "6b879208c1f1f2c31178c23f8a356c159e95da9f6ee64c89c074539216925600",
+      "stock_metadata_and_entry_checks": "PASS classic/containerd; original immutable OCI descriptors/config/compressed layers and diffIDs; no rebuild/import"
+    }
+  },
+  "stock_validator_commit": "a2c8b50b8caea78b704056494ee2a0445151c03b",
+  "stock_validator_files": {
+    "build_connector_catalog.py": "4d39038010fb2d4e801af6db9ea444998b5ee1aba641b7dba71081ce17b8eeea",
+    "plugin_bundle.py": "d699d622d128259df560a5a18e9d1710621ad4bddec3d0158e51e0f8d5e29733",
+    "plugin_catalog.py": "136ae3a7dd18d0544317fdcd1388015f82e30bb5894222e1daaf09bf75a33987"
+  },
+  "baseline": {
+    "release_tag": "plugin-connectors-v1.0.9",
+    "catalog_version": "1.6.5",
+    "catalog_sha256": "95969d0680f4eb2ebc082623372542806670a41071ffc4cc61d335a7e56e8855",
+    "entry": {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Homematic CCU read-only power and energy",
+      "display_name": "Homematic CCU 原生只读采集 [homematic-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=homematic-local",
+        "CONNECTOR_INSTANCE_ID=homematic-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "HOMEMATIC_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "homematic-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "e8482987222bb755da7014535bfc98e4cc9bce8daec81e0bd64d0bb88858f7a3",
+      "image_archive_size": 6737920,
+      "image_id": "sha256:29e9667b71184fc70865718ce0dcc3c8827d30c2828e8a8056a8ec80650e7ec3",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "homematic-local",
+        "service_identifier": "homematic-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/homematic-local/"
+          },
+          "description": "Homematic CCU read-only power and energy",
+          "name": "Homematic CCU 原生只读采集 [homematic-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "e9a91ae41b957952f7e48fd8ad4ef19ae612ac66",
+      "version": "1.0.1"
+    }
+  },
+  "note": "Archive bytes represent original OCI descriptors/config/compressed layers exactly, crosschecked uncompressed diffIDs and stock classic/containerd schemas, app and all license bytes, no rebuild, no import, no fixture CA. Source template already includes 10s, required no-default CIDR, on-demand and stable network alias; predecessor runtime authority identical. Source merge, official signed catalog/default Pages, raw on-demand stock acceptance, marketplace approval and real devices separate. All handoff is review-only.",
+  "status": "review-only; exact production base AMD64 app stock acceptance using a fixture-only CA derivative PASS; no source merge, signed/default Pages activation or marketplace update; formal 1.0.1 unchanged",
+  "source_template": {
+    "id": "homematic-local",
+    "version": "1.0.2",
+    "kind": "service",
+    "description": "Homematic CCU 本地计量监测与明确授权 HmIP-PSM 普通插座开关控制，独立输出反馈；1.0.2 候选（未正式发布）",
+    "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "image_platform": "linux/arm64",
+    "entrypoint": "/app",
+    "args": [],
+    "env": [
+      "CONNECTOR_SERVICE_IDENTIFIER=homematic-local",
+      "CONNECTOR_INSTANCE_ID=homematic-local-1",
+      "THINGSPANEL_BACKEND_URL=http://backend:9999",
+      "TP_MQTT_BROKER=tcp://mosquitto:1883",
+      "SERVICE_SYNC_INTERVAL=10s"
+    ],
+    "health": {
+      "port": 9001,
+      "path": "/health"
+    },
+    "platform": {
+      "binding": "none",
+      "service_identifier": "homematic-local",
+      "http_port": 9001,
+      "service_plugin": {
+        "name": "homematic-local",
+        "service_type": 2,
+        "description": "Homematic CCU 本地计量监测与明确授权 HmIP-PSM 普通插座开关控制，独立输出反馈；1.0.2 候选（未正式发布）",
+        "config": {
+          "sub_topic_prefix": "plugin/homematic-local/",
+          "http_address": "{alias}:{http_port}"
+        }
+      },
+      "network_alias": "homematic-local"
+    },
+    "identity": {
+      "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+    },
+    "env_user": {
+      "HOMEMATIC_ALLOWED_CIDRS": {
+        "required": true,
+        "secret": false,
+        "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+        "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*"
+      }
+    },
+    "delivery": "on-demand"
+  },
+  "prior_preflight_sha256": "f2b70d41cdd8ad5d8fae85a25e8c9b98ce40979bab6385b2211ff12bfe64a4ea",
+  "build_evidence": {
+    "run": 52349558259,
+    "attempt": 1,
+    "artifact_id": 18073585728,
+    "artifact_digest": "sha256:126ef0f821ece461ba64fa5eff54e410afd04afb9690bb56831a238d2bcf34f0",
+    "sha256": "5e0e011d45d92f5b4f513ea157866e288a943e0fc14b45a9f803dd63b91e6e8a"
+  },
+  "technical_acceptance_evidence": {
+    "run": 52343865689,
+    "attempt": 1,
+    "source": "02294fe8c9950504c021d279b4d9347d613b084d",
+    "artifact_id": 18071236481,
+    "artifact_digest": "sha256:2e85288cd421c7fb07c90c436b99d667e59caf9b34b36d6cb9b559b80610e18a",
+    "sha256": "ac1b4d28f734d629007fe3f84873f8a3d6351dd4d4f29495f7022a0f2da49bae",
+    "scope": "source-only synthetic stock, fixture CA derivative, no exact packaged raw base or real device"
+  },
+  "packaged_stock_acceptance_evidence": {
+    "run": 52350444665,
+    "attempt": 1,
+    "artifact_id": 18073791269,
+    "artifact_digest": "sha256:e2516ed525457b6175c131b5f3a2f2aa4680a1a9542b1e6d5e1bfe7a9d788869",
+    "sha256": "6da92a42dc1f8f7f18fe127032c7b7c8a1f9694323e90911eae206cf6f6be53b",
+    "harness_commit": "a1ab86ebeb09bb52fa2e065ebaf937877c458489",
+    "packaged_source_commit": "a1ab86ebeb09bb52fa2e065ebaf937877c458489",
+    "registry_child": "sha256:f2c933337f3d030a88a0d259f7f98e8ba5da8968cf93f23afaf9d048f0a6b7f9",
+    "registry_config": "sha256:9ed8de5f732821172cd67545b536ec935bc93c3810b1cc25045a7ba0ac09166b",
+    "production_app_sha256": "ecafb85bc5b85d15f5887eb083803cfaf1bd384bcd27d02797a0554904f571e5",
+    "test_ca_derivative_config": "sha256:ba03ff4d317599b13d5d96b186785c2e3e48531ed21a845f45f8a51a3d29049e",
+    "scope": "exact immutable production candidate base pulled and verified; fixture-only trusted CA derivative retains exact byte-identical /app; local signed lab catalog only, stock native backend/agent actual install, grid and plug monitoring, online/current/history recovery/unbind, two positive native ON/OFF receipts plus independent synthetic output feedback, wrong parameter, cross-tenant and revoked denied. No direct broker SUBACK observation, separate stock network-disconnect test, real hardware, raw official signed on-demand/default Pages install."
+  },
+  "stock_acceptance_evidence": {
+    "run": 52350444665,
+    "attempt": 1,
+    "artifact_id": 18073791269,
+    "artifact_digest": "sha256:e2516ed525457b6175c131b5f3a2f2aa4680a1a9542b1e6d5e1bfe7a9d788869",
+    "sha256": "6da92a42dc1f8f7f18fe127032c7b7c8a1f9694323e90911eae206cf6f6be53b",
+    "harness_commit": "a1ab86ebeb09bb52fa2e065ebaf937877c458489",
+    "packaged_source_commit": "a1ab86ebeb09bb52fa2e065ebaf937877c458489",
+    "registry_child": "sha256:f2c933337f3d030a88a0d259f7f98e8ba5da8968cf93f23afaf9d048f0a6b7f9",
+    "registry_config": "sha256:9ed8de5f732821172cd67545b536ec935bc93c3810b1cc25045a7ba0ac09166b",
+    "production_app_sha256": "ecafb85bc5b85d15f5887eb083803cfaf1bd384bcd27d02797a0554904f571e5",
+    "test_ca_derivative_config": "sha256:ba03ff4d317599b13d5d96b186785c2e3e48531ed21a845f45f8a51a3d29049e",
+    "scope": "exact immutable production candidate base pulled and verified; fixture-only trusted CA derivative retains exact byte-identical /app; local signed lab catalog only, stock native backend/agent actual install, grid and plug monitoring, online/current/history recovery/unbind, two positive native ON/OFF receipts plus independent synthetic output feedback, wrong parameter, cross-tenant and revoked denied. No direct broker SUBACK observation, separate stock network-disconnect test, real hardware, raw official signed on-demand/default Pages install."
+  },
+  "market_manifest_draft": {
+    "readiness": "HOLD_PENDING_FORMAL_SIGNED_DEFAULT_STOCK_AND_SOURCE_MERGE",
+    "plugin_id": "homematic-local",
+    "version": "1.0.2",
+    "name": "Homematic CCU 本地监测与授权 HmIP-PSM 开关控制",
+    "category": "device",
+    "price_policy": "免费",
+    "license": "Apache-2.0 (ThingsPanel-owned FREE P019 first-party scope; third-party original terms retained)",
+    "repository_url": "https://github.com/ThingsPanel/thingspanel-connector-homematic-local",
+    "image": "ghcr.io/thingspanel/thingspanel-connector-homematic-local@sha256:bb76a8e0b90f566832c57bf357c4e62d208333c63c682bdf481888021ad66137",
+    "architectures": [
+      "amd64",
+      "arm64"
+    ],
+    "documentation_url": null,
+    "cover_url": "https://r.thingspanel.cn/api/market/plugins/homematic-local/cover/9b006000a2eca6a387acb3f4a7c32c8593f201f71170db4996f07b05e7b5e80e",
+    "summary": "Homematic CCU 原生 XML-RPC 本地功率、电量、电压、电流、频率（可选字段）及开关状态监测。明确授权的普通 HmIP-PSM 计量插座可通过 ON/OFF 开关指令控制，具有独立的输出状态反馈。固定反馈2、执行3、计量6通道，可信 TLS、明确 CIDR 和 CCU 账户。未知型号或安全关键负载不支持控制。",
+    "content": {
+      "use_cases": [
+        "CCU 本地电能及状态监测。",
+        "已知 HmIP-PSM 普通非关键负载插座经设备绑定授权开关；不启用未知设备或安全关键负载。"
+      ],
+      "prerequisites": [
+        "既有 CCU 已获设备所有者授权的地址、用户名和密码。",
+        "运营人员设置单设备 IP CIDR；控制需经有效 CA/IP SAN 的 HTTPS。",
+        "HmIP-PSM 明确 meterchannel=6、switchchannel=3、statechannel=2。"
+      ],
+      "setup_steps": [
+        "安装经正式签名的支持版本并配置 HOMEMATIC_ALLOWED_CIDRS。",
+        "设置接入点监测参数，发现并绑定稳定外部设备号。默认不授权控制。",
+        "只有已确认普通插座绑定，在设备配置明确 control_enabled=true；独立 set_power Boolean 命令。",
+        "命令后核对独立输出、当前和历史；不一致/超时/撤销不认为成功。"
+      ],
+      "limitations": "未验证真实设备、固件及真实负载安全条件。当前仅 HmIP-PSM 核实型号与指定通道，不提供门锁、安防、加热、充电调度或其他设备控制。"
+    },
+    "evidence": {
+      "source_stock_ci": 52343865689,
+      "source": "02294fe8c9950504c021d279b4d9347d613b084d",
+      "candidate_build_ci": 52349558259,
+      "candidate_source": "a1ab86ebeb09bb52fa2e065ebaf937877c458489",
+      "packaged_stock_ci": 52350444665,
+      "acceptance_sha256": "6da92a42dc1f8f7f18fe127032c7b7c8a1f9694323e90911eae206cf6f6be53b",
+      "scope": "exact immutable production candidate base pulled and verified; fixture-only trusted CA derivative retains exact byte-identical /app; local signed lab catalog only, stock native backend/agent actual install, grid and plug monitoring, online/current/history recovery/unbind, two positive native ON/OFF receipts plus independent synthetic output feedback, wrong parameter, cross-tenant and revoked denied. No direct broker SUBACK observation, separate stock network-disconnect test, real hardware, raw official signed on-demand/default Pages install."
+    }
+  },
+  "market_manifest_sha256": "377f9aad6e542369a37461d7071703c4d4199332ef8f8d23761a97310a2d23b0",
+  "market_manifest_content_source_sha256": "058a7037e4844f4fa490dcbf4a6c43db290dc532da013fe8ce84e303a2e633ab",
+  "market_readonly": {
+    "checked_utc": "2026-12-28T17:54:12.942730+00:00",
+    "public_old": {
+      "plugin_id": "homematic-local",
+      "version": "1.0.1",
+      "status": "approved",
+      "image": "ghcr.io/thingspanel/thingspanel-connector-homematic-local@sha256:1bd7f2d5a636bf9f20358938cfe179b9617d60c5dbe59535dbec4557db987b78",
+      "cover_url": "/api/market/plugins/homematic-local/cover/9b006000a2eca6a387acb3f4a7c32c8593f201f71170db4996f07b05e7b5e80e",
+      "cover_sha256": "9b006000a2eca6a387acb3f4a7c32c8593f201f71170db4996f07b05e7b5e80e"
+    },
+    "authenticated_old": {
+      "id": "e80c1a6e-fb55-40d7-8c61-649e745867cf",
+      "plugin_id": "homematic-local",
+      "version": "1.0.1",
+      "status": "approved",
+      "image": "ghcr.io/thingspanel/thingspanel-connector-homematic-local@sha256:1bd7f2d5a636bf9f20358938cfe179b9617d60c5dbe59535dbec4557db987b78"
+    },
+    "version_1.0.2": "not_found_authenticated_404",
+    "cover_dimensions": [
+      300,
+      140
+    ],
+    "readonly": true
+  },
+  "market_readonly_sha256": "810079bf8fede5ed0ed3b05fd638b187d8887e41ed49f27495ccc063c5b1fbd4",
+  "cover_prior_public_sha256": "9b006000a2eca6a387acb3f4a7c32c8593f201f71170db4996f07b05e7b5e80e"
+}

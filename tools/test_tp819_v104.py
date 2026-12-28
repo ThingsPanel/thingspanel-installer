@@ -65,7 +65,7 @@ class Tp819(unittest.TestCase):
             gh.assert_not_called()
         with tempfile.TemporaryDirectory() as d:
             target=Path(d)/'stage'
-            args=SimpleNamespace(phase='activate-stage',authorized_tag=c.TAG,activation_stage=target,smoke=None,smoke_sha256=None)
+            args=SimpleNamespace(phase='activate-stage',authorized_tag=c.TAG,activation_stage=target,smoke=None,smoke_sha256=None,release_id='500216035',revision=self.rev)
             with patch.object(c,'verify_live_baseline'),patch.object(c,'fetch_market'),patch.object(rel,'release',return_value={'isDraft':False}),patch.object(rel,'verify_remote'),patch.object(rel,'head_public') as head:
                 with self.assertRaisesRegex(ValueError,'smoke'):rel.phase(args,assets)
                 self.assertFalse(target.exists());head.assert_not_called()
@@ -73,7 +73,7 @@ class Tp819(unittest.TestCase):
         import json
         with tempfile.TemporaryDirectory() as d:
             dest=Path(d)/'stage';proof=Path(d)/'smoke.txt';proof.write_text('unverified text')
-            args=SimpleNamespace(phase='activate-stage',authorized_tag=c.TAG,activation_stage=dest,smoke=proof,smoke_sha256=c.sha(proof),smoke_run='123',revision=self.rev)
+            args=SimpleNamespace(phase='activate-stage',authorized_tag=c.TAG,activation_stage=dest,smoke=proof,smoke_sha256=c.sha(proof),smoke_run='123',revision=self.rev,release_id='500216035')
             run={'status':'completed','conclusion':'success','headSha':self.rev,'workflowName':'TP819 P001 official signed release / Pages stock smoke (read-only)','attempt':1,'event':'workflow_dispatch'}
             meta={'path':'.github/workflows/wrong.yml','workflow_id':1,'head_branch':'main','head_sha':self.rev,'run_attempt':1,'event':'workflow_dispatch','status':'completed','conclusion':'success'}
             with patch.object(c,'verify_live_baseline'),patch.object(c,'fetch_market'),patch.object(rel,'release',return_value={'isDraft':False}),patch.object(rel,'verify_remote'),patch.object(rel,'head_public') as head,patch.object(rel,'gh',side_effect=[json.dumps(run),json.dumps(meta),json.dumps({'id':1})]):
@@ -99,14 +99,70 @@ class Tp819(unittest.TestCase):
         module.check([{'id':'http-adapter','version':'1.2.1'},{'id':'http-poll','version':'1.0.1'}])
         for rows in ([{'id':'http-poll','version':'1.0.1'}],[{'id':'http-adapter','version':'1.2.0'},{'id':'http-poll','version':'1.0.1'}],[{'id':'http-adapter','version':'1.2.1'},{'id':'http-poll','version':'1.0.1'},{'id':'http-poll','version':'1.0.1'}]):
             with self.assertRaises(AssertionError):module.check(rows)
+    def test_exact_numeric_release_identity(self):
+        import json
+        good={'id':500216035,'tag_name':c.TAG,'target_commitish':self.rev,'draft':True,'upload_url':'https://uploads.github.com/repos/ThingsPanel/thingspanel-installer/releases/500216035/assets{?name,label}'}
+        with patch.object(rel,'gh',return_value=json.dumps(good)) as call:
+            result=rel.release('500216035',self.rev)
+            call.assert_called_once_with('api','repos/ThingsPanel/thingspanel-installer/releases/500216035')
+            self.assertTrue(result['isDraft'])
+        for field,value in [('id',500216036),('tag_name','plugin-connectors-v1.0.3'),('target_commitish','main'),('target_commitish','0'*40),('draft','true'),('upload_url','https://evil.invalid/assets{?name,label}')]:
+            bad={**good,field:value}
+            with patch.object(rel,'gh',return_value=json.dumps(bad)):
+                with self.assertRaises(ValueError):rel.release('500216035',self.rev)
+        with patch.object(rel,'gh') as call:
+            for raw in ('0','../123','abc','','-1'):
+                with self.assertRaises(ValueError):rel.release(raw,self.rev)
+            call.assert_not_called()
+    def test_draft_state_and_partial_conflict_never_upload(self):
+        from types import SimpleNamespace
+        assets={'good.tar':(Path('/tmp/good.tar'),'a'*64,8),'new.tar':(Path('/tmp/new.tar'),'b'*64,9)}
+        args=SimpleNamespace(phase='upload',authorized_tag=c.TAG,release_id='500216035',revision=self.rev)
+        live={'databaseId':500216035,'isDraft':False}
+        with patch.object(c,'verify_live_baseline'),patch.object(c,'fetch_market'),patch.object(rel,'release',return_value=live),patch.object(rel,'upload_asset') as upload:
+            with self.assertRaisesRegex(ValueError,'draft'):rel.phase(args,assets)
+            upload.assert_not_called()
+        draft={'databaseId':500216035,'isDraft':True}
+        with patch.object(c,'verify_live_baseline'),patch.object(c,'fetch_market'),patch.object(rel,'release',return_value=draft),patch.object(rel,'remote',return_value={'good.tar':{'digest':'sha256:'+'0'*64,'size':8}}),patch.object(rel,'upload_asset') as upload:
+            with self.assertRaisesRegex(ValueError,'conflicting'):rel.phase(args,assets)
+            upload.assert_not_called()
+        # Exact pre-existing partial asset may resume; only missing asset uploaded.
+        exact={'good.tar':{'digest':'sha256:'+'a'*64,'size':8}}
+        full={**exact,'new.tar':{'digest':'sha256:'+'b'*64,'size':9}}
+        with patch.object(c,'verify_live_baseline'),patch.object(c,'fetch_market'),patch.object(rel,'release',return_value=draft),patch.object(rel,'remote',side_effect=[exact,full]),patch.object(rel,'upload_asset') as upload:
+            rel.phase(args,assets)
+            upload.assert_called_once_with(draft,'new.tar',Path('/tmp/new.tar'),'b'*64,9)
+    def test_numeric_upload_receipt_and_endpoint(self):
+        import json
+        info={'uploadURL':'https://uploads.github.com/repos/ThingsPanel/thingspanel-installer/releases/500216035/assets{?name,label}'}
+        reply={'name':'archive.tar','size':8,'digest':'sha256:'+'a'*64}
+        with patch.object(rel,'gh',return_value=json.dumps(reply)) as call:
+            rel.upload_asset(info,'archive.tar',Path('/tmp/archive.tar'),'a'*64,8)
+            call.assert_called_once_with('api','-X','POST','https://uploads.github.com/repos/ThingsPanel/thingspanel-installer/releases/500216035/assets?name=archive.tar','-H','Content-Type: application/octet-stream','--input','/tmp/archive.tar')
+        with patch.object(rel,'gh',return_value=json.dumps({**reply,'digest':'sha256:'+'b'*64})):
+            with self.assertRaises(ValueError):rel.upload_asset(info,'archive.tar',Path('/tmp/archive.tar'),'a'*64,8)
+    def test_empty_draft_gate_actual_jq_predicate(self):
+        import json
+        workflow=(c.ROOT/'.github/workflows/tp819-v104-connectors.yml').read_text()
+        predicate=workflow.split("jq -e --arg id \"$DRAFT_RELEASE_ID\" --arg sha \"$GITHUB_SHA\" '",1)[1].split("'",1)[0].strip()
+        good={'id':500216035,'tag_name':c.TAG,'draft':True,'target_commitish':self.rev,'assets':[]}
+        def run(obj):return subprocess.run(['jq','-e','--arg','id','500216035','--arg','sha',self.rev,predicate],input=json.dumps(obj),text=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode
+        self.assertEqual(run(good),0)
+        for field,value in [('id',500216036),('tag_name',c.OLD),('draft',False),('draft','true'),('target_commitish','main'),('target_commitish','0'*40),('assets',[{'name':'unexpected.tar'}]),('assets',None)]:
+            self.assertNotEqual(run({**good,field:value}),0)
     def test_baseline_unchanged_and_preparation_scope(self):
         # Current production workflow files are not modified by this module;
         # new workflow has only manual dispatch and main/repo+approved tag guards.
         w=(c.ROOT/'.github/workflows/tp819-v104-connectors.yml').read_text()
         self.assertIn('workflow_dispatch:',w);self.assertNotIn('pull_request:',w);self.assertNotIn('push:',w)
-        self.assertEqual(w.count("github.ref == 'refs/heads/main'"),3)
+        self.assertEqual(w.count("github.ref == 'refs/heads/main'"),4)
+        self.assertIn('needs: verify-draft',w)
+        self.assertIn('authorized_draft_release_id',w)
         self.assertEqual(w.count('secrets.TP_PLUGIN_CATALOG_SIGNING_KEY'),1)
-        self.assertIn('contents: read',w);self.assertEqual(w.count('contents: write'),1)
+        self.assertIn('contents: read',w);self.assertEqual(w.count('contents: write'),2)
+        gate=w.split('  verify-draft:',1)[1].split('  prepare:',1)[0]
+        self.assertNotIn('checkout',gate.replace('no checkout','')); self.assertNotIn('secrets.',gate);self.assertNotIn(' -X ',gate)
+        self.assertIn('and (.assets|type=="array" and length==0)',gate)
         self.assertNotIn('actions/download-artifact@v4',w)
         self.assertEqual(w.count('actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093'),3)
         self.assertNotIn('tp819_v104_release.py publish',w);self.assertNotIn('activate-stage',w)

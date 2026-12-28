@@ -6,13 +6,38 @@ on:
         description: 'Explicit maintainer approval: plugin-connectors-v1.0.4'
         required: true
         type: string
+      authorized_draft_release_id:
+        description: 'Exact approved empty draft numeric release ID'
+        required: true
+        type: string
 permissions:
   contents: read
 concurrency:
   group: connectors-1-0-4-tp819
   cancel-in-progress: false
 jobs:
+  verify-draft:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ThingsPanel/thingspanel-installer' && inputs.authorized_release_tag == 'plugin-connectors-v1.0.4'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Draft visibility requires push access. This isolated job performs only a
+    # numeric REST GET, no checkout, no signer secret and no mutations.
+    permissions:
+      contents: write
+    steps:
+      - name: Verify exact authorized empty private draft by numeric ID
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT_RELEASE_ID: ${{ inputs.authorized_draft_release_id }}
+        run: |
+          set -euo pipefail
+          [[ "$DRAFT_RELEASE_ID" =~ ^[1-9][0-9]{0,18}$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/releases/$DRAFT_RELEASE_ID" | jq -e --arg id "$DRAFT_RELEASE_ID" --arg sha "$GITHUB_SHA" '
+            (.id|tostring)==$id and .tag_name=="plugin-connectors-v1.0.4" and .draft==true and .target_commitish==$sha and (.assets|type=="array" and length==0)
+          ' >/dev/null
+          echo "PASS exact authorized empty draft ID, tag and reviewed target"
   prepare:
+    needs: verify-draft
     if: github.ref == 'refs/heads/main' && github.repository == 'ThingsPanel/thingspanel-installer' && inputs.authorized_release_tag == 'plugin-connectors-v1.0.4'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -29,8 +54,8 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(gh release view plugin-connectors-v1.0.3 --json isDraft --jq .isDraft)" = false
-          test "$(gh release view plugin-connectors-v1.0.4 --json isDraft --jq .isDraft)" = true
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/plugin-connectors-v1.0.3" | jq -e ' .tag_name=="plugin-connectors-v1.0.3" and .draft==false ' >/dev/null
+          echo "PASS previous public release identity"
           mkdir images
           gh release download plugin-connectors-v1.0.3 --pattern '*-image-linux-*.tar' --pattern 'tp-agent-linux-*' --dir images
           test "$(find images -type f | wc -l)" -eq 140
@@ -116,10 +141,11 @@ jobs:
       - name: Verify all 200 and stage only existing unpublished draft
         env:
           GH_TOKEN: ${{ github.token }}
+          DRAFT_RELEASE_ID: ${{ inputs.authorized_draft_release_id }}
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           python3 -c 'import sys; sys.path.insert(0,"config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
           python3 tools/tp819_v104_release.py check --images images --signed out --trust-root "$RUNNER_TEMP/root.pem" --revision "$GITHUB_SHA"
-          python3 tools/tp819_v104_release.py upload --authorized-tag plugin-connectors-v1.0.4 --images images --signed out --trust-root "$RUNNER_TEMP/root.pem" --revision "$GITHUB_SHA"
+          python3 tools/tp819_v104_release.py upload --authorized-tag plugin-connectors-v1.0.4 --release-id "$DRAFT_RELEASE_ID" --images images --signed out --trust-root "$RUNNER_TEMP/root.pem" --revision "$GITHUB_SHA"
           echo 'Draft staged only. Separate explicit maintainer publication and Pages activation are required.'

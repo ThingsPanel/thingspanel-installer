@@ -1,0 +1,333 @@
+{
+  "schema": "tp819-shelly-v108-draft-lock-v1",
+  "release_tag": "plugin-connectors-v1.0.8",
+  "catalog_version": "1.6.4",
+  "baseline_lock_sha256": "5ef1dc0f575d54ce20a574d9ab474bd8614d3fb1e7aa41ac18fc850d070da341",
+  "candidate_prelock_sha256": "5e127370726b77165896867d4c55989acce21acdbd8a2c596ad8039ea3c79dde",
+  "handoff_sha256": "680ed0e006b0bf9abdbff7311d5cc1257c6b9a993f56d3644171ac880096fe71",
+  "manifest_sha256": "819f352d79b2840bb5970e17c5c2841e165f502fa7db2832424373f3f1e7fda5",
+  "handoff": {
+    "schema": "tp819-candidate-archive-handoff-v1",
+    "status": "review-only; exact packaged synthetic AMD64 stock acceptance PASS; no signed/default Pages release or market submission; current market 1.0.2 approved",
+    "task": "P045",
+    "id": "shelly-local",
+    "version": "1.0.3",
+    "source_commit": "858da57e8dc9aefa92fc173d4ff7c86c75c25dde",
+    "repository": "ThingsPanel/thingspanel-connector-shelly-local",
+    "template": {
+      "id": "shelly-local",
+      "version": "1.0.3",
+      "kind": "service",
+      "description": "Shelly local monitoring, scoped relay/socket control and passive authorized i3/i4 input events (candidate example)",
+      "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "image_platform": "linux/arm64",
+      "entrypoint": "/app",
+      "args": [],
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=shelly-local",
+        "CONNECTOR_INSTANCE_ID=shelly-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "port": 9001,
+        "path": "/health"
+      },
+      "platform": {
+        "binding": "none",
+        "service_identifier": "shelly-local",
+        "http_port": 9001,
+        "service_plugin": {
+          "name": "shelly-local",
+          "service_type": 2,
+          "description": "Shelly local monitoring, scoped relay/socket control and passive authorized i3/i4 input events (candidate example)",
+          "config": {
+            "sub_topic_prefix": "plugin/shelly-local/",
+            "http_address": "{alias}:{http_port}"
+          }
+        },
+        "network_alias": "shelly-local"
+      },
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "env_user": {
+        "SHELLY_ALLOWED_CIDRS": {
+          "required": true,
+          "secret": false,
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*"
+        }
+      },
+      "delivery": "on-demand"
+    },
+    "template_sha256": "61face013a4cce708c3297e61deb9a3c6420a47a66ef1863976bf61d2c2f1314",
+    "source_license_sha256": {
+      "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "NOTICE": "33f28ad1b2956565e97a375bf7b9544c19b3ae6b31fa4751a9277369f6dd1cdf",
+      "LICENSE_SCOPE.md": "898dc4c7188cab2e884983a0952636116d7c5243fd9721b275b94bfd4ea9e393",
+      "licenses/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+      "licenses/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+      "licenses/evcc-MIT-reference.txt": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+      "licenses/go-stdlib-LICENSE.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+      "licenses/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+      "licenses/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+      "licenses/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+      "licenses/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+      "licenses/p001-derived-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "licenses/sdk-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "licenses/sdk-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+    },
+    "public_index": "ghcr.io/thingspanel/thingspanel-connector-shelly-local@sha256:4b6db89b621a1cd68d76ce06c6a1a5f9219e95642cecdd24e9a9dadb555e5a78",
+    "images": {
+      "amd64": {
+        "image_id": "sha256:3c3a6472d44766896452d8c889a5bc5aa3753fe4c908e9c8ae7294741af85a56",
+        "manifest_id": "sha256:4b8a53edf4db5e089b585abf76c0b3faa12cf51a0147b1c9552cfde2d045f50a",
+        "image_archive_size": 6768640,
+        "image_archive_sha256": "9a599605e27afc84527b8afed1907d2f860ea82be6b9de8ef99fd2a435dfbac0",
+        "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-shelly-local:compatibility-test-amd64",
+        "release_asset": "shelly-local-image-linux-amd64.tar",
+        "license_file_sha256": {
+          "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+          "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+          "licenses/third-party/evcc-MIT-reference.txt": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+          "licenses/third-party/go-stdlib-LICENSE.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+          "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+          "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+          "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+          "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+          "licenses/third-party/p001-derived-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "licenses/third-party/sdk-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "licenses/third-party/sdk-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+          "licenses/thingspanel-first-party/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "licenses/thingspanel-first-party/LICENSE_SCOPE.md": "898dc4c7188cab2e884983a0952636116d7c5243fd9721b275b94bfd4ea9e393",
+          "licenses/thingspanel-first-party/NOTICE": "33f28ad1b2956565e97a375bf7b9544c19b3ae6b31fa4751a9277369f6dd1cdf"
+        },
+        "app_sha256": "c12b072a278cc22524568bfc1b0a7b13e2b69836234fca67090d9f2c8f31a5b4",
+        "stock_metadata_and_entry_checks": "PASS classic/containerd; immutable original registry descriptors/config/layers; no rebuild"
+      },
+      "arm64": {
+        "image_id": "sha256:d33c2cac2da91249d21e4c7430f238d50727c69c51abfa8ff7e87c0804c6595a",
+        "manifest_id": "sha256:1cb2ca60a56404a8940a2eba8b98de9cbd2e79855c115d6e93a46b01d2babebf",
+        "image_archive_size": 7014400,
+        "image_archive_sha256": "c0a49efe888147c41e4f9b7478a35dfe78adf6f8b9700d8c7908bd9ac4249eb0",
+        "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-shelly-local:compatibility-test-arm64",
+        "release_asset": "shelly-local-image-linux-arm64.tar",
+        "license_file_sha256": {
+          "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+          "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+          "licenses/third-party/evcc-MIT-reference.txt": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+          "licenses/third-party/go-stdlib-LICENSE.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+          "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+          "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+          "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+          "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+          "licenses/third-party/p001-derived-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "licenses/third-party/sdk-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "licenses/third-party/sdk-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+          "licenses/thingspanel-first-party/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "licenses/thingspanel-first-party/LICENSE_SCOPE.md": "898dc4c7188cab2e884983a0952636116d7c5243fd9721b275b94bfd4ea9e393",
+          "licenses/thingspanel-first-party/NOTICE": "33f28ad1b2956565e97a375bf7b9544c19b3ae6b31fa4751a9277369f6dd1cdf"
+        },
+        "app_sha256": "abceccee21894fc6f23dbb3910a42dcd3f934eff803d4230d1d21fe7e2b4e178",
+        "stock_metadata_and_entry_checks": "PASS classic/containerd; immutable original registry descriptors/config/layers; no rebuild"
+      }
+    },
+    "stock_validator_commit": "a2c8b50b8caea78b704056494ee2a0445151c03b",
+    "stock_validator_files": {
+      "build_connector_catalog.py": "4d39038010fb2d4e801af6db9ea444998b5ee1aba641b7dba71081ce17b8eeea",
+      "plugin_bundle.py": "d699d622d128259df560a5a18e9d1710621ad4bddec3d0158e51e0f8d5e29733",
+      "plugin_catalog.py": "136ae3a7dd18d0544317fdcd1388015f82e30bb5894222e1daaf09bf75a33987"
+    },
+    "build_evidence": {
+      "run": 52322418772,
+      "attempt": 1,
+      "sha256": "8981ca73981f714d77e4338f28979a6eb2e1eca31df5edf69eebbe7e52f8f370"
+    },
+    "technical_acceptance_evidence": {
+      "run": 52319221521,
+      "attempt": 1,
+      "source": "90de02ff89e580c6648ce3404c20971133951643",
+      "sha256": "f1a8a9016bf2013573ddfb29679147584c5467cd2cf16fb15d845dd2a7773867",
+      "scope": "technical source local synthetic image, version marker 1.0.2; not exact packaged 1.0.3"
+    },
+    "packaged_stock_acceptance_evidence": {
+      "run": 52325903873,
+      "attempt": 1,
+      "artifact_id": 18064545096,
+      "artifact_digest": "sha256:6456fb1175ca2536478487c77c001eeff6821cbd2c2000ed8766483f115a810d",
+      "sha256": "46d52ece330cd59303dcfb48c1adee126f3679d033dcec2db3955512f0cdf5f5",
+      "harness_commit": "aee6fb0e6558f5c0c557c2820f327cc8680dd121",
+      "packaged_source_commit": "858da57e8dc9aefa92fc173d4ff7c86c75c25dde",
+      "test_only_harness_changed_files": [
+        "ci/v1410/input_event_readback.py",
+        "ci/v1410/input_sdk_diagnostic.py",
+        "ci/v1410/input_sdk_diagnostic_test.py",
+        "ci/v1410/run.sh"
+      ],
+      "registry_child": "sha256:4b8a53edf4db5e089b585abf76c0b3faa12cf51a0147b1c9552cfde2d045f50a",
+      "registry_config": "sha256:3c3a6472d44766896452d8c889a5bc5aa3753fe4c908e9c8ae7294741af85a56",
+      "scope": "exact 1.0.3 installed AMD64 preloaded candidate, eleven monitors, four original relay commands, passive input durable events for gen1/gen2, dedup/negative/revoke, current/history, unbind; only synthetic with actual native APIs and scoped read-only event storage; no tenant event history UI/API, no real hardware, no public signature/on-demand default Pages proof"
+    },
+    "note": "Archive bytes unchanged from public immutable descriptor/config/layers; no rebuild. Exact prior hash and license/entrypoint architecture verified. Derived production template adds only predecessor delivery:on-demand and network_alias:shelly-local defaults, canonical checksum. Lab preloaded exact image under local operator trust, not actual official signed/default download; official signing and default Pages stock smoke, formal source merge and resource center approval remain separate. No real devices.",
+    "source_template": {
+      "id": "shelly-local",
+      "version": "1.0.3",
+      "kind": "service",
+      "description": "Shelly local monitoring, scoped relay/socket control and passive authorized i3/i4 input events (candidate example)",
+      "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "image_platform": "linux/arm64",
+      "entrypoint": "/app",
+      "args": [],
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=shelly-local",
+        "CONNECTOR_INSTANCE_ID=shelly-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "port": 9001,
+        "path": "/health"
+      },
+      "platform": {
+        "binding": "none",
+        "service_identifier": "shelly-local",
+        "http_port": 9001,
+        "service_plugin": {
+          "name": "shelly-local",
+          "service_type": 2,
+          "description": "Shelly local monitoring, scoped relay/socket control and passive authorized i3/i4 input events (candidate example)",
+          "config": {
+            "sub_topic_prefix": "plugin/shelly-local/",
+            "http_address": "{alias}:{http_port}"
+          }
+        }
+      },
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "env_user": {
+        "SHELLY_ALLOWED_CIDRS": {
+          "required": true,
+          "secret": false,
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*"
+        }
+      }
+    },
+    "source_template_sha256": "4bc6fcb38697ac3016cbc029f37545ac00f245b8da35802542a38f4f71a2396f",
+    "market_manifest_draft": "manifest.ready-for-root-review.json",
+    "market_manifest_sha256": "819f352d79b2840bb5970e17c5c2841e165f502fa7db2832424373f3f1e7fda5",
+    "market_manifest_content_source_sha256": "d742882f771e1e5ea28cd076a7e2f61c9a6852e4295857deeab24c98cb54eb77",
+    "stock_acceptance_evidence": {
+      "run": 52325903873,
+      "attempt": 1,
+      "artifact_id": 18064545096,
+      "artifact_digest": "sha256:6456fb1175ca2536478487c77c001eeff6821cbd2c2000ed8766483f115a810d",
+      "sha256": "46d52ece330cd59303dcfb48c1adee126f3679d033dcec2db3955512f0cdf5f5",
+      "harness_commit": "aee6fb0e6558f5c0c557c2820f327cc8680dd121",
+      "packaged_source_commit": "858da57e8dc9aefa92fc173d4ff7c86c75c25dde",
+      "test_only_harness_changed_files": [
+        "ci/v1410/input_event_readback.py",
+        "ci/v1410/input_sdk_diagnostic.py",
+        "ci/v1410/input_sdk_diagnostic_test.py",
+        "ci/v1410/run.sh"
+      ],
+      "registry_child": "sha256:4b8a53edf4db5e089b585abf76c0b3faa12cf51a0147b1c9552cfde2d045f50a",
+      "registry_config": "sha256:3c3a6472d44766896452d8c889a5bc5aa3753fe4c908e9c8ae7294741af85a56",
+      "scope": "exact 1.0.3 installed AMD64 preloaded candidate, eleven monitors, four original relay commands, passive input durable events for gen1/gen2, dedup/negative/revoke, current/history, unbind; only synthetic with actual native APIs and scoped read-only event storage; no tenant event history UI/API, no real hardware, no public signature/on-demand default Pages proof"
+    },
+    "cover_prior_public_sha256": "ed8a0eadc021b1c695a24312fdd6a9c5324e2eed6178fdbaca1ad70c580de96a",
+    "prior_preflight_sha256": "be7b49a205819897ec0c86add78e5b419ead7a85d34935adc3598359409efa2f"
+  },
+  "manifest": {
+    "plugin_id": "shelly-local",
+    "architectures": [
+      "amd64",
+      "arm64"
+    ],
+    "license": "Apache-2.0",
+    "repository_url": "https://github.com/ThingsPanel/thingspanel-connector-shelly-local",
+    "category": "device",
+    "content": {
+      "use_cases": [
+        "获取 Shelly Gen1/Gen2+ 原生本地组件状态、功率、电量和分相计量。",
+        "对已明确支持的继电器或插座按绑定启用开关控制，并独立回读实际状态。",
+        "采集 Shelly i3/i4 输入状态和明确授权的被动输入事件；不伪造按键状态或设备控制。"
+      ],
+      "prerequisites": [
+        "ThingsPanel 1.4.10 受控实例；设备所有者提供已识别的 Shelly 型号、origin 及既有合法认证。",
+        "运营者配置 SHELLY_ALLOWED_CIDRS 精确授权设备网络。HTTP 仅用于获授权可信隔离 LAN，优先标准有效证书 HTTPS。",
+        "确认目标设备是兼容继电器/插座、非关键负载。计量专用组件、收费 Shelly Top AC、未识别型号不开放控制。"
+      ],
+      "setup_steps": [
+        "从正式签名目录安装插件，配置 SHELLY_ALLOWED_CIDRS，再建立 Shelly 接入点。",
+        "发现并绑定准确 MAC 与单独设备组件；查看当前及历史监测数据。",
+        "只有目标绑定获明确授权时设置 control_enabled 布尔值为 true；控制默认关闭，不以接入点全局授权代替设备绑定。",
+        "配置固定 set_power Boolean 命令 value；下发后查看独立状态及新鲜平台数据。取消授权时修改该目标绑定配置。",
+        "对支持输入事件的精确组件单独授权 input_events_enabled；默认关闭。以设备上报的真实事件为准，按键模式可能没有连续电平状态。"
+      ],
+      "faq": [
+        {
+          "question": "已有设备升级后会不会意外控制？",
+          "answer": "既有绑定的升级应通过平台明确执行，控制和输入事件均需单资产明确授权。前一版本 1.0.2 的代表性隔离升级验证原绑定、配置、历史保留，升级无未经请求写入；本 1.0.3 候选已在隔离原版平台清洁安装及合成设备验收，未验已有版本升级或实际设备。"
+        },
+        {
+          "question": "升级会自动覆盖已安装版本吗？",
+          "answer": "不会。管理员应先在系统插件安装管理中核对已安装版本和允许网段；按平台支持的更新操作明确更新，保留原配置并核对监测和控制授权状态。控制默认关闭。"
+        },
+        {
+          "question": "收到命令回执就代表设备已经执行吗？",
+          "answer": "只有独立读取到实际目标状态一致才确认控制成功；失败、超时、撤销权限或者状态不一致均不能视为已执行。"
+        },
+        {
+          "question": "输入设备可以执行开关控制吗？",
+          "answer": "i3/i4 是输入设备，本身没有继电器。本插件只报告其真实输入状态和支持的被动事件，不调用触发、配置修改或写指令。需要控制继电器应使用明确支持的独立控制组件。"
+        },
+        {
+          "question": "所有按键都一定能记录、查看历史吗？",
+          "answer": "Gen1 来源事件仅短时可见，轮询尽力捕获而非保证无损；Gen2+ 经认证被动事件并校验来源与通道。原版合成验收确认事件及回执真实持久存储，未将缺失的租户事件历史 API/页面当成已支持。真实设备、固件及现场事件完整性需另验。"
+        }
+      ]
+    },
+    "version": "1.0.3",
+    "name": "Shelly 本地组件监测、输入事件与授权开关控制",
+    "summary": "Shelly Gen1/Gen2+ 本地多组件监测，支持功率、电量、分相计量、开关状态；支持明确授权的继电器/插座开关控制与独立读回。新增经型号识别的 i3/Plus i4/Plus i4 DC/i4 Gen3 输入状态和按绑定授权的输入事件。输入设备本身无继电器，不提供写控制。Gen1 短时事件依赖采样，尽力捕获而非无损记录；Gen2+ 认证事件按来源、通道校验。确切 1.0.3 AMD64 候选镜像在原版 ThingsPanel 1.4.10 合成设备验收覆盖 11 个监测、4 条继电器命令及真实持久事件，实际签名默认目录与真机尚待验收。",
+    "changelog": "1.0.3 候选：增加 i3/i4 输入状态；按设备绑定显式授权的输入事件、重复事件去重、撤权及跨租户隔离；既有继电器控制及功率/电量监测回归通过。原版平台事件记录真实持久存储，原版租户设备事件历史查询页面/API缺失，不能浏览历史事件。真机未验。",
+    "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-shelly-local/blob/858da57e8dc9aefa92fc173d4ff7c86c75c25dde/README.md",
+    "image": "ghcr.io/thingspanel/thingspanel-connector-shelly-local@sha256:4b6db89b621a1cd68d76ce06c6a1a5f9219e95642cecdd24e9a9dadb555e5a78"
+  },
+  "build_proof": {
+    "artifact_id": 18061696738,
+    "artifact_sha256": "4b3069f113bb23c78bf09ca40a40e96b1cc16cde83349f1fa43a3cef5dde4390",
+    "attempt": 1,
+    "head_sha": "858da57e8dc9aefa92fc173d4ff7c86c75c25dde",
+    "receipt_sha256": "8981ca73981f714d77e4338f28979a6eb2e1eca31df5edf69eebbe7e52f8f370",
+    "run": 52322418772,
+    "workflow": ".github/workflows/build-license-candidate.yml"
+  },
+  "packaged_stock_proof": {
+    "run": 52325903873,
+    "attempt": 1,
+    "head_sha": "aee6fb0e6558f5c0c557c2820f327cc8680dd121",
+    "workflow": ".github/workflows/acceptance-v1410.yml",
+    "artifact_id": 18064545096,
+    "artifact_sha256": "6456fb1175ca2536478487c77c001eeff6821cbd2c2000ed8766483f115a810d",
+    "receipt_sha256": "46d52ece330cd59303dcfb48c1adee126f3679d033dcec2db3955512f0cdf5f5",
+    "packaged_source_commit": "858da57e8dc9aefa92fc173d4ff7c86c75c25dde",
+    "registry_child": "sha256:4b8a53edf4db5e089b585abf76c0b3faa12cf51a0147b1c9552cfde2d045f50a",
+    "registry_config": "sha256:3c3a6472d44766896452d8c889a5bc5aa3753fe4c908e9c8ae7294741af85a56",
+    "public_index": "ghcr.io/thingspanel/thingspanel-connector-shelly-local@sha256:4b6db89b621a1cd68d76ce06c6a1a5f9219e95642cecdd24e9a9dadb555e5a78",
+    "runtime_contract_sha256": "61face013a4cce708c3297e61deb9a3c6420a47a66ef1863976bf61d2c2f1314",
+    "test_only_harness_changed_files": [
+      "ci/v1410/input_event_readback.py",
+      "ci/v1410/input_sdk_diagnostic.py",
+      "ci/v1410/input_sdk_diagnostic_test.py",
+      "ci/v1410/run.sh"
+    ]
+  },
+  "root_review_receipt_sha256": "d970e321a5361d7eae4fd531535b922a00e4d95a430776f5ec62ea9e9083cd9e",
+  "root_review_receipt_size": 1132
+}

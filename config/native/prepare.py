@@ -358,7 +358,7 @@ def configure():
         raise RuntimeError('Market installation service credentials must be distinct; existing configuration was not changed')
     defaults = {'TP_DATABASE_PASSWORD': 'postgresThingsPanel', 'TP_NATIVE_DB_PASSWORD': current.get('TP_DATABASE_PASSWORD', 'postgresThingsPanel'),
                 'TP_BROKER_DATABASE_DSN': 'host=postgres user=postgres password=' + current.get('TP_DATABASE_PASSWORD', 'postgresThingsPanel') + ' dbname=ThingsPanel port=5432 sslmode=disable',
-                'TP_JWT_KEY': secrets.token_hex(32), 'TP_AUTOMATION_TOKEN': secrets.token_hex(32),
+                'TP_JWT_KEY': deployment_secret(current, 'TP_JWT_KEY'), 'TP_AUTOMATION_TOKEN': secrets.token_hex(32),
                 'TP_MQTT_USER': 'tp-community-platform', 'TP_MQTT_PASSWORD': secrets.token_hex(32),
                 'TP_PROTOCOL_MQTT_USER': 'tp-community-protocols', 'TP_PROTOCOL_MQTT_PASSWORD': secrets.token_hex(32),
                 'TP_DEPLOYMENT_ID': 'community', 'TP_BROKER_CELL': CELL, 'TP_BROKER_INSTANCE': INSTANCE, 'TP_MQTT_CLIENT_ID': CLIENT,
@@ -390,11 +390,14 @@ def configure():
                 key in {prefix + '_USER' for _, prefix, _ in MANAGED_PROTOCOLS.values()}]
     if len(set(accounts)) != len(accounts) or any(not account.strip() for account in accounts):
         raise RuntimeError('Platform and protocol MQTT accounts must be distinct and nonempty')
-    notification_keys = ('TP_NOTIFICATION_SERVICE_TOKEN', 'TP_NOTIFICATION_READER_TOKEN')
+    notification_keys = ('TP_NOTIFICATION_SERVICE_TOKEN', 'TP_NOTIFICATION_READER_TOKEN', 'TP_NOTIFICATION_VERIFICATION_TOKEN')
     notification = {key: deployment_secret(current, key) for key in notification_keys}
     if len({secret_value(value, key, True) for key, value in notification.items()}) != len(notification):
-        raise RuntimeError('Notification service and directory credentials must be distinct')
+        raise RuntimeError('Notification service, directory and verification credentials must be distinct')
     defaults.update(notification)
+    for component in ('encore', 'notification'):
+        runtime = CONFIG / ('runtime.' + component + '.json')
+        auth['TP_AUTH_' + component.upper() + '_SHA256'] = hashlib.sha256(runtime.read_bytes()).hexdigest()
     defaults.update(auth)
     defaults.update(integration)
     lines = text.splitlines()
@@ -471,8 +474,20 @@ def configure():
 def configure_platform_owner(env):
     config = {'databaseURL': 'postgresql://postgres:' + quote(env['TP_DATABASE_PASSWORD'], safe='') + '@postgres:5432/ThingsPanel?sslmode=disable',
               'expectedDatabase': 'ThingsPanel', 'schema': 'public',
-              'messagesFile': '/run/config/platform-messages.yaml',
-              'gatewayRedisURL': 'redis://:redis@redis:6379/1'}
+              'messagesFile': '/run/config/platform-messages.yaml'}
+    origin = env.get('TP_AUTH_PUBLIC_ORIGIN', '').rstrip('/')
+    parsed = urlsplit(origin)
+    if origin and (parsed.scheme != 'https' or not parsed.hostname or parsed.username is not None or
+                   parsed.path or parsed.query or parsed.fragment):
+        raise RuntimeError('TP_AUTH_PUBLIC_ORIGIN requires an HTTPS origin')
+    save('auth-owner.json', {
+        'databaseDriver': 'postgres', 'databaseUrl': config['databaseURL'],
+        'redisUrl': 'redis://:redis@redis:6379/1',
+        'signingKey': secret_value(env['TP_JWT_KEY'], 'TP_JWT_KEY', True),
+        'sessionSeconds': 6000 * 60, 'maxFailures': 5, 'lockSeconds': 900,
+        'rsaPrivateKeyFile': '/run/config/auth-rsa.pem',
+        'sameOriginOnly': not origin, 'publicOrigin': origin, 'providers': [],
+    })
     save('platform-owner.json', config)
     certificate = CONFIG / 'internal.crt'
     broker_ca = CONFIG / 'broker/owner.crt'
@@ -721,7 +736,7 @@ def bootstrap():
         container = command('docker', 'create', '--entrypoint', '/bin/true', image)
         try:
             markers = image_markers(container)
-            for source, target in [('sql', 'community'), ('encore-api/automation/migrations', 'automation'),
+            for source, target in [('configs/rsa_key/private_key.pem', 'auth-rsa.pem'), ('sql', 'community'), ('encore-api/automation/migrations', 'automation'),
                                    ('encore-api/devicemetadata/migrations', 'device_metadata'),
                                    ('encore-api/l3-core/notification/migrations', 'notification'), ('pkg/global/global.go', 'global.go'), ('configs/messages.yaml', 'platform-messages.yaml'),
                                    ('encore-api/l3-core/connectorcatalog/migrations', 'connector_runtime')]:
@@ -731,6 +746,7 @@ def bootstrap():
                     raise RuntimeError('Could not copy /go/src/app/' + source + ' from backend image ' + image) from error
         finally:
             command('docker', 'rm', container)
+        write_configuration_file(CONFIG / 'auth-rsa.pem', (stage / 'auth-rsa.pem').read_bytes(), 0o600)
         write_configuration_file(CONFIG / 'platform-messages.yaml', (stage / 'platform-messages.yaml').read_bytes(), 0o600)
         target_version = int(re.search(r'VERSION_NUMBER\s*=\s*(\d+)', (stage / 'global.go').read_text()).group(1))
         # CasbinInit runs before CheckVersion in the backend and creates this adapter table.
@@ -789,6 +805,8 @@ def verify():
     published = {row['target']: int(row['published']) for row in rendered['services']['frontend']['ports']}
     endpoints = [
         ('/api/v1/sys_version', 200),
+        ('/api/v1/auth/login-options?channel=web', 200),
+        ('/api/v1/tenant/setup-state', 200),
         ('/automation-core/v1/health', 200),
         ('/api/v2/notification-groups', 401),
         ('/api/v2/devices', 401),

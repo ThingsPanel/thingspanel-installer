@@ -39,6 +39,8 @@ patch_*.py
 rewrite_*.py
 
 # Generated native owner configuration and internal trust bundle
+config/native/auth-owner.json
+config/native/auth-rsa.pem
 config/native/platform-owner.json
 config/native/platform-messages.yaml
 config/native/reader-ca.pem

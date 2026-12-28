@@ -98,7 +98,7 @@ BROKER_TLS_FILES = ('config/native/broker/owner.pem', 'config/native/broker/owne
 BROKER_ACTIVATION_FILES = ('config/native/broker/plugin-token', 'config/native/broker/owner-tokens.json',
                            'config/native/broker/services.json')
 PRE_TLS_WATCHED = LEGACY_WATCHED + ('config/native/owner-tokens.json', 'config/native/services.json') + BROKER_ACTIVATION_FILES
-NATIVE_OWNER_FILES = ('config/native/platform-owner.json', 'config/native/platform-messages.yaml', 'config/native/reader-ca.pem')
+NATIVE_OWNER_FILES = ('config/native/auth-owner.json', 'config/native/auth-rsa.pem', 'config/native/platform-owner.json', 'config/native/platform-messages.yaml', 'config/native/reader-ca.pem')
 PRE_NATIVE_WATCHED = PRE_TLS_WATCHED + BROKER_TLS_FILES
 ACTIVATION_FILES = ('.env',) + BROKER_ACTIVATION_FILES + BROKER_TLS_FILES + NATIVE_OWNER_FILES
 WATCHED = PRE_NATIVE_WATCHED + NATIVE_OWNER_FILES

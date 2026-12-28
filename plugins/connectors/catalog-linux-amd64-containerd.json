@@ -3054,8 +3054,8 @@
     {
       "args": [],
       "delivery": "on-demand",
-      "description": "HTTP active GET polling (read-only)",
-      "display_name": "HTTP 主动采集（只读） [http-poll]",
+      "description": "HTTP active GET polling with optional source freshness and integer status guards; managed control requires compatible owner backend and validated model.",
+      "display_name": "HTTP 主动采集（默认监测） [http-poll]",
       "entrypoint": "/app",
       "env": [
         "CONNECTOR_SERVICE_IDENTIFIER=http-poll",
@@ -3080,11 +3080,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "fece13964f2f0e0ec405f0029bc621c0dc2c078dfadeda77addc0a4548f12875",
-      "image_archive_size": 6707200,
-      "image_id": "sha256:3b5e608027fb53d5dc68c3e838751742bf941b8e0dda9d30bd68ce1de283c140",
+      "image_archive_sha256": "cccbed293ee18951c57c5be27bce5747aae4c9813eb045020eb1b06949d93e6f",
+      "image_archive_size": 6758400,
+      "image_id": "sha256:b1e8d0c5eed8cf0d9f97321e1f31a30584dfb4ebe501fa4d65fb4dcc1dfcd04a",
       "image_platform": "linux/amd64",
-      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "installer_commit": "3df297cb7c9cbcc77f7117cd515453b4db290000",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -3096,13 +3096,13 @@
             "http_address": "{alias}:{http_port}",
             "sub_topic_prefix": "plugin/http-poll/"
           },
-          "description": "HTTP active GET polling (read-only)",
-          "name": "HTTP 主动采集（只读） [http-poll]",
+          "description": "HTTP active GET polling with optional source freshness and integer status guards; managed control requires compatible owner backend and validated model.",
+          "name": "HTTP 主动采集（默认监测） [http-poll]",
           "service_type": 2
         }
       },
-      "source_commit": "3f4a5f419ca369aee60238ba561fdfd55ea7d662",
-      "version": "1.0.1"
+      "source_commit": "00de0512b7ab19ca86ff6e1aec228653853c86d9",
+      "version": "1.1.1"
     },
     {
       "args": [],
@@ -4448,9 +4448,9 @@
       "version": "1.0.1"
     }
   ],
-  "published_at": 1798473103,
-  "release_tag": "plugin-connectors-v1.0.8",
+  "published_at": 1798477443,
+  "release_tag": "plugin-connectors-v1.0.9",
   "schema": "thingspanel.plugin-catalog.v1",
   "target_platform": "linux/amd64",
-  "version": "1.6.4"
+  "version": "1.6.5"
 }

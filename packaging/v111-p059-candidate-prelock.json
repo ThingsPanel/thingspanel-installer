@@ -1,0 +1,217 @@
+{
+  "archives": {
+    "amd64": {
+      "app_sha256": "d50e79b739617939e55caa2f69aa27482907dacb56b0375cea4b08c9c203ee12",
+      "go_version": "go1.22.12",
+      "image_archive_sha256": "1b96f062ea61c5be5df27a8a6375b32dac523b65a0c569c7f3ba27725d542652",
+      "image_archive_size": 6737920,
+      "image_id": "sha256:28775139bee6ecef4b6d24f3857408384331b68ab83f90f0e7cff39351d6cea8",
+      "layer_descriptors": [
+        {
+          "diff_id": "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2",
+          "digest": "sha256:25f1d6b1951ac8eb3740558fe94cb83d377bdadf95fd9f98b50d2e1b96130471",
+          "size": 3630321
+        },
+        {
+          "diff_id": "sha256:524cdc89f0474ec698a65389491a1de6b54057230ee39a118706c7a33e34642e",
+          "digest": "sha256:0edb5dde936265af7b5b0baebe1df9fd22bfe2502d71a7d28471e2141e3f6f4e",
+          "size": 243135
+        },
+        {
+          "diff_id": "sha256:161c151752a84363f2e371399c4b893bd997679181bb65e728cee1b3ad470fa7",
+          "digest": "sha256:343a5fbd66ff0ec0ccc9eb462f3397abc8a08f0cb6d0bebaea4304ac1fde33d5",
+          "size": 2819759
+        },
+        {
+          "diff_id": "sha256:7df070684f22085aadc8a388ab5941d5a01d4f978226010f17fc0bd8bef2c6b8",
+          "digest": "sha256:e2d540c4c4f204a7c1f3fb650136350d45780792930cf3d473749a9181065ed3",
+          "size": 12231
+        },
+        {
+          "diff_id": "sha256:419c1629c1ca9310550f25439ddac4530c608c5f5a4de31a5f7654f25a2f2cbf",
+          "digest": "sha256:df5c42a898278883b19617070129886a5b999173549aea3c8ba847e8b3b7c7e9",
+          "size": 969
+        },
+        {
+          "diff_id": "sha256:4c13180e2b8310b22763a10f42947fe5f15174797e3c34045fc83ede0368cebb",
+          "digest": "sha256:67b3bd6c3be155f70fe7fc04391c095f99a553594d2edd7ab6842373214d280a",
+          "size": 809
+        },
+        {
+          "diff_id": "sha256:5110813c734ff645e4e8ff669e07f9cffc76788d73a55b410a294b23c59851fb",
+          "digest": "sha256:f901cdf3af04c12b091dbc1dfffd68c80361f409be55c56920376ab0d9430b43",
+          "size": 5692
+        }
+      ],
+      "license_file_sha256": {
+        "licenses/first-party/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/first-party/LICENSE_SCOPE.md": "67dfdc75b722ec90edbdc0b41beab055f0ab18f3587ffd320dbc2d4eed3f3c16",
+        "licenses/first-party/NOTICE": "9a8530388cc69ae772d34776fcfbf5c03416d502496f974744059bb2a9ec08ba",
+        "licenses/github.com_eclipse_paho.mqtt.golang-LICENSE": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/github.com_eclipse_paho.mqtt.golang-NOTICE.md": "ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+        "licenses/github.com_eclipse_paho.mqtt.golang-NOTICE.upstream.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/github.com_gorilla_websocket-LICENSE": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/go-build-toolchain-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/go-build-toolchain-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/go-stdlib-LICENSE.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+        "licenses/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/go1.22.12-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/go1.22.12-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/golang.org_x_net-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/golang.org_x_net-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/golang.org_x_sync-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/golang.org_x_sync-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/thingspanel-sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/thingspanel-sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+      },
+      "manifest_id": "sha256:935c81c133cabceccbce3387bb9f985a71ac63ad9db6ad0af72e0b3fbb66d792",
+      "release_asset": "tinkerforge-warp-ws-local-image-linux-amd64.tar",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-tinkerforge-warp-ws-local:compatibility-test-amd64",
+      "stock_metadata_and_entry_checks": "PASS exact registry descriptors/config/layers and uncompressed DiffIDs, ELF64 architecture, Go1.22.12 pinned deps, exact app and 19 license bytes; no fixture CA; stock classic/containerd schema and current enhanced validator"
+    },
+    "arm64": {
+      "app_sha256": "3774388d9a182bb774fb747ed4fa4ae1bce702ebb0d2c70db1e6b8016347d72e",
+      "go_version": "go1.22.12",
+      "image_archive_sha256": "0008a6f04937d2436b5c2cef463c85b8007ce0ae2d83b976f53eef5bcf704755",
+      "image_archive_size": 6973440,
+      "image_id": "sha256:b781bd371b3af0ed25f9438722739d2b195e2f2e8a68fdd74a31e0d58fa6ada3",
+      "layer_descriptors": [
+        {
+          "diff_id": "sha256:88b4fba61c4c714a2fc173ddf7e9324a257304696830bf41ad28ecc58c11c95f",
+          "digest": "sha256:3f26bc2dec0b515f1c2818f6e13a8f1da1f88179a008445d4e587233386bff78",
+          "size": 4092319
+        },
+        {
+          "diff_id": "sha256:9fea9ad637bf7943f21a53d4466909cef3c37a23e8b91699bf1d118033655257",
+          "digest": "sha256:0e855b82d89787625eaaf528748725766911fe27988388c07e5c58bd2bc97939",
+          "size": 245806
+        },
+        {
+          "diff_id": "sha256:eb9de91c5b9bbcc533c0cbcc615b91088a458d776b23c7756fb4c89270fafd7e",
+          "digest": "sha256:9958c80e2f060b426905ebc465ae5cec576e04350e144828652921e5075898c9",
+          "size": 2599919
+        },
+        {
+          "diff_id": "sha256:7df070684f22085aadc8a388ab5941d5a01d4f978226010f17fc0bd8bef2c6b8",
+          "digest": "sha256:e2d540c4c4f204a7c1f3fb650136350d45780792930cf3d473749a9181065ed3",
+          "size": 12231
+        },
+        {
+          "diff_id": "sha256:a985eb8c0ebc5075005fa1a0929eff61d0cbb8d34f4cab7d44375333760ba74f",
+          "digest": "sha256:ad781552436bfb07f00791c77e7bf03fee82db2af5421a9632cbd024de3ae9e5",
+          "size": 969
+        },
+        {
+          "diff_id": "sha256:82ee66a4a684eac4af078925f6481c874f31e8b5ce8eb81927c5d06b05377d17",
+          "digest": "sha256:14e1d0ba8e4a4015966b30f14557e98832ae29ceb7dbd33506d62a5eaba37677",
+          "size": 808
+        },
+        {
+          "diff_id": "sha256:1876a7d22a6f0b7156ac50874e0e45ad7be445d9597412e960f786fc9e4de7a3",
+          "digest": "sha256:a1853ba40a1befcdc01c38ddbd9d589e194813675121e6079f4a359c3860ce42",
+          "size": 5693
+        }
+      ],
+      "license_file_sha256": {
+        "licenses/first-party/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/first-party/LICENSE_SCOPE.md": "67dfdc75b722ec90edbdc0b41beab055f0ab18f3587ffd320dbc2d4eed3f3c16",
+        "licenses/first-party/NOTICE": "9a8530388cc69ae772d34776fcfbf5c03416d502496f974744059bb2a9ec08ba",
+        "licenses/github.com_eclipse_paho.mqtt.golang-LICENSE": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/github.com_eclipse_paho.mqtt.golang-NOTICE.md": "ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+        "licenses/github.com_eclipse_paho.mqtt.golang-NOTICE.upstream.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/github.com_gorilla_websocket-LICENSE": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/go-build-toolchain-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/go-build-toolchain-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/go-stdlib-LICENSE.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+        "licenses/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/go1.22.12-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/go1.22.12-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/golang.org_x_net-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/golang.org_x_net-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/golang.org_x_sync-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/golang.org_x_sync-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/thingspanel-sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/thingspanel-sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+      },
+      "manifest_id": "sha256:75e3d5cebfa7ddcda4605871c993d3b7a04423225adee2098b06fc69c21e0402",
+      "release_asset": "tinkerforge-warp-ws-local-image-linux-arm64.tar",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-tinkerforge-warp-ws-local:compatibility-test-arm64",
+      "stock_metadata_and_entry_checks": "PASS exact registry descriptors/config/layers and uncompressed DiffIDs, ELF64 architecture, Go1.22.12 pinned deps, exact app and 19 license bytes; no fixture CA; stock classic/containerd schema and current enhanced validator"
+    }
+  },
+  "baseline_lock_sha256": "e84e93d5e59ab2580e4399e761e0fe84134639514566ae55f4c3fb8c107f8658",
+  "expected_scope": {
+    "candidate_archives": 2,
+    "retained_agents": 2,
+    "retained_archives": 188,
+    "total_assets": 200,
+    "unchanged_entries": 94
+  },
+  "handoff_sha256": "3069d6a46aee7defccd9e8ec7fd5c8713bed3042f5b565aebf2ba1ab6aeb3b22",
+  "manifest_sha256": "ebf6d1c923ec62e298e21581d0c72852fe518d4b455c3e226a167f5a16ea0cfe",
+  "prior_raw_stock_proofs": [
+    {
+      "acceptance_sha256": "80190c07cba46766de4315921f702d00d5881e54041e68af0356ccad2214d781",
+      "artifact_id": 18076659564,
+      "artifact_sha256": "2fa0ed04bec34ab6de10a1449022cb6b0e93353240d4516b2959a8648d35b857",
+      "attempt": 1,
+      "head_sha": "55af777c01ba4661beeca672339062589432ca50",
+      "root_independent_receipt_sha256": "b6b9cd34ff4e5e3c1075de70ab23451ab679ad37b399fdfa0ec3d1553dbc30af",
+      "run": 52363211495,
+      "workflow": ".github/workflows/tp819-v104-p001-official-smoke.yml"
+    },
+    {
+      "acceptance_sha256": "a1ea61950bd7e9e6ada4a30b35de75872a6a6137c409825bcaa6d003b15c6907",
+      "artifact_id": 18079431525,
+      "artifact_sha256": "8c2adf15eafb5a18803164138c60da62927b80a26b93615a8c099b80c00ec6f9",
+      "attempt": 1,
+      "head_sha": "5d267343cb791f7e83ce316f9b1dc80a39f92175",
+      "root_independent_receipt_sha256": "b6b9cd34ff4e5e3c1075de70ab23451ab679ad37b399fdfa0ec3d1553dbc30af",
+      "run": 52363203727,
+      "workflow": ".github/workflows/tp819-v104-p001-official-smoke.yml"
+    }
+  ],
+  "proofs": [
+    {
+      "artifact_id": 18074051343,
+      "artifact_sha256": "93a003c4eeb04ded52f5647d59cba1afce1a0385323f46b4245a36efb5c3b606",
+      "attempt": 1,
+      "head_sha": "1c9415c261feaf600a91ab29fc7e77381bacee46",
+      "run": 52351640059,
+      "workflow": ".github/workflows/build-candidate.yml"
+    },
+    {
+      "artifact_id": 18070464875,
+      "artifact_sha256": "24ee68f8dd9e5e97b6f6be3ce3bd112d370b42492db01003a941d89b4f9376c8",
+      "attempt": 1,
+      "head_sha": "f94274845238f0cc3794b8f52ced722adc1d85db",
+      "run": 52348341125,
+      "workflow": ".github/workflows/acceptance-v1410.yml"
+    },
+    {
+      "artifact_id": 18074402860,
+      "artifact_sha256": "06a08659e8f962861271cdac4985a365ef8859597be05c7d384d989e022711b2",
+      "attempt": 1,
+      "head_sha": "f55e757df64cf74f8017de36232f84b75f261657",
+      "run": 52353167136,
+      "workflow": ".github/workflows/acceptance-v1410.yml"
+    }
+  ],
+  "public_index": "ghcr.io/thingspanel/thingspanel-connector-tinkerforge-warp-ws-local@sha256:d485f4f3e3083241f0a9d2382ee112cc34be171270e9fd07e1f38ad76bf11de3",
+  "schema": "tp819-v111-p059-candidate-prelock-v1",
+  "source_commit": "18c2d192e26cdb070e47ba1cd362d2953326ecac",
+  "source_merge": {
+    "parents": [
+      "38758aa89739c26b0c341fcfa7c8e36a592cc8fd",
+      "f55e757df64cf74f8017de36232f84b75f261657"
+    ],
+    "sha": "9e9eaff4b6b32f256318fe3e5201030cfa66535f",
+    "tree": "825c739c3cc96ff167e576172dde15ffa6dfb58b"
+  },
+  "source_template_sha256": "c6e61dd3a824c12391ffab46c222c7b0c3d4e661b64075d10cfd8a1683b1791c",
+  "source_tree": "47a62e8506abacf8265be2a031ac7824f884224a",
+  "status": "actual local evidence prelock only; no numeric draft or signing approval",
+  "stock_scope": "Exact public AMD64 candidate immutable app and 19 notices, actual stock 1.4.10 clean install in disposable CA-only derivative; original production 10s/CIDR; 3 synthetic monitor profiles, one opt-in WARP4 stop/readback native durable receipt; default-deny ACK timeout with zero attempts/writes is not permission denial; foreign/invalid/replay/unbind zero further mutation. Not signed archive / actual 1.0.1 upgrade / real hardware or market.",
+  "template_canonical_sha256": "8977b6728266211a9caf695339d5972cec91018171af13515f10eaa53093130a",
+  "template_sha256": "41ee8546655a310350fc99750e20aeb997dce02808dc2c0291cb0b611f2a7aa8"
+}

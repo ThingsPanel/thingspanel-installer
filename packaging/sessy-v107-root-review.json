@@ -1,0 +1,11 @@
+{
+  "schema": "tp819-sessy-v107-root-review-v1",
+  "release_tag": "plugin-connectors-v1.0.7",
+  "reviewed_lock_content_sha256": "b7a1332f4b0979ad6364663ef09eb39fa65afec4cefca135897789957f8272fe",
+  "authorization": "draft-signing-only",
+  "verified_stock_ci": 52302610760,
+  "verified_stock_artifact": 18053207947,
+  "verified_source_tree": "b9628163f8331d6721385228d25d6e04a9e33d10",
+  "source_merge": "10cd5fc8c1b00dd50201d37265bb201a0d6e036f",
+  "scope": "Only Sessy-local 1.0.2 draft, exact two archives and four signed catalog envelopes retaining 94 other entries. No public release, Pages or market mutation authorized by this receipt. Synthetic stock platform proof only; physical hardware not tested."
+}

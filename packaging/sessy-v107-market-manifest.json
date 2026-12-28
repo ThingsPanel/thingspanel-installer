@@ -1,0 +1,48 @@
+{
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-sessy-local/blob/6709c5fd714db9183bd2f4c41115480d09c702f6/README.md",
+  "image": "ghcr.io/thingspanel/thingspanel-connector-sessy-local@sha256:f0ff8280a62d594dc5794283c13310da4bb0d86b8ba73770f742eda21cf143c8",
+  "license": "Apache-2.0",
+  "name": "Sessy 电池/P1 本地监测与授权停止功率",
+  "plugin_id": "sessy-local",
+  "repository_url": "https://github.com/ThingsPanel/thingspanel-connector-sessy-local",
+  "summary": "Sessy Smart Battery 与 P1 电表本地采集，提供电池功率、SOC、各相电压、充放电量以及 P1 电网功率、电量和分相计量。仅电池已明确授权绑定且原厂设备处于 Open/API 模式时，支持请求停止充放电功率（零设定），独立读取实际功率和设定值确认；默认禁用。P1 为计量监测，非零功率设定、策略切换、紧急停机和安全保护不在范围。原版 ThingsPanel 1.4.10 合成设备监测和授权停止功率闭环已通过，未进行真实设备及负载验收。",
+  "version": "1.0.2",
+  "category": "device",
+  "content": {
+    "use_cases": [
+      "监测 Sessy Smart Battery 的 SOC、实时功率、充放电量和相电压。",
+      "监测 P1 电表的电网功率、分时进出电量和三相计量；保留厂家零值或未提供标签。",
+      "物主明确选定 Open 模式并授权单个电池资产时，可请求零功率并独立确认实际读回。"
+    ],
+    "prerequisites": [
+      "ThingsPanel 1.4.10；物主确认设备真实型号、地址及 OEM API 1.1.0、合法认证，按现场核实相电压单位。",
+      "运营者显式配置 SESSY_ALLOWED_CIDRS 精确授权设备网段，不允许 /0；HTTPS 使用有效证书，明文 Basic 仅在已授权隔离可信局域网。",
+      "控制仅用于非关键储能设备，必须已由物主在原厂界面选择 Open/API 模式且无覆盖/不支持状态；不作为紧急停止、安全保护、物理电气隔离或承诺备用电源的操作。"
+    ],
+    "setup_steps": [
+      "从批准的正式签名目录安装插件并设置授权 CIDR；建立对应 smart-battery 或 p1 接入点。",
+      "完成设备发现、绑定及当前值/历史数据核对。电池相电压须显式配置正确单位，不猜倍率。",
+      "仅电池实际资产已获授权时，在单绑定设置 control_enabled=true 及核实 control_api_version=1.1.0。控制默认关闭；P1 不开放控制。",
+      "在物模型配置固定 stop_power 方法、confirm 布尔参数 true；下发后以独立设定值和实际功率读回判断是否确认。撤销控制时修改目标绑定授权，不发送补偿或恢复操作。"
+    ],
+    "faq": [
+      {
+        "question": "是否支持设置电池任意充放电功率？",
+        "answer": "不支持，本版本只对明确授权的已选 Open/API 模式电池请求零功率，不改变运行策略、保护参数或非零设定。P1 专用于计量监测。"
+      },
+      {
+        "question": "停止请求成功是否等于电气隔离？",
+        "answer": "不是。仅当独立接口同时确认实际功率和设定值为零、模式和状态符合要求才给出设备成功回执。电池安全机制仍独立运行，不作为急停或安全隔离功能。"
+      },
+      {
+        "question": "是否已经真机验证？",
+        "answer": "已在原版 ThingsPanel 1.4.10 合成电池及 P1 设备模型进行真实平台流程验收，真实现场设备、固件、负载尚未验收。"
+      }
+    ]
+  },
+  "changelog": "1.0.2：保留既有电池和 P1 监测，增加默认关闭、逐资产授权的 Open 模式零功率停止请求、独立监测读回和权限撤销保护。双架构非 root 兼容，需明确授权 CIDR。真实设备未验收。"
+}

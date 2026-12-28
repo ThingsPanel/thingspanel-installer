@@ -16,6 +16,8 @@ import (
 
 const apacheRelease = "plugin-connectors-v1.0.3"
 const tp819Release = "plugin-connectors-v1.0.4"
+const controlRelease = "plugin-connectors-v1.0.6"
+const sessyRelease = "plugin-connectors-v1.0.7"
 
 type tp819ImagePin struct {
 	ImageID     string `json:"image_id"`
@@ -81,6 +83,7 @@ func TestAcceptMarketSignedProfiles(t *testing.T) {
 	// Before Pages advances, the real v1.0.4 signed release fixture must pass
 	// on both native CI architectures. Retain the historical files separately.
 	verifySignedProfiles(t, root, filepath.Join(root, "tools/testdata/tp819-v104/plugins/connectors"))
+	verifySignedProfiles(t, root, filepath.Join(root, "tools/testdata/tp819-v106/plugins/connectors"))
 }
 func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 	t.Helper()
@@ -186,6 +189,9 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 				t.Fatal("TP819 lost candidate")
 			}
 		}
+		if catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease {
+			verifyScopedSignedReplacement(t, root, path, store, catalog.ReleaseTag, catalog.Version, raw)
+		}
 		secrets, err := OpenSecretStore(filepath.Join(t.TempDir(), "secrets.json"))
 		if err != nil {
 			t.Fatal(err)
@@ -200,7 +206,7 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 				t.Fatal("unexpected connector", entry.ID)
 			}
 			var values map[string]string
-			if catalog.ReleaseTag == tp819Release && expected[entry.ID].SourceCommit != "" {
+			if (catalog.ReleaseTag == tp819Release || catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease) && expected[entry.ID].SourceCommit != "" {
 				// Prior 18 updates do not require TP819 operator settings.
 				pins, pinErr := readTP819Candidates(root)
 				if pinErr != nil {
@@ -212,6 +218,13 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 					}
 					values = map[string]string{}
 					for name, spec := range entry.EnvUser {
+						if (catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease) &&
+							((entry.ID == "fritz-aha-local" && name == "FRITZ_CONTROL_ASSETS") || (entry.ID == "sonoff-local" && name == "SONOFF_CONTROL_ASSETS")) {
+							if spec.Required || spec.Secret || spec.Default != "{}" {
+								t.Fatalf("unexpected default-deny control policy for %s/%s", entry.ID, name)
+							}
+							continue
+						}
 						if !spec.Required || spec.Secret || spec.Default != "" {
 							t.Fatalf("unexpected operator field policy for %s/%s", entry.ID, name)
 						}
@@ -243,9 +256,166 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 	}
 }
 
+// Verify the two expressly reviewed later signed catalogs against immutable
+// production-signed predecessor fixtures and their own exact candidate locks.
+// This is test-only; the runtime catalog loader and signature root are unchanged.
+func verifyScopedSignedReplacement(t *testing.T, root, path, store, tag, version string, raw []byte) {
+	t.Helper()
+	pins := map[string]tp819Candidate{}
+	var predecessor, wantVersion string
+	if tag == controlRelease {
+		predecessor, wantVersion = "tp819-v104", "1.6.2"
+		data, err := os.ReadFile(filepath.Join(root, "packaging/control-v106-draft-lock.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var lock struct {
+			Schema         string `json:"schema"`
+			ReleaseTag     string `json:"release_tag"`
+			CatalogVersion string `json:"catalog_version"`
+			Reviewed       map[string]struct {
+				Handoff tp819Candidate `json:"handoff"`
+			} `json:"reviewed"`
+		}
+		if json.Unmarshal(data, &lock) != nil || lock.Schema != "tp819-control-v106-draft-lock-v1" || lock.ReleaseTag != tag || lock.CatalogVersion != wantVersion || len(lock.Reviewed) != 3 {
+			t.Fatal("invalid v106 reviewed lock")
+		}
+		for _, id := range []string{"fritz-aha-local", "shelly-local", "sonoff-local"} {
+			item, ok := lock.Reviewed[id]
+			if !ok || item.Handoff.ID != id {
+				t.Fatalf("reviewed v106 candidate absent: %s", id)
+			}
+			pins[id] = item.Handoff
+		}
+	} else if tag == sessyRelease {
+		predecessor, wantVersion = "tp819-v106", "1.6.3"
+		data, err := os.ReadFile(filepath.Join(root, "packaging/sessy-v107-draft-lock.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var lock struct {
+			Schema         string         `json:"schema"`
+			ReleaseTag     string         `json:"release_tag"`
+			CatalogVersion string         `json:"catalog_version"`
+			Handoff        tp819Candidate `json:"handoff"`
+		}
+		if json.Unmarshal(data, &lock) != nil || lock.Schema != "tp819-sessy-v107-draft-lock-v1" || lock.ReleaseTag != tag || lock.CatalogVersion != wantVersion || lock.Handoff.ID != "sessy-local" {
+			t.Fatal("invalid v107 reviewed lock")
+		}
+		pins["sessy-local"] = lock.Handoff
+	} else {
+		t.Fatal("unexpected replacement release")
+	}
+	if version != wantVersion {
+		t.Fatalf("unexpected replacement catalog version %q", version)
+	}
+	oldPath := filepath.Join(root, "tools/testdata", predecessor, "plugins/connectors", filepath.Base(path))
+	oldSource, err := NewCatalogSource(oldPath, os.Getenv("TP_TEST_CONNECTORS_TRUST"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	oldEntries, err := oldSource.Entries()
+	if err != nil || len(oldEntries) != 95 {
+		t.Fatalf("historical signed entries %d %v", len(oldEntries), err)
+	}
+	oldRaw, err := os.ReadFile(oldPath)
+	var before, after struct {
+		Plugins []json.RawMessage `json:"plugins"`
+	}
+	if err != nil || json.Unmarshal(oldRaw, &before) != nil || json.Unmarshal(raw, &after) != nil || len(before.Plugins) != 95 || len(after.Plugins) != 95 {
+		t.Fatal("replacement catalog envelope")
+	}
+	seen := map[string]bool{}
+	for i, prevRaw := range before.Plugins {
+		var prev, next map[string]any
+		if json.Unmarshal(prevRaw, &prev) != nil || json.Unmarshal(after.Plugins[i], &next) != nil || prev["id"] != next["id"] {
+			t.Fatalf("replacement ID/order changed at %d", i)
+		}
+		id, ok := next["id"].(string)
+		if !ok || seen[id] {
+			t.Fatalf("invalid duplicate replacement ID %q", id)
+		}
+		seen[id] = true
+		pin, replaced := pins[id]
+		if !replaced {
+			if !reflect.DeepEqual(prev, next) {
+				t.Fatalf("unrelated replacement entry changed %s", id)
+			}
+			continue
+		}
+		image, ok := pin.Images[runtime.GOARCH]
+		wantImageID := image.ImageID
+		if store == "-containerd" {
+			wantImageID = image.ManifestID
+		}
+		if !ok || len(pin.Images) != 2 || pin.ID != id || pin.Version != "1.0.2" || !regexp.MustCompile("^[0-9a-f]{40}$").MatchString(pin.SourceCommit) || pin.SourceCommit == prev["source_commit"] || image.ImageID == image.ManifestID || !regexp.MustCompile("^sha256:[0-9a-f]{64}$").MatchString(wantImageID) || !regexp.MustCompile("^[0-9a-f]{64}$").MatchString(image.ArchiveSHA) || image.ArchiveSize <= 0 || next["version"] != pin.Version || next["source_commit"] != pin.SourceCommit || next["image_id"] != wantImageID || next["image_archive_sha256"] != image.ArchiveSHA || next["image_archive_size"] != float64(image.ArchiveSize) || next["image_platform"] != "linux/"+runtime.GOARCH || next["delivery"] != "on-demand" {
+			t.Fatalf("reviewed replacement image mismatch %s", id)
+		}
+		// Runtime security fields and required operator policy never change.
+		for _, key := range []string{"id", "kind", "entrypoint", "args", "identity", "health", "env", "delivery", "image_platform"} {
+			if !reflect.DeepEqual(prev[key], next[key]) {
+				t.Fatalf("replacement runtime changed %s/%s", id, key)
+			}
+		}
+		oldUser, ok1 := prev["env_user"].(map[string]any)
+		newUser, ok2 := next["env_user"].(map[string]any)
+		if !ok1 || !ok2 {
+			t.Fatalf("operator policy absent %s", id)
+		}
+		for k, v := range oldUser {
+			if !reflect.DeepEqual(v, newUser[k]) {
+				t.Fatalf("operator policy changed %s/%s", id, k)
+			}
+		}
+		extra := ""
+		if tag == controlRelease && id == "fritz-aha-local" {
+			extra = "FRITZ_CONTROL_ASSETS"
+		}
+		if tag == controlRelease && id == "sonoff-local" {
+			extra = "SONOFF_CONTROL_ASSETS"
+		}
+		wantLen := len(oldUser)
+		if extra != "" {
+			wantLen++
+			v, ok := newUser[extra].(map[string]any)
+			if !ok || v["required"] != false || v["secret"] != false || v["default"] != "{}" {
+				t.Fatalf("default-deny extra control field mismatch %s", id)
+			}
+		}
+		if len(newUser) != wantLen {
+			t.Fatalf("unexpected operator fields %s", id)
+		}
+		oldPlatform, ok1 := prev["platform"].(map[string]any)
+		newPlatform, ok2 := next["platform"].(map[string]any)
+		if !ok1 || !ok2 {
+			t.Fatalf("platform policy absent %s", id)
+		}
+		for _, key := range []string{"binding", "service_identifier", "http_port", "network_alias"} {
+			if !reflect.DeepEqual(oldPlatform[key], newPlatform[key]) {
+				t.Fatalf("replacement platform changed %s/%s", id, key)
+			}
+		}
+		op, ok1 := oldPlatform["service_plugin"].(map[string]any)
+		np, ok2 := newPlatform["service_plugin"].(map[string]any)
+		if !ok1 || !ok2 || !reflect.DeepEqual(op["config"], np["config"]) || !reflect.DeepEqual(op["service_type"], np["service_type"]) {
+			t.Fatalf("replacement service changed %s", id)
+		}
+	}
+	for id := range pins {
+		if !seen[id] {
+			t.Fatalf("reviewed replacement absent %s", id)
+		}
+	}
+}
+
 // A release selects its reviewed lock set; activating a new signed catalog must
 // not weaken the old catalog's exact ID and profile-count checks.
 func expectedSignedConnectorIDs(root, tag string) (map[string]reviewedConnector, error) {
+	// The exact signed replacement checks separately prove the allowed source/image deltas.
+	// No new ID, not even the held v105, is admitted.
+	if tag == controlRelease || tag == sessyRelease {
+		tag = tp819Release
+	}
 	if tag != "plugin-connectors-v1.0.0" && tag != "plugin-connectors-v1.0.1" && tag != "plugin-connectors-v1.0.2" && tag != apacheRelease && tag != tp819Release {
 		return nil, fmt.Errorf("unsupported connector release %q", tag)
 	}

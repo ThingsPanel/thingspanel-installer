@@ -4238,8 +4238,8 @@
     {
       "args": [],
       "delivery": "on-demand",
-      "description": "Tinkerforge WARP local read-only charger",
-      "display_name": "WARP 本地充电桩（只读） [tinkerforge-warp-ws-local]",
+      "description": "Tinkerforge WARP local monitoring and per-device authorized stop only (synthetic stock platform tested)",
+      "display_name": "WARP 本地充电桩：监测与授权停止 [tinkerforge-warp-ws-local]",
       "entrypoint": "/app",
       "env": [
         "CONNECTOR_SERVICE_IDENTIFIER=tinkerforge-warp-ws-local",
@@ -4264,11 +4264,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "3b528e376eeb0a4113fdc8476318f7e05be59e9701fd85ec71f3c327c90318c6",
-      "image_archive_size": 6952960,
-      "image_id": "sha256:fd4878cb1149a3b1bd240ce6b90ddf7176e2fbd268d912168e82459f3fec21cb",
+      "image_archive_sha256": "0008a6f04937d2436b5c2cef463c85b8007ce0ae2d83b976f53eef5bcf704755",
+      "image_archive_size": 6973440,
+      "image_id": "sha256:75e3d5cebfa7ddcda4605871c993d3b7a04423225adee2098b06fc69c21e0402",
       "image_platform": "linux/arm64",
-      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "installer_commit": "457e09253880f945ea28ed414ee2d7983889eeb1",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -4280,13 +4280,13 @@
             "http_address": "{alias}:{http_port}",
             "sub_topic_prefix": "plugin/tinkerforge-warp-ws-local/"
           },
-          "description": "Tinkerforge WARP local read-only charger",
-          "name": "WARP 本地充电桩（只读） [tinkerforge-warp-ws-local]",
+          "description": "Tinkerforge WARP local monitoring and per-device authorized stop only (synthetic stock platform tested)",
+          "name": "WARP 本地充电桩：监测与授权停止 [tinkerforge-warp-ws-local]",
           "service_type": 2
         }
       },
-      "source_commit": "5023f87ad6f2ab7bb619d2f0307083114b52b65e",
-      "version": "1.0.1"
+      "source_commit": "18c2d192e26cdb070e47ba1cd362d2953326ecac",
+      "version": "1.0.2"
     },
     {
       "args": [],
@@ -4448,9 +4448,9 @@
       "version": "1.0.1"
     }
   ],
-  "published_at": 1798482293,
-  "release_tag": "plugin-connectors-v1.0.10",
+  "published_at": 1798486306,
+  "release_tag": "plugin-connectors-v1.0.11",
   "schema": "thingspanel.plugin-catalog.v1",
   "target_platform": "linux/arm64",
-  "version": "1.6.6"
+  "version": "1.6.7"
 }

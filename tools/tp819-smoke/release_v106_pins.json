@@ -1,0 +1,180 @@
+{
+  "release_tag": "plugin-connectors-v1.0.6",
+  "version": "1.6.2",
+  "agent_sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
+  "catalog_sha256": "3afa7e01c32357d6490b43d16a606c86edb57e93a9c4f3582d5022bb7118f708",
+  "sig_sha256": "8f6c9cbb1671fcfa1797790b223467b8658d468db7d9c60968e7802dbe3d18c6",
+  "entries": {
+    "P017": {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "FRITZ!Box AHA 与本地 REST 智能家居监测，提供功率、电量、温度、开关状态及独立供电/馈电计量单元。指定 FRITZ!DECT 200 AHA 插座可进行默认禁用、明确授权的开启和关闭，独立状态读回确认后才返回成功。其他计量功能及型号仅监测；未进行真实设备/负载验收。",
+      "display_name": "FRITZ! 本地智能设备监测与授权插座控制 [fritz-aha-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=fritz-aha-local",
+        "CONNECTOR_INSTANCE_ID=fritz-aha-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "FRITZ_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        },
+        "FRITZ_CONTROL_ASSETS": {
+          "default": "{}",
+          "description": "Operator-approved exact noncritical plug binding asset map; default disabled",
+          "required": false,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "fritz-aha-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "904c371f8cad1761efb2159f5192c196957d6533ebaed8a66bb7db80a88b6ad8",
+      "image_archive_size": 6778880,
+      "image_id": "sha256:e215760d39cb2fce4ba330f1c4b68baae320c61cd7b2bf0392a828b75cb49740",
+      "image_platform": "linux/amd64",
+      "installer_commit": "a3e458be2cee6ebac7ab1de67e19dd921d04e86c",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "fritz-aha-local",
+        "service_identifier": "fritz-aha-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/fritz-aha-local/"
+          },
+          "description": "FRITZ!Box AHA 与本地 REST 智能家居监测，提供功率、电量、温度、开关状态及独立供电/馈电计量单元。指定 FRITZ!DECT 200 AHA 插座可进行默认禁用、明确授权的开启和关闭，独立状态读回确认后才返回成功。其他计量功能及型号仅监测；未进行真实设备/负载验收。",
+          "name": "FRITZ! 本地智能设备监测与授权插座控制 [fritz-aha-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "3b4e3e7784bea270719708a4350fef8c92b5d1a4",
+      "version": "1.0.2"
+    },
+    "P045": {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Shelly Gen1/Gen2+ 原生本地 REST 多组件采集，包括功率、电量、分相计量与开关状态；明确支持的继电器/插座可按设备授权开/关，默认关闭，独立读取实际状态确认回执。计量专用组件仅监测，收费候选 Shelly Top AC 排除。确切 1.0.2 AMD64 镜像在原版 ThingsPanel 1.4.10 完成 7 个合成监测 profile 与 Gen1 PM、Gen2 Switch 原生命令、独立状态和新鲜当前/历史读回验收。真机未验。",
+      "display_name": "Shelly 本地组件监测与授权开关控制 [shelly-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=shelly-local",
+        "CONNECTOR_INSTANCE_ID=shelly-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "SHELLY_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "shelly-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "b3055d0cce9e43d50ef6f4c9dd1eafff5913a4db9f76f5b04532ac4433616ca3",
+      "image_archive_size": 6737920,
+      "image_id": "sha256:b836aae94f2d3f17b1f35ec6aca115bb3ddb73d927fd2b12d8712cd89eb17d5d",
+      "image_platform": "linux/amd64",
+      "installer_commit": "a3e458be2cee6ebac7ab1de67e19dd921d04e86c",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "shelly-local",
+        "service_identifier": "shelly-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/shelly-local/"
+          },
+          "description": "Shelly Gen1/Gen2+ 原生本地 REST 多组件采集，包括功率、电量、分相计量与开关状态；明确支持的继电器/插座可按设备授权开/关，默认关闭，独立读取实际状态确认回执。计量专用组件仅监测，收费候选 Shelly Top AC 排除。确切 1.0.2 AMD64 镜像在原版 ThingsPanel 1.4.10 完成 7 个合成监测 profile 与 Gen1 PM、Gen2 Switch 原生命令、独立状态和新鲜当前/历史读回验收。真机未验。",
+          "name": "Shelly 本地组件监测与授权开关控制 [shelly-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "e432e3ca3fcc82547d938beb4a2f29407cd19074",
+      "version": "1.0.2"
+    },
+    "P051": {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "通过本地 OpenEdge 接口监测 SONOFF MINI-1GSP 和 PRO-2GSP 的通道状态、功率及电量。设备所有者明确授权、平台绑定控制启用且操作员精确白名单匹配时支持手动开关，并独立读回状态确认；默认禁用控制，不支持 PRO-4GSP 控制。部署须设置授权设备精确 CIDR，禁止 /0。已在 ThingsPanel 1.4.10 合成设备实际平台验收，真机未验。",
+      "display_name": "SONOFF OpenEdge 本地监测与开关控制 [sonoff-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=sonoff-local",
+        "CONNECTOR_INSTANCE_ID=sonoff-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "SONOFF_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API CIDRs, comma separated; /0 forbidden; no management/metadata networks. Explicit value required.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        },
+        "SONOFF_CONTROL_ASSETS": {
+          "default": "{}",
+          "description": "Exact operator-approved platform binding IDs to tenant_id/device_number/remote_id/endpoint map; disabled when empty; per-device control_enabled must also be true.",
+          "required": false,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "sonoff-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "b49cd158c2fe1a3bb315ceb87dc24088953db9db4980e916a8fb04ff3873bff2",
+      "image_archive_size": 6737920,
+      "image_id": "sha256:64787b44517e7a8aae444368b7ee50f5f89b8c06e623f00f488b936f0084941d",
+      "image_platform": "linux/amd64",
+      "installer_commit": "a3e458be2cee6ebac7ab1de67e19dd921d04e86c",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "sonoff-local",
+        "service_identifier": "sonoff-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/sonoff-local/"
+          },
+          "description": "通过本地 OpenEdge 接口监测 SONOFF MINI-1GSP 和 PRO-2GSP 的通道状态、功率及电量。设备所有者明确授权、平台绑定控制启用且操作员精确白名单匹配时支持手动开关，并独立读回状态确认；默认禁用控制，不支持 PRO-4GSP 控制。部署须设置授权设备精确 CIDR，禁止 /0。已在 ThingsPanel 1.4.10 合成设备实际平台验收，真机未验。",
+          "name": "SONOFF OpenEdge 本地监测与开关控制 [sonoff-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "53eba79f21efc955be11d0f06e43820e1633e00f",
+      "version": "1.0.2"
+    }
+  }
+}

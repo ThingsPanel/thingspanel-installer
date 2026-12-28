@@ -49,7 +49,7 @@ def phase(a,assets):
     if a.phase=='check':
         print('PASS 4 signed catalogs, 190 archives, 2 Agents, 200 exact assets; no remote changes');return
     cat.require(a.authorized_tag==cat.TAG,'explicit reviewed release tag required')
-    cat.verify_live_baseline(cat.lock_data());cat.fetch_market(cat.lock_data())
+    cat.verify_live_baseline(cat.lock_data(),a.trust_root);cat.fetch_market(cat.lock_data())
     info=release(a.release_id,a.revision)
     if a.phase=='upload':
         cat.require(info['isDraft'],'upload only to unpublished draft')

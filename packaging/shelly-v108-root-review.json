@@ -1,0 +1,18 @@
+{
+  "schema": "tp819-shelly-v108-root-review-v1",
+  "release_tag": "plugin-connectors-v1.0.8",
+  "reviewed_lock_content_sha256": "d93b8c2fe429fdf6a3de1aae9c70f213deab22d46f6b86c117137c77ee5100d8",
+  "authorization": "draft-signing-only",
+  "verified_stock_ci": 52325903873,
+  "verified_stock_artifact": 18064545096,
+  "verified_production_source": "858da57e8dc9aefa92fc173d4ff7c86c75c25dde",
+  "verified_test_harness": "aee6fb0e6558f5c0c557c2820f327cc8680dd121",
+  "source_merge": "966af439ef2a2d60f464b0505a347266948eee9d",
+  "source_merge_tree": "1a34aaec6ecac1819af5375b3f51aa82ba703bc4",
+  "verified_acceptance_sha256": "46d52ece330cd59303dcfb48c1adee126f3679d033dcec2db3955512f0cdf5f5",
+  "build_ci": 52322418772,
+  "verified_build_artifact": 18061696738,
+  "verified_build_evidence_sha256": "8981ca73981f714d77e4338f28979a6eb2e1eca31df5edf69eebbe7e52f8f370",
+  "checked_at": "2026-12-28T15:41:46.421051+00:00",
+  "scope": "Only P045 Shelly 1.0.3 signed unpublished v108 draft, preserving exact previous v107 assets, no public promotion or default Pages change authorized by this receipt; verify actual draft independently."
+}

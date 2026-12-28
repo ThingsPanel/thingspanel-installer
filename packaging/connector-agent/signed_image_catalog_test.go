@@ -7,12 +7,66 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"reflect"
 	"regexp"
 	"runtime"
+	"strings"
 	"testing"
 )
 
 const apacheRelease = "plugin-connectors-v1.0.3"
+const tp819Release = "plugin-connectors-v1.0.4"
+
+type tp819ImagePin struct {
+	ImageID     string `json:"image_id"`
+	ManifestID  string `json:"manifest_id"`
+	ArchiveSHA  string `json:"image_archive_sha256"`
+	ArchiveSize int64  `json:"image_archive_size"`
+}
+type tp819Candidate struct {
+	ID           string                   `json:"id"`
+	Version      string                   `json:"version"`
+	SourceCommit string                   `json:"source_commit"`
+	Images       map[string]tp819ImagePin `json:"images"`
+}
+
+func readTP819Candidates(root string) (map[string]tp819Candidate, error) {
+	raw, err := os.ReadFile(filepath.Join(root, "packaging", "tp819-v104-lock.json"))
+	if err != nil {
+		return nil, err
+	}
+	var lock struct {
+		Schema          string           `json:"schema"`
+		ReleaseTag      string           `json:"release_tag"`
+		PreviousTag     string           `json:"previous_tag"`
+		CatalogVersion  string           `json:"catalog_version"`
+		PreviousVersion string           `json:"previous_version"`
+		Candidates      []tp819Candidate `json:"candidates"`
+	}
+	if err = json.Unmarshal(raw, &lock); err != nil {
+		return nil, err
+	}
+	if lock.Schema != "tp819-maintainer-release-lock-v1" || lock.ReleaseTag != tp819Release || lock.PreviousTag != apacheRelease || lock.CatalogVersion != "1.6.0" || lock.PreviousVersion != "1.5.1" || len(lock.Candidates) != 26 {
+		return nil, fmt.Errorf("invalid TP819 reviewed lock envelope")
+	}
+	pins := map[string]tp819Candidate{}
+	commit := regexp.MustCompile("^[0-9a-f]{40}$")
+	digest := regexp.MustCompile("^[0-9a-f]{64}$")
+	id := regexp.MustCompile("^[a-z0-9-]+$")
+	for _, c := range lock.Candidates {
+		if _, dup := pins[c.ID]; dup || !id.MatchString(c.ID) || c.Version != "1.0.1" || !commit.MatchString(c.SourceCommit) || len(c.Images) != 2 {
+			return nil, fmt.Errorf("invalid TP819 candidate %q", c.ID)
+		}
+		for _, arch := range []string{"amd64", "arm64"} {
+			i, ok := c.Images[arch]
+			if !ok || len(i.ImageID) != 71 || i.ImageID[:7] != "sha256:" || !digest.MatchString(i.ImageID[7:]) || len(i.ManifestID) != 71 || i.ManifestID[:7] != "sha256:" || !digest.MatchString(i.ManifestID[7:]) || !digest.MatchString(i.ArchiveSHA) || i.ArchiveSize <= 0 {
+				return nil, fmt.Errorf("invalid TP819 image pin %q/%s", c.ID, arch)
+			}
+		}
+		pins[c.ID] = c
+	}
+	return pins, nil
+}
 
 type reviewedConnector struct {
 	SourceCommit string `json:"source_commit"`
@@ -23,16 +77,28 @@ func TestAcceptMarketSignedProfiles(t *testing.T) {
 	if root == "" {
 		t.Skip("release catalogs not provided")
 	}
+	verifySignedProfiles(t, root, filepath.Join(root, "plugins/connectors"))
+	// Before Pages advances, the real v1.0.4 signed release fixture must pass
+	// on both native CI architectures. Retain the historical files separately.
+	verifySignedProfiles(t, root, filepath.Join(root, "tools/testdata/tp819-v104/plugins/connectors"))
+}
+func verifySignedProfiles(t *testing.T, root, catalogDir string) {
+	t.Helper()
 	for _, store := range []string{"", "-containerd"} {
-		path := root + "/plugins/connectors/catalog-linux-" + runtime.GOARCH + store + ".json"
+		path := filepath.Join(catalogDir, "catalog-linux-"+runtime.GOARCH+store+".json")
 		raw, err := os.ReadFile(path)
 		var catalog struct {
 			ReleaseTag string `json:"release_tag"`
 			Version    string `json:"version"`
 			Plugins    []struct {
-				ID           string `json:"id"`
-				Version      string `json:"version"`
-				SourceCommit string `json:"source_commit"`
+				ID            string `json:"id"`
+				Version       string `json:"version"`
+				SourceCommit  string `json:"source_commit"`
+				ImageID       string `json:"image_id"`
+				ArchiveSHA    string `json:"image_archive_sha256"`
+				ArchiveSize   int64  `json:"image_archive_size"`
+				Delivery      string `json:"delivery"`
+				ImagePlatform string `json:"image_platform"`
 			} `json:"plugins"`
 		}
 		if err != nil || json.Unmarshal(raw, &catalog) != nil {
@@ -50,8 +116,14 @@ func TestAcceptMarketSignedProfiles(t *testing.T) {
 		if err != nil || len(all) != len(expected)+3 {
 			t.Fatalf("%d entries %v", len(all), err)
 		}
-		if catalog.ReleaseTag == apacheRelease {
-			if catalog.Version != "1.5.1" {
+		if catalog.ReleaseTag == apacheRelease || catalog.ReleaseTag == tp819Release {
+			expectedVersion := "1.5.1"
+			wantUpdated := 18
+			if catalog.ReleaseTag == tp819Release {
+				expectedVersion = "1.6.0"
+				wantUpdated = 44
+			}
+			if catalog.Version != expectedVersion {
 				t.Fatalf("unexpected catalog version %q", catalog.Version)
 			}
 			updated := 0
@@ -63,8 +135,55 @@ func TestAcceptMarketSignedProfiles(t *testing.T) {
 					updated++
 				}
 			}
-			if updated != 18 {
-				t.Fatalf("expected 18 updated plugins, got %d", updated)
+			if updated != wantUpdated {
+				t.Fatalf("expected %d pinned plugins, got %d", wantUpdated, updated)
+			}
+		}
+		if catalog.ReleaseTag == tp819Release {
+			if len(catalog.Plugins) != 95 || len(expected) != 92 {
+				t.Fatal("TP819 exact entry count")
+			}
+			pins, err := readTP819Candidates(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			oldPath := filepath.Join(root, "tools/testdata/tp819-v103/plugins/connectors", filepath.Base(path))
+			oldSource, err := NewCatalogSource(oldPath, os.Getenv("TP_TEST_CONNECTORS_TRUST"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			oldEntries, err := oldSource.Entries()
+			if err != nil || len(oldEntries) != 69 {
+				t.Fatalf("historical signed entries %d %v", len(oldEntries), err)
+			}
+			var old, actual struct {
+				Plugins []json.RawMessage `json:"plugins"`
+			}
+			oldRaw, err := os.ReadFile(oldPath)
+			if err != nil || json.Unmarshal(oldRaw, &old) != nil || json.Unmarshal(raw, &actual) != nil || len(old.Plugins) != 69 || len(actual.Plugins) != 95 {
+				t.Fatal("historical catalog envelope")
+			}
+			for i, oldEntry := range old.Plugins {
+				var x, y any
+				if json.Unmarshal(oldEntry, &x) != nil || json.Unmarshal(actual.Plugins[i], &y) != nil || !reflect.DeepEqual(x, y) {
+					t.Fatalf("original entry %d changed", i)
+				}
+			}
+			seen := map[string]bool{}
+			for _, plugin := range catalog.Plugins[69:] {
+				pin, ok := pins[plugin.ID]
+				image := pin.Images[runtime.GOARCH]
+				wantImageID := image.ImageID
+				if store == "-containerd" {
+					wantImageID = image.ManifestID
+				}
+				if !ok || seen[plugin.ID] || plugin.Version != pin.Version || plugin.SourceCommit != pin.SourceCommit || plugin.ImageID != wantImageID || plugin.ArchiveSHA != image.ArchiveSHA || plugin.ArchiveSize != image.ArchiveSize || plugin.Delivery != "on-demand" || plugin.ImagePlatform != "linux/"+runtime.GOARCH {
+					t.Fatalf("TP819 reviewed candidate mismatch %q", plugin.ID)
+				}
+				seen[plugin.ID] = true
+			}
+			if len(seen) != 26 {
+				t.Fatal("TP819 lost candidate")
 			}
 		}
 		secrets, err := OpenSecretStore(filepath.Join(t.TempDir(), "secrets.json"))
@@ -80,7 +199,38 @@ func TestAcceptMarketSignedProfiles(t *testing.T) {
 			if _, ok := expected[entry.ID]; !ok {
 				t.Fatal("unexpected connector", entry.ID)
 			}
-			_, err = builder.Build(entry, entry.ID, 1, nil, "test-only-unusable")
+			var values map[string]string
+			if catalog.ReleaseTag == tp819Release && expected[entry.ID].SourceCommit != "" {
+				// Prior 18 updates do not require TP819 operator settings.
+				pins, pinErr := readTP819Candidates(root)
+				if pinErr != nil {
+					t.Fatal(pinErr)
+				}
+				if _, newConnector := pins[entry.ID]; newConnector {
+					if _, missingErr := builder.Build(entry, entry.ID, 1, nil, "test-only-unusable"); missingErr == nil {
+						t.Fatalf("missing explicit operator config accepted for %s", entry.ID)
+					}
+					values = map[string]string{}
+					for name, spec := range entry.EnvUser {
+						if !spec.Required || spec.Secret || spec.Default != "" {
+							t.Fatalf("unexpected operator field policy for %s/%s", entry.ID, name)
+						}
+						switch {
+						case strings.HasSuffix(name, "_ALLOWED_CIDRS"):
+							// Documentation address only, injected into a profile unit test; no network traffic.
+							values[name] = "192.0.2.1/32"
+						case entry.ID == "sma-speedwire-local" && name == "SMA_SPEEDWIRE_INTERFACE":
+							values[name] = "fixture0"
+						default:
+							t.Fatalf("unexpected operator field %s/%s", entry.ID, name)
+						}
+					}
+					if len(values) == 0 {
+						t.Fatalf("missing operator field for %s", entry.ID)
+					}
+				}
+			}
+			_, err = builder.Build(entry, entry.ID, 1, values, "test-only-unusable")
 			if err != nil || entry.Public().DisplayName == entry.ID {
 				t.Fatalf("bad entry %s: %v", entry.ID, err)
 			}
@@ -96,7 +246,7 @@ func TestAcceptMarketSignedProfiles(t *testing.T) {
 // A release selects its reviewed lock set; activating a new signed catalog must
 // not weaken the old catalog's exact ID and profile-count checks.
 func expectedSignedConnectorIDs(root, tag string) (map[string]reviewedConnector, error) {
-	if tag != "plugin-connectors-v1.0.0" && tag != "plugin-connectors-v1.0.1" && tag != "plugin-connectors-v1.0.2" && tag != apacheRelease {
+	if tag != "plugin-connectors-v1.0.0" && tag != "plugin-connectors-v1.0.1" && tag != "plugin-connectors-v1.0.2" && tag != apacheRelease && tag != tp819Release {
 		return nil, fmt.Errorf("unsupported connector release %q", tag)
 	}
 	read := func(name string, count int) (map[string]reviewedConnector, string, string, error) {
@@ -121,7 +271,7 @@ func expectedSignedConnectorIDs(root, tag string) (map[string]reviewedConnector,
 	if err != nil {
 		return nil, err
 	}
-	if tag == "plugin-connectors-v1.0.2" || tag == apacheRelease {
+	if tag == "plugin-connectors-v1.0.2" || tag == apacheRelease || tag == tp819Release {
 		additions, release, previous, err := read("mihome-release.json", 18)
 		if err != nil {
 			return nil, err
@@ -129,12 +279,12 @@ func expectedSignedConnectorIDs(root, tag string) (map[string]reviewedConnector,
 		if release != "plugin-connectors-v1.0.2" || previous != "plugin-connectors-v1.0.1" {
 			return nil, fmt.Errorf("incremental lock release relationship mismatch")
 		}
-		if tag == apacheRelease {
+		if tag == apacheRelease || tag == tp819Release {
 			updates, current, parent, err := read("apache-connectors.json", 18)
 			if err != nil {
 				return nil, err
 			}
-			if current != tag || parent != release {
+			if current != apacheRelease || parent != release {
 				return nil, fmt.Errorf("update lock release relationship mismatch")
 			}
 			validCommit := regexp.MustCompile("^[0-9a-f]{40}$")
@@ -151,6 +301,18 @@ func expectedSignedConnectorIDs(root, tag string) (map[string]reviewedConnector,
 				return nil, fmt.Errorf("duplicate connector ID %q", id)
 			}
 			expected[id] = entry
+		}
+	}
+	if tag == tp819Release {
+		pins, err := readTP819Candidates(root)
+		if err != nil {
+			return nil, err
+		}
+		for id, pin := range pins {
+			if _, dup := expected[id]; dup {
+				return nil, fmt.Errorf("duplicate TP819 connector %q", id)
+			}
+			expected[id] = reviewedConnector{SourceCommit: pin.SourceCommit}
 		}
 	}
 	for _, base := range []string{"homeassistant", "http-adapter", "modbus"} {
@@ -170,7 +332,7 @@ func TestSignedConnectorReleaseExpectations(t *testing.T) {
 		{"maintenance51", "plugin-connectors-v1.0.1", "invalid-increment", 51},
 		{"incremental69", "plugin-connectors-v1.0.2", "", 69},
 		{"updated69", apacheRelease, "", 69},
-		{"unknown-release", "plugin-connectors-v1.0.4", "", 0},
+		{"unknown-release", "plugin-connectors-v1.0.5", "", 0},
 		{"missing-update", apacheRelease, "missing-update", 0},
 		{"wrong-update-parent", apacheRelease, "wrong-update-parent", 0},
 		{"wrong-update-release", apacheRelease, "wrong-update-release", 0},
@@ -275,6 +437,67 @@ func TestSignedConnectorReleaseExpectations(t *testing.T) {
 						t.Fatal("lost reviewed connector", id)
 					}
 				}
+			}
+		})
+	}
+}
+
+// Verify the new lock separately without changing legacy release test fixtures.
+func TestTP819ReviewedLockRejectsMutations(t *testing.T) {
+	root := os.Getenv("TP_TEST_CONNECTORS_ROOT")
+	if root == "" {
+		t.Skip("release catalogs not provided")
+	}
+	expected, err := expectedSignedConnectorIDs(root, tp819Release)
+	if err != nil || len(expected) != 92 {
+		t.Fatalf("TP819 reviewed set %d %v", len(expected), err)
+	}
+	raw, err := os.ReadFile(filepath.Join(root, "packaging", "tp819-v104-lock.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, kind := range []string{"wrong-parent", "wrong-version", "missing-candidate", "duplicate-id", "bad-source", "bad-digest", "missing-arch", "zero-archive"} {
+		t.Run(kind, func(t *testing.T) {
+			var obj map[string]any
+			if json.Unmarshal(raw, &obj) != nil {
+				t.Fatal("lock parse")
+			}
+			candidates := obj["candidates"].([]any)
+			first := candidates[0].(map[string]any)
+			images := first["images"].(map[string]any)
+			amd64 := images["amd64"].(map[string]any)
+			switch kind {
+			case "wrong-parent":
+				obj["previous_tag"] = "plugin-connectors-v1.0.2"
+			case "wrong-version":
+				obj["catalog_version"] = "1.5.1"
+			case "missing-candidate":
+				obj["candidates"] = candidates[:25]
+			case "duplicate-id":
+				first["id"] = candidates[1].(map[string]any)["id"]
+			case "bad-source":
+				first["source_commit"] = "missing"
+			case "bad-digest":
+				amd64["image_archive_sha256"] = "missing"
+			case "missing-arch":
+				delete(images, "arm64")
+			case "zero-archive":
+				amd64["image_archive_size"] = 0
+			}
+			tmp := t.TempDir()
+			dir := filepath.Join(tmp, "packaging")
+			if err := os.Mkdir(dir, 0700); err != nil {
+				t.Fatal(err)
+			}
+			bytes, err := json.Marshal(obj)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err = os.WriteFile(filepath.Join(dir, "tp819-v104-lock.json"), bytes, 0600); err != nil {
+				t.Fatal(err)
+			}
+			if _, err = readTP819Candidates(tmp); err == nil {
+				t.Fatal("accepted invalid TP819 lock")
 			}
 		})
 	}

@@ -13,6 +13,11 @@ ROOT=Path(__file__).resolve().parents[1]
 LOCK=ROOT/'packaging/v110-batch-draft-lock.json'
 PRELOCK=ROOT/'packaging/v110-batch-candidate-prelock.json'
 PRELOCK_SHA='621183c6eae92bc66637130cab4974d9a28a89e32b1321ddee9d3aa62debc171'
+APPROVED_RECEIPT='dbf204ad86b0f752167030cc9b54d0716feeac92f4c893dbd4a040d076e1f4b0'
+APPROVED_LOCK_CONTENT='de6ef5ea4144f66efa2a27567e3f2089f4cd60f7f00bb55fabe0cdff66768699'
+APPROVED_DRAFT='501276932'
+REVIEWED_INITIAL_TARGET='838f557a7eb9b78c82326d2b67f9b6cdf9ab2eb2'
+ROOT_ASSET_PROOF_SHA='20d1476af30c49eb2a82c3b915473915286389f6ca0f4f7d8df4b576e0caf345'
 TAG=plan.NEW_TAG
 
 def read_pinned(path,sha):
@@ -20,16 +25,16 @@ def read_pinned(path,sha):
     return shared.strict_json(path)
 
 def review(approval,draft):
-    # Exact final receipt and lock are absent until separate root review.
+    # Exact reviewed lock and receipt only; dispatch requires separate authorization.
     require(LOCK.is_file() and PRELOCK.is_file(),'HOLD missing exact reviewed batch lock/prelock')
     l=shared.strict_json(LOCK)
-    require(l['schema']=='tp819-v110-batch-draft-lock-v1' and l['release_tag']==TAG and l['catalog_version']==plan.NEW_VERSION and l['baseline_lock_sha256']==plan.BASE_PIN and str(l['draft_id'])==draft,'wrong reviewed draft scope')
-    require(prior.hex64(approval) and l['root_review_receipt_sha256']==approval,'HOLD exact root approval')
+    require(l['schema']=='tp819-v110-batch-draft-lock-v1' and l['release_tag']==TAG and l['catalog_version']==plan.NEW_VERSION and l['baseline_lock_sha256']==plan.BASE_PIN and str(l['draft_id'])==draft==APPROVED_DRAFT and l['reviewed_draft_initial_target']==REVIEWED_INITIAL_TARGET,'wrong reviewed draft scope')
+    require(approval==APPROVED_RECEIPT and l['root_review_receipt_sha256']==approval,'HOLD exact root approval')
     receipt_path=LOCK.with_name('v110-batch-root-review.json')
     prior.verify_asset(receipt_path,{'sha256':approval,'size':l['root_review_receipt_size']})
     receipt=shared.strict_json(receipt_path)
     content_sha=hashlib.sha256(shared.jbytes({k:v for k,v in l.items() if k not in ('root_review_receipt_sha256','root_review_receipt_size')})).hexdigest()
-    require(receipt.get('schema')=='tp819-v110-batch-root-review-v1' and receipt.get('authorization')=='draft-signing-only' and receipt.get('release_tag')==TAG and receipt.get('reviewed_lock_content_sha256')==content_sha and receipt.get('draft_id')==l['draft_id'] and receipt.get('preceding_default_stock_run')==52349064481,'HOLD root receipt does not bind exact scope')
+    require(receipt.get('schema')=='tp819-v110-batch-root-review-v1' and receipt.get('authorization')=='draft-signing-only' and receipt.get('release_tag')==TAG and receipt.get('reviewed_lock_content_sha256')==content_sha==APPROVED_LOCK_CONTENT and receipt.get('draft_id')==l['draft_id'] and receipt.get('preceding_default_stock_run')==52349064481,'HOLD root receipt does not bind exact scope')
     require(l['candidate_prelock_sha256']==PRELOCK_SHA,'wrong exact batch candidate prelock')
     pre=read_pinned(PRELOCK,PRELOCK_SHA)
     require(pre.get('schema')=='tp819-v110-batch-prelock-v1' and pre.get('baseline_lock_sha256')==plan.BASE_PIN and set(pre['targets'])==set(l['reviewed'])==set(receipt['verified_targets'])==plan.SCOPE,'both candidate reviews required')
@@ -58,6 +63,11 @@ def review(approval,draft):
     targets=plan.target_pins(l['reviewed']);pins=l['candidate_asset_pins']
     require(receipt.get('verified_candidate_assets')==pins and receipt.get('verified_initial_target')==l['reviewed_draft_initial_target'] and set(pins)==set(targets) and len({v['asset_id'] for v in pins.values()})==4,'exact four asset ID receipt absent')
     require(all(type(p['asset_id']) is int and p['asset_id']>0 and p['state']=='uploaded' and {k:p[k] for k in ('sha256','size')}==targets[n] for n,p in pins.items()),'numeric candidate asset pins drift')
+    require(receipt['root_independent_asset_receipt_sha256']==l['root_independent_asset_receipt_sha256']==ROOT_ASSET_PROOF_SHA and receipt['verified_installer_merge']==REVIEWED_INITIAL_TARGET and receipt['verified_installer_tree']=='837a6e85b42ba274257fb32308e7a084d9b02adf' and receipt['verified_installer_pr_ci']==52354815983,'independent root evidence drift')
+    root=read_pinned(LOCK.with_name('v110-batch-root-verified-assets.json'),ROOT_ASSET_PROOF_SHA)
+    require(root['draft_id']==l['draft_id'] and root['target']==REVIEWED_INITIAL_TARGET and root['release_tag']==TAG and root['verified_assets']==pins and root['prior_default_all8_bytes_verified'] is True and root['prior_v109_all200_metadata_verified'] is True and root['preceding_default_stock_run']==52349064481 and root['source_merge_pr54_tree']==receipt['verified_installer_tree'],'root verified private asset receipt mismatch')
+    require(root['sources']=={plan.TASKS[name].lower():{'index':row['prelock']['public_index'],'source':row['prelock']['source_commit']} for name,row in l['reviewed'].items()},'root verified source index mismatch')
+    require(l['expected_scope']==pre['expected_scope']=={'unchanged_entries':93,'retained_archives':186,'retained_agents':2,'candidate_archives':4,'total_assets':200},'wrong batch expected inventory')
     return l
 
 def live_proofs(l):
@@ -86,7 +96,7 @@ def draft_scope(draft,revision):
     require(re.fullmatch('[1-9][0-9]{0,18}',draft or '') and prior.hex40(revision),'exact numeric draft ID and revision')
     releases=staging.gh_json('--paginate','--slurp',f'repos/{staging.REPO}/releases?per_page=100')
     same=[x for page in releases for x in page if x['tag_name']==TAG]
-    require(len(same)==1 and str(same[0]['id'])==draft and draft not in ('500634821','500772058','500927283','501094520','501173590'),'wrong v110 draft identity')
+    require(len(same)==1 and str(same[0]['id'])==draft and draft==APPROVED_DRAFT,'wrong v110 draft identity')
     return staging.release(draft,TAG,revision,True)
 
 def verify_images(base,reviewed,images):

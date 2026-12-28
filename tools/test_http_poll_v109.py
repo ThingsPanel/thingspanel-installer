@@ -51,6 +51,52 @@ class ExactP001(unittest.TestCase):
             argv=['stage_http_poll_v109_draft.py','prepare','--revision','e'*40,'--approved-revision','e'*40,'--authorized-tag',s.TAG,'--draft','100','--review-receipt','a'*64,'--out',d+'/out','--images',d+'/images','--trust-root',d+'/trust']
             with patch.object(sys,'argv',argv), self.assertRaises(ValueError):s.main()
             remote.assert_not_called()
+    def test_exact_approved_lock_and_receipt(self):
+        l=s.review(s.APPROVED_RECEIPT,s.APPROVED_DRAFT)
+        self.assertEqual(l["draft_id"],501173590)
+        self.assertEqual({k:v["asset_id"] for k,v in l["candidate_asset_pins"].items()},
+                         {"http-poll-image-linux-amd64.tar":959672780,"http-poll-image-linux-arm64.tar":959683056})
+        for receipt,draft in (("a"*64,s.APPROVED_DRAFT),(s.APPROVED_RECEIPT,"501094520")):
+            with patch.object(s.staging,"gh_json") as remote,self.assertRaises(ValueError):s.review(receipt,draft)
+            remote.assert_not_called()
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            for source in (s.LOCK,s.LOCK.with_name("http-poll-v109-root-review.json")):
+                (root/source.name).write_bytes(source.read_bytes())
+            altered=copy.deepcopy(l);altered["candidate_asset_pins"]["http-poll-image-linux-amd64.tar"]["asset_id"]+=1
+            (root/s.LOCK.name).write_text(json.dumps(altered))
+            with patch.object(s,"LOCK",root/s.LOCK.name),patch.object(s.staging,"gh_json") as remote,self.assertRaises(ValueError):
+                s.review(s.APPROVED_RECEIPT,s.APPROVED_DRAFT)
+            remote.assert_not_called()
+    def test_candidate_ids_same_digest_wrong_numeric_id_denied(self):
+        l=s.review(s.APPROVED_RECEIPT,s.APPROVED_DRAFT);pins=l["candidate_asset_pins"]
+        remote={n:{"id":p["asset_id"],"digest":"sha256:"+p["sha256"],"size":p["size"],"state":p["state"]} for n,p in pins.items()}
+        s.verify_candidate_ids(remote,pins)
+        for field,val in (("id",123),("digest","sha256:"+"0"*64),("size",1),("state","starter")):
+            bad=copy.deepcopy(remote);bad[next(iter(bad))][field]=val
+            with self.assertRaises(ValueError):s.verify_candidate_ids(bad,pins)
+        bad=copy.deepcopy(remote);bad.pop(next(iter(bad)))
+        with self.assertRaises(ValueError):s.verify_candidate_ids(bad,pins)
+    def test_prepare_denies_changed_id_before_download(self):
+        l=s.review(s.APPROVED_RECEIPT,s.APPROVED_DRAFT);pins=l["candidate_asset_pins"]
+        remote={n:{"id":p["asset_id"],"digest":"sha256:"+p["sha256"],"size":p["size"],"state":p["state"]} for n,p in pins.items()}
+        remote[next(iter(remote))]["id"]+=1
+        with tempfile.TemporaryDirectory() as d,patch.object(s,"old_assets",return_value={}),patch.object(s,"draft_scope"),patch.object(s.staging,"asset_inventory",return_value=remote),patch.object(s.staging,"download") as download:
+            with self.assertRaises(ValueError):s.prepare(self.lock,self.b,self.h,self.m,s.APPROVED_DRAFT,"e"*40,Path(d)/"images",Path(d)/"out",pins)
+            download.assert_not_called()
+    def test_stage_denies_changed_id_before_upload(self):
+        l=s.review(s.APPROVED_RECEIPT,s.APPROVED_DRAFT);pins=l["candidate_asset_pins"]
+        remote={n:{"id":p["asset_id"],"digest":"sha256:"+p["sha256"],"size":p["size"],"state":p["state"]} for n,p in pins.items()}
+        remote[next(iter(remote))]["id"]+=1
+        # Tiny synthetic paths only exercise control flow, no real archives/signing.
+        with tempfile.TemporaryDirectory() as d:
+            images=Path(d)/"images";out=Path(d)/"out";images.mkdir();out.mkdir()
+            for n in self.lock["previous_assets"]:
+                path=(images if n.endswith(".tar") or n.startswith("tp-agent-linux-") else out)/n
+                path.write_bytes(b"x")
+            with patch.object(s,"old_assets",return_value={}),patch.object(s,"draft_scope"),patch.object(s,"verify_images"),patch.object(s,"verify_output"),patch.object(s.staging,"asset_inventory",return_value=remote),patch.object(s.staging,"matches",return_value=remote),patch.object(s.staging,"gh_json") as upload:
+                with self.assertRaises(ValueError):s.stage(self.lock,self.b,self.h,self.m,s.APPROVED_DRAFT,"e"*40,images,out,Path(d)/"trust",pins)
+                upload.assert_not_called()
     def test_live_exact_proof_validation(self):
         def both(proof):
             return [{'id':proof['run'],'head_sha':proof['head_sha'],'path':proof['workflow'],'run_attempt':1,'status':'completed','conclusion':'success'},

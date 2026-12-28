@@ -1,0 +1,125 @@
+name: TP819 reviewed 26 connector incremental signing (draft stage only)
+on:
+  workflow_dispatch:
+    inputs:
+      authorized_release_tag:
+        description: 'Explicit maintainer approval: plugin-connectors-v1.0.4'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: connectors-1-0-4-tp819
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ThingsPanel/thingspanel-installer' && inputs.authorized_release_tag == 'plugin-connectors-v1.0.4'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Verify previous published release and exact public inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(gh release view plugin-connectors-v1.0.3 --json isDraft --jq .isDraft)" = false
+          test "$(gh release view plugin-connectors-v1.0.4 --json isDraft --jq .isDraft)" = true
+          mkdir images
+          gh release download plugin-connectors-v1.0.3 --pattern '*-image-linux-*.tar' --pattern 'tp-agent-linux-*' --dir images
+          test "$(find images -type f | wc -l)" -eq 140
+          python3 -c 'import sys; sys.path.insert(0,"config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
+          python3 tools/tp819_v104_catalog.py prepare --images images --out out --work "$RUNNER_TEMP/tp819-public-source" --trust-root "$RUNNER_TEMP/root.pem" --revision "$GITHUB_SHA"
+          test "$(find images -type f -name '*.tar' | wc -l)" -eq 190
+          test "$(find out -type f | wc -l)" -eq 6
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tp819-v104-reviewed-unsigned
+          path: out/*
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tp819-v104-exact-archives
+          path: images/*.tar
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+  sign:
+    needs: prepare
+    if: github.ref == 'refs/heads/main' && github.repository == 'ThingsPanel/thingspanel-installer' && inputs.authorized_release_tag == 'plugin-connectors-v1.0.4'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: tp819-v104-reviewed-unsigned
+          path: out
+      - name: Reverify exact immutable candidate envelopes before approved signer
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -c 'import sys; sys.path.insert(0,"config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
+          python3 tools/tp819_v104_catalog.py verify-unsigned --images unused --out out --trust-root "$RUNNER_TEMP/root.pem" --revision "$GITHUB_SHA"
+      - name: Official existing isolated signer (no secret export)
+        env:
+          SIGNING_KEY: ${{ secrets.TP_PLUGIN_CATALOG_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SIGNING_KEY" > "$key"
+          unset SIGNING_KEY
+          for file in out/catalog-*.json; do
+            openssl dgst -sha256 -sign "$key" -out "$file.sig" "$file"
+          done
+          python3 tools/tp819_v104_catalog.py verify-signed --images unused --out out --trust-root "$RUNNER_TEMP/root.pem" --revision "$GITHUB_SHA"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tp819-v104-exact-signed
+          path: out/*
+          if-no-files-found: error
+          retention-days: 14
+  stage:
+    needs: sign
+    if: github.ref == 'refs/heads/main' && github.repository == 'ThingsPanel/thingspanel-installer' && inputs.authorized_release_tag == 'plugin-connectors-v1.0.4'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: tp819-v104-exact-archives
+          path: images
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: tp819-v104-exact-signed
+          path: out
+      - name: Verify all 200 and stage only existing unpublished draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -c 'import sys; sys.path.insert(0,"config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
+          python3 tools/tp819_v104_release.py check --images images --signed out --trust-root "$RUNNER_TEMP/root.pem" --revision "$GITHUB_SHA"
+          python3 tools/tp819_v104_release.py upload --authorized-tag plugin-connectors-v1.0.4 --images images --signed out --trust-root "$RUNNER_TEMP/root.pem" --revision "$GITHUB_SHA"
+          echo 'Draft staged only. Separate explicit maintainer publication and Pages activation are required.'

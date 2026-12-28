@@ -1,0 +1,106 @@
+import copy,json,pathlib,subprocess,tempfile,time,unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+import tp819_v104_catalog as c
+import tp819_v104_release as rel
+from pathlib import Path
+class Tp819(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.l=c.lock_data();cls.rev='8c8f924fe435203fd3a9ca5e70242ff1499f68ad'
+        cls.tmp=tempfile.TemporaryDirectory();cls.root=Path(cls.tmp.name);cls.trust=cls.root/'root.pem'
+        import sys
+        sys.path.insert(0,str(c.ROOT/'config/native'));import update
+        cls.trust.write_bytes(update.PLUGIN_TRUST_PEM);cls.b=c.baselines(cls.l,cls.trust)
+        cls.now=int(time.time())
+    @classmethod
+    def tearDownClass(cls):cls.tmp.cleanup()
+    def test_real_baseline_and_95_200(self):
+        p=c.planned(self.l,self.b,self.rev,self.now)
+        self.assertEqual(len(p),4);self.assertEqual(len(c.expected_inputs(self.l)),192)
+        self.assertEqual(len(c.expected_inputs(self.l,False)),190)
+        for (a,s),b in self.b.items():
+            x=p[c.variant(a,s)];self.assertEqual(len(x['plugins']),95);self.assertEqual(x['plugins'][:69],b['plugins']);self.assertEqual(x['agent_sha256'],b['agent_sha256'])
+        self.assertEqual(192+2*4,200)
+    def test_wrong_trust(self):
+        p=self.root/'wrong.pem';p.write_bytes(b'invalid')
+        with self.assertRaisesRegex(ValueError,'wrong public trust root'):c.baselines(self.l,p)
+    def test_monotonic_future_and_expiry(self):
+        for value in (max(b['published_at'] for b in self.b.values()),self.now+1000):
+            with self.assertRaises(ValueError):c.planned(self.l,self.b,self.rev,value)
+        b=copy.deepcopy(self.b)
+        for x in b.values():x['expires_at']=self.now-1
+        with self.assertRaises(ValueError):c.planned(self.l,b,self.rev,self.now)
+    def test_unsafe_env_defaults_and_unknown_overrides(self):
+        a=self.l['candidates'][0]
+        for mutate in (lambda x:x['template']['env'].append('HTTP_POLL_ALLOWED_CIDRS=0.0.0.0/0'),lambda x:x['template']['env_user']['HTTP_POLL_ALLOWED_CIDRS'].update(default='192.0.2.10/32'),lambda x:x['template']['env_user'].update(TP_MQTT_PASS={'secret':True,'required':True}),lambda x:x['template']['platform'].update(network_alias='backend'),lambda x:x['template'].update(mounts=['/']),lambda x:x['template'].update(version='1.0.0'),lambda x:x['images']['amd64'].update(image_archive_size=0)):
+            y=copy.deepcopy(a);mutate(y)
+            with self.assertRaises(ValueError):c.entry(y,self.rev)
+    def test_no_existing_removal_or_duplicate(self):
+        b=copy.deepcopy(self.b);b[('amd64','classic')]['plugins'].pop(0)
+        with self.assertRaises(ValueError):c.planned(self.l,b,self.rev,self.now)
+        l=copy.deepcopy(self.l);l['candidates'][1]=l['candidates'][0]
+        with self.assertRaises(ValueError):c.planned(l,self.b,self.rev,self.now)
+    def test_stage_bad_count_size_hash(self):
+        with tempfile.TemporaryDirectory() as td:
+            p=Path(td);(p/'example.tar').write_bytes(b'abc')
+            with self.assertRaises(ValueError):c.verify_inputs(self.l,p)
+            with patch.object(c,'expected_inputs',return_value={'example.tar':('0'*64,3)}):
+                with self.assertRaisesRegex(ValueError,'input digest/size'):c.verify_inputs(self.l,p,check_new=False)
+            with patch.object(c,'expected_inputs',return_value={'example.tar':(c.hashbytes(b'abc'),4)}):
+                with self.assertRaisesRegex(ValueError,'input digest/size'):c.verify_inputs(self.l,p,check_new=False)
+            with patch.object(c,'expected_inputs',return_value={'example.tar':(c.hashbytes(b'abc'),3)}):
+                c.verify_inputs(self.l,p,check_new=False)
+    def test_remote_conflict_or_missing(self):
+        assets={'a':(Path('/tmp/a'),'a'*64,8)}
+        with patch.object(rel,'remote',return_value={'a':{'digest':'sha256:'+'0'*64,'size':8}}):
+            with self.assertRaisesRegex(ValueError,'conflicting'):rel.verify_remote(assets,{},True)
+        with patch.object(rel,'remote',return_value={}):
+            with self.assertRaisesRegex(ValueError,'incomplete'):rel.verify_remote(assets,{},True)
+    def test_phase_unauthorized_and_bad_smoke_do_not_activate(self):
+        assets={}
+        args=SimpleNamespace(phase='publish',authorized_tag=None)
+        with patch.object(rel,'gh') as gh:
+            with self.assertRaises(ValueError):rel.phase(args,assets)
+            gh.assert_not_called()
+        with tempfile.TemporaryDirectory() as d:
+            target=Path(d)/'stage'
+            args=SimpleNamespace(phase='activate-stage',authorized_tag=c.TAG,activation_stage=target,smoke=None,smoke_sha256=None)
+            with patch.object(c,'verify_live_baseline'),patch.object(c,'fetch_market'),patch.object(rel,'release',return_value={'isDraft':False}),patch.object(rel,'verify_remote'),patch.object(rel,'head_public') as head:
+                with self.assertRaisesRegex(ValueError,'smoke'):rel.phase(args,assets)
+                self.assertFalse(target.exists());head.assert_not_called()
+    def test_fake_smoke_run_or_artifact_blocks_activation(self):
+        import json
+        with tempfile.TemporaryDirectory() as d:
+            dest=Path(d)/'stage';proof=Path(d)/'smoke.txt';proof.write_text('unverified text')
+            args=SimpleNamespace(phase='activate-stage',authorized_tag=c.TAG,activation_stage=dest,smoke=proof,smoke_sha256=c.sha(proof),smoke_run='123',revision=self.rev)
+            run={'status':'completed','conclusion':'success','headSha':self.rev,'workflowName':'TP819 P001 official signed release / Pages stock smoke (read-only)','attempt':1,'event':'workflow_dispatch'}
+            meta={'path':'.github/workflows/wrong.yml','workflow_id':1,'head_branch':'main','head_sha':self.rev,'run_attempt':1,'event':'workflow_dispatch','status':'completed','conclusion':'success'}
+            with patch.object(c,'verify_live_baseline'),patch.object(c,'fetch_market'),patch.object(rel,'release',return_value={'isDraft':False}),patch.object(rel,'verify_remote'),patch.object(rel,'head_public') as head,patch.object(rel,'gh',side_effect=[json.dumps(run),json.dumps(meta),json.dumps({'id':1})]):
+                with self.assertRaisesRegex(ValueError,'workflow path'):rel.phase(args,{})
+                self.assertFalse(dest.exists());head.assert_not_called()
+            meta['path']='.github/workflows/tp819-v104-p001-official-smoke.yml'
+            def gh(*a):
+                if a[:2]==('run','view'):return json.dumps(run)
+                if a[0]=='api' and '/actions/runs/' in a[1]:return json.dumps(meta)
+                if a[0]=='api':return json.dumps({'id':1})
+                if a[:2]==('run','download'):
+                    self.assertIn('P001-official-signed-release-123-1',a)
+                    (Path(a[-1])/'acceptance.txt').write_text('wrong authenticated artifact')
+                    return ''
+                raise AssertionError(a)
+            with patch.object(c,'verify_live_baseline'),patch.object(c,'fetch_market'),patch.object(rel,'release',return_value={'isDraft':False}),patch.object(rel,'verify_remote'),patch.object(rel,'head_public') as head,patch.object(rel,'gh',side_effect=gh):
+                with self.assertRaisesRegex(ValueError,'artifact SHA'):rel.phase(args,{})
+                self.assertFalse(dest.exists());head.assert_not_called()
+    def test_baseline_unchanged_and_preparation_scope(self):
+        # Current production workflow files are not modified by this module;
+        # new workflow has only manual dispatch and main/repo+approved tag guards.
+        w=(c.ROOT/'.github/workflows/tp819-v104-connectors.yml').read_text()
+        self.assertIn('workflow_dispatch:',w);self.assertNotIn('pull_request:',w);self.assertNotIn('push:',w)
+        self.assertEqual(w.count("github.ref == 'refs/heads/main'"),3)
+        self.assertEqual(w.count('secrets.TP_PLUGIN_CATALOG_SIGNING_KEY'),1)
+        self.assertIn('contents: read',w);self.assertEqual(w.count('contents: write'),1)
+        self.assertNotIn('actions/download-artifact@v4',w)
+        self.assertEqual(w.count('actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093'),3)
+        self.assertNotIn('tp819_v104_release.py publish',w);self.assertNotIn('activate-stage',w)
+if __name__=='__main__':unittest.main(verbosity=2)

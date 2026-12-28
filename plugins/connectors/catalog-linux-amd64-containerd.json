@@ -3372,8 +3372,8 @@
     {
       "args": [],
       "delivery": "on-demand",
-      "description": "FRITZ! local Smart Home read-only",
-      "display_name": "FRITZ!Box AHA 及本地 REST 智能家居（只读） [fritz-aha-local]",
+      "description": "FRITZ!Box AHA 与本地 REST 智能家居监测，提供功率、电量、温度、开关状态及独立供电/馈电计量单元。指定 FRITZ!DECT 200 AHA 插座可进行默认禁用、明确授权的开启和关闭，独立状态读回确认后才返回成功。其他计量功能及型号仅监测；未进行真实设备/负载验收。",
+      "display_name": "FRITZ! 本地智能设备监测与授权插座控制 [fritz-aha-local]",
       "entrypoint": "/app",
       "env": [
         "CONNECTOR_SERVICE_IDENTIFIER=fritz-aha-local",
@@ -3388,6 +3388,12 @@
           "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
           "required": true,
           "secret": false
+        },
+        "FRITZ_CONTROL_ASSETS": {
+          "default": "{}",
+          "description": "Operator-approved exact noncritical plug binding asset map; default disabled",
+          "required": false,
+          "secret": false
         }
       },
       "health": {
@@ -3398,11 +3404,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "ff4be3e979d0d0546bb0aa52bcba378082796a5cbd45116f0ce117d8ca3d3fd6",
-      "image_archive_size": 6758400,
-      "image_id": "sha256:4879165d3f3d43991e4027402b65d076da47387871f2b59ba3b7e2635b12cc09",
+      "image_archive_sha256": "904c371f8cad1761efb2159f5192c196957d6533ebaed8a66bb7db80a88b6ad8",
+      "image_archive_size": 6778880,
+      "image_id": "sha256:4dc860a449cb8315bd05782e29be06fa4804bfc193141acf6c029700cbda3b4b",
       "image_platform": "linux/amd64",
-      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "installer_commit": "a3e458be2cee6ebac7ab1de67e19dd921d04e86c",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -3414,13 +3420,13 @@
             "http_address": "{alias}:{http_port}",
             "sub_topic_prefix": "plugin/fritz-aha-local/"
           },
-          "description": "FRITZ! local Smart Home read-only",
-          "name": "FRITZ!Box AHA 及本地 REST 智能家居（只读） [fritz-aha-local]",
+          "description": "FRITZ!Box AHA 与本地 REST 智能家居监测，提供功率、电量、温度、开关状态及独立供电/馈电计量单元。指定 FRITZ!DECT 200 AHA 插座可进行默认禁用、明确授权的开启和关闭，独立状态读回确认后才返回成功。其他计量功能及型号仅监测；未进行真实设备/负载验收。",
+          "name": "FRITZ! 本地智能设备监测与授权插座控制 [fritz-aha-local]",
           "service_type": 2
         }
       },
-      "source_commit": "6d63b3f7ede07d66555bbdc75d0b89ab00c5440f",
-      "version": "1.0.1"
+      "source_commit": "3b4e3e7784bea270719708a4350fef8c92b5d1a4",
+      "version": "1.0.2"
     },
     {
       "args": [],
@@ -3955,8 +3961,8 @@
     {
       "args": [],
       "delivery": "on-demand",
-      "description": "Shelly Gen1/Gen2+ local REST channel collection (read-only)",
-      "display_name": "Shelly 本地组件采集（只读） [shelly-local]",
+      "description": "Shelly Gen1/Gen2+ 原生本地 REST 多组件采集，包括功率、电量、分相计量与开关状态；明确支持的继电器/插座可按设备授权开/关，默认关闭，独立读取实际状态确认回执。计量专用组件仅监测，收费候选 Shelly Top AC 排除。确切 1.0.2 AMD64 镜像在原版 ThingsPanel 1.4.10 完成 7 个合成监测 profile 与 Gen1 PM、Gen2 Switch 原生命令、独立状态和新鲜当前/历史读回验收。真机未验。",
+      "display_name": "Shelly 本地组件监测与授权开关控制 [shelly-local]",
       "entrypoint": "/app",
       "env": [
         "CONNECTOR_SERVICE_IDENTIFIER=shelly-local",
@@ -3981,11 +3987,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "bd113626bb15000b544175bc1ff15cc576b2734dba1b329dd00ca34e5fff3c8e",
-      "image_archive_size": 6717440,
-      "image_id": "sha256:9fd0afb515e7216ca706e76a43d5b840e480f7dc334037bab02f8532cb578adf",
+      "image_archive_sha256": "b3055d0cce9e43d50ef6f4c9dd1eafff5913a4db9f76f5b04532ac4433616ca3",
+      "image_archive_size": 6737920,
+      "image_id": "sha256:a95b9ff9bfcc353bd734140dc3965975473a06ed79b2728d65a0f7e9f8bbc253",
       "image_platform": "linux/amd64",
-      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "installer_commit": "a3e458be2cee6ebac7ab1de67e19dd921d04e86c",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -3997,13 +4003,13 @@
             "http_address": "{alias}:{http_port}",
             "sub_topic_prefix": "plugin/shelly-local/"
           },
-          "description": "Shelly Gen1/Gen2+ local REST channel collection (read-only)",
-          "name": "Shelly 本地组件采集（只读） [shelly-local]",
+          "description": "Shelly Gen1/Gen2+ 原生本地 REST 多组件采集，包括功率、电量、分相计量与开关状态；明确支持的继电器/插座可按设备授权开/关，默认关闭，独立读取实际状态确认回执。计量专用组件仅监测，收费候选 Shelly Top AC 排除。确切 1.0.2 AMD64 镜像在原版 ThingsPanel 1.4.10 完成 7 个合成监测 profile 与 Gen1 PM、Gen2 Switch 原生命令、独立状态和新鲜当前/历史读回验收。真机未验。",
+          "name": "Shelly 本地组件监测与授权开关控制 [shelly-local]",
           "service_type": 2
         }
       },
-      "source_commit": "e6aac8b4d46e82d8143cecf37a305630733cabab",
-      "version": "1.0.1"
+      "source_commit": "e432e3ca3fcc82547d938beb4a2f29407cd19074",
+      "version": "1.0.2"
     },
     {
       "args": [],
@@ -4120,8 +4126,8 @@
     {
       "args": [],
       "delivery": "on-demand",
-      "description": "SONOFF OpenEdge local REST channel collection (read-only)",
-      "display_name": "SONOFF OpenEdge 本地采集（只读） [sonoff-local]",
+      "description": "通过本地 OpenEdge 接口监测 SONOFF MINI-1GSP 和 PRO-2GSP 的通道状态、功率及电量。设备所有者明确授权、平台绑定控制启用且操作员精确白名单匹配时支持手动开关，并独立读回状态确认；默认禁用控制，不支持 PRO-4GSP 控制。部署须设置授权设备精确 CIDR，禁止 /0。已在 ThingsPanel 1.4.10 合成设备实际平台验收，真机未验。",
+      "display_name": "SONOFF OpenEdge 本地监测与开关控制 [sonoff-local]",
       "entrypoint": "/app",
       "env": [
         "CONNECTOR_SERVICE_IDENTIFIER=sonoff-local",
@@ -4136,6 +4142,12 @@
           "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
           "required": true,
           "secret": false
+        },
+        "SONOFF_CONTROL_ASSETS": {
+          "default": "{}",
+          "description": "Exact operator-approved platform binding IDs to tenant_id/device_number/remote_id/endpoint map; disabled when empty; per-device control_enabled must also be true.",
+          "required": false,
+          "secret": false
         }
       },
       "health": {
@@ -4146,11 +4158,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "ba74d3ed3e621b21d03a101131c70a4f1300cecb0a531e704b37f68daa4db609",
-      "image_archive_size": 6707200,
-      "image_id": "sha256:5f398b51fe1bc573f8c29e561e9a6d0d6a91f92e049dcf99bb98cfa299cf9610",
+      "image_archive_sha256": "b49cd158c2fe1a3bb315ceb87dc24088953db9db4980e916a8fb04ff3873bff2",
+      "image_archive_size": 6737920,
+      "image_id": "sha256:2715a0def3a78356aff29d09bf9526945db8cb643bd5a84e20902884e6a84259",
       "image_platform": "linux/amd64",
-      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "installer_commit": "a3e458be2cee6ebac7ab1de67e19dd921d04e86c",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -4162,13 +4174,13 @@
             "http_address": "{alias}:{http_port}",
             "sub_topic_prefix": "plugin/sonoff-local/"
           },
-          "description": "SONOFF OpenEdge local REST channel collection (read-only)",
-          "name": "SONOFF OpenEdge 本地采集（只读） [sonoff-local]",
+          "description": "通过本地 OpenEdge 接口监测 SONOFF MINI-1GSP 和 PRO-2GSP 的通道状态、功率及电量。设备所有者明确授权、平台绑定控制启用且操作员精确白名单匹配时支持手动开关，并独立读回状态确认；默认禁用控制，不支持 PRO-4GSP 控制。部署须设置授权设备精确 CIDR，禁止 /0。已在 ThingsPanel 1.4.10 合成设备实际平台验收，真机未验。",
+          "name": "SONOFF OpenEdge 本地监测与开关控制 [sonoff-local]",
           "service_type": 2
         }
       },
-      "source_commit": "4b881515c2c779060d3d788ef17e9f68e2c3ce3d",
-      "version": "1.0.1"
+      "source_commit": "53eba79f21efc955be11d0f06e43820e1633e00f",
+      "version": "1.0.2"
     },
     {
       "args": [],
@@ -4436,9 +4448,9 @@
       "version": "1.0.1"
     }
   ],
-  "published_at": 1798422562,
-  "release_tag": "plugin-connectors-v1.0.4",
+  "published_at": 1798457918,
+  "release_tag": "plugin-connectors-v1.0.6",
   "schema": "thingspanel.plugin-catalog.v1",
   "target_platform": "linux/amd64",
-  "version": "1.6.0"
+  "version": "1.6.2"
 }

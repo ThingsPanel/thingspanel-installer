@@ -596,6 +596,6 @@
       "manifest_sha256": "6d3168eee8e10b73f46aa5c8d587ea7330e72ef3cf0c5b1ee717a4ae7d73ee5d"
     }
   },
-  "root_review_receipt_sha256": null,
+  "root_review_receipt_sha256": "38c00628f7028203d0cde39cb8b683509fac05222081127412541b1c36cbd7c4",
   "schema": "tp819-control-v106-draft-lock-v1"
 }

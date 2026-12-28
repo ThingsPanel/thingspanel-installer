@@ -1,11 +1,63 @@
 {
-  "state": "HOLD_PENDING_PUBLIC_DEFAULT_PROOF",
+  "state": "PUBLIC_DEFAULT_VERIFIED",
   "release_tag": "plugin-connectors-v1.0.8",
   "version": "1.6.4",
   "agent_sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
-  "catalog_sha256": null,
-  "sig_sha256": null,
-  "retained_entries_sha256": null,
-  "default_pages_commit": null,
-  "entry": null
+  "catalog_sha256": "d591dd3bbbc4e97f38a572c3ab8dc6ba07362135255d21b4d2d1abf765140594",
+  "sig_sha256": "9ef75df04c1647311d340abb5cac12e19ab51bbbd250c2ea1ffcd75a2d58be97",
+  "retained_entries_sha256": "5c8fd0106e59b59f4c083a40da0cbae0165ea62cdc682bcf7afd80659c06b945",
+  "default_pages_commit": "320eb01f9f239e6722ef14caa6acc2613b03b3f1",
+  "entry": {
+    "args": [],
+    "delivery": "on-demand",
+    "description": "Shelly Gen1/Gen2+ 本地多组件监测，支持功率、电量、分相计量、开关状态；支持明确授权的继电器/插座开关控制与独立读回。新增经型号识别的 i3/Plus i4/Plus i4 DC/i4 Gen3 输入状态和按绑定授权的输入事件。输入设备本身无继电器，不提供写控制。Gen1 短时事件依赖采样，尽力捕获而非无损记录；Gen2+ 认证事件按来源、通道校验。确切 1.0.3 AMD64 候选镜像在原版 ThingsPanel 1.4.10 合成设备验收覆盖 11 个监测、4 条继电器命令及真实持久事件，实际签名默认目录与真机尚待验收。",
+    "display_name": "Shelly 本地组件监测、输入事件与授权开关控制 [shelly-local]",
+    "entrypoint": "/app",
+    "env": [
+      "CONNECTOR_SERVICE_IDENTIFIER=shelly-local",
+      "CONNECTOR_INSTANCE_ID=shelly-local-1",
+      "THINGSPANEL_BACKEND_URL=http://backend:9999",
+      "TP_MQTT_BROKER=tcp://mosquitto:1883",
+      "SERVICE_SYNC_INTERVAL=10s"
+    ],
+    "env_user": {
+      "SHELLY_ALLOWED_CIDRS": {
+        "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+        "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+        "required": true,
+        "secret": false
+      }
+    },
+    "health": {
+      "path": "/health",
+      "port": 9001
+    },
+    "id": "shelly-local",
+    "identity": {
+      "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+    },
+    "image_archive_sha256": "9a599605e27afc84527b8afed1907d2f860ea82be6b9de8ef99fd2a435dfbac0",
+    "image_archive_size": 6768640,
+    "image_id": "sha256:3c3a6472d44766896452d8c889a5bc5aa3753fe4c908e9c8ae7294741af85a56",
+    "image_platform": "linux/amd64",
+    "installer_commit": "066604bb8abef5b34e3d7d5bad37e54ced133903",
+    "kind": "service",
+    "platform": {
+      "binding": "none",
+      "http_port": 9001,
+      "network_alias": "shelly-local",
+      "service_identifier": "shelly-local",
+      "service_plugin": {
+        "config": {
+          "http_address": "{alias}:{http_port}",
+          "sub_topic_prefix": "plugin/shelly-local/"
+        },
+        "description": "Shelly Gen1/Gen2+ 本地多组件监测，支持功率、电量、分相计量、开关状态；支持明确授权的继电器/插座开关控制与独立读回。新增经型号识别的 i3/Plus i4/Plus i4 DC/i4 Gen3 输入状态和按绑定授权的输入事件。输入设备本身无继电器，不提供写控制。Gen1 短时事件依赖采样，尽力捕获而非无损记录；Gen2+ 认证事件按来源、通道校验。确切 1.0.3 AMD64 候选镜像在原版 ThingsPanel 1.4.10 合成设备验收覆盖 11 个监测、4 条继电器命令及真实持久事件，实际签名默认目录与真机尚待验收。",
+        "name": "Shelly 本地组件监测、输入事件与授权开关控制 [shelly-local]",
+        "service_type": 2
+      }
+    },
+    "source_commit": "858da57e8dc9aefa92fc173d4ff7c86c75c25dde",
+    "version": "1.0.3"
+  }
 }

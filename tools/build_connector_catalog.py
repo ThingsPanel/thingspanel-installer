@@ -33,8 +33,12 @@ def asset(name, arch):
     return f'{name}-image-linux-{arch}.tar'
 
 
-def image_metadata(path, arch, name):
-    """Check that both Docker and OCI interpretations reference identical image data."""
+def image_metadata(path, arch, name, *, entrypoint='/app', repo_tag=None):
+    """Check that both Docker and OCI interpretations reference identical image data.
+
+    Existing service connectors retain the default entrypoint and tag checks.
+    A reviewed managed plugin can additionally pin its exact entrypoint/tag.
+    """
     size = path.stat().st_size
     require(0 < size <= MAX_IMAGE, 'invalid archive size')
     with tarfile.open(path, mode='r:') as archive:
@@ -73,10 +77,12 @@ def image_metadata(path, arch, name):
                 'legacy Docker and OCI manifests differ')
         require(config['architecture'] == arch and config['os'] == 'linux', 'wrong image architecture')
         runtime = config['config']
-        require(runtime['User'] == '65534:65534' and runtime['Entrypoint'] == ['/app'] and
+        require(runtime['User'] == '65534:65534' and runtime['Entrypoint'] == [entrypoint] and
                 not any(runtime.get(k) for k in ('Labels', 'Volumes', 'OnBuild', 'Cmd')), 'unsafe image defaults')
         require(len(docker['RepoTags']) == 1 and name in docker['RepoTags'][0] and
                 not any(mark in docker['RepoTags'][0] for mark in ('fleetlab', 'live48', ':lab')), 'unexpected image tag')
+        if repo_tag is not None:
+            require(docker['RepoTags'] == [repo_tag], 'reviewed image tag mismatch')
         require(not any('fleetlab' in item.lower() or 'sim-' in item for item in runtime.get('Env', [])),
                 'lab image environment')
     return dict(image_id=manifest['config']['digest'], manifest_id=descriptor['digest'],

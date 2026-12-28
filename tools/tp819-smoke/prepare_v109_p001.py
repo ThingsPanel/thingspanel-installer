@@ -17,7 +17,14 @@ PINS={
 'source_guards/simulator.go':'64e596af03945bc6b8ac67bf5646a3a8a6f0bfe1176bfc6201ec72d050aa5c0f',
 'source_guards/T039-amsleser.json':'fe36f91aa3272b41d04a486a59cfe0567a736d5a3a78cc96a3170c80f9da9fa0',
 'source_guards/T039-baseline.json':'ec8dd000a3a531184382da94b3af72862011d5018701b90a9812f177b32b327a',
-'T053-cozify.json':'6b7826760ac2a4287b80c0320ca7e2fb752a4eb137f458fc0b39b5a3a9514fa8'}
+'T053-cozify.json':'6b7826760ac2a4287b80c0320ca7e2fb752a4eb137f458fc0b39b5a3a9514fa8',
+'p001_bind.py':'33f46f570b96037054b1977814a5030c049faf0a5786cab026ca386e56114fa0',
+'readback.py':'b4827fc174b4caa3a4433a7d3aef1f89572ed9cb53b9bba49a95f346bdb91334',
+'simulator.go':'d30a63635c453cfeaab4eaee36faae30e2d022ac417689e9520a4249d795a740',
+'T001-apsystems-ez1.json':'d60ca19c247d2d50008cf568f070a1349ccda320dde6ab5c4bf1e6b9f837b173',
+'T007-iammeter-1p.json':'1e45f158eb60ce36b8e722389466bb7aa0525a41bc707fe81ed50a9f7b0742f2',
+'fixtures/getOutputData':'8fc533ddb9fb093fb02d52e17b792401eba1c76cb79d074e3d5f0d5191537f7b',
+'fixtures/api/monitorjson':'c6e1a4c599154c1207a82e15058fe43c9b55ff9b15e834fb90d59337db3715b6'}
 
 def replace_once(s,old,new):
     assert s.count(old)==1,old
@@ -70,14 +77,11 @@ note 'fixture source {SOURCE}; package source {PACKAGE_SOURCE}'
     s+=chunk
     s+=f'''IMAGE='{IMAGE}'
 step exact-clean-image-absent python3 "$TP819_OFFICIAL_SMOKE_HELPER" clean
-SIM="$CI/source_guards/simulator.go"
-FIXTURE="$BASE/private/fixture"
-mkdir -m 755 "$FIXTURE"
-printf 'baseline\\n' > "$FIXTURE/phase"
-cp "$CI/source_guards/T039-baseline.json" "$FIXTURE/T039"
-chmod 444 "$FIXTURE/phase" "$FIXTURE/T039"
+SIM="$CI/simulator.go"
+FIXTURE="$CI/fixtures"
 '''
-    s+=raw[raw.index('step build-simulator env'):raw.index('step start-official-agent ')]
+    simblock=raw[raw.index('step build-simulator env'):raw.index('step start-official-agent ')]
+    s+=simblock
     s+='''step start-official-agent python3 "$TP819_OFFICIAL_SMOKE_HELPER" activate
 grep -Fx 'PASS stock updater default Pages verified exact v109 signed catalog/signature/Agent; 95 entries, 94 retained, on-demand image absent' "$BASE/private/start-official-agent.log" >> "$E"
 STAGE=actual-install
@@ -96,6 +100,28 @@ grep -Fx 'PASS exact on-demand signed v1.1.1 image and production environment, U
 step exact-release-archive-byte-check python3 "$TP819_OFFICIAL_SMOKE_HELPER" archive
 grep -Fx 'PASS exact public archive SHA256 cccbed293ee18951c57c5be27bce5747aae4c9813eb045020eb1b06949d93e6f size 6758400' "$BASE/private/exact-release-archive-byte-check.log" >> "$E"
 '''
+    # Reuse exact T001/T007 baseline first, then the exact T039/T053 fixture.
+    # Both baseline devices must unbind before the private simulator is replaced.
+    s+='''
+step baseline-tenant-discovery-bind python3 "$CI/p001_bind.py"
+step baseline-broker-scope python3 tools/scope_sync.py once --stack-dir "$PWD"
+STAGE=baseline-readback-unbind
+note "START $STAGE"
+rc=0
+python3 "$CI/readback.py" > "$BASE/private/baseline-readback.log" 2>&1 || rc=$?
+grep -E '^(PASS|FAIL_GATE) (T001|T007) (bound device discovery|exact current values through tenant API|exact history data through tenant API|online through tenant API|unbound device discovery)$' "$BASE/private/baseline-readback.log" >> "$E" || true
+if ((rc)); then exit "$rc"; fi
+note "PASS $STAGE"
+mv "$TP819_LAB_DIR/p001-bound-ids.json" "$BASE/private/baseline-bound-ids.json"
+step stop-baseline-simulator docker rm -f "$TP819_PROJECT-simulator"
+SIM="$CI/source_guards/simulator.go"
+FIXTURE="$BASE/private/fixture"
+mkdir -m 755 "$FIXTURE"
+printf 'baseline\\n' > "$FIXTURE/phase"
+cp "$CI/source_guards/T039-baseline.json" "$FIXTURE/T039"
+chmod 444 "$FIXTURE/phase" "$FIXTURE/T039"
+'''
+    s+=simblock
     bind=raw[raw.index('  STAGE=actual-tenant-discovery-bind'):raw.index('else\n  step actual-tenant-discovery-bind')]
     s+=bind
     s+='''step refresh-broker-scope python3 tools/scope_sync.py once --stack-dir "$PWD"
@@ -109,7 +135,7 @@ set -e
     s+=allow+'\n'
     s+='''if ((readback_rc)); then exit "$readback_rc"; fi
 note 'PASS actual-readback-unbind'
-note 'PASS OFFICIAL SIGNED P001 1.1.1 DEFAULT PAGES on-demand install, T039/T053 synthetic current/history/invalid rejection/recovery/online/unbind; managed control disabled; no real device or portable template publication'
+note 'PASS OFFICIAL SIGNED P001 1.1.1 DEFAULT PAGES on-demand install, T001/T007 baseline and T039/T053 synthetic current/history/invalid rejection/recovery/online/unbind; managed control disabled; no real device or portable template publication'
 '''
     for forbidden in ('lab-only-key','lab-signing-key','lab-sign-catalog','--trust-root','docker pull','docker tag','build-local-image','docker build','TP819_CANDIDATE_BACKEND','TP819_COMMAND_CONTROL_GATE','TP819_PUBLIC_DIGEST_SMOKE','control_dispatch.py','airgradient_dispatch.py'):
         assert forbidden not in s,forbidden

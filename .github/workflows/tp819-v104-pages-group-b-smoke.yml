@@ -1,0 +1,64 @@
+name: TP819 group B official signed Pages smoke (isolated read-only)
+on:
+  push:
+    branches: [tp819/pages-smoke-p033-p034-p036-p037-p042]
+    paths: [.github/workflows/tp819-v104-pages-group-b-smoke.yml, 'tools/tp819-smoke-group-b/**']
+permissions:
+  contents: read
+concurrency:
+  group: tp819-v104-pages-group-b
+  cancel-in-progress: false
+jobs:
+  acceptance:
+    if: github.repository == 'ThingsPanel/thingspanel-installer' && github.ref == 'refs/heads/tp819/pages-smoke-p033-p034-p036-p037-p042'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        task: [P033, P034, P036, P037, P042]
+    env:
+      TP819_PROJECT: tp819-ci-${{ github.run_id }}-${{ github.run_attempt }}
+      TP819_TASK: ${{ matrix.task }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: '1.22.x'
+          cache: false
+      - name: Official Pages exact signed install
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          source="$RUNNER_TEMP/fixture-exact"
+          repo=$(python3 -c 'import json,os; print(json.load(open("tools/tp819-smoke-group-b/pins.json"))[os.environ["TP819_TASK"]]["repo"])')
+          fixture=$(python3 -c 'import json,os; print(json.load(open("tools/tp819-smoke-group-b/pins.json"))[os.environ["TP819_TASK"]]["fixture"])')
+          git init -q "$source"
+          git -C "$source" remote add origin "$repo"
+          git -C "$source" fetch --depth=1 origin "$fixture"
+          git -C "$source" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$source" rev-parse HEAD)" = "$fixture"
+          python3 tools/tp819-smoke-group-b/prepare_harness.py "$source" "$PWD/tools/tp819-smoke-group-b/official_bundle.py" "$source/run-official-signed.sh" "$TP819_TASK"
+          bash -n "$source/run-official-signed.sh"
+          export TP819_OFFICIAL_SMOKE_HELPER="$PWD/tools/tp819-smoke-group-b/official_bundle.py"
+          export TP819_LAB_DIR="$RUNNER_TEMP/$TP819_PROJECT/stack"
+          export TP819_EVIDENCE="$RUNNER_TEMP/$TP819_PROJECT/evidence"
+          cd "$source"
+          rc=0
+          sudo env "PATH=$PATH" "GITHUB_ACTIONS=$GITHUB_ACTIONS" "RUNNER_OS=$RUNNER_OS" "RUNNER_ARCH=$RUNNER_ARCH" "RUNNER_TEMP=$RUNNER_TEMP" "TP819_PROJECT=$TP819_PROJECT" "TP819_TASK=$TP819_TASK" "TP819_LAB_DIR=$TP819_LAB_DIR" "TP819_EVIDENCE=$TP819_EVIDENCE" "TP819_OFFICIAL_SMOKE_HELPER=$TP819_OFFICIAL_SMOKE_HELPER" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory "GIT_CONFIG_VALUE_0=$PWD" bash run-official-signed.sh || rc=$?
+          if sudo test -f "$TP819_EVIDENCE/acceptance.txt"; then
+            sudo chown "$(id -u):$(id -g)" "$(dirname "$TP819_LAB_DIR")" "$TP819_EVIDENCE" "$TP819_EVIDENCE/acceptance.txt"
+          fi
+          exit "$rc"
+      - name: Sanitized evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ matrix.task }}-official-signed-pages-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/${{ env.TP819_PROJECT }}/evidence/acceptance.txt
+          if-no-files-found: warn
+          retention-days: 30

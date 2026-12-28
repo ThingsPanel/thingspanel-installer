@@ -19,7 +19,28 @@ class P059Stage(unittest.TestCase):
     def test_actual_prelock_is_not_signing_authority(self):
         with tempfile.TemporaryDirectory() as d:
             l=Path(d)/'draft-lock.json';l.write_text('{}')
-            with patch.object(s,'LOCK',l),patch.object(s.staging,'gh_json') as remote,self.assertRaises(ValueError):s.review('a'*64,'100')
+            with patch.object(s,'LOCK',l),patch.object(s,'APPROVED_RECEIPT',None),patch.object(s.staging,'gh_json') as remote,self.assertRaises(ValueError):s.review('a'*64,'100')
+            remote.assert_not_called()
+    def test_actual_final_lock_receipt_and_private_asset_proof(self):
+        with patch.object(s.staging,'gh_json') as remote:
+            l=s.review(s.APPROVED_RECEIPT,s.APPROVED_DRAFT)
+            self.assertEqual(l['candidate_asset_pins']['tinkerforge-warp-ws-local-image-linux-amd64.tar']['asset_id'],960430597)
+            self.assertEqual(l['candidate_asset_pins']['tinkerforge-warp-ws-local-image-linux-arm64.tar']['asset_id'],960430594)
+            for receipt,draft in [('a'*64,s.APPROVED_DRAFT),(s.APPROVED_RECEIPT,'501359795')]:
+                with self.assertRaises(ValueError):s.review(receipt,draft)
+            remote.assert_not_called()
+    def test_final_lock_mutated_numeric_id_and_root_private_proof_denied(self):
+        import json,shutil
+        with tempfile.TemporaryDirectory() as d,patch.object(s.staging,'gh_json') as remote:
+            root=Path(d)
+            for p in s.LOCK.parent.glob('v111-p059-*.json'):shutil.copyfile(p,root/p.name)
+            lock=root/s.LOCK.name;original=lock.read_bytes()
+            v=json.loads(original);v['candidate_asset_pins']['tinkerforge-warp-ws-local-image-linux-amd64.tar']['asset_id']=999
+            lock.write_text(json.dumps(v))
+            with patch.object(s,'LOCK',lock),self.assertRaises(ValueError):s.review(s.APPROVED_RECEIPT,s.APPROVED_DRAFT)
+            lock.write_bytes(original)
+            proof=root/'v111-p059-root-independent-private-assets.json';proof.write_bytes(proof.read_bytes()+b' ')
+            with patch.object(s,'LOCK',lock),self.assertRaises(ValueError):s.review(s.APPROVED_RECEIPT,s.APPROVED_DRAFT)
             remote.assert_not_called()
     def test_prior_raw_gate_pin_drift_stops_before_network(self):
         q=copy.deepcopy([s.plan.RAW_STOCK[n] for n in ('P019','P045')]);q[1]['artifact_sha256']='0'*64

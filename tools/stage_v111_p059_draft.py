@@ -18,10 +18,11 @@ BASELINE_LOCK=ROOT/'packaging/v111-p059-baseline-lock.json'
 # Actual evidence-only prelock and baseline; separate draft-only authority remains absent.
 PRELOCK_SHA="480c173709ffda74f38ce83e5cfa070f304460514cebbdbf14dd535d3e3900de"
 BASELINE_SHA="e84e93d5e59ab2580e4399e761e0fe84134639514566ae55f4c3fb8c107f8658"
-APPROVED_RECEIPT=None
-APPROVED_LOCK_CONTENT=None
-APPROVED_DRAFT=None
-REVIEWED_INITIAL_TARGET=None
+APPROVED_RECEIPT="a990623088233626bbb1bbbecc2bb0f2a05974b662a24eaf9fde4a628cc3c6da"
+APPROVED_LOCK_CONTENT="5f8bc753790bd1be4c1126e31dd20e985d854c3e0f7c247e03efdc200cdf5b64"
+APPROVED_DRAFT="501359794"
+REVIEWED_INITIAL_TARGET="f154e92b08a24ac9f3e6ed5d60b4f0d239ffae9a"
+ROOT_PRIVATE_ASSETS_SHA="c08db9a6a09729ce0999f26be2737922e1c2a1bea2c4b668d284e80f99c8e193"
 SOURCE='18c2d192e26cdb070e47ba1cd362d2953326ecac'
 SOURCE_TREE='47a62e8506abacf8265be2a031ac7824f884224a'
 MERGE='9e9eaff4b6b32f256318fe3e5201030cfa66535f'
@@ -77,6 +78,12 @@ def review(approval,draft):
     pins=l['candidate_asset_pins']
     require(receipt.get('verified_initial_target')==REVIEWED_INITIAL_TARGET and receipt.get('verified_candidate_assets')==pins and set(pins)==set(chosen(h)) and len({p['asset_id'] for p in pins.values()})==2 and all(type(p['asset_id']) is int and p['asset_id']>0 and p['state']=='uploaded' and {k:p[k] for k in ('sha256','size')}==chosen(h)[n] for n,p in pins.items()),'root verified candidate asset identity drift')
     require(receipt.get('baseline_lock_sha256')==l['baseline_lock_sha256'],'root receipt baseline pin absent')
+    root_private=LOCK.with_name('v111-p059-root-independent-private-assets.json')
+    prior.regular(root_private)
+    require(digest(root_private)==ROOT_PRIVATE_ASSETS_SHA==l['root_independent_private_assets_sha256']==receipt['root_independent_private_assets_sha256'],'root independently verified private archive proof drift')
+    r=shared_plan.strict_json(root_private)
+    require(r['draft_id']==l['draft_id'] and r['tag']==TAG and r['target']==REVIEWED_INITIAL_TARGET and r['actual_source']==SOURCE and r['actual_source_merge']==MERGE and r['preceding_raw_stock_gate_sha256']==plan.RAW_GATE_SHA and r['verified_assets']==pins,'root independent private archive identity drift')
+
     prior.regular(BASELINE_LOCK);require(digest(BASELINE_LOCK)==l['baseline_lock_sha256'],'exact baseline lock drift')
     return l
 

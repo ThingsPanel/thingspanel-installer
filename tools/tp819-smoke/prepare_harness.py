@@ -19,6 +19,8 @@ a=s.index('step start-official-agent ');z=s.index('\nSTAGE=actual-install',a)
 s=s[:a]+'''step start-official-agent python3 "$TP819_OFFICIAL_SMOKE_HELPER" activate "$TP819_OFFICIAL_SMOKE_MODE" "$BASE/private"
 note 'PASS official unmodified linux/amd64 Agent SHA256 baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656'
 note "PASS official signed v1.0.4 catalog and clean on-demand P001 image absent before install, $IMAGE"
+step actual-stock-catalog-baseline python3 "$(dirname "$TP819_OFFICIAL_SMOKE_HELPER")/catalog_baseline.py" "$CI"
+note 'PASS actual stock Agent catalog API preserves http-adapter 1.2.1 alongside http-poll 1.0.1'
 '''+s[z:]
 needle="note 'PASS actual activated container exact source image, UID/GID 65534:65534, read-only rootfs, all caps dropped, no new privileges, explicit fixture CIDR'"
 assert s.count(needle)==1

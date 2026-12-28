@@ -92,6 +92,13 @@ class Tp819(unittest.TestCase):
             with patch.object(c,'verify_live_baseline'),patch.object(c,'fetch_market'),patch.object(rel,'release',return_value={'isDraft':False}),patch.object(rel,'verify_remote'),patch.object(rel,'head_public') as head,patch.object(rel,'gh',side_effect=gh):
                 with self.assertRaisesRegex(ValueError,'artifact SHA'):rel.phase(args,{})
                 self.assertFalse(dest.exists());head.assert_not_called()
+    def test_live_catalog_gate_requires_distinct_previous_and_new_id(self):
+        import importlib.util
+        spec=importlib.util.spec_from_file_location('catalog_baseline',c.ROOT/'tools/tp819-smoke/catalog_baseline.py')
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        module.check([{'id':'http-adapter','version':'1.2.1'},{'id':'http-poll','version':'1.0.1'}])
+        for rows in ([{'id':'http-poll','version':'1.0.1'}],[{'id':'http-adapter','version':'1.2.0'},{'id':'http-poll','version':'1.0.1'}],[{'id':'http-adapter','version':'1.2.1'},{'id':'http-poll','version':'1.0.1'},{'id':'http-poll','version':'1.0.1'}]):
+            with self.assertRaises(AssertionError):module.check(rows)
     def test_baseline_unchanged_and_preparation_scope(self):
         # Current production workflow files are not modified by this module;
         # new workflow has only manual dispatch and main/repo+approved tag guards.

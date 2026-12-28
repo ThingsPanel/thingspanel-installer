@@ -70,7 +70,7 @@ def phase(a,assets):
             cat.require(cat.sha(actual)==a.smoke_sha256,'authenticated release-mode smoke artifact SHA mismatch')
         smoke=a.smoke.read_text()
         p001=cat.lock_data()['candidates'][0];cat.require(p001['id']=='http-poll','P001 lock order')
-        cat.require('PASS OFFICIAL SIGNED P001 RELEASE INSTALL' in smoke and cat.TAG in smoke and p001['images']['amd64']['image_id'] in smoke and p001['images']['amd64']['image_archive_sha256'] in smoke and 'PASS exact-clean-image-absent' in smoke and 'PASS exact-release-archive-byte-check' in smoke and 'FAIL' not in smoke,'P001 official signed smoke incomplete')
+        cat.require('PASS OFFICIAL SIGNED P001 RELEASE INSTALL' in smoke and cat.TAG in smoke and p001['images']['amd64']['image_id'] in smoke and p001['images']['amd64']['image_archive_sha256'] in smoke and 'PASS exact-clean-image-absent' in smoke and 'PASS actual stock Agent catalog API preserves http-adapter 1.2.1 alongside http-poll 1.0.1' in smoke and 'PASS exact-release-archive-byte-check' in smoke and 'FAIL' not in smoke,'P001 official signed smoke incomplete')
         for profile in ('T001','T007'):
             for gate in ('bound device discovery','exact current values through tenant API','exact history data through tenant API','online through tenant API','unbound device discovery'):
                 cat.require(f'PASS {profile} {gate}' in smoke,'fixture gate missing')

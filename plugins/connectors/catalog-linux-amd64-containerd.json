@@ -3484,8 +3484,8 @@
     {
       "args": [],
       "delivery": "on-demand",
-      "description": "Homematic CCU read-only power and energy",
-      "display_name": "Homematic CCU 原生只读采集 [homematic-local]",
+      "description": "Homematic CCU 本地计量监测；明确授权 HmIP-PSM 普通插座开关控制，独立输出反馈（ThingsPanel 1.4.10 合成平台验收，未进行真机验收）",
+      "display_name": "Homematic CCU 本地监测与授权插座开关 [homematic-local]",
       "entrypoint": "/app",
       "env": [
         "CONNECTOR_SERVICE_IDENTIFIER=homematic-local",
@@ -3510,11 +3510,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "e8482987222bb755da7014535bfc98e4cc9bce8daec81e0bd64d0bb88858f7a3",
-      "image_archive_size": 6737920,
-      "image_id": "sha256:6b914b0c3bf0493a24dcc061f10abd1446c1e382e8d5bb370efb0b9ec6052a3b",
+      "image_archive_sha256": "07ca9f3ba06351c09dd2c7b9c6496a19cc98bd0bbc1a73734659faa66702cda5",
+      "image_archive_size": 6768640,
+      "image_id": "sha256:f2c933337f3d030a88a0d259f7f98e8ba5da8968cf93f23afaf9d048f0a6b7f9",
       "image_platform": "linux/amd64",
-      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "installer_commit": "a31cc9c214397724107023481584d01021979428",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -3526,13 +3526,13 @@
             "http_address": "{alias}:{http_port}",
             "sub_topic_prefix": "plugin/homematic-local/"
           },
-          "description": "Homematic CCU read-only power and energy",
-          "name": "Homematic CCU 原生只读采集 [homematic-local]",
+          "description": "Homematic CCU 本地计量监测；明确授权 HmIP-PSM 普通插座开关控制，独立输出反馈（ThingsPanel 1.4.10 合成平台验收，未进行真机验收）",
+          "name": "Homematic CCU 本地监测与授权插座开关 [homematic-local]",
           "service_type": 2
         }
       },
-      "source_commit": "e9a91ae41b957952f7e48fd8ad4ef19ae612ac66",
-      "version": "1.0.1"
+      "source_commit": "a1ab86ebeb09bb52fa2e065ebaf937877c458489",
+      "version": "1.0.2"
     },
     {
       "args": [],
@@ -3961,8 +3961,8 @@
     {
       "args": [],
       "delivery": "on-demand",
-      "description": "Shelly Gen1/Gen2+ 本地多组件监测，支持功率、电量、分相计量、开关状态；支持明确授权的继电器/插座开关控制与独立读回。新增经型号识别的 i3/Plus i4/Plus i4 DC/i4 Gen3 输入状态和按绑定授权的输入事件。输入设备本身无继电器，不提供写控制。Gen1 短时事件依赖采样，尽力捕获而非无损记录；Gen2+ 认证事件按来源、通道校验。确切 1.0.3 AMD64 候选镜像在原版 ThingsPanel 1.4.10 合成设备验收覆盖 11 个监测、4 条继电器命令及真实持久事件，实际签名默认目录与真机尚待验收。",
-      "display_name": "Shelly 本地组件监测、输入事件与授权开关控制 [shelly-local]",
+      "description": "Shelly 本地监测（含指定外置温度探头）、授权继电器/插座开关与 i3/i4 被动输入事件；外置温度探头仅监测（ThingsPanel 1.4.10 合成平台验收，未进行真机验收）",
+      "display_name": "Shelly 本地监测与授权控制 [shelly-local]",
       "entrypoint": "/app",
       "env": [
         "CONNECTOR_SERVICE_IDENTIFIER=shelly-local",
@@ -3987,11 +3987,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "9a599605e27afc84527b8afed1907d2f860ea82be6b9de8ef99fd2a435dfbac0",
-      "image_archive_size": 6768640,
-      "image_id": "sha256:4b8a53edf4db5e089b585abf76c0b3faa12cf51a0147b1c9552cfde2d045f50a",
+      "image_archive_sha256": "a3979ac7d08d47b7e6e830602e01bcbca9e831b24c88dca422ed7c3b897b0036",
+      "image_archive_size": 6778880,
+      "image_id": "sha256:68c8d5405340df18b63bae62f2852ed17a195480fa18a387b85de9dcf22eb986",
       "image_platform": "linux/amd64",
-      "installer_commit": "066604bb8abef5b34e3d7d5bad37e54ced133903",
+      "installer_commit": "a31cc9c214397724107023481584d01021979428",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -4003,13 +4003,13 @@
             "http_address": "{alias}:{http_port}",
             "sub_topic_prefix": "plugin/shelly-local/"
           },
-          "description": "Shelly Gen1/Gen2+ 本地多组件监测，支持功率、电量、分相计量、开关状态；支持明确授权的继电器/插座开关控制与独立读回。新增经型号识别的 i3/Plus i4/Plus i4 DC/i4 Gen3 输入状态和按绑定授权的输入事件。输入设备本身无继电器，不提供写控制。Gen1 短时事件依赖采样，尽力捕获而非无损记录；Gen2+ 认证事件按来源、通道校验。确切 1.0.3 AMD64 候选镜像在原版 ThingsPanel 1.4.10 合成设备验收覆盖 11 个监测、4 条继电器命令及真实持久事件，实际签名默认目录与真机尚待验收。",
-          "name": "Shelly 本地组件监测、输入事件与授权开关控制 [shelly-local]",
+          "description": "Shelly 本地监测（含指定外置温度探头）、授权继电器/插座开关与 i3/i4 被动输入事件；外置温度探头仅监测（ThingsPanel 1.4.10 合成平台验收，未进行真机验收）",
+          "name": "Shelly 本地监测与授权控制 [shelly-local]",
           "service_type": 2
         }
       },
-      "source_commit": "858da57e8dc9aefa92fc173d4ff7c86c75c25dde",
-      "version": "1.0.3"
+      "source_commit": "518cc0735cc83e3d53ea6cb7e1e85fcd55f2176a",
+      "version": "1.0.4"
     },
     {
       "args": [],
@@ -4448,9 +4448,9 @@
       "version": "1.0.1"
     }
   ],
-  "published_at": 1798477443,
-  "release_tag": "plugin-connectors-v1.0.9",
+  "published_at": 1798482293,
+  "release_tag": "plugin-connectors-v1.0.10",
   "schema": "thingspanel.plugin-catalog.v1",
   "target_platform": "linux/amd64",
-  "version": "1.6.5"
+  "version": "1.6.6"
 }

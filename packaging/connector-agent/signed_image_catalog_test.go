@@ -20,6 +20,7 @@ const controlRelease = "plugin-connectors-v1.0.6"
 const sessyRelease = "plugin-connectors-v1.0.7"
 const shellyRelease = "plugin-connectors-v1.0.8"
 const httpPollRelease = "plugin-connectors-v1.0.9"
+const batchV110Release = "plugin-connectors-v1.0.10"
 
 type tp819ImagePin struct {
 	ImageID     string `json:"image_id"`
@@ -88,6 +89,7 @@ func TestAcceptMarketSignedProfiles(t *testing.T) {
 	verifySignedProfiles(t, root, filepath.Join(root, "tools/testdata/tp819-v106/plugins/connectors"))
 	verifySignedProfiles(t, root, filepath.Join(root, "tools/testdata/tp819-v107/plugins/connectors"))
 	verifySignedProfiles(t, root, filepath.Join(root, "tools/testdata/tp819-v108/plugins/connectors"))
+	verifySignedProfiles(t, root, filepath.Join(root, "tools/testdata/tp819-v109/plugins/connectors"))
 }
 func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 	t.Helper()
@@ -193,7 +195,7 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 				t.Fatal("TP819 lost candidate")
 			}
 		}
-		if catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease || catalog.ReleaseTag == httpPollRelease {
+		if catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease || catalog.ReleaseTag == httpPollRelease || catalog.ReleaseTag == batchV110Release {
 			verifyScopedSignedReplacement(t, root, path, store, catalog.ReleaseTag, catalog.Version, raw)
 		}
 		secrets, err := OpenSecretStore(filepath.Join(t.TempDir(), "secrets.json"))
@@ -210,7 +212,7 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 				t.Fatal("unexpected connector", entry.ID)
 			}
 			var values map[string]string
-			if (catalog.ReleaseTag == tp819Release || catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease || catalog.ReleaseTag == httpPollRelease) && expected[entry.ID].SourceCommit != "" {
+			if (catalog.ReleaseTag == tp819Release || catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease || catalog.ReleaseTag == httpPollRelease || catalog.ReleaseTag == batchV110Release) && expected[entry.ID].SourceCommit != "" {
 				// Prior 18 updates do not require TP819 operator settings.
 				pins, pinErr := readTP819Candidates(root)
 				if pinErr != nil {
@@ -222,7 +224,7 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 					}
 					values = map[string]string{}
 					for name, spec := range entry.EnvUser {
-						if (catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease || catalog.ReleaseTag == httpPollRelease) &&
+						if (catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease || catalog.ReleaseTag == httpPollRelease || catalog.ReleaseTag == batchV110Release) &&
 							((entry.ID == "fritz-aha-local" && name == "FRITZ_CONTROL_ASSETS") || (entry.ID == "sonoff-local" && name == "SONOFF_CONTROL_ASSETS")) {
 							if spec.Required || spec.Secret || spec.Default != "{}" {
 								t.Fatalf("unexpected default-deny control policy for %s/%s", entry.ID, name)
@@ -350,6 +352,42 @@ func verifyScopedSignedReplacement(t *testing.T, root, path, store, tag, version
 			t.Fatal("v109 exact reviewed artifact pins changed")
 		}
 		pins["http-poll"] = lock.Handoff
+	} else if tag == batchV110Release {
+		predecessor, wantVersion = "tp819-v109", "1.6.6"
+		data, err := os.ReadFile(filepath.Join(root, "packaging/v110-batch-draft-lock.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var lock struct {
+			Schema         string `json:"schema"`
+			ReleaseTag     string `json:"release_tag"`
+			CatalogVersion string `json:"catalog_version"`
+			Reviewed       map[string]struct {
+				Handoff tp819Candidate `json:"handoff"`
+			} `json:"reviewed"`
+		}
+		if json.Unmarshal(data, &lock) != nil || lock.Schema != "tp819-v110-batch-draft-lock-v1" || lock.ReleaseTag != tag || lock.CatalogVersion != wantVersion || len(lock.Reviewed) != 2 {
+			t.Fatal("invalid reviewed v110 two-target lock")
+		}
+		// Exact two source and dual-architecture package pins from the independently
+		// reviewed root lock; never infer allowed pins from the new signed catalog.
+		wanted := map[string]tp819Candidate{
+			"homematic-local": {ID: "homematic-local", Version: "1.0.2", SourceCommit: "a1ab86ebeb09bb52fa2e065ebaf937877c458489", Images: map[string]tp819ImagePin{
+				"amd64": {ImageID: "sha256:9ed8de5f732821172cd67545b536ec935bc93c3810b1cc25045a7ba0ac09166b", ManifestID: "sha256:f2c933337f3d030a88a0d259f7f98e8ba5da8968cf93f23afaf9d048f0a6b7f9", ArchiveSHA: "07ca9f3ba06351c09dd2c7b9c6496a19cc98bd0bbc1a73734659faa66702cda5", ArchiveSize: 6768640},
+				"arm64": {ImageID: "sha256:4c7609f56e61134a6e31e73e04d74fc490826a806c2a601dd973b1c90885d562", ManifestID: "sha256:88d1448b3b10ac22efd0afb66807aff4a15592fcd70fa322da46728b96db027b", ArchiveSHA: "bfef46bf23a5c3151a446c5a480536104314d794bcff7548a4493041425eec28", ArchiveSize: 7014400},
+			}},
+			"shelly-local": {ID: "shelly-local", Version: "1.0.4", SourceCommit: "518cc0735cc83e3d53ea6cb7e1e85fcd55f2176a", Images: map[string]tp819ImagePin{
+				"amd64": {ImageID: "sha256:516108c882f4bd2e2ddb176871836a5ec2fcdd673220ed078327686ead6295ef", ManifestID: "sha256:68c8d5405340df18b63bae62f2852ed17a195480fa18a387b85de9dcf22eb986", ArchiveSHA: "a3979ac7d08d47b7e6e830602e01bcbca9e831b24c88dca422ed7c3b897b0036", ArchiveSize: 6778880},
+				"arm64": {ImageID: "sha256:ff95b91fd5e4eea7fd7d90df436b3f67911a2b3ddbb7fbf47ed140c1b4ab1e92", ManifestID: "sha256:52942c305f31b51fc862783e0c224e3533e24450e8eccef9773b3dcc44490d37", ArchiveSHA: "cb1d127926f44467a12adba8fa33dbdbf3e4a792c3c0ca4d1a4645bd29af8aa4", ArchiveSize: 7024640},
+			}},
+		}
+		for id, pin := range wanted {
+			row, ok := lock.Reviewed[id]
+			if !ok || !reflect.DeepEqual(row.Handoff, pin) {
+				t.Fatalf("v110 exact reviewed candidate changed %s", id)
+			}
+			pins[id] = row.Handoff
+		}
 	} else {
 		t.Fatal("unexpected replacement release")
 	}
@@ -395,7 +433,11 @@ func verifyScopedSignedReplacement(t *testing.T, root, path, store, tag, version
 		if store == "-containerd" {
 			wantImageID = image.ManifestID
 		}
-		if !ok || len(pin.Images) != 2 || pin.ID != id || pin.Version != wantPluginVersion || !regexp.MustCompile("^[0-9a-f]{40}$").MatchString(pin.SourceCommit) || pin.SourceCommit == prev["source_commit"] || image.ImageID == image.ManifestID || !regexp.MustCompile("^sha256:[0-9a-f]{64}$").MatchString(wantImageID) || !regexp.MustCompile("^[0-9a-f]{64}$").MatchString(image.ArchiveSHA) || image.ArchiveSize <= 0 || next["version"] != pin.Version || next["source_commit"] != pin.SourceCommit || next["image_id"] != wantImageID || next["image_archive_sha256"] != image.ArchiveSHA || next["image_archive_size"] != float64(image.ArchiveSize) || next["image_platform"] != "linux/"+runtime.GOARCH || next["delivery"] != "on-demand" {
+		wantTargetVersion := wantPluginVersion
+		if tag == batchV110Release {
+			wantTargetVersion = map[string]string{"homematic-local": "1.0.2", "shelly-local": "1.0.4"}[id]
+		}
+		if !ok || len(pin.Images) != 2 || pin.ID != id || pin.Version != wantTargetVersion || !regexp.MustCompile("^[0-9a-f]{40}$").MatchString(pin.SourceCommit) || pin.SourceCommit == prev["source_commit"] || image.ImageID == image.ManifestID || !regexp.MustCompile("^sha256:[0-9a-f]{64}$").MatchString(wantImageID) || !regexp.MustCompile("^[0-9a-f]{64}$").MatchString(image.ArchiveSHA) || image.ArchiveSize <= 0 || next["version"] != pin.Version || next["source_commit"] != pin.SourceCommit || next["image_id"] != wantImageID || next["image_archive_sha256"] != image.ArchiveSHA || next["image_archive_size"] != float64(image.ArchiveSize) || next["image_platform"] != "linux/"+runtime.GOARCH || next["delivery"] != "on-demand" {
 			t.Fatalf("reviewed replacement image mismatch %s", id)
 		}
 		// Runtime security fields and required operator policy never change.
@@ -451,6 +493,26 @@ func verifyScopedSignedReplacement(t *testing.T, root, path, store, tag, version
 			}
 		}
 
+		if tag == batchV110Release {
+			// No new runtime/env/control switches in the signed catalog; only exact
+			// per-voucher scoped controls already proven in the candidate.
+			wantEnv := []any{
+				"CONNECTOR_SERVICE_IDENTIFIER=" + id,
+				"CONNECTOR_INSTANCE_ID=" + id + "-1",
+				"THINGSPANEL_BACKEND_URL=http://backend:9999",
+				"TP_MQTT_BROKER=tcp://mosquitto:1883",
+				"SERVICE_SYNC_INTERVAL=10s",
+			}
+			if !reflect.DeepEqual(next["env"], wantEnv) || len(newUser) != 1 {
+				t.Fatalf("v110 required runtime changed %s", id)
+			}
+			key := map[string]string{"homematic-local": "HOMEMATIC_ALLOWED_CIDRS", "shelly-local": "SHELLY_ALLOWED_CIDRS"}[id]
+			cidr, ok := newUser[key].(map[string]any)
+			if !ok || len(cidr) != 4 || cidr["required"] != true || cidr["secret"] != false || cidr["default"] != nil || cidr["pattern"] != "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*" {
+				t.Fatalf("v110 required explicit CIDR policy changed %s", id)
+			}
+		}
+
 		oldPlatform, ok1 := prev["platform"].(map[string]any)
 		newPlatform, ok2 := next["platform"].(map[string]any)
 		if !ok1 || !ok2 {
@@ -479,7 +541,7 @@ func verifyScopedSignedReplacement(t *testing.T, root, path, store, tag, version
 func expectedSignedConnectorIDs(root, tag string) (map[string]reviewedConnector, error) {
 	// The exact signed replacement checks separately prove the allowed source/image deltas.
 	// No new ID, not even the held v105, is admitted.
-	if tag == controlRelease || tag == sessyRelease || tag == shellyRelease || tag == httpPollRelease {
+	if tag == controlRelease || tag == sessyRelease || tag == shellyRelease || tag == httpPollRelease || tag == batchV110Release {
 		tag = tp819Release
 	}
 	if tag != "plugin-connectors-v1.0.0" && tag != "plugin-connectors-v1.0.1" && tag != "plugin-connectors-v1.0.2" && tag != apacheRelease && tag != tp819Release {

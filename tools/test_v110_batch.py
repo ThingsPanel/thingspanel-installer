@@ -12,7 +12,7 @@ class ExactBatch(unittest.TestCase):
         sys.path.insert(0,str(root/'config/native'))
         import update
         cls.temp=tempfile.TemporaryDirectory();trust=Path(cls.temp.name)/'root.pem';trust.write_bytes(update.PLUGIN_TRUST_PEM)
-        cls.lock,cls.b=p.base(bdir=root/'plugins/connectors',trust=trust)
+        cls.lock,cls.b=p.base(bdir=root/'tools/testdata/tp819-v109/plugins/connectors',trust=trust)
         cls.h={name:json.loads((root/'packaging'/('v110-'+p.TASKS[name].lower()+'-handoff.json')).read_text()) for name in p.SCOPE}
         cls.rows={name:{k:json.loads((root/'packaging'/('v110-'+p.TASKS[name].lower()+'-'+f+'.json')).read_text()) for k,f in [('prelock','prelock'),('handoff','handoff'),('manifest','manifest-HOLD')]} for name in p.SCOPE}
         cls.now=next(iter(cls.b.values()))['published_at']+1

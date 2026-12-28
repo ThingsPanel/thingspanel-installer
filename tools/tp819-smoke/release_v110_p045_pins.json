@@ -1,5 +1,5 @@
 {
-  "state": "HOLD_SIGNED_NOT_PUBLIC_DEFAULT_PROOF",
+  "state": "PUBLIC_DEFAULT_VERIFIED",
   "release_tag": "plugin-connectors-v1.0.10",
   "version": "1.6.6",
   "agent_sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
@@ -7,7 +7,7 @@
   "sig_sha256": "7e4bdb2d91868c7acbf8bcb07ccc8c36ccbea8e56bb1d100005fcee57667ec36",
   "retained_entries_sha256": "f0c9d8e15389aee19bb98074bb4cdb40c036851eb28cf24a88239751e4adfb54",
   "retained_v109_93_sha256": "92a554e624515b464f11eccb583457b31ca7dba79f5ee79dec94931ccae68c83",
-  "default_pages_commit": null,
+  "default_pages_commit": "51332a4f3696f9e6e256ef18a0295ef2f57408e3",
   "entry": {
     "args": [],
     "delivery": "on-demand",

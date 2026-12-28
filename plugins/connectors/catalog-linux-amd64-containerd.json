@@ -3050,11 +3050,1395 @@
       },
       "source_commit": "52deced6cf75b0972d1f253f6363c21e6a9b1bb4",
       "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "HTTP active GET polling (read-only)",
+      "display_name": "HTTP 主动采集（只读） [http-poll]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=http-poll",
+        "CONNECTOR_INSTANCE_ID=http-poll-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "HTTP_POLL_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "http-poll",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "fece13964f2f0e0ec405f0029bc621c0dc2c078dfadeda77addc0a4548f12875",
+      "image_archive_size": 6707200,
+      "image_id": "sha256:3b5e608027fb53d5dc68c3e838751742bf941b8e0dda9d30bd68ce1de283c140",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "http-poll",
+        "service_identifier": "http-poll",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/http-poll/"
+          },
+          "description": "HTTP active GET polling (read-only)",
+          "name": "HTTP 主动采集（只读） [http-poll]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "3f4a5f419ca369aee60238ba561fdfd55ea7d662",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Danfoss ComLynx TLX read-only PV meter",
+      "display_name": "Danfoss TLX ComLynx 本地采集（只读） [danfoss-tlx-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=danfoss-tlx-local",
+        "CONNECTOR_INSTANCE_ID=danfoss-tlx-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "DANFOSS_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "danfoss-tlx-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "54b3398973a5a7b488adce3266235b2e0fa7ae4d948bb51a59898215c2ef7338",
+      "image_archive_size": 6686720,
+      "image_id": "sha256:ea975e6cd62a503bbb8867a5f3d911148ca72f550633cc78d5b7cec2c0681765",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "danfoss-tlx-local",
+        "service_identifier": "danfoss-tlx-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/danfoss-tlx-local/"
+          },
+          "description": "Danfoss ComLynx TLX read-only PV meter",
+          "name": "Danfoss TLX ComLynx 本地采集（只读） [danfoss-tlx-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "d014402c9ea1b64900d4be690291c62f208d0473",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Candidate example; not signed or released.",
+      "display_name": "Discovergy / inexogy 云端电表（只读） [discovergy-cloud]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=discovergy-cloud",
+        "CONNECTOR_INSTANCE_ID=discovergy-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=5s"
+      ],
+      "env_user": {
+        "INEXOGY_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API CIDRs, comma separated; /0 forbidden; no management/metadata networks. Explicit value required.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "discovergy-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "6487292b2e3c0c61847ac568197c034a0aabf85a45dd325368d7fa2fe31a1ab3",
+      "image_archive_size": 6696960,
+      "image_id": "sha256:dcb2bd26f06295bdfbc6c620aef3963268ceb6709a849dbf9e7016af4eaecf45",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "discovergy-cloud",
+        "service_identifier": "discovergy-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/discovergy-cloud/"
+          },
+          "description": "Read-only inexogy cloud meter",
+          "name": "Discovergy / inexogy 云端电表（只读） [discovergy-cloud]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "766e2fcc0b8ef997a0eab3c10474db0a62af4d24",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "DSMR/P1 local read-only electricity meter",
+      "display_name": "DSMR/P1 本地电表（只读） [dsmr-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=dsmr-local",
+        "CONNECTOR_INSTANCE_ID=dsmr-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "DSMR_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "dsmr-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "967936fc9d0a257dc46a2f6bb92436b07bedf465016a5876eafb5bf57b249ce9",
+      "image_archive_size": 6696960,
+      "image_id": "sha256:788089b97d15506eb0839634f0c62d5c330ed77c03ee3e29b07f5ac7e1178ed3",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "dsmr-local",
+        "service_identifier": "dsmr-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/dsmr-local/"
+          },
+          "description": "DSMR/P1 local read-only electricity meter",
+          "name": "DSMR/P1 本地电表（只读） [dsmr-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "870a3885e31661770eb6feb98cc7ecc3c82880d3",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Edimax SP-2101W read-only power and relay state",
+      "display_name": "Edimax 智能插座（只读） [edimax-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=edimax-local",
+        "CONNECTOR_INSTANCE_ID=edimax-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "EDIMAX_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "edimax-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "7ad5228a5638c9d559c78b6040472d8c13244c4ac006dae44361dbe6a312af8d",
+      "image_archive_size": 6645760,
+      "image_id": "sha256:2d9988e114e7d0cdc2cdfca458b77d9e29dbcec8d5a95e54554c6c4014cc7b18",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "edimax-local",
+        "service_identifier": "edimax-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/edimax-local/"
+          },
+          "description": "Edimax SP-2101W read-only power and relay state",
+          "name": "Edimax 智能插座（只读） [edimax-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "89376743bee71820fdf985181190fdab4c0b2601",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Energy series and forecasts (read-only)",
+      "display_name": "能源服务时序（只读） [energy-data]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=energy-data",
+        "CONNECTOR_INSTANCE_ID=energy-data-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "ENERGY_DATA_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "energy-data",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "56be64dbd775dd328a05a971468737037ecb4009aee1416db660c423fcc9fbbe",
+      "image_archive_size": 6830080,
+      "image_id": "sha256:33ab99c1d3f68b8e2b58243e41af28a9267e3ac64f5899ef6e5da361f0f9f710",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "energy-data",
+        "service_identifier": "energy-data",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/energy-data/"
+          },
+          "description": "Energy series and forecasts (read-only)",
+          "name": "能源服务时序（只读） [energy-data]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "f0f5a779909a7f6e3ea5e6125416bf285737a1f4",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "FRITZ! local Smart Home read-only",
+      "display_name": "FRITZ!Box AHA 及本地 REST 智能家居（只读） [fritz-aha-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=fritz-aha-local",
+        "CONNECTOR_INSTANCE_ID=fritz-aha-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "FRITZ_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "fritz-aha-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "ff4be3e979d0d0546bb0aa52bcba378082796a5cbd45116f0ce117d8ca3d3fd6",
+      "image_archive_size": 6758400,
+      "image_id": "sha256:4879165d3f3d43991e4027402b65d076da47387871f2b59ba3b7e2635b12cc09",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "fritz-aha-local",
+        "service_identifier": "fritz-aha-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/fritz-aha-local/"
+          },
+          "description": "FRITZ! local Smart Home read-only",
+          "name": "FRITZ!Box AHA 及本地 REST 智能家居（只读） [fritz-aha-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "6d63b3f7ede07d66555bbdc75d0b89ab00c5440f",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "GoodWe AA55 local read-only UDP telemetry",
+      "display_name": "GoodWe AA55 本地逆变器（只读） [goodwe-aa55-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=goodwe-aa55-local",
+        "CONNECTOR_INSTANCE_ID=goodwe-aa55-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "GOODWE_AA55_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "goodwe-aa55-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "e7ac572aa6f28c127d4ea3d2e2780b53e85bdd3229ae448e04f4ab9f76ecb9a3",
+      "image_archive_size": 6696960,
+      "image_id": "sha256:8d2cceffa02258ff6c238a2784e4ab6dd1df6b18328001b4399434270f52a3c3",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "goodwe-aa55-local",
+        "service_identifier": "goodwe-aa55-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/goodwe-aa55-local/"
+          },
+          "description": "GoodWe AA55 local read-only UDP telemetry",
+          "name": "GoodWe AA55 本地逆变器（只读） [goodwe-aa55-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "fc3ba35570fec01104c61ff2549b167805449162",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Homematic CCU read-only power and energy",
+      "display_name": "Homematic CCU 原生只读采集 [homematic-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=homematic-local",
+        "CONNECTOR_INSTANCE_ID=homematic-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "HOMEMATIC_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "homematic-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "e8482987222bb755da7014535bfc98e4cc9bce8daec81e0bd64d0bb88858f7a3",
+      "image_archive_size": 6737920,
+      "image_id": "sha256:6b914b0c3bf0493a24dcc061f10abd1446c1e382e8d5bb370efb0b9ec6052a3b",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "homematic-local",
+        "service_identifier": "homematic-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/homematic-local/"
+          },
+          "description": "Homematic CCU read-only power and energy",
+          "name": "Homematic CCU 原生只读采集 [homematic-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "e9a91ae41b957952f7e48fd8ad4ef19ae612ac66",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Indevolt local read-only storage and grid telemetry",
+      "display_name": "Indevolt 本地采集（只读） [indevolt-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=indevolt-local",
+        "CONNECTOR_INSTANCE_ID=indevolt-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "INDEVOLT_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "indevolt-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "881b9fe88f3194b79d714e5f28a24450e1d695a6dba3345d97c0063d1fb29a55",
+      "image_archive_size": 6696960,
+      "image_id": "sha256:62c580ac490e59e36e7469c2f267e42f176df5bc1dedc9ea3a349dd9d00424d7",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "indevolt-local",
+        "service_identifier": "indevolt-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/indevolt-local/"
+          },
+          "description": "Indevolt local read-only storage and grid telemetry",
+          "name": "Indevolt 本地采集（只读） [indevolt-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "a60e711f3d3e7735ab21adb0eef10bc37c0e4d4e",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Legacy NRGkick Connect local read-only charger telemetry",
+      "display_name": "NRGkick Connect 旧代本地充电监测（只读） [nrgkick-connect-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=nrgkick-connect-local",
+        "CONNECTOR_INSTANCE_ID=nrgkick-connect-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "NRGKICK_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "nrgkick-connect-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "453e4ab6dc1004f59ea866bae26c0945f21745d06087cba08eace1a233958919",
+      "image_archive_size": 6615040,
+      "image_id": "sha256:b967d6fe1526b436f64e182ebabf9fbf9e677a152a467d945f6cf6ad235fa2d7",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "nrgkick-connect-local",
+        "service_identifier": "nrgkick-connect-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/nrgkick-connect-local/"
+          },
+          "description": "Legacy NRGkick Connect local read-only charger telemetry",
+          "name": "NRGkick Connect 旧代本地充电监测（只读） [nrgkick-connect-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "2276482bf13a08e995e3d4ca7be80aa274115f76",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "OpenEMS/FENECON local REST channel collection (read-only)",
+      "display_name": "OpenEMS/FENECON 本地采集（只读） [openems-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=openems-local",
+        "CONNECTOR_INSTANCE_ID=openems-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "OPENEMS_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "openems-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "d034ccf9490af3f5fdcfd38ed9830a2a2bb0f93ea857209503876b76d39025be",
+      "image_archive_size": 6707200,
+      "image_id": "sha256:0e9bac2d181cb7b1df7cbcc4c1dd5a31f1bd695230c9af464a565bc79d1edd4c",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "openems-local",
+        "service_identifier": "openems-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/openems-local/"
+          },
+          "description": "OpenEMS/FENECON local REST channel collection (read-only)",
+          "name": "OpenEMS/FENECON 本地采集（只读） [openems-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "b7e036bcba29ec8d0e4e0a31449673e77592ae2c",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "OpenEVSE local read-only WebSocket telemetry",
+      "display_name": "OpenEVSE 充电桩本地只读采集 [openevse-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=openevse-local",
+        "CONNECTOR_INSTANCE_ID=openevse-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "OPENEVSE_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "openevse-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "60d5acf31cef4806713e21367b276d05d0c6a07219030b09a6b8c4b85fc65c52",
+      "image_archive_size": 6696960,
+      "image_id": "sha256:7702836c980fb196cb9dc996b0b74fe9e7ce00f47354d3e694a330a27c8873ce",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "openevse-local",
+        "service_identifier": "openevse-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/openevse-local/"
+          },
+          "description": "OpenEVSE local read-only WebSocket telemetry",
+          "name": "OpenEVSE 充电桩本地只读采集 [openevse-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "74a0f828a4687f63b8fe60aef369ad110a0efa14",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "OVMS Server V2 owner-managed server stored telemetry (read-only)",
+      "display_name": "OVMS 自托管服务器缓存采集（只读） [ovms-cloud]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=ovms-cloud",
+        "CONNECTOR_INSTANCE_ID=ovms-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "OVMS_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API CIDRs, comma separated; /0 forbidden; no management/metadata networks. Explicit value required.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "ovms-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "81ddb181331226e76dbb971b3da645b2721fa195857f8fec746105feb5d00a1e",
+      "image_archive_size": 6707200,
+      "image_id": "sha256:f5f95b6f4c5242628f014cf0da8f8d195b2511f5c53e7a6d2062dea053c4d48d",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "ovms-cloud",
+        "service_identifier": "ovms-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/ovms-cloud/"
+          },
+          "description": "OVMS Server V2 owner-managed server stored telemetry (read-only)",
+          "name": "OVMS 自托管服务器缓存采集（只读） [ovms-cloud]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "0d66cfbe6ccef1cf50e0f760ff5209f20e6b653f",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "INRO Pantabox local read-only charger",
+      "display_name": "Pantabox 本地充电桩（只读） [pantabox-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=pantabox-local",
+        "CONNECTOR_INSTANCE_ID=pantabox-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "PANTABOX_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "pantabox-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "8b4361947c76aee6d25f3bb95872c545ef2384fc70400de43ab8e431d012918c",
+      "image_archive_size": 6686720,
+      "image_id": "sha256:b4c5f5e681b029a87c3e429bea593f27186b8214ef6914c86dfcac8c1c4fd2ec",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "pantabox-local",
+        "service_identifier": "pantabox-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/pantabox-local/"
+          },
+          "description": "INRO Pantabox local read-only charger",
+          "name": "Pantabox 本地充电桩（只读） [pantabox-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "e0edbd2546729c03f4a46b17bbf36d1987924348",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "RCT Power local fixed register read-only monitoring",
+      "display_name": "RCT Power 本地采集（只读） [rct-power-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=rct-power-local",
+        "CONNECTOR_INSTANCE_ID=rct-power-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "RCT_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "rct-power-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "6d1356dd40c13009d40d1280cf1a2528d5921d9602c7ebcd7d58371caef806ae",
+      "image_archive_size": 6696960,
+      "image_id": "sha256:21f99d88db128ca09eeb5db923db3b35fbe71e6cef6938c6b0cb11b4cdfa405e",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "rct-power-local",
+        "service_identifier": "rct-power-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/rct-power-local/"
+          },
+          "description": "RCT Power local read-only",
+          "name": "RCT Power 本地采集（只读） [rct-power-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "c67b69e5bef617cf7138538664c9291da3f27b02",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Sessy local battery and P1 read-only",
+      "display_name": "Sessy 电池/P1 电表（只读） [sessy-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=sessy-local",
+        "CONNECTOR_INSTANCE_ID=sessy-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "SESSY_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API CIDRs, comma separated; /0 forbidden; no management/metadata networks. Explicit value required.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "sessy-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "753bdd5aa5d0dc7dbbb9387a1014156d4931c14ea7651bb40ba276d46638910e",
+      "image_archive_size": 6707200,
+      "image_id": "sha256:985e2816a3e4a61732eccfbfbfe73dee3f011a4ef2e40afe9c953d3f6bc9aeab",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "sessy-local",
+        "service_identifier": "sessy-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/sessy-local/"
+          },
+          "description": "Sessy local battery and P1 read-only",
+          "name": "Sessy 电池/P1 电表（只读） [sessy-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "e58b0f07a3604f8613b8ec65c097f8170bf45eab",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Shelly Gen1/Gen2+ local REST channel collection (read-only)",
+      "display_name": "Shelly 本地组件采集（只读） [shelly-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=shelly-local",
+        "CONNECTOR_INSTANCE_ID=shelly-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "SHELLY_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "shelly-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "bd113626bb15000b544175bc1ff15cc576b2734dba1b329dd00ca34e5fff3c8e",
+      "image_archive_size": 6717440,
+      "image_id": "sha256:9fd0afb515e7216ca706e76a43d5b840e480f7dc334037bab02f8532cb578adf",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "shelly-local",
+        "service_identifier": "shelly-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/shelly-local/"
+          },
+          "description": "Shelly Gen1/Gen2+ local REST channel collection (read-only)",
+          "name": "Shelly 本地组件采集（只读） [shelly-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "e6aac8b4d46e82d8143cecf37a305630733cabab",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "SMA Energy Meter and SHM passive Speedwire telemetry",
+      "display_name": "SMA Speedwire 本地被动电表（只读） [sma-speedwire-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=sma-speedwire-local",
+        "CONNECTOR_INSTANCE_ID=sma-speedwire-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "SMA_SPEEDWIRE_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API CIDRs, comma separated; /0 forbidden; no management/metadata networks. Explicit value required.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        },
+        "SMA_SPEEDWIRE_INTERFACE": {
+          "description": "Explicit approved up multicast network interface; passive only; no default.",
+          "pattern": "[A-Za-z0-9_.:-]{1,15}",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "sma-speedwire-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "183a3710596c48b6891970b2c41f84736defbe833938d29b0079aab6ba5a2263",
+      "image_archive_size": 6604800,
+      "image_id": "sha256:64d7495fcbf85633a45103fb31464bc827d768a036d32f9db758f5c3ea1b8f3f",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "sma-speedwire-local",
+        "service_identifier": "sma-speedwire-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/sma-speedwire-local/"
+          },
+          "description": "SMA Energy Meter and SHM passive Speedwire telemetry",
+          "name": "SMA Speedwire 本地被动电表（只读） [sma-speedwire-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "9b431f8f05f88c13b57d5cd2e87e1eddb6d4f583",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Deye Micro Solarman V5 local read-only meter",
+      "display_name": "Solarman V5 本地逆变器（只读） [solarman-v5-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=solarman-v5-local",
+        "CONNECTOR_INSTANCE_ID=solarman-v5-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "SOLARMAN_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "solarman-v5-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "b253d24b731d76774caea6179c77058bc4c6bee67bf9dc49624733f175f2ed38",
+      "image_archive_size": 6594560,
+      "image_id": "sha256:5b2865d6d7b9784247934a8b9dc915a4b1c75b50deba790f42feeaf97dc5e9bb",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "solarman-v5-local",
+        "service_identifier": "solarman-v5-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/solarman-v5-local/"
+          },
+          "description": "Deye Micro Solarman V5 local read-only meter",
+          "name": "Solarman V5 本地逆变器（只读） [solarman-v5-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "1b86fd219e2c1053297952a1e36bfcb7e8588695",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "SONOFF OpenEdge local REST channel collection (read-only)",
+      "display_name": "SONOFF OpenEdge 本地采集（只读） [sonoff-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=sonoff-local",
+        "CONNECTOR_INSTANCE_ID=sonoff-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "SONOFF_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API CIDRs, comma separated; /0 forbidden; no management/metadata networks. Explicit value required.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "sonoff-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "ba74d3ed3e621b21d03a101131c70a4f1300cecb0a531e704b37f68daa4db609",
+      "image_archive_size": 6707200,
+      "image_id": "sha256:5f398b51fe1bc573f8c29e561e9a6d0d6a91f92e049dcf99bb98cfa299cf9610",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "sonoff-local",
+        "service_identifier": "sonoff-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/sonoff-local/"
+          },
+          "description": "SONOFF OpenEdge local REST channel collection (read-only)",
+          "name": "SONOFF OpenEdge 本地采集（只读） [sonoff-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "4b881515c2c779060d3d788ef17e9f68e2c3ce3d",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "TP-Link Tapo native authenticated KLAPv2 read-only",
+      "display_name": "TP-Link Tapo 本地计量（只读） [tapo-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=tapo-local",
+        "CONNECTOR_INSTANCE_ID=tapo-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "TAPO_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "tapo-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "8a87dbc1ee6ed71c4768788136c10ff2ee4cba6046c71f6aabb1f6426d9a4c00",
+      "image_archive_size": 6707200,
+      "image_id": "sha256:ffaa0bbc5a1d2a908f98083475c2e7e8fc0101563c22905c96b846beb5d13b38",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "tapo-local",
+        "service_identifier": "tapo-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/tapo-local/"
+          },
+          "description": "TP-Link Tapo native authenticated KLAPv2 read-only",
+          "name": "TP-Link Tapo 本地计量（只读） [tapo-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "bcab23d01f89a3ff86a2caf5e5287ff3a611d55d",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Tinkerforge WARP local read-only charger",
+      "display_name": "WARP 本地充电桩（只读） [tinkerforge-warp-ws-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=tinkerforge-warp-ws-local",
+        "CONNECTOR_INSTANCE_ID=tinkerforge-warp-ws-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "WARP_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "tinkerforge-warp-ws-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "c191b6a24b551e8ce0a3b753c9991948b4608715bd2ed1c100b40aed4fea0502",
+      "image_archive_size": 6707200,
+      "image_id": "sha256:2f4ffb14008924b7c6fe092704d32c0c5e27256076e14ae23c67dc52dfac91f2",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "tinkerforge-warp-ws-local",
+        "service_identifier": "tinkerforge-warp-ws-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/tinkerforge-warp-ws-local/"
+          },
+          "description": "Tinkerforge WARP local read-only charger",
+          "name": "WARP 本地充电桩（只读） [tinkerforge-warp-ws-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "5023f87ad6f2ab7bb619d2f0307083114b52b65e",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "TP-Link Kasa legacy H-Series read-only",
+      "display_name": "TP-Link Kasa HS110 本地用电计量（只读） [tplink-kasa-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=tplink-kasa-local",
+        "CONNECTOR_INSTANCE_ID=tplink-kasa-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "KASA_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "tplink-kasa-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "38959164e39091b97649433f5bb57cb8538fa0b120fd1e2bfc29aa3cfbbcabb3",
+      "image_archive_size": 6707200,
+      "image_id": "sha256:240960706a1c7b02f9a8dfe9be5f1a046dd5f3c86c8b2a6f0233f37bce601860",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "tplink-kasa-local",
+        "service_identifier": "tplink-kasa-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/tplink-kasa-local/"
+          },
+          "description": "TP-Link Kasa legacy H-Series read-only",
+          "name": "TP-Link Kasa HS110 本地用电计量（只读） [tplink-kasa-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "f2121890e0d03a918f2b2dd925f514651a24c414",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "TQ EM local read-only HTTP telemetry",
+      "display_name": "TQ EM 本地电表（只读） [tq-em-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=tq-em-local",
+        "CONNECTOR_INSTANCE_ID=tq-em-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "TQ_EM_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "tq-em-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "672a9c3633f9b8fb9ac0596aedab272b676cd0f78158e73ff34d7e2181f8dd46",
+      "image_archive_size": 6707200,
+      "image_id": "sha256:48b0589490967a795d9f183648da19d27388729befe70d8e5064bfce9ba6aa81",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "tq-em-local",
+        "service_identifier": "tq-em-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/tq-em-local/"
+          },
+          "description": "TQ EM local read-only HTTP telemetry",
+          "name": "TQ EM 本地电表（只读） [tq-em-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "57b6abfde9d9f786c2f163f0d1092f6e2f96c70c",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Volkszähler WebSocket read-only electricity channel",
+      "display_name": "Volkszähler WebSocket 电表（只读） [volkszaehler-ws]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=volkszaehler-ws",
+        "CONNECTOR_INSTANCE_ID=volkszaehler-ws-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "VZ_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "volkszaehler-ws",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "572640e071f865bb201c87b6318cc37f4bb8592a4d27c75a84c583b1563654a4",
+      "image_archive_size": 6686720,
+      "image_id": "sha256:bfd3a7f770e2bd7e20ce953af567ecc45f76b98606aa7620cba7ce2f7e911253",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "volkszaehler-ws",
+        "service_identifier": "volkszaehler-ws",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/volkszaehler-ws/"
+          },
+          "description": "Volkszähler WebSocket read-only electricity channel",
+          "name": "Volkszähler WebSocket 电表（只读） [volkszaehler-ws]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "00243f88f2583ea0b02eeb30444102d51bf508f2",
+      "version": "1.0.1"
     }
   ],
-  "published_at": 1798379642,
-  "release_tag": "plugin-connectors-v1.0.3",
+  "published_at": 1798422562,
+  "release_tag": "plugin-connectors-v1.0.4",
   "schema": "thingspanel.plugin-catalog.v1",
   "target_platform": "linux/amd64",
-  "version": "1.5.1"
+  "version": "1.6.0"
 }

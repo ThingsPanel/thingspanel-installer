@@ -1,0 +1,92 @@
+{
+  "archive_pins": {
+    "fritz-aha-local": {
+      "amd64": {
+        "image_archive_sha256": "904c371f8cad1761efb2159f5192c196957d6533ebaed8a66bb7db80a88b6ad8",
+        "image_archive_size": 6778880,
+        "image_id": "sha256:e215760d39cb2fce4ba330f1c4b68baae320c61cd7b2bf0392a828b75cb49740",
+        "manifest_id": "sha256:4dc860a449cb8315bd05782e29be06fa4804bfc193141acf6c029700cbda3b4b",
+        "release_asset": "fritz-aha-local-image-linux-amd64.tar"
+      },
+      "arm64": {
+        "image_archive_sha256": "e2e31dfe8a9aa20600f564bcae7e06821846ed2e16b48612a5e76b829ae93c1d",
+        "image_archive_size": 7024640,
+        "image_id": "sha256:9be2837ddae37807223ddb476f1076476e7b4da1d6a5c60f170d55267f986f10",
+        "manifest_id": "sha256:51218e7db9b9e617784de3fdb752c5c9e13d9e7579e2a1f807cc87485e4f74b7",
+        "release_asset": "fritz-aha-local-image-linux-arm64.tar"
+      }
+    },
+    "shelly-local": {
+      "amd64": {
+        "image_archive_sha256": "b3055d0cce9e43d50ef6f4c9dd1eafff5913a4db9f76f5b04532ac4433616ca3",
+        "image_archive_size": 6737920,
+        "image_id": "sha256:b836aae94f2d3f17b1f35ec6aca115bb3ddb73d927fd2b12d8712cd89eb17d5d",
+        "manifest_id": "sha256:a95b9ff9bfcc353bd734140dc3965975473a06ed79b2728d65a0f7e9f8bbc253",
+        "release_asset": "shelly-local-image-linux-amd64.tar"
+      },
+      "arm64": {
+        "image_archive_sha256": "ce8cec53e54398c1082bf25ace266105f336af29413496fc9abb292f5b68f45a",
+        "image_archive_size": 6983680,
+        "image_id": "sha256:1e8f10c1065e98eda6979d73e9f77ba4c2b0f0d201b800bcfa3e7fdf4fd47be3",
+        "manifest_id": "sha256:5bb5479d279c4228d95736009ec3c0bc499a55e2885daa74bcfb8689c69bf548",
+        "release_asset": "shelly-local-image-linux-arm64.tar"
+      }
+    },
+    "sonoff-local": {
+      "amd64": {
+        "image_archive_sha256": "b49cd158c2fe1a3bb315ceb87dc24088953db9db4980e916a8fb04ff3873bff2",
+        "image_archive_size": 6737920,
+        "image_id": "sha256:64787b44517e7a8aae444368b7ee50f5f89b8c06e623f00f488b936f0084941d",
+        "manifest_id": "sha256:2715a0def3a78356aff29d09bf9526945db8cb643bd5a84e20902884e6a84259",
+        "release_asset": "sonoff-local-image-linux-amd64.tar"
+      },
+      "arm64": {
+        "image_archive_sha256": "4b3d794c1de65df850f9579f79264a3a5004016f225030c4292c06e1d64920f8",
+        "image_archive_size": 6983680,
+        "image_id": "sha256:0325e4b4c3904d8c3d5b3a0ca86fcf621ba2a2b5625fa2c15f956a02ee280bf5",
+        "manifest_id": "sha256:6467f44d8d6eb8868891104dca7d489035748ccb900abe9e3cd86fc2450dce34",
+        "release_asset": "sonoff-local-image-linux-arm64.tar"
+      }
+    }
+  },
+  "base_inventory_sha256": "b552a5db27e50ddd0dc6b006e769da6a28882eb223036cfa470ebab09eb9c855",
+  "base_release": "plugin-connectors-v1.0.4",
+  "base_release_id": 500216035,
+  "local_tests": {
+    "count": 20,
+    "result": "PASS",
+    "sha256": "65b465a1604c6e4c3471521b1a7aca04ceefe890a17bf728a6c5407668d094eb"
+  },
+  "proofs": {
+    "fritz-aha-local": {
+      "acceptance_run": 52282281234,
+      "acceptance_sha256": "970d79fba5ea44d49cd05b086beb90637ae4a96d78a9bb4af7e3acfa3168756d",
+      "merge": "f805663075d712127c6c8f9e8ef9de270efa40a9",
+      "merged_harness_head": "90d5509507b29f74597007b31f98837754e0c1aa",
+      "qualifier": "exact production runtime source layers; isolated fixture CA overlay only, not distributed",
+      "source": "3b4e3e7784bea270719708a4350fef8c92b5d1a4",
+      "tree": "e71b1d935c5d83db7083761ef603eeec2f62d419"
+    },
+    "shelly-local": {
+      "acceptance_run": 52278910093,
+      "acceptance_sha256": "c2b2644566bb437311e2d4be5a23de30437254a8706bfa9c7de85a8d80c17a1a",
+      "merge": "c2c798804f0fe253d6d8c69709033cf159b17999",
+      "source": "e432e3ca3fcc82547d938beb4a2f29407cd19074",
+      "tree": "e2457a9337ef3deadd569232f02edfae349b366d"
+    },
+    "sonoff-local": {
+      "acceptance_run": 52278461865,
+      "acceptance_sha256": "364936d54af2f45e42ff95119a4a30ae77cd3c969cdc4db9e8df301e40b8f99f",
+      "merge": "af446dddf0684f2a3792843714b3e8c83993f287",
+      "source": "53eba79f21efc955be11d0f06e43820e1633e00f",
+      "tree": "e07e2c9bda6dff9a4f4c745e9c3247de1fc83d00"
+    }
+  },
+  "proposed_catalog_version": "1.6.2",
+  "proposed_tag": "plugin-connectors-v1.0.6",
+  "retention": "92 unrelated entries and 184 existing image archives, 2 existing Agents; all bytes require future authorized prepare verification",
+  "review_scope": "draft signing and exact staging only; no publication, Pages activation, or marketplace submission",
+  "reviewed_candidate_commit": "2b82eda60e273fe14788a131b79a425c31b30e2e",
+  "schema": "tp819-control-v106-maintainer-review-v1",
+  "scope_limitations": "Stock synthetic-device acceptance only, no live hardware. Real old-bound reapply/restart test, cover and public catalog verification still required before promotion. No v1.0.5 Modbus draft mutation; no production deployment."
+}

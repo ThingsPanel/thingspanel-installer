@@ -1,0 +1,68 @@
+{
+  "source": "18c2d192e26cdb070e47ba1cd362d2953326ecac",
+  "source_acceptance_run": 52348341125,
+  "source_acceptance_sha256": "e12ddbbc332bfa26a768ef26c1c67fd04fb1d1d793ecc0fd712eda604bb5383d",
+  "candidate_tag": "ghcr.io/thingspanel/thingspanel-connector-tinkerforge-warp-ws-local:candidate-v1.0.2-18c2d192e26c-run-52351640059-1",
+  "run": "52351640059",
+  "attempt": "1",
+  "index_digest": "sha256:d485f4f3e3083241f0a9d2382ee112cc34be171270e9fd07e1f38ad76bf11de3",
+  "platforms": [
+    {
+      "platform": "linux/amd64",
+      "manifest_digest": "sha256:935c81c133cabceccbce3387bb9f985a71ac63ad9db6ad0af72e0b3fbb66d792",
+      "config_digest": "sha256:28775139bee6ecef4b6d24f3857408384331b68ab83f90f0e7cff39351d6cea8",
+      "app_sha256": "sha256:d50e79b739617939e55caa2f69aa27482907dacb56b0375cea4b08c9c203ee12",
+      "go_version": "go1.22.12",
+      "licenses": {
+        "github.com_eclipse_paho.mqtt.golang-NOTICE.upstream.md": "sha256:91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "golang.org_x_sync-LICENSE": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "golang.org_x_sync-PATENTS": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "go-stdlib-LICENSE.txt": "sha256:911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+        "go1.22.12-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "github.com_eclipse_paho.mqtt.golang-NOTICE.md": "sha256:ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+        "golang.org_x_net-PATENTS": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "go1.22.12-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "go-build-toolchain-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "go-build-toolchain-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "github.com_gorilla_websocket-LICENSE": "sha256:2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "github.com_eclipse_paho.mqtt.golang-LICENSE": "sha256:e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "go-stdlib-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "golang.org_x_net-LICENSE": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "first-party/LICENSE_SCOPE.md": "sha256:67dfdc75b722ec90edbdc0b41beab055f0ab18f3587ffd320dbc2d4eed3f3c16",
+        "first-party/LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "first-party/NOTICE": "sha256:9a8530388cc69ae772d34776fcfbf5c03416d502496f974744059bb2a9ec08ba",
+        "thingspanel-sdk/LICENSE_SCOPE.md": "sha256:33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "thingspanel-sdk/LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      }
+    },
+    {
+      "platform": "linux/arm64",
+      "manifest_digest": "sha256:75e3d5cebfa7ddcda4605871c993d3b7a04423225adee2098b06fc69c21e0402",
+      "config_digest": "sha256:b781bd371b3af0ed25f9438722739d2b195e2f2e8a68fdd74a31e0d58fa6ada3",
+      "app_sha256": "sha256:3774388d9a182bb774fb747ed4fa4ae1bce702ebb0d2c70db1e6b8016347d72e",
+      "go_version": "go1.22.12",
+      "licenses": {
+        "github.com_eclipse_paho.mqtt.golang-NOTICE.upstream.md": "sha256:91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "golang.org_x_sync-LICENSE": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "golang.org_x_sync-PATENTS": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "go-stdlib-LICENSE.txt": "sha256:911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+        "go1.22.12-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "github.com_eclipse_paho.mqtt.golang-NOTICE.md": "sha256:ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+        "golang.org_x_net-PATENTS": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "go1.22.12-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "go-build-toolchain-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "go-build-toolchain-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "github.com_gorilla_websocket-LICENSE": "sha256:2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "github.com_eclipse_paho.mqtt.golang-LICENSE": "sha256:e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "go-stdlib-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "golang.org_x_net-LICENSE": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "first-party/LICENSE_SCOPE.md": "sha256:67dfdc75b722ec90edbdc0b41beab055f0ab18f3587ffd320dbc2d4eed3f3c16",
+        "first-party/LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "first-party/NOTICE": "sha256:9a8530388cc69ae772d34776fcfbf5c03416d502496f974744059bb2a9ec08ba",
+        "thingspanel-sdk/LICENSE_SCOPE.md": "sha256:33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "thingspanel-sdk/LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      }
+    }
+  ],
+  "scope": "unsigned registry candidate only; synthetic stock source acceptance is not packaged acceptance"
+}

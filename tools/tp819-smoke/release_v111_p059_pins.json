@@ -1,0 +1,63 @@
+{
+  "agent_sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
+  "catalog_sha256": "c9fe41a97dea6218cfe7c8bc53ae6624248bcd81f1422ed77e47711e90770b81",
+  "default_pages_commit": "1f5d23ffb2fc51c1b93d1c64432195498534f0a1",
+  "entry": {
+    "args": [],
+    "delivery": "on-demand",
+    "description": "Tinkerforge WARP local monitoring and per-device authorized stop only (synthetic stock platform tested)",
+    "display_name": "WARP 本地充电桩：监测与授权停止 [tinkerforge-warp-ws-local]",
+    "entrypoint": "/app",
+    "env": [
+      "CONNECTOR_SERVICE_IDENTIFIER=tinkerforge-warp-ws-local",
+      "CONNECTOR_INSTANCE_ID=tinkerforge-warp-ws-local-1",
+      "THINGSPANEL_BACKEND_URL=http://backend:9999",
+      "TP_MQTT_BROKER=tcp://mosquitto:1883",
+      "SERVICE_SYNC_INTERVAL=10s"
+    ],
+    "env_user": {
+      "WARP_ALLOWED_CIDRS": {
+        "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No management or cloud metadata networks. Required explicit value.",
+        "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+        "required": true,
+        "secret": false
+      }
+    },
+    "health": {
+      "path": "/health",
+      "port": 9001
+    },
+    "id": "tinkerforge-warp-ws-local",
+    "identity": {
+      "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+    },
+    "image_archive_sha256": "1b96f062ea61c5be5df27a8a6375b32dac523b65a0c569c7f3ba27725d542652",
+    "image_archive_size": 6737920,
+    "image_id": "sha256:28775139bee6ecef4b6d24f3857408384331b68ab83f90f0e7cff39351d6cea8",
+    "image_platform": "linux/amd64",
+    "installer_commit": "457e09253880f945ea28ed414ee2d7983889eeb1",
+    "kind": "service",
+    "platform": {
+      "binding": "none",
+      "http_port": 9001,
+      "network_alias": "tinkerforge-warp-ws-local",
+      "service_identifier": "tinkerforge-warp-ws-local",
+      "service_plugin": {
+        "config": {
+          "http_address": "{alias}:{http_port}",
+          "sub_topic_prefix": "plugin/tinkerforge-warp-ws-local/"
+        },
+        "description": "Tinkerforge WARP local monitoring and per-device authorized stop only (synthetic stock platform tested)",
+        "name": "WARP 本地充电桩：监测与授权停止 [tinkerforge-warp-ws-local]",
+        "service_type": 2
+      }
+    },
+    "source_commit": "18c2d192e26cdb070e47ba1cd362d2953326ecac",
+    "version": "1.0.2"
+  },
+  "release_tag": "plugin-connectors-v1.0.11",
+  "retained_entries_sha256": "71ee4ebe9de617a032c7d6dda62cfeceed4db2075d74431e6d8e0fb4bd7ca85b",
+  "sig_sha256": "2a3a86c982383b4bc8ff69fc8c68c9a82cbbec83efa413e7aef98d6c30cc05a0",
+  "state": "PUBLIC_DEFAULT_VERIFIED",
+  "version": "1.6.7"
+}

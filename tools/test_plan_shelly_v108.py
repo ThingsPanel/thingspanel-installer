@@ -9,7 +9,7 @@ class Plan(unittest.TestCase):
         sys.path.insert(0,str(root/'config/native'))
         import update
         cls.temp=tempfile.TemporaryDirectory();trust=Path(cls.temp.name)/'root.pem';trust.write_bytes(update.PLUGIN_TRUST_PEM)
-        cls.lock,cls.b=p.base(bdir=root/'plugins/connectors',trust=trust)
+        cls.lock,cls.b=p.base(bdir=root/'tools/testdata/tp819-v107/plugins/connectors',trust=trust)
         cls.old=next(x for x in cls.b[('amd64','classic')]['plugins'] if x['id']==p.ID)
     @classmethod
     def tearDownClass(cls):cls.temp.cleanup()

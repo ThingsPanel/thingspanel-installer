@@ -1,0 +1,17 @@
+{
+  "plugin_id": "http-poll",
+  "version": "1.1.1",
+  "name": "HTTP 主动采集",
+  "summary": "HTTP/HTTPS JSON 接口主动采集，保留认证、分页、数值映射与限流；新增可选数据源有效期、严格整数业务状态校验。原版 ThingsPanel CE 1.4.10 默认监测；WLED 开关/亮度、AirGradient ONE 旧3.x 显示/LED亮度仅在包含正式受管命令授权接口的兼容后端与对应授权模板启用，已在候选后端合成设备验收。SmartThings main switch 仅协议/本地验证；无真机验收。",
+  "category": "device",
+  "repository_url": "https://github.com/ThingsPanel/thingspanel-connector-http-poll",
+  "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-http-poll/blob/00de0512b7ab19ca86ff6e1aec228653853c86d9/README.md",
+  "image": "ghcr.io/thingspanel/thingspanel-connector-http-poll@sha256:a5fa093f308951667188ebfae800ccaeea524e1cf44a4b9cf50973aa91d4dc9f",
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "license": "Apache-2.0",
+  "changelog": "1.1.1 免费增量候选：保持既有监测/受管候选控制范围，添加可选 freshness 与严格 JSON 整数 success_value_integer；无新配置时保持原映射。无默认 CIDR、10 秒绑定刷新与受限非 root 镜像适配；旧正式后端控制仍默认禁用。",
+  "content": "## 能力与边界\n保留 HTTP(S) GET 采集、鉴权、JSON Pointer、分页、数值映射与退避限流。可选 freshness 按设备文档的真实时间戳或样本年龄拒绝未来、过时、缺失、不符类型和缓存到期数据；success_value_integer 严格匹配 JSON 整数业务状态，不可与字符串 success_value 同时配置。真实零值保留；不虚构测量时间。已有无新选项模板不需要重做。\n\n## 安装与授权\n管理员按 ThingsPanel Connector Kit 受信签名安装流程选择已核验的架构和不可变镜像摘要；明确配置实际获准设备/API HTTP_POLL_ALLOWED_CIDRS，无默认、拒绝 /0；固定 10 秒绑定对账，运行非 root。凭据只在服务接入配置维护，HTTPS 正常验证证书；HTTP 仅受信隔离设备网。禁止加入平台管理或云元数据网络。当前正式 CE 1.4.10（后端1.4.9）保持默认监测、关闭下行。\n\n## 控制及验收\nWLED 开关/亮度与 AirGradient ONE 旧3.x 适用型号显示/LED 亮度必须依赖含后端 PR323 和数据库迁移028 的正式发行版及对应授权模型、受管身份和隔离网络。明确授权设备的命令须经平台所有者确认、独立读回及实际回执，防止重复写入。旧平台不能执行，不开启任意 HTTP 写入；不修改能源并网、校准、电池、安全等未经验证参数。SmartThings main switch 仅合成协议/本地测试；未验物理设备或全部型号。\n\n在真实原版 ThingsPanel1.4.10 Linux AMD64 隔离环境，实际不可变1.1.1候选镜像通过 T039 grid、T053 ten-field 合成监测、异常拒绝、恢复及解绑，CI52331587027；同一候选镜像配合已合并后端候选 CE4bcf5604+迁移028 实际验证 WLED、AirGradient 合成控制读回与重复防护，CI52331597462，此控制测试不是原版正式 CE。ARM64 构建、镜像摘要及许可文件已核验。真机未验。设备模板实际固件、权利及原生便携导入待验，未发布这些模板；本版本不包含 T058 原生时间/容量扩展。"
+}

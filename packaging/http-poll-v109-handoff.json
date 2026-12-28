@@ -1,0 +1,175 @@
+{
+  "schema": "tp819-candidate-archive-handoff-v1",
+  "status": "review-only; not signed/submitted; existing market1.1.0 approved and signed stock1.0.1 unchanged",
+  "task": "P001",
+  "id": "http-poll",
+  "version": "1.1.1",
+  "source_commit": "00de0512b7ab19ca86ff6e1aec228653853c86d9",
+  "tested_harness_commit": "8f596ccdf6421b1e1f2177a3c2556c50c3ac9707",
+  "source_main_merge_commit": "a0dfcc15b2636e91427c86e79bc5fbfabf3c5748",
+  "repository": "ThingsPanel/thingspanel-connector-http-poll",
+  "public_index": "ghcr.io/thingspanel/thingspanel-connector-http-poll@sha256:a5fa093f308951667188ebfae800ccaeea524e1cf44a4b9cf50973aa91d4dc9f",
+  "source_license_sha256": {
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "NOTICE": "b2bd60611202d19b7020e6f9f37ed7da0d6660e076a0988769050787691237ef",
+    "licenses/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+    "licenses/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "licenses/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+    "licenses/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+    "licenses/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "licenses/thingspanel-sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "licenses/thingspanel-sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+  },
+  "images": {
+    "amd64": {
+      "image_id": "sha256:2b75c4aa415e31dfc14585462644666034d27091ab042887e60f13d542bf55c7",
+      "manifest_id": "sha256:b1e8d0c5eed8cf0d9f97321e1f31a30584dfb4ebe501fa4d65fb4dcc1dfcd04a",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-http-poll:compatibility-test-amd64",
+      "release_asset": "http-poll-image-linux-amd64.tar",
+      "image_archive_size": 6758400,
+      "image_archive_sha256": "cccbed293ee18951c57c5be27bce5747aae4c9813eb045020eb1b06949d93e6f",
+      "license_file_sha256": {
+        "licenses/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/NOTICE": "b2bd60611202d19b7020e6f9f37ed7da0d6660e076a0988769050787691237ef",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/thingspanel-sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/thingspanel-sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/third-party/go-stdlib-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+      },
+      "app_sha256": "0c909e22a25582a5c5be9fac38128ecf83d4bfd4e46442148f3f925f53d82837",
+      "stock_metadata_and_entry_checks": "PASS classic/containerd local entry shape and dual-format archive; immutable original registry config/layers; no rebuild/signing"
+    },
+    "arm64": {
+      "image_id": "sha256:1e72e325d110efd6202eab9ceb5f3cbaaa09e3732e63c88eb9dec7cdbb88b49c",
+      "manifest_id": "sha256:995c47b91642a305463f13b4965f66d3e925af89aa50f7b6468ce95c278cc7f7",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-http-poll:compatibility-test-arm64",
+      "release_asset": "http-poll-image-linux-arm64.tar",
+      "image_archive_size": 7004160,
+      "image_archive_sha256": "8bfbfa21cd4a2bfa328d861abccd526dd85c989c22cdb0993ab79eabc8741bb4",
+      "license_file_sha256": {
+        "licenses/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/NOTICE": "b2bd60611202d19b7020e6f9f37ed7da0d6660e076a0988769050787691237ef",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/thingspanel-sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/thingspanel-sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/third-party/go-stdlib-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+      },
+      "app_sha256": "6cff7bdd4bb315a5b9138a7906b2f8a6d63b1a28dd2781e05878b49de00cf998",
+      "stock_metadata_and_entry_checks": "PASS classic/containerd local entry shape and dual-format archive; immutable original registry config/layers; no rebuild/signing"
+    }
+  },
+  "template_sha256": "ae3aeabd1f4be3e00d52bd068fcb3ca875b936ab94662dbbeb7141fa5a9eed69",
+  "template": {
+    "args": [],
+    "delivery": "on-demand",
+    "description": "HTTP active GET polling with optional source freshness and integer status guards; managed control requires compatible owner backend and validated model.",
+    "display_name": "HTTP 主动采集（默认监测） [http-poll]",
+    "entrypoint": "/app",
+    "env": [
+      "CONNECTOR_SERVICE_IDENTIFIER=http-poll",
+      "CONNECTOR_INSTANCE_ID=http-poll-1",
+      "THINGSPANEL_BACKEND_URL=http://backend:9999",
+      "TP_MQTT_BROKER=tcp://mosquitto:1883",
+      "SERVICE_SYNC_INTERVAL=10s"
+    ],
+    "env_user": {
+      "HTTP_POLL_ALLOWED_CIDRS": {
+        "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+        "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+        "required": true,
+        "secret": false
+      }
+    },
+    "health": {
+      "path": "/health",
+      "port": 9001
+    },
+    "id": "http-poll",
+    "identity": {
+      "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+    },
+    "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "image_platform": "linux/arm64",
+    "kind": "service",
+    "platform": {
+      "binding": "none",
+      "http_port": 9001,
+      "network_alias": "http-poll",
+      "service_identifier": "http-poll",
+      "service_plugin": {
+        "config": {
+          "http_address": "{alias}:{http_port}",
+          "sub_topic_prefix": "plugin/http-poll/"
+        },
+        "description": "HTTP active GET polling with optional source freshness and integer status guards; managed control requires compatible owner backend and validated model.",
+        "name": "HTTP 主动采集（默认监测） [http-poll]",
+        "service_type": 2
+      }
+    },
+    "version": "1.1.1"
+  },
+  "package_evidence": {
+    "run": 52329646101,
+    "artifact": 18063883194,
+    "sha256": "f71c57d6eeebbf533e85e520e7386727f9b63cb4b2d1ad25db60035a46a49084",
+    "zip_sha256": "7b98bd8926601846e0eb681b2b1309f1c57c504cef5f65522d4ede758f082eb3"
+  },
+  "stock_acceptance": {
+    "run": 52331587027,
+    "artifact": 18066061707,
+    "acceptance_sha256": "dee86b172f7ec9bd2cc310fbb28d691ce3dd36d467e977ec8c8371bd5c76a414",
+    "scope": "stock v1.4.10 exact AMD64 package, explicit no-default CIDR/10s restricted nonroot, T039+T053 synthetic current/history/negative/recovery/unbind; control disabled",
+    "zip_sha256": "2cca49485aed4a7cacd7c5f05f97d55347a422b3b95329bbab6e06692e1318cb"
+  },
+  "owner_acceptance": {
+    "run": 52331597462,
+    "artifact": 18065437417,
+    "acceptance_sha256": "8ce4105ade462e360df8d551ac0e878d74c202f9c20e889bf7ab8cbd32024a2f",
+    "scope": "same exact package; merged CE candidate backend4bcf5604+owner schema; WLED and AirGradient native command/readback/duplicate synthetic; not stock control",
+    "zip_sha256": "7baac8cdeb86f6fdf320015f1896eeb0720c207f204278b8e867d28f0fb43029"
+  },
+  "stock_validator_commit": "a2c8b50b8caea78b704056494ee2a0445151c03b",
+  "market_manifest_draft": "manifest.ready-for-root-review.json",
+  "market_manifest_draft_sha256": "dea9dae8eb6fdd27ba5f0781c3fd44cbaed7caa75c13df9283d7e5fb5164cdfd",
+  "market_manifest_review_only": {
+    "plugin_id": "http-poll",
+    "version": "1.1.1",
+    "name": "HTTP 主动采集",
+    "summary": "HTTP/HTTPS JSON 接口主动采集，保留认证、分页、数值映射与限流；新增可选数据源有效期、严格整数业务状态校验。原版 ThingsPanel CE 1.4.10 默认监测；WLED 开关/亮度、AirGradient ONE 旧3.x 显示/LED亮度仅在包含正式受管命令授权接口的兼容后端与对应授权模板启用，已在候选后端合成设备验收。SmartThings main switch 仅协议/本地验证；无真机验收。",
+    "category": "device",
+    "repository_url": "https://github.com/ThingsPanel/thingspanel-connector-http-poll",
+    "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-http-poll/blob/00de0512b7ab19ca86ff6e1aec228653853c86d9/README.md",
+    "image": "ghcr.io/thingspanel/thingspanel-connector-http-poll@sha256:a5fa093f308951667188ebfae800ccaeea524e1cf44a4b9cf50973aa91d4dc9f",
+    "architectures": [
+      "amd64",
+      "arm64"
+    ],
+    "license": "Apache-2.0",
+    "changelog": "1.1.1 免费增量候选：保持既有监测/受管候选控制范围，添加可选 freshness 与严格 JSON 整数 success_value_integer；无新配置时保持原映射。无默认 CIDR、10 秒绑定刷新与受限非 root 镜像适配；旧正式后端控制仍默认禁用。",
+    "content": "## 能力与边界\n保留 HTTP(S) GET 采集、鉴权、JSON Pointer、分页、数值映射与退避限流。可选 freshness 按设备文档的真实时间戳或样本年龄拒绝未来、过时、缺失、不符类型和缓存到期数据；success_value_integer 严格匹配 JSON 整数业务状态，不可与字符串 success_value 同时配置。真实零值保留；不虚构测量时间。已有无新选项模板不需要重做。\n\n## 安装与授权\n管理员按 ThingsPanel Connector Kit 受信签名安装流程选择已核验的架构和不可变镜像摘要；明确配置实际获准设备/API HTTP_POLL_ALLOWED_CIDRS，无默认、拒绝 /0；固定 10 秒绑定对账，运行非 root。凭据只在服务接入配置维护，HTTPS 正常验证证书；HTTP 仅受信隔离设备网。禁止加入平台管理或云元数据网络。当前正式 CE 1.4.10（后端1.4.9）保持默认监测、关闭下行。\n\n## 控制及验收\nWLED 开关/亮度与 AirGradient ONE 旧3.x 适用型号显示/LED 亮度必须依赖含后端 PR323 和数据库迁移028 的正式发行版及对应授权模型、受管身份和隔离网络。明确授权设备的命令须经平台所有者确认、独立读回及实际回执，防止重复写入。旧平台不能执行，不开启任意 HTTP 写入；不修改能源并网、校准、电池、安全等未经验证参数。SmartThings main switch 仅合成协议/本地测试；未验物理设备或全部型号。\n\n在真实原版 ThingsPanel1.4.10 Linux AMD64 隔离环境，实际不可变1.1.1候选镜像通过 T039 grid、T053 ten-field 合成监测、异常拒绝、恢复及解绑，CI52331587027；同一候选镜像配合已合并后端候选 CE4bcf5604+迁移028 实际验证 WLED、AirGradient 合成控制读回与重复防护，CI52331597462，此控制测试不是原版正式 CE。ARM64 构建、镜像摘要及许可文件已核验。真机未验。设备模板实际固件、权利及原生便携导入待验，未发布这些模板；本版本不包含 T058 原生时间/容量扩展。"
+  },
+  "stock_tools_sha256": {
+    "plugin_bundle.py": "d699d622d128259df560a5a18e9d1710621ad4bddec3d0158e51e0f8d5e29733",
+    "build_connector_catalog.py": "4d39038010fb2d4e801af6db9ea444998b5ee1aba641b7dba71081ce17b8eeea",
+    "connector_bundle.py": "dca5af8a5666cb3f943bf979abfa8b0ad20e65f30b89ec61de2a098b5f96b033"
+  },
+  "stock_validator_note": "Compared exact stock v1.4.10 original a2c8b50 tools to public Git object; both classic/containerd entry validators and image metadata pass. Separate reviewed v104 reconstruction helper generated immutable bytes without rebuild. One-entry local validation only; no release/signature.",
+  "retained_public_market": {
+    "plugin_id": "http-poll",
+    "version": "1.1.0",
+    "status": "approved",
+    "image": "ghcr.io/thingspanel/thingspanel-connector-http-poll@sha256:759e77b76af9941b904c61cc953ec90aa2fbbf22f3e2404727827888d50504fd",
+    "cover_url": "/api/market/plugins/http-poll/cover/b5e6b4f1a3f0630ba92b12e82b4e67e2eb3dcd9089f9fe12c8eddb4921eeb10e",
+    "cover_sha256": "b5e6b4f1a3f0630ba92b12e82b4e67e2eb3dcd9089f9fe12c8eddb4921eeb10e"
+  }
+}

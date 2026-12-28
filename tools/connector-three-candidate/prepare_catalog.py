@@ -4,7 +4,7 @@ root=pathlib.Path(__file__).resolve().parent
 sys.path.insert(0,str(root.parent))
 import plugin_catalog,build_connector_catalog
 baseline_commit='457e09253880f945ea28ed414ee2d7983889eeb1'
-labels={'broadlink-local':'Broadlink SP3S 局域网电量与开关（默认只读）','meross-local':'Meross 局域网电量（只读）','mysensors-mqtt':'MySensors MQTT 遥测（只读）'}
+labels={'broadlink-local':'Broadlink SP3S 局域网瞬时功率与开关状态（只读）','meross-local':'Meross 局域网电压、电流与瞬时功率（只读）','mysensors-mqtt':'MySensors MQTT 遥测（只读）'}
 def scope(pattern,description):
  return {'required':True,'secret':False,'pattern':pattern,'description':description}
 # Syntactic constraints and user-visible operator policy; connector itself enforces exact private-IP allowlisting.

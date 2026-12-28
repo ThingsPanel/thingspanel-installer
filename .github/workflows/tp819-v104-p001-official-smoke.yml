@@ -1,4 +1,4 @@
-name: TP819 P001 official signed release / Pages stock smoke (read-only)
+name: TP819 P069 five-field serial guard official Pages smoke (read-only)
 on:
   workflow_dispatch:
     inputs:
@@ -12,11 +12,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tp819-v104-stock-p001-smoke-${{ inputs.mode }}
+  group: tp819-p069-serial-guard-pages-validation
   cancel-in-progress: false
 jobs:
   acceptance:
-    if: github.repository == 'ThingsPanel/thingspanel-installer' && github.ref == 'refs/heads/main'
+    if: github.repository == 'ThingsPanel/thingspanel-installer' && github.ref == 'refs/heads/tp819/p069-serial-guard-pages-validation' && inputs.mode == 'pages'
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     env:
@@ -31,7 +31,7 @@ jobs:
         with:
           go-version: '1.22.x'
           cache: false
-      - name: Official signed stock P001 exact source fixture
+      - name: Official signed stock P001 exact source, P069 fixture only
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -41,7 +41,15 @@ jobs:
           git -C "$source" fetch --depth=1 origin 3f4a5f419ca369aee60238ba561fdfd55ea7d662
           git -C "$source" checkout -q --detach FETCH_HEAD
           test "$(git -C "$source" rev-parse HEAD)" = 3f4a5f419ca369aee60238ba561fdfd55ea7d662
-          python3 tools/tp819-smoke/prepare_harness.py "$source" "$PWD/tools/tp819-smoke/official_bundle.py" "$source/run-official-signed.sh"
+          kit="$RUNNER_TEMP/p069-kit"
+          git init -q "$kit"
+          git -C "$kit" remote add origin https://github.com/ThingsPanel/thingspanel-connector-kit.git
+          git -C "$kit" fetch --depth=1 origin 1df5cdc59de9c5fd3087b72a49dc33ba20f0bf63
+          git -C "$kit" checkout --detach FETCH_HEAD
+          test "$(git -C "$kit" rev-parse HEAD)" = 1df5cdc59de9c5fd3087b72a49dc33ba20f0bf63
+          template="$kit/artifacts/tp819-v2/batch02/reuse/P069-vendor-serial-guard/T-P069-serial-guard-battery.json"
+          printf '%s  %s\n' 'b9199c6b2741a2adce45d473835433348657f248f961daaf5a12a0ade6f897a9' "$template" | sha256sum -c --status
+          python3 tools/tp819-smoke-p069/prepare.py "$source" "$template" "$PWD" "$source/run-official-signed.sh"
           bash -n "$source/run-official-signed.sh"
           export TP819_OFFICIAL_SMOKE_HELPER="$PWD/tools/tp819-smoke/official_bundle.py"
           export TP819_LAB_DIR="$RUNNER_TEMP/$TP819_PROJECT/stack"
@@ -57,7 +65,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: P001-official-signed-${{ inputs.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: P069-five-field-official-signed-${{ inputs.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/${{ env.TP819_PROJECT }}/evidence/acceptance.txt
           if-no-files-found: warn
           retention-days: 30

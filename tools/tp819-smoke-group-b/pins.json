@@ -1,0 +1,57 @@
+{
+  "P033": {
+    "id": "openems-local",
+    "repo": "https://github.com/ThingsPanel/thingspanel-connector-openems-local.git",
+    "fixture": "6d10a824729d41664e7d5495356a8774c6fc561c",
+    "harness_sha256": "36a3a8dfbde4110d5876ffd106f8fa726769646849f92f42f863f370873a1979",
+    "source_commit": "b7e036bcba29ec8d0e4e0a31449673e77592ae2c",
+    "image_id": "sha256:229cb6a47f431c864a45ded78de4180b962595a2f4339b6f3400aecacfecfbff",
+    "image_archive_sha256": "d034ccf9490af3f5fdcfd38ed9830a2a2bb0f93ea857209503876b76d39025be",
+    "image_archive_size": 6707200,
+    "cidr": "OPENEMS_ALLOWED_CIDRS"
+  },
+  "P034": {
+    "id": "openevse-local",
+    "repo": "https://github.com/ThingsPanel/thingspanel-connector-openevse-local.git",
+    "fixture": "d3bdced9f7a7f2b7e1a8a04d033c5e73d97c3b73",
+    "harness_sha256": "6251e4d9c6a39a3ea8482b07dca60219bf6bbb818e80fcbc3db63215053dee4d",
+    "source_commit": "74a0f828a4687f63b8fe60aef369ad110a0efa14",
+    "image_id": "sha256:b953f7b5f4a39fc379700411fedd6b4e18acf9acd3861e17dc778b8377743d55",
+    "image_archive_sha256": "60d5acf31cef4806713e21367b276d05d0c6a07219030b09a6b8c4b85fc65c52",
+    "image_archive_size": 6696960,
+    "cidr": "OPENEVSE_ALLOWED_CIDRS"
+  },
+  "P036": {
+    "id": "ovms-cloud",
+    "repo": "https://github.com/ThingsPanel/thingspanel-connector-ovms-cloud.git",
+    "fixture": "0d66cfbe6ccef1cf50e0f760ff5209f20e6b653f",
+    "harness_sha256": "c4724dc6e61fd6b571e3e703189f39c6fda2450a601c752cfd3115abb70f6fba",
+    "source_commit": "0d66cfbe6ccef1cf50e0f760ff5209f20e6b653f",
+    "image_id": "sha256:4be848d1532052468faead9ef8fb22d0ee71662eeb1804201cd6ba3abe24d36e",
+    "image_archive_sha256": "81ddb181331226e76dbb971b3da645b2721fa195857f8fec746105feb5d00a1e",
+    "image_archive_size": 6707200,
+    "cidr": "OVMS_ALLOWED_CIDRS"
+  },
+  "P037": {
+    "id": "pantabox-local",
+    "repo": "https://github.com/ThingsPanel/thingspanel-connector-pantabox-local.git",
+    "fixture": "cc629f9bea2f11310c6f34b120d4503e27929639",
+    "harness_sha256": "50f3753696efc80b48d002e4015bb31464ce70c751e584779342ac5220ae560e",
+    "source_commit": "e0edbd2546729c03f4a46b17bbf36d1987924348",
+    "image_id": "sha256:d336bd74d4b63664a202baf159e70f0875d1719beaa25c71e07dc340f4dc92d3",
+    "image_archive_sha256": "8b4361947c76aee6d25f3bb95872c545ef2384fc70400de43ab8e431d012918c",
+    "image_archive_size": 6686720,
+    "cidr": "PANTABOX_ALLOWED_CIDRS"
+  },
+  "P042": {
+    "id": "rct-power-local",
+    "repo": "https://github.com/ThingsPanel/thingspanel-connector-rct-power-local.git",
+    "fixture": "e01c3edc6cb003047fa44f2e4c0a794635df5a12",
+    "harness_sha256": "64602930a4243a87c93f76786611392b6be07b0bbe22e696ca9e9557f9afdcc5",
+    "source_commit": "c67b69e5bef617cf7138538664c9291da3f27b02",
+    "image_id": "sha256:91c8ed0690308e43b1bea39ad959ea6c553a1455e83622608fb42d7b5dd9294c",
+    "image_archive_sha256": "6d1356dd40c13009d40d1280cf1a2528d5921d9602c7ebcd7d58371caef806ae",
+    "image_archive_size": 6696960,
+    "cidr": "RCT_ALLOWED_CIDRS"
+  }
+}

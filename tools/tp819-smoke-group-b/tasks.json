@@ -1,0 +1,52 @@
+{
+  "P009": {
+    "plugin_id": "discovergy-cloud",
+    "repo": "https://github.com/ThingsPanel/thingspanel-connector-discovergy-cloud",
+    "source": "766e2fcc0b8ef997a0eab3c10474db0a62af4d24",
+    "approved_index": "ghcr.io/thingspanel/thingspanel-connector-discovergy-cloud@sha256:87145210f36ebd19bc77af563d98fbbc9e85b460ec70bc233367ca2466ea824a",
+    "catalog_image": "sha256:afd63ec23b93455bbcff1a1e575e6105d1d8d23dbb8f9a1bc46944d99b7bbcac",
+    "archive_hash": "6487292b2e3c0c61847ac568197c034a0aabf85a45dd325368d7fa2fe31a1ab3",
+    "size": 6696960,
+    "harness_sha256": "a04329ba9730a7ec5106b36b5d55fd9f3b2701fd7deb4805a562a6c6d9c08f09"
+  },
+  "P018": {
+    "plugin_id": "goodwe-aa55-local",
+    "repo": "https://github.com/ThingsPanel/thingspanel-connector-goodwe-aa55-local",
+    "source": "fc3ba35570fec01104c61ff2549b167805449162",
+    "approved_index": "ghcr.io/thingspanel/thingspanel-connector-goodwe-aa55-local@sha256:41ac9d9e8eb953fe50a3183392fe3475eb4bb4c597cecd22112cdea6a1437cf1",
+    "catalog_image": "sha256:113bea084b970db2fd0f532473a7d4696f40a84e69bf76a8e24ff727014f077b",
+    "archive_hash": "e7ac572aa6f28c127d4ea3d2e2780b53e85bdd3229ae448e04f4ab9f76ecb9a3",
+    "size": 6696960,
+    "harness_sha256": "583ddc8b14ca94af4289e90583c5aa496af0f7440e679ba484805735283a650c"
+  },
+  "P019": {
+    "plugin_id": "homematic-local",
+    "repo": "https://github.com/ThingsPanel/thingspanel-connector-homematic-local",
+    "source": "e9a91ae41b957952f7e48fd8ad4ef19ae612ac66",
+    "approved_index": "ghcr.io/thingspanel/thingspanel-connector-homematic-local@sha256:1bd7f2d5a636bf9f20358938cfe179b9617d60c5dbe59535dbec4557db987b78",
+    "catalog_image": "sha256:29e9667b71184fc70865718ce0dcc3c8827d30c2828e8a8056a8ec80650e7ec3",
+    "archive_hash": "e8482987222bb755da7014535bfc98e4cc9bce8daec81e0bd64d0bb88858f7a3",
+    "size": 6737920,
+    "harness_sha256": "4efec0fb76b6d2f6b367797b73a0c36c37f93841b7f9c12852912bd8ac583ff4"
+  },
+  "P021": {
+    "plugin_id": "indevolt-local",
+    "repo": "https://github.com/ThingsPanel/thingspanel-connector-indevolt-local",
+    "source": "a60e711f3d3e7735ab21adb0eef10bc37c0e4d4e",
+    "approved_index": "ghcr.io/thingspanel/thingspanel-connector-indevolt-local@sha256:61ac15cf513bcf5ea86b19979b0c16ef3a6b29f6fa8cafa61bb1e1e317169711",
+    "catalog_image": "sha256:b23dc3b961f127d8ed06c122925500ed65c1cd22f7930b38d5bdebdfc96c403c",
+    "archive_hash": "881b9fe88f3194b79d714e5f28a24450e1d695a6dba3345d97c0063d1fb29a55",
+    "size": 6696960,
+    "harness_sha256": "784d0bd02b48e598589b6695fda31111da3b6df1d0f6a471314b683f03a17e79"
+  },
+  "P031": {
+    "plugin_id": "nrgkick-connect-local",
+    "repo": "https://github.com/ThingsPanel/thingspanel-connector-nrgkick-connect-local",
+    "source": "2276482bf13a08e995e3d4ca7be80aa274115f76",
+    "approved_index": "ghcr.io/thingspanel/thingspanel-connector-nrgkick-connect-local@sha256:8a9382d3fe7cb1b485342b6a6cd07a1a8c89fb58a433191c7ef1d49258740b71",
+    "catalog_image": "sha256:507b1bf7de0bb3b0f12f5fd43797751ebaeb4b8f483eede8ef141b085523cac6",
+    "archive_hash": "453e4ab6dc1004f59ea866bae26c0945f21745d06087cba08eace1a233958919",
+    "size": 6615040,
+    "harness_sha256": "c69617afc2440c382020208a3506efbebdf6a94c7d25fcb88947cfac366d4b4b"
+  }
+}

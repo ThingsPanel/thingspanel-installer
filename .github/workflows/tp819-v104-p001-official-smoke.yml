@@ -1,9 +1,9 @@
-name: TP819 P001 official signed release / Pages stock smoke (read-only)
+name: TP819 group B official Pages stock smoke (five, read-only)
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Release preactivation; Pages after separate authorized activation'
+        description: 'Only pages allowed in this isolated branch'
         required: true
         type: choice
         options:
@@ -12,16 +12,21 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tp819-v104-stock-p001-smoke-${{ inputs.mode }}
+  group: tp819-formal-pages-five-group-b
   cancel-in-progress: false
 jobs:
   acceptance:
-    if: github.repository == 'ThingsPanel/thingspanel-installer' && github.ref == 'refs/heads/main'
+    if: github.repository == 'ThingsPanel/thingspanel-installer' && github.ref == 'refs/heads/tp819/formal-pages-five-group-b' && inputs.mode == 'pages'
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        task: [P018, P021, P019, P031, P009]
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     env:
       TP819_PROJECT: tp819-ci-${{ github.run_id }}-${{ github.run_attempt }}
-      TP819_OFFICIAL_SMOKE_MODE: ${{ inputs.mode }}
+      TP819_FORMAL_TASK: ${{ matrix.task }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -31,24 +36,27 @@ jobs:
         with:
           go-version: '1.22.x'
           cache: false
-      - name: Official signed stock P001 exact source fixture
+      - name: Official signed stock exact approved source fixture
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          source="$RUNNER_TEMP/p001-exact"
+          metadata="$PWD/tools/tp819-smoke-group-b/tasks.json"
+          repo=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]]["repo"])' "$metadata" "$TP819_FORMAL_TASK")
+          sha=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]]["source"])' "$metadata" "$TP819_FORMAL_TASK")
+          source="$RUNNER_TEMP/approved-exact"
           git init -q "$source"
-          git -C "$source" remote add origin https://github.com/ThingsPanel/thingspanel-connector-http-poll.git
-          git -C "$source" fetch --depth=1 origin 3f4a5f419ca369aee60238ba561fdfd55ea7d662
+          git -C "$source" remote add origin "$repo"
+          git -C "$source" fetch --depth=1 origin "$sha"
           git -C "$source" checkout -q --detach FETCH_HEAD
-          test "$(git -C "$source" rev-parse HEAD)" = 3f4a5f419ca369aee60238ba561fdfd55ea7d662
-          python3 tools/tp819-smoke/prepare_harness.py "$source" "$PWD/tools/tp819-smoke/official_bundle.py" "$source/run-official-signed.sh"
+          test "$(git -C "$source" rev-parse HEAD)" = "$sha"
+          export TP819_OFFICIAL_SMOKE_HELPER="$PWD/tools/tp819-smoke-group-b/official_bundle.py"
+          python3 tools/tp819-smoke-group-b/prepare_harness.py "$TP819_FORMAL_TASK" "$source" "$TP819_OFFICIAL_SMOKE_HELPER" "$source/run-official-signed.sh"
           bash -n "$source/run-official-signed.sh"
-          export TP819_OFFICIAL_SMOKE_HELPER="$PWD/tools/tp819-smoke/official_bundle.py"
           export TP819_LAB_DIR="$RUNNER_TEMP/$TP819_PROJECT/stack"
           export TP819_EVIDENCE="$RUNNER_TEMP/$TP819_PROJECT/evidence"
           cd "$source"
           rc=0
-          sudo env "PATH=$PATH" "GITHUB_ACTIONS=$GITHUB_ACTIONS" "RUNNER_OS=$RUNNER_OS" "RUNNER_ARCH=$RUNNER_ARCH" "RUNNER_TEMP=$RUNNER_TEMP" "TP819_PROJECT=$TP819_PROJECT" "TP819_LAB_DIR=$TP819_LAB_DIR" "TP819_EVIDENCE=$TP819_EVIDENCE" "TP819_OFFICIAL_SMOKE_MODE=$TP819_OFFICIAL_SMOKE_MODE" "TP819_OFFICIAL_SMOKE_HELPER=$TP819_OFFICIAL_SMOKE_HELPER" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory "GIT_CONFIG_VALUE_0=$PWD" bash run-official-signed.sh || rc=$?
+          sudo env "PATH=$PATH" "GITHUB_ACTIONS=$GITHUB_ACTIONS" "RUNNER_OS=$RUNNER_OS" "RUNNER_ARCH=$RUNNER_ARCH" "RUNNER_TEMP=$RUNNER_TEMP" "TP819_PROJECT=$TP819_PROJECT" "TP819_LAB_DIR=$TP819_LAB_DIR" "TP819_EVIDENCE=$TP819_EVIDENCE" "TP819_FORMAL_TASK=$TP819_FORMAL_TASK" "TP819_OFFICIAL_SMOKE_HELPER=$TP819_OFFICIAL_SMOKE_HELPER" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory "GIT_CONFIG_VALUE_0=$PWD" bash run-official-signed.sh || rc=$?
           if sudo test -f "$TP819_EVIDENCE/acceptance.txt"; then
             sudo chown "$(id -u):$(id -g)" "$(dirname "$TP819_LAB_DIR")" "$TP819_EVIDENCE" "$TP819_EVIDENCE/acceptance.txt"
           fi
@@ -57,7 +65,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: P001-official-signed-${{ inputs.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ${{ matrix.task }}-official-signed-pages-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/${{ env.TP819_PROJECT }}/evidence/acceptance.txt
           if-no-files-found: warn
           retention-days: 30

@@ -116,10 +116,10 @@
     "http-poll": "1.1.1",
     "shelly-local": "1.0.4"
   },
-  "state": "HOLD_SIGNED_ARTIFACT_VERIFIED_NOT_PUBLIC_DEFAULT",
+  "state": "PUBLIC_DEFAULT_VERIFIED",
   "release_tag": "plugin-connectors-v1.0.10",
   "version": "1.6.6",
-  "default_pages_commit": null,
+  "default_pages_commit": "51332a4f3696f9e6e256ef18a0295ef2f57408e3",
   "all_catalogs": {
     "catalog-linux-amd64-containerd.json": {
       "catalog_sha256": "44cf6ef25ef351f3b80ce195748db064df105a9b64adbec485e8fb6c78fa912a",
@@ -598,5 +598,9 @@
       }
     }
   },
-  "stock_root_sha256": "2e6b4e5f748a6145ebadf228471da257c578cff498fb0a6ea7b899eed1aeb7f3"
+  "stock_root_sha256": "2e6b4e5f748a6145ebadf228471da257c578cff498fb0a6ea7b899eed1aeb7f3",
+  "activation_receipt_sha256": "1dd89d56aec6579d8d7feab7df0d2e28f55ca0bc84bd293cdde263036ebea4da",
+  "root_independent_gate_sha256": "b7f812f89f5f74354437e366bca57b04b8965a453e6e50b3e0d8d1b579f02694",
+  "pages_run": 52362522367,
+  "deployment_status_id": 26042442801
 }

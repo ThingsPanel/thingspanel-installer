@@ -1,0 +1,13 @@
+{
+  "state": "HOLD_PENDING_PUBLIC_DEFAULT_PROOF",
+  "release_tag": "plugin-connectors-v1.0.10",
+  "version": "1.6.6",
+  "agent_sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
+  "catalog_sha256": null,
+  "sig_sha256": null,
+  "retained_entries_sha256": null,
+  "retained_v109_93_sha256": "92a554e624515b464f11eccb583457b31ca7dba79f5ee79dec94931ccae68c83",
+  "default_pages_commit": null,
+  "entry": null,
+  "peer_entry": null
+}

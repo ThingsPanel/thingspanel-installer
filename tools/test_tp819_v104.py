@@ -4,6 +4,10 @@ from unittest.mock import patch
 import tp819_v104_catalog as c
 import tp819_v104_release as rel
 from pathlib import Path
+# Preserve the exact public v1.0.3 inputs reviewed in the immutable release lock.
+# The live Pages files may legitimately advance after the v1.0.4 release.
+BASELINE_ROOT=Path(__file__).resolve().parent/'testdata/tp819-v103'
+BASELINE_CATALOGS=BASELINE_ROOT/'plugins/connectors'
 class Tp819(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -11,7 +15,9 @@ class Tp819(unittest.TestCase):
         cls.tmp=tempfile.TemporaryDirectory();cls.root=Path(cls.tmp.name);cls.trust=cls.root/'root.pem'
         import sys
         sys.path.insert(0,str(c.ROOT/'config/native'));import update
-        cls.trust.write_bytes(update.PLUGIN_TRUST_PEM);cls.b=c.baselines(cls.l,cls.trust)
+        cls.trust.write_bytes(update.PLUGIN_TRUST_PEM)
+        with patch.object(c,'ROOT',BASELINE_ROOT):
+            cls.b=c.baselines(cls.l,cls.trust)
         cls.now=int(time.time())
     @classmethod
     def tearDownClass(cls):cls.tmp.cleanup()
@@ -24,7 +30,7 @@ class Tp819(unittest.TestCase):
         self.assertEqual(192+2*4,200)
     def test_wrong_trust(self):
         p=self.root/'wrong.pem';p.write_bytes(b'invalid')
-        with self.assertRaisesRegex(ValueError,'wrong public trust root'):c.baselines(self.l,p)
+        with patch.object(c,'ROOT',BASELINE_ROOT),self.assertRaisesRegex(ValueError,'wrong public trust root'):c.baselines(self.l,p)
     def test_monotonic_future_and_expiry(self):
         for value in (max(b['published_at'] for b in self.b.values()),self.now+1000):
             with self.assertRaises(ValueError):c.planned(self.l,self.b,self.rev,value)
@@ -156,7 +162,7 @@ class Tp819(unittest.TestCase):
             name=url.rsplit('/',1)[-1]
             self.assertTrue(url.startswith('https://install.thingspanel.io/plugins/connectors/'))
             self.assertEqual(limit,c.connector_bundle.MAX_SIGNATURE_BYTES if name.endswith('.sig') else c.connector_bundle.MAX_CATALOG_BYTES)
-            p.write_bytes((c.ROOT/'plugins/connectors'/name).read_bytes());seen.append(p)
+            p.write_bytes((BASELINE_CATALOGS/name).read_bytes());seen.append(p)
         with patch.object(c.connector_bundle,'_download_stream',side_effect=download):
             c.verify_live_baseline(self.l,self.trust)
         self.assertEqual(len(seen),8)
@@ -183,7 +189,7 @@ class Tp819(unittest.TestCase):
         altered=copy.deepcopy(self.l);bad=b'bad signature';altered['baselines']['linux/amd64/classic']['signature_sha256']=c.hashbytes(bad)
         seen.clear()
         def bad_signature(url,p,limit):
-            n=url.rsplit('/',1)[-1];p.write_bytes(bad if n.endswith('.sig') else (c.ROOT/'plugins/connectors'/n).read_bytes());seen.append(p)
+            n=url.rsplit('/',1)[-1];p.write_bytes(bad if n.endswith('.sig') else (BASELINE_CATALOGS/n).read_bytes());seen.append(p)
         with patch.object(c.connector_bundle,'_download_stream',side_effect=bad_signature):
             with self.assertRaises(Exception):c.verify_live_baseline(altered,self.trust)
         self.assertTrue(all(not p.parent.exists() for p in seen))

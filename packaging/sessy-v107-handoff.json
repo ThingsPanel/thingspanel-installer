@@ -1,0 +1,148 @@
+{
+  "schema": "tp819-candidate-archive-handoff-v1",
+  "status": "review-only; not signed, market 1.0.1 approved; 1.0.2 not submitted",
+  "task": "P044",
+  "id": "sessy-local",
+  "version": "1.0.2",
+  "source_commit": "6709c5fd714db9183bd2f4c41115480d09c702f6",
+  "repository": "ThingsPanel/thingspanel-connector-sessy-local",
+  "template": {
+    "id": "sessy-local",
+    "version": "1.0.2",
+    "kind": "service",
+    "description": "Sessy local battery monitoring and opt-in Open-mode zero-only stop; P1 monitoring",
+    "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "image_platform": "linux/arm64",
+    "entrypoint": "/app",
+    "args": [],
+    "env": [
+      "CONNECTOR_SERVICE_IDENTIFIER=sessy-local",
+      "CONNECTOR_INSTANCE_ID=sessy-local-1",
+      "THINGSPANEL_BACKEND_URL=http://backend:9999",
+      "TP_MQTT_BROKER=tcp://mosquitto:1883",
+      "SERVICE_SYNC_INTERVAL=10s"
+    ],
+    "health": {
+      "port": 9001,
+      "path": "/health"
+    },
+    "platform": {
+      "binding": "none",
+      "service_identifier": "sessy-local",
+      "http_port": 9001,
+      "service_plugin": {
+        "name": "Sessy 电池/P1 监测及 Open 模式停止功率 [sessy-local]",
+        "service_type": 2,
+        "description": "Sessy local battery monitoring and opt-in Open-mode zero-only stop; P1 monitoring",
+        "config": {
+          "sub_topic_prefix": "plugin/sessy-local/",
+          "http_address": "{alias}:{http_port}"
+        }
+      },
+      "network_alias": "sessy-local"
+    },
+    "identity": {
+      "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+    },
+    "env_user": {
+      "SESSY_ALLOWED_CIDRS": {
+        "description": "Operator-approved exact device/API CIDRs, comma separated; /0 forbidden; no management/metadata networks. Explicit value required.",
+        "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+        "required": true,
+        "secret": false
+      }
+    }
+  },
+  "template_sha256": "c400c7bd9196af0b98f66997490b5085b87827f7b89603510230eca4c7ad6075",
+  "source_license_sha256": {
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "NOTICE": "b7fb6dbdc3368a18a9355e09e55b62a12dd55224d3e3a0239add3b0a5ebf914d",
+    "LICENSE_SCOPE.md": "98b9ff6c7b87e248fc106103e4f8f26f9992566762d1d65ba4c040bffb3e8575",
+    "licenses/Go-stdlib-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "licenses/Go-stdlib-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "licenses/ThingsPanel-SDK-LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "licenses/ThingsPanel-SDK-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+    "licenses/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+    "licenses/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+    "licenses/evcc-MIT-LICENSE": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+    "licenses/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "licenses/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "licenses/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d"
+  },
+  "public_index": "ghcr.io/thingspanel/thingspanel-connector-sessy-local@sha256:f0ff8280a62d594dc5794283c13310da4bb0d86b8ba73770f742eda21cf143c8",
+  "images": {
+    "amd64": {
+      "image_id": "sha256:3ad6a45650de07d01c24981321062f7c4b0fefd43cf8e3e00176dd1e6ae65663",
+      "manifest_id": "sha256:6970d34d8ad49acc403945ecde9b7191a721b47db1a2ed83e49964913dc54d85",
+      "image_archive_size": 6727680,
+      "image_archive_sha256": "8a7f1109b9a24645c7b0ed4772b106df60ab0130aee9c179e434dd1b13c6789e",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-sessy-local:compatibility-test-amd64",
+      "release_asset": "sessy-local-image-linux-amd64.tar",
+      "license_file_sha256": {
+        "licenses/third-party/go-stdlib-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/LICENSE_SCOPE.md": "98b9ff6c7b87e248fc106103e4f8f26f9992566762d1d65ba4c040bffb3e8575",
+        "licenses/NOTICE": "b7fb6dbdc3368a18a9355e09e55b62a12dd55224d3e3a0239add3b0a5ebf914d",
+        "licenses/third-party/Go-stdlib-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/Go-stdlib-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/ThingsPanel-SDK-LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/ThingsPanel-SDK-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/third-party/evcc-MIT-LICENSE": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d"
+      },
+      "app_sha256": "f1f9f6f601cb655c820fb226beea5fd48518670d6435e47d66b13534098b14a5",
+      "stock_metadata_and_entry_checks": "PASS classic/containerd; immutable original registry descriptors/config/layers; no rebuild"
+    },
+    "arm64": {
+      "image_id": "sha256:71687678a0b8f8a568bb46fb8440e9b6bc235ce3626fa30e736cb5ce833380a5",
+      "manifest_id": "sha256:895cdded2bd85da16b52ab6393c75b530a725120ae7779680f426db4f7de585d",
+      "image_archive_size": 6973440,
+      "image_archive_sha256": "ebfc0a99d6ff462a31704597d9f1a1206b82377c514969043189b1f669044733",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-sessy-local:compatibility-test-arm64",
+      "release_asset": "sessy-local-image-linux-arm64.tar",
+      "license_file_sha256": {
+        "licenses/third-party/go-stdlib-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/LICENSE_SCOPE.md": "98b9ff6c7b87e248fc106103e4f8f26f9992566762d1d65ba4c040bffb3e8575",
+        "licenses/NOTICE": "b7fb6dbdc3368a18a9355e09e55b62a12dd55224d3e3a0239add3b0a5ebf914d",
+        "licenses/third-party/Go-stdlib-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/Go-stdlib-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/ThingsPanel-SDK-LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/ThingsPanel-SDK-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/third-party/evcc-MIT-LICENSE": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d"
+      },
+      "app_sha256": "cfef7fce9d7766d122885f87068089fd33d46fce070ed4196636bdbd1dc19405",
+      "stock_metadata_and_entry_checks": "PASS classic/containerd; immutable original registry descriptors/config/layers; no rebuild"
+    }
+  },
+  "market_manifest_draft": "manifest.ready-for-root-review.json",
+  "stock_validator_commit": "a2c8b50b8caea78b704056494ee2a0445151c03b",
+  "stock_validator_files": {
+    "build_connector_catalog.py": "4d39038010fb2d4e801af6db9ea444998b5ee1aba641b7dba71081ce17b8eeea",
+    "plugin_bundle.py": "d699d622d128259df560a5a18e9d1710621ad4bddec3d0158e51e0f8d5e29733",
+    "plugin_catalog.py": "136ae3a7dd18d0544317fdcd1388015f82e30bb5894222e1daaf09bf75a33987"
+  },
+  "build_evidence": {
+    "run": 52302023422,
+    "attempt": 1,
+    "sha256": "76a808ac18957e5a97489357b263a5615b838336db15cc473203c4c0c1863340"
+  },
+  "stock_acceptance_evidence": {
+    "run": 52302610760,
+    "attempt": 1,
+    "sha256": "cd5323a4500f85ef46e3a3c7f661adb967bf8206dcd7313c68773351527dcf1d",
+    "scope": "exact actual AMD64 1.0.2 candidate, stock 10s required CIDR contract and one simulated native zero-only stop with independent state/current/history; no hardware/public release"
+  },
+  "note": "No catalog signing, formal tag, release asset upload or market changes. Candidate exact archives use classic+OCI deterministic format. Root review required."
+}

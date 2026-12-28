@@ -1,0 +1,21 @@
+{
+  "run": {
+    "conclusion": "success",
+    "databaseId": 52297261777,
+    "headBranch": "main",
+    "headSha": "8b2e0347c8d7ae1efac211a83b81379b189d16b1",
+    "status": "completed",
+    "url": "https://github.com/ThingsPanel/thingspanel-connector-broadlink-local/actions/runs/52297261777"
+  },
+  "index": "sha256:79f6e810c82dbc66ba2736acdd80014b6015d1845438d2e0336ef89a086ec457",
+  "architectures": {
+    "amd64": {
+      "manifest": "sha256:3a230628f08ec3d66dbcf18f2a8f21bd137490175e7466d3b2e5513540057c01",
+      "config": "sha256:a6e784880c5d3c55545706b1f9d39db7fdcb95b52b7c8db4835abeb7b3de5f9d"
+    },
+    "arm64": {
+      "manifest": "sha256:386342308caf353f1579a066c5651618430207c2e40cedc3482fc90587aa6b57",
+      "config": "sha256:3bf2eaae38930ad06f7fb172a32b38fe6f478af5f4274a34b644240a1dfe09ae"
+    }
+  }
+}

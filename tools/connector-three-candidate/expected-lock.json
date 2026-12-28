@@ -1,0 +1,74 @@
+{
+  "broadlink-local": {
+    "version": "1.0.0",
+    "source_commit": "8b2e0347c8d7ae1efac211a83b81379b189d16b1",
+    "index": "sha256:79f6e810c82dbc66ba2736acdd80014b6015d1845438d2e0336ef89a086ec457",
+    "template_sha256": "sha256:224734d84f792e1da84ea34833e1168523b052447739d8489f5e51c4078607ea",
+    "architectures": {
+      "amd64": {
+        "manifest_id": "sha256:3a230628f08ec3d66dbcf18f2a8f21bd137490175e7466d3b2e5513540057c01",
+        "image_id": "sha256:a6e784880c5d3c55545706b1f9d39db7fdcb95b52b7c8db4835abeb7b3de5f9d",
+        "image_archive_size": 6727680,
+        "image_archive_sha256": "ae570a2cbba8d131237efb7113b0cbeec33641b18332604fb9ac619864d639d9",
+        "layers_verified": 5,
+        "diff_ids_verified": true
+      },
+      "arm64": {
+        "manifest_id": "sha256:386342308caf353f1579a066c5651618430207c2e40cedc3482fc90587aa6b57",
+        "image_id": "sha256:3bf2eaae38930ad06f7fb172a32b38fe6f478af5f4274a34b644240a1dfe09ae",
+        "image_archive_size": 6973440,
+        "image_archive_sha256": "c23679281780042cdba93668b376a3eb84a11ffee47881dbcafae990aca19518",
+        "layers_verified": 5,
+        "diff_ids_verified": true
+      }
+    }
+  },
+  "meross-local": {
+    "version": "1.0.0",
+    "source_commit": "07e0d432145de1a292464c85021a10b8f20cd7ce",
+    "index": "sha256:72e141bb6b2f21635c349925dd8ce6b4d639bb1d31effff225689996c232cd88",
+    "template_sha256": "sha256:a0ba75aa7954bc81021f9a652e5956811484838e73fce66a628074eb2ef2e3d0",
+    "architectures": {
+      "amd64": {
+        "manifest_id": "sha256:b21ea82a1cf6b1efd6c01c038080dae685aca98e7b3f0f112828eff9e3f65a3a",
+        "image_id": "sha256:af0bec269ee0016f24142392fdc4d0706321e578d8e9ca73c5dc41cd4cba55df",
+        "image_archive_size": 6727680,
+        "image_archive_sha256": "894eb68623950ba2ca0278b22698bd41ac3b26ada2c4c6d16026856798e9b465",
+        "layers_verified": 5,
+        "diff_ids_verified": true
+      },
+      "arm64": {
+        "manifest_id": "sha256:23ed19da22e5da3a8698db705f44255802fadeb71f3f390182741c939ed8b3bc",
+        "image_id": "sha256:d15ea299493fa9a315520e1d1499dfc7238f4aef49f208f2e2f0502a2100c5f9",
+        "image_archive_size": 6973440,
+        "image_archive_sha256": "b316fb6922b35c255bd1e74bd1e7a0d8fffea538c3fa0407608bb18819b156f6",
+        "layers_verified": 5,
+        "diff_ids_verified": true
+      }
+    }
+  },
+  "mysensors-mqtt": {
+    "version": "1.1.0",
+    "source_commit": "c58c9c9c085ddb21fefb886454dd16b9034ff1be",
+    "index": "sha256:af28f60d9dd674c8d2933245160982565936fe126242a86b1088f480b3276578",
+    "template_sha256": "sha256:3f1affa662e90aceaa19ed31794f5f72b5373b11eb276693e5909763a348e4be",
+    "architectures": {
+      "amd64": {
+        "manifest_id": "sha256:b1b661573c74d2eddd9790e72a2c0515ed83416dea0f5cb252e296d45fcf25d4",
+        "image_id": "sha256:96281a0d19633cba8205ba314082a754b342f21046febbbf022694cd5e0c8f3d",
+        "image_archive_size": 6840320,
+        "image_archive_sha256": "d3f264b3e7b970d80073b0f28beeb09a0aa02d82069ba47ec9e7a904abf6cebd",
+        "layers_verified": 5,
+        "diff_ids_verified": true
+      },
+      "arm64": {
+        "manifest_id": "sha256:5ce3a00705f50a2183835ca50ff6f9b30e7ca705168724b0485bdc0640b5f017",
+        "image_id": "sha256:6d77423b2dd542730ee47299909f04fb4c3e3c4e7cdbe47ac031b40d36ba2b0a",
+        "image_archive_size": 7075840,
+        "image_archive_sha256": "88d89598864d997e9d00cebc814e51073b28565abac2d1efca770b93ff860ff1",
+        "layers_verified": 5,
+        "diff_ids_verified": true
+      }
+    }
+  }
+}

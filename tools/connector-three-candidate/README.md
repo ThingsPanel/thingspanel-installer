@@ -1,0 +1,29 @@
+# Review-only: three approved connectors, immutable archives and unsigned catalog staging
+
+Draft proposal, not a release, production catalog or signing workflow. Adds Broadlink SP3S 1.0.0 (NOT RM4), Meross 1.0.0, MySensors 1.1.0 only. All three independently published and exercised on real stock CE 1.4.10 with synthetic fixtures; MySensors upgrade preserved existing binding and history. No physical hardware or ARM runtime. Existing 95 entries in v1.6.7 plugin-connectors-v1.0.11 must remain identical; prior installer release commit 457e09253880f945ea28ed414ee2d7983889eeb1.
+
+Exact approved GHCR indexes, architecture-specific child manifests, configs and all compressed layers preserved; classic image ID is config, containerd is child manifest. Six archives independently reconstructed byte-for-byte in CI https://github.com/ThingsPanel/thingspanel-connector-broadlink-local/actions/runs/52404350114 and loaded using isolated Docker classic plus separate containerd. See import-evidence-52404350114.txt from artifact 18095363135; ZIP SHA256 cbc066b40f99ad5b9faf16ef23bcbd2fc442a1ae71e89cac2feaaee144c97043. Both arch metadata imports pass on AMD64; not ARM runtime, not new signed-catalog activation.
+
+## Reproduce review locally
+
+Python3, curl, OpenSSL; run from this candidate directory. No signing, production mutation, registry push, or key required.
+
+    python3 test_baseline_pins.py
+    python3 test_scope.py
+    python3 fetch_baseline.py
+    python3 test_baseline_pins.py
+    python3 fetch_pack.py
+
+First tests pin 190 old archive assets, six new image pins and reject collisions. fetch_baseline verifies exact current installer tracked catalogs against official release metadata, downloaded signed catalogs via existing installer helper and tracked public trust key, both Agent files. Second tests verify every actual signed baseline and inventory. fetch_pack anonymous GHCR pull, exact pinned source and full archive byte-lock verification. Local generated files are ignored; do not commit them.
+
+Env scopes are mandatory: exact RFC1918 IPv4 allowlists for Broadlink/Meross (narrower than source), no CIDR/wildcard/default destinations, Broadlink switch control hard fixed false; MySensors exact prefix and 0–254 node-child channels, single authorized host:port tcp/ssl broker. MySensors image does not itself reject a public tcp broker; operator must use isolated private LAN/firewall, verified TLS for SSL, dedicated read-only broker ACL and tenant-separated source; no platform broker or shared credentials.
+
+## Actual maintainer release only
+1. Ensure the latest official baseline remains current; regenerate against the new signature-verified baseline if it has changed, never overwrite newer versions.
+2. Copy/download all 190 original image archives, using existing official asset names (ha/http aliases preserved), to a separate directory. Carry forward both verified Agent binaries. Staging refuses a missing/modified old archive and tests each SHA256 against actual signed catalogs and release metadata; those 190 bytes were not individually downloaded in this review. New six archive verification is independent.
+3. From the intended actual immutable installer commit choose a unique new release tag and version >1.6.7, use an empty staging directory outside the checkout.
+
+    python3 prepare_catalog.py --installer-commit "$(git rev-parse HEAD)" --version <new-version> --release-tag <new-unique-tag> --published-at "$(date +%s)" --existing-archives /path/to/verified/old-archives --out /path/to/empty/staging
+
+Four unsigned catalogs, 98 unique entries each; existing 95 entries byte-equivalent as data and unchanged Agent hash. Exact image archive/source safety checks use installer helpers. No signatures or workflows included. No output into installer checkout.
+4. Maintainer controlled release process still requires verification of new signed staging catalog and activation in isolation, official trusted signing workflow, immutable actual commit/tag/version, and serving every old/new archive and Agent asset. This draft includes no keys or official signatures. Never sign stale baseline or copy unsigned preview into production.

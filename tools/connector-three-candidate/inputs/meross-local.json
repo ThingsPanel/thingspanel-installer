@@ -1,0 +1,21 @@
+{
+  "run": {
+    "conclusion": "success",
+    "databaseId": 52297279641,
+    "headBranch": "main",
+    "headSha": "07e0d432145de1a292464c85021a10b8f20cd7ce",
+    "status": "completed",
+    "url": "https://github.com/ThingsPanel/thingspanel-connector-meross-local/actions/runs/52297279641"
+  },
+  "index": "sha256:72e141bb6b2f21635c349925dd8ce6b4d639bb1d31effff225689996c232cd88",
+  "architectures": {
+    "amd64": {
+      "manifest": "sha256:b21ea82a1cf6b1efd6c01c038080dae685aca98e7b3f0f112828eff9e3f65a3a",
+      "config": "sha256:af0bec269ee0016f24142392fdc4d0706321e578d8e9ca73c5dc41cd4cba55df"
+    },
+    "arm64": {
+      "manifest": "sha256:23ed19da22e5da3a8698db705f44255802fadeb71f3f390182741c939ed8b3bc",
+      "config": "sha256:d15ea299493fa9a315520e1d1499dfc7238f4aef49f208f2e2f0502a2100c5f9"
+    }
+  }
+}

@@ -223,6 +223,6 @@
     "public_index": "ghcr.io/thingspanel/thingspanel-connector-sessy-local@sha256:f0ff8280a62d594dc5794283c13310da4bb0d86b8ba73770f742eda21cf143c8",
     "runtime_contract_sha256": "453b228ecc72a8933b50f7386394d1c70a4e9b9687ac86bd7d763ceac88185d5"
   },
-  "root_review_receipt_sha256": null,
-  "root_review_receipt_size": null
+  "root_review_receipt_sha256": "ee7e671018130c11b494ec4c75d0afeadff37814dde78a24aeccaee33a627ff2",
+  "root_review_receipt_size": 712
 }

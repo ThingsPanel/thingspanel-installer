@@ -1,0 +1,47 @@
+{
+  "candidate_scope": "P019 and P045 only, no P059",
+  "draft_id": 501276932,
+  "preceding_default_stock_run": 52349064481,
+  "prior_default_all8_bytes_verified": true,
+  "prior_v109_all200_metadata_verified": true,
+  "release_tag": "plugin-connectors-v1.0.10",
+  "scope": "root independent private draft candidate bytes only, not yet signer dispatch",
+  "source_merge_pr54_tree": "837a6e85b42ba274257fb32308e7a084d9b02adf",
+  "sources": {
+    "p019": {
+      "index": "ghcr.io/thingspanel/thingspanel-connector-homematic-local@sha256:bb76a8e0b90f566832c57bf357c4e62d208333c63c682bdf481888021ad66137",
+      "source": "a1ab86ebeb09bb52fa2e065ebaf937877c458489"
+    },
+    "p045": {
+      "index": "ghcr.io/thingspanel/thingspanel-connector-shelly-local@sha256:c183a7bce6885a3298250aac09ad3d2a15a944e2fbe9d2fb68cf15d59d17e215",
+      "source": "518cc0735cc83e3d53ea6cb7e1e85fcd55f2176a"
+    }
+  },
+  "target": "838f557a7eb9b78c82326d2b67f9b6cdf9ab2eb2",
+  "verified_assets": {
+    "homematic-local-image-linux-amd64.tar": {
+      "asset_id": 960086976,
+      "sha256": "07ca9f3ba06351c09dd2c7b9c6496a19cc98bd0bbc1a73734659faa66702cda5",
+      "size": 6768640,
+      "state": "uploaded"
+    },
+    "homematic-local-image-linux-arm64.tar": {
+      "asset_id": 960088409,
+      "sha256": "bfef46bf23a5c3151a446c5a480536104314d794bcff7548a4493041425eec28",
+      "size": 7014400,
+      "state": "uploaded"
+    },
+    "shelly-local-image-linux-amd64.tar": {
+      "asset_id": 960088709,
+      "sha256": "a3979ac7d08d47b7e6e830602e01bcbca9e831b24c88dca422ed7c3b897b0036",
+      "size": 6778880,
+      "state": "uploaded"
+    },
+    "shelly-local-image-linux-arm64.tar": {
+      "asset_id": 960090347,
+      "sha256": "cb1d127926f44467a12adba8fa33dbdbf3e4a792c3c0ca4d1a4645bd29af8aa4",
+      "size": 7024640,
+      "state": "uploaded"
+    }
+  }
+}

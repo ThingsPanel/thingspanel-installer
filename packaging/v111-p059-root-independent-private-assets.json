@@ -1,0 +1,24 @@
+{
+  "actual_source": "18c2d192e26cdb070e47ba1cd362d2953326ecac",
+  "actual_source_merge": "9e9eaff4b6b32f256318fe3e5201030cfa66535f",
+  "draft_id": 501359794,
+  "preceding_raw_stock_gate_sha256": "b6b9cd34ff4e5e3c1075de70ab23451ab679ad37b399fdfa0ec3d1553dbc30af",
+  "scope": "root independent actual private draft two original asset bytes prior to final lock; not signer dispatch approval",
+  "tag": "plugin-connectors-v1.0.11",
+  "target": "f154e92b08a24ac9f3e6ed5d60b4f0d239ffae9a",
+  "tooling_tree": "05c3e78b8fbab77297f21263cc12a281b2ed4a90",
+  "verified_assets": {
+    "tinkerforge-warp-ws-local-image-linux-amd64.tar": {
+      "asset_id": 960430597,
+      "sha256": "1b96f062ea61c5be5df27a8a6375b32dac523b65a0c569c7f3ba27725d542652",
+      "size": 6737920,
+      "state": "uploaded"
+    },
+    "tinkerforge-warp-ws-local-image-linux-arm64.tar": {
+      "asset_id": 960430594,
+      "sha256": "0008a6f04937d2436b5c2cef463c85b8007ce0ae2d83b976f53eef5bcf704755",
+      "size": 6973440,
+      "state": "uploaded"
+    }
+  }
+}

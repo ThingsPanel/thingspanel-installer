@@ -19,6 +19,7 @@ const tp819Release = "plugin-connectors-v1.0.4"
 const controlRelease = "plugin-connectors-v1.0.6"
 const sessyRelease = "plugin-connectors-v1.0.7"
 const shellyRelease = "plugin-connectors-v1.0.8"
+const httpPollRelease = "plugin-connectors-v1.0.9"
 
 type tp819ImagePin struct {
 	ImageID     string `json:"image_id"`
@@ -86,6 +87,7 @@ func TestAcceptMarketSignedProfiles(t *testing.T) {
 	verifySignedProfiles(t, root, filepath.Join(root, "tools/testdata/tp819-v104/plugins/connectors"))
 	verifySignedProfiles(t, root, filepath.Join(root, "tools/testdata/tp819-v106/plugins/connectors"))
 	verifySignedProfiles(t, root, filepath.Join(root, "tools/testdata/tp819-v107/plugins/connectors"))
+	verifySignedProfiles(t, root, filepath.Join(root, "tools/testdata/tp819-v108/plugins/connectors"))
 }
 func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 	t.Helper()
@@ -191,7 +193,7 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 				t.Fatal("TP819 lost candidate")
 			}
 		}
-		if catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease {
+		if catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease || catalog.ReleaseTag == httpPollRelease {
 			verifyScopedSignedReplacement(t, root, path, store, catalog.ReleaseTag, catalog.Version, raw)
 		}
 		secrets, err := OpenSecretStore(filepath.Join(t.TempDir(), "secrets.json"))
@@ -208,7 +210,7 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 				t.Fatal("unexpected connector", entry.ID)
 			}
 			var values map[string]string
-			if (catalog.ReleaseTag == tp819Release || catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease) && expected[entry.ID].SourceCommit != "" {
+			if (catalog.ReleaseTag == tp819Release || catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease || catalog.ReleaseTag == httpPollRelease) && expected[entry.ID].SourceCommit != "" {
 				// Prior 18 updates do not require TP819 operator settings.
 				pins, pinErr := readTP819Candidates(root)
 				if pinErr != nil {
@@ -220,7 +222,7 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 					}
 					values = map[string]string{}
 					for name, spec := range entry.EnvUser {
-						if (catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease) &&
+						if (catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease || catalog.ReleaseTag == httpPollRelease) &&
 							((entry.ID == "fritz-aha-local" && name == "FRITZ_CONTROL_ASSETS") || (entry.ID == "sonoff-local" && name == "SONOFF_CONTROL_ASSETS")) {
 							if spec.Required || spec.Secret || spec.Default != "{}" {
 								t.Fatalf("unexpected default-deny control policy for %s/%s", entry.ID, name)
@@ -323,6 +325,31 @@ func verifyScopedSignedReplacement(t *testing.T, root, path, store, tag, version
 			t.Fatal("invalid v108 reviewed lock")
 		}
 		pins["shelly-local"] = lock.Handoff
+	} else if tag == httpPollRelease {
+		predecessor, wantVersion = "tp819-v108", "1.6.5"
+		wantPluginVersion = "1.1.1"
+		data, err := os.ReadFile(filepath.Join(root, "packaging/http-poll-v109-draft-lock.json"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var lock struct {
+			Schema         string         `json:"schema"`
+			ReleaseTag     string         `json:"release_tag"`
+			CatalogVersion string         `json:"catalog_version"`
+			Handoff        tp819Candidate `json:"handoff"`
+		}
+		if json.Unmarshal(data, &lock) != nil || lock.Schema != "tp819-http-poll-v109-draft-lock-v1" || lock.ReleaseTag != tag || lock.CatalogVersion != wantVersion || lock.Handoff.ID != "http-poll" || lock.Handoff.Version != wantPluginVersion || lock.Handoff.SourceCommit != "00de0512b7ab19ca86ff6e1aec228653853c86d9" {
+			t.Fatal("invalid v109 reviewed lock")
+		}
+		// Exact package pins from the reviewed candidate, never inferred from a catalog.
+		wanted := map[string]tp819ImagePin{
+			"amd64": {ImageID: "sha256:2b75c4aa415e31dfc14585462644666034d27091ab042887e60f13d542bf55c7", ManifestID: "sha256:b1e8d0c5eed8cf0d9f97321e1f31a30584dfb4ebe501fa4d65fb4dcc1dfcd04a", ArchiveSHA: "cccbed293ee18951c57c5be27bce5747aae4c9813eb045020eb1b06949d93e6f", ArchiveSize: 6758400},
+			"arm64": {ImageID: "sha256:1e72e325d110efd6202eab9ceb5f3cbaaa09e3732e63c88eb9dec7cdbb88b49c", ManifestID: "sha256:995c47b91642a305463f13b4965f66d3e925af89aa50f7b6468ce95c278cc7f7", ArchiveSHA: "8bfbfa21cd4a2bfa328d861abccd526dd85c989c22cdb0993ab79eabc8741bb4", ArchiveSize: 7004160},
+		}
+		if !reflect.DeepEqual(lock.Handoff.Images, wanted) {
+			t.Fatal("v109 exact reviewed artifact pins changed")
+		}
+		pins["http-poll"] = lock.Handoff
 	} else {
 		t.Fatal("unexpected replacement release")
 	}
@@ -405,6 +432,25 @@ func verifyScopedSignedReplacement(t *testing.T, root, path, store, tag, version
 		if len(newUser) != wantLen {
 			t.Fatalf("unexpected operator fields %s", id)
 		}
+		if tag == httpPollRelease && id == "http-poll" {
+			// Stock P001 remains telemetry-only; an owner-backend candidate
+			// is not authorization for default control.
+			wantEnv := []any{
+				"CONNECTOR_SERVICE_IDENTIFIER=http-poll",
+				"CONNECTOR_INSTANCE_ID=http-poll-1",
+				"THINGSPANEL_BACKEND_URL=http://backend:9999",
+				"TP_MQTT_BROKER=tcp://mosquitto:1883",
+				"SERVICE_SYNC_INTERVAL=10s",
+			}
+			if !reflect.DeepEqual(next["env"], wantEnv) || len(newUser) != 1 {
+				t.Fatal("v109 HTTP poll default runtime/monitoring policy changed")
+			}
+			cidr, ok := newUser["HTTP_POLL_ALLOWED_CIDRS"].(map[string]any)
+			if !ok || len(cidr) != 4 || cidr["required"] != true || cidr["secret"] != false || cidr["default"] != nil || cidr["pattern"] != "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*" {
+				t.Fatal("v109 HTTP poll required explicit CIDR policy changed")
+			}
+		}
+
 		oldPlatform, ok1 := prev["platform"].(map[string]any)
 		newPlatform, ok2 := next["platform"].(map[string]any)
 		if !ok1 || !ok2 {
@@ -433,7 +479,7 @@ func verifyScopedSignedReplacement(t *testing.T, root, path, store, tag, version
 func expectedSignedConnectorIDs(root, tag string) (map[string]reviewedConnector, error) {
 	// The exact signed replacement checks separately prove the allowed source/image deltas.
 	// No new ID, not even the held v105, is admitted.
-	if tag == controlRelease || tag == sessyRelease || tag == shellyRelease {
+	if tag == controlRelease || tag == sessyRelease || tag == shellyRelease || tag == httpPollRelease {
 		tag = tp819Release
 	}
 	if tag != "plugin-connectors-v1.0.0" && tag != "plugin-connectors-v1.0.1" && tag != "plugin-connectors-v1.0.2" && tag != apacheRelease && tag != tp819Release {

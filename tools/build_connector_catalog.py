@@ -33,8 +33,16 @@ def asset(name, arch):
     return f'{name}-image-linux-{arch}.tar'
 
 
-def image_metadata(path, arch, name):
-    """Check that both Docker and OCI interpretations reference identical image data."""
+def image_metadata(path, arch, name, *, entrypoint='/app', repo_tag=None, managed_repositories=False):
+    """Check that both Docker and OCI interpretations reference identical image data.
+
+    Existing service connectors retain the default entrypoint and tag checks.
+    A reviewed managed plugin can additionally pin its exact entrypoint/tag.
+    """
+    if managed_repositories:
+        require(name == "modbus" and entrypoint == "/app/tp-plugin-modbus" and
+                isinstance(repo_tag, str) and repo_tag.startswith("thingspanel/modbus-managed:"),
+                "legacy repositories metadata is restricted to the reviewed managed Modbus tag")
     size = path.stat().st_size
     require(0 < size <= MAX_IMAGE, 'invalid archive size')
     with tarfile.open(path, mode='r:') as archive:
@@ -43,13 +51,14 @@ def image_metadata(path, arch, name):
             if member.isdir():
                 continue
             require(member.isfile() and member.name not in members and
-                    re.fullmatch(r'(?:index.json|manifest.json|oci-layout|blobs/sha256/[a-f0-9]{64})', member.name),
+                    (re.fullmatch(r'(?:index.json|manifest.json|oci-layout|blobs/sha256/[a-f0-9]{64})', member.name) or
+                     (managed_repositories and member.name == 'repositories')),
                     'invalid or duplicate archive member')
             members[member.name] = member
 
-        def read_json(key):
+        def read_json(key, **kwargs):
             require(members[key].size <= 4 << 20, 'oversized metadata')
-            return json.load(archive.extractfile(members[key]))
+            return json.load(archive.extractfile(members[key]), **kwargs)
 
         def verify_blob(descriptor):
             sha = descriptor['digest']
@@ -73,10 +82,36 @@ def image_metadata(path, arch, name):
                 'legacy Docker and OCI manifests differ')
         require(config['architecture'] == arch and config['os'] == 'linux', 'wrong image architecture')
         runtime = config['config']
-        require(runtime['User'] == '65534:65534' and runtime['Entrypoint'] == ['/app'] and
+        require(runtime['User'] == '65534:65534' and runtime['Entrypoint'] == [entrypoint] and
                 not any(runtime.get(k) for k in ('Labels', 'Volumes', 'OnBuild', 'Cmd')), 'unsafe image defaults')
         require(len(docker['RepoTags']) == 1 and name in docker['RepoTags'][0] and
                 not any(mark in docker['RepoTags'][0] for mark in ('fleetlab', 'live48', ':lab')), 'unexpected image tag')
+        if repo_tag is not None:
+            require(docker['RepoTags'] == [repo_tag], 'reviewed image tag mismatch')
+        if managed_repositories and 'repositories' in members:
+            # Docker save's legacy repositories record identifies the last layer
+            # (not the config or OCI manifest digest). Require one exact mapping
+            # to the last layer already hash-verified in both manifests.
+            def unique_pairs(pairs):
+                obj = {}
+                for key, value in pairs:
+                    require(key not in obj, 'duplicate repositories metadata key')
+                    obj[key] = value
+                return obj
+            repo, tag = repo_tag.rsplit(':', 1)
+            expected = {repo: {tag: layers[-1].rsplit('/', 1)[1]}}
+            require(read_json('repositories', object_pairs_hook=unique_pairs) == expected,
+                    'managed repositories metadata does not match exact tag/last layer')
+        if managed_repositories:
+            # Docker save may include content-addressed compressed variants not
+            # referenced by the chosen manifest. Verify all their own digest names
+            # without rewriting the trusted tested archive.
+            for key, info in members.items():
+                if key.startswith('blobs/sha256/'):
+                    with archive.extractfile(info) as file:
+                        require(hashlib.file_digest(file, 'sha256').hexdigest() == key.rsplit('/', 1)[1],
+                                'unreferenced managed blob digest mismatch')
+
         require(not any('fleetlab' in item.lower() or 'sim-' in item for item in runtime.get('Env', [])),
                 'lab image environment')
     return dict(image_id=manifest['config']['digest'], manifest_id=descriptor['digest'],

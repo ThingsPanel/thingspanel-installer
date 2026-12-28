@@ -1,9 +1,9 @@
 """Reviewed TP819 incremental v1.0.4 release preparation; no signing or remote writes."""
-import argparse,copy,hashlib,io,json,os,re,subprocess,tarfile,time,urllib.parse,urllib.request
+import argparse,copy,hashlib,io,json,os,re,subprocess,tarfile,time,tempfile,urllib.parse,urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from build_connector_catalog import image_metadata
-import plugin_bundle,plugin_catalog
+import connector_bundle,plugin_bundle,plugin_catalog
 ROOT=Path(__file__).resolve().parents[1]
 TAG='plugin-connectors-v1.0.4'; OLD='plugin-connectors-v1.0.3'; VERSION='1.6.0'; OLD_VERSION='1.5.1'
 TRUST='2e6b4e5f748a6145ebadf228471da257c578cff498fb0a6ea7b899eed1aeb7f3'
@@ -153,15 +153,24 @@ def baselines(l,trust):
             require(ids is None or ids==got,'baseline order');ids=got;b[(a,s)]=cat
     require(not set(ids)&set(FIELDS),'candidate ID collision')
     return b
-def verify_live_baseline(l):
-    # Official Pages stay on the signed previous release until explicit activation.
-    for a in ARCHES:
-        for s in STORES:
-            n=variant(a,s);ref=l['baselines'][f'linux/{a}/{s}']
-            for suffix,k in (('', 'catalog_sha256'),('.sig','signature_sha256')):
-                url='https://install.thingspanel.io/plugins/connectors/'+n+suffix
-                with urllib.request.urlopen(url,timeout=30) as r:raw=r.read((2<<20)+1)
-                require(len(raw)<=2<<20 and hashbytes(raw)==ref[k],'live previous catalog changed: '+n+suffix)
+def verify_live_baseline(l,trust):
+    # The original stock downloader is the official Pages catalog client.
+    # Do not use arbitrary user agents, alternate origins or fallback on denial.
+    require(sha(trust)==TRUST,'wrong public trust root for live catalog verification')
+    require(sha(ROOT/'tools/connector_bundle.py')=='dca5af8a5666cb3f943bf979abfa8b0ad20e65f30b89ec61de2a098b5f96b033','stock Pages downloader changed')
+    with tempfile.TemporaryDirectory(prefix='tp819-live-signed-baseline-') as private:
+        root=Path(private)
+        for a in ARCHES:
+            for s in STORES:
+                n=variant(a,s);ref=l['baselines'][f'linux/{a}/{s}']
+                for suffix,k,limit in (('', 'catalog_sha256',connector_bundle.MAX_CATALOG_BYTES),('.sig','signature_sha256',connector_bundle.MAX_SIGNATURE_BYTES)):
+                    url=connector_bundle.DEFAULT_PAGES_BASE_URL+'/plugins/connectors/'+n+suffix
+                    p=root/(n+suffix)
+                    connector_bundle._download_stream(url,p,limit)
+                    regular(p);require(0<p.stat().st_size<=limit and sha(p)==ref[k],'live previous catalog changed: '+n+suffix)
+                live=plugin_catalog.load_verified(root/n,trust)
+                require(live['release_tag']==OLD and live['version']==OLD_VERSION and live['target_platform']=='linux/'+a and live.get('image_store','classic')==s and live['agent_sha256']==ref['agent_sha256'] and len(live['plugins'])==69,'live signed previous identity mismatch')
+    print('PASS official stock Pages client: all 8 exact bytes, 4 signatures, original 69 entries',flush=True)
 def planned(l,b,revision,published):
     require(re.fullmatch('[0-9a-f]{40}',revision),'installer revision')
     now=int(time.time());expires=min(x['expires_at'] for x in b.values())
@@ -217,7 +226,7 @@ def main():
         require({p.name for p in a.images.iterdir()}==set(original),'wrong old input set')
         for n,(digest,size) in original.items():
             path=a.images/n;regular(path);require(path.stat().st_size==size and sha(path)==digest,'old archive/Agent mismatch '+n)
-        verify_live_baseline(l);fetch_market(l);a.work.mkdir()
+        verify_live_baseline(l,a.trust_root);fetch_market(l);a.work.mkdir()
         def prepare(c):verify_sources(c,a.work);reconstruct(c,a.images);print('PASS source and candidate archives '+c['id'],flush=True)
         with ThreadPoolExecutor(max_workers=2) as pool:list(pool.map(prepare,l['candidates']))
         verify_inputs(l,a.images)

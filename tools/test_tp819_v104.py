@@ -65,7 +65,7 @@ class Tp819(unittest.TestCase):
             gh.assert_not_called()
         with tempfile.TemporaryDirectory() as d:
             target=Path(d)/'stage'
-            args=SimpleNamespace(phase='activate-stage',authorized_tag=c.TAG,activation_stage=target,smoke=None,smoke_sha256=None,release_id='500216035',revision=self.rev)
+            args=SimpleNamespace(phase='activate-stage',authorized_tag=c.TAG,activation_stage=target,smoke=None,smoke_sha256=None,release_id='500216035',revision=self.rev,trust_root=self.trust)
             with patch.object(c,'verify_live_baseline'),patch.object(c,'fetch_market'),patch.object(rel,'release',return_value={'isDraft':False}),patch.object(rel,'verify_remote'),patch.object(rel,'head_public') as head:
                 with self.assertRaisesRegex(ValueError,'smoke'):rel.phase(args,assets)
                 self.assertFalse(target.exists());head.assert_not_called()
@@ -73,7 +73,7 @@ class Tp819(unittest.TestCase):
         import json
         with tempfile.TemporaryDirectory() as d:
             dest=Path(d)/'stage';proof=Path(d)/'smoke.txt';proof.write_text('unverified text')
-            args=SimpleNamespace(phase='activate-stage',authorized_tag=c.TAG,activation_stage=dest,smoke=proof,smoke_sha256=c.sha(proof),smoke_run='123',revision=self.rev,release_id='500216035')
+            args=SimpleNamespace(phase='activate-stage',authorized_tag=c.TAG,activation_stage=dest,smoke=proof,smoke_sha256=c.sha(proof),smoke_run='123',revision=self.rev,release_id='500216035',trust_root=self.trust)
             run={'status':'completed','conclusion':'success','headSha':self.rev,'workflowName':'TP819 P001 official signed release / Pages stock smoke (read-only)','attempt':1,'event':'workflow_dispatch'}
             meta={'path':'.github/workflows/wrong.yml','workflow_id':1,'head_branch':'main','head_sha':self.rev,'run_attempt':1,'event':'workflow_dispatch','status':'completed','conclusion':'success'}
             with patch.object(c,'verify_live_baseline'),patch.object(c,'fetch_market'),patch.object(rel,'release',return_value={'isDraft':False}),patch.object(rel,'verify_remote'),patch.object(rel,'head_public') as head,patch.object(rel,'gh',side_effect=[json.dumps(run),json.dumps(meta),json.dumps({'id':1})]):
@@ -117,7 +117,7 @@ class Tp819(unittest.TestCase):
     def test_draft_state_and_partial_conflict_never_upload(self):
         from types import SimpleNamespace
         assets={'good.tar':(Path('/tmp/good.tar'),'a'*64,8),'new.tar':(Path('/tmp/new.tar'),'b'*64,9)}
-        args=SimpleNamespace(phase='upload',authorized_tag=c.TAG,release_id='500216035',revision=self.rev)
+        args=SimpleNamespace(phase='upload',authorized_tag=c.TAG,release_id='500216035',revision=self.rev,trust_root=self.trust)
         live={'databaseId':500216035,'isDraft':False}
         with patch.object(c,'verify_live_baseline'),patch.object(c,'fetch_market'),patch.object(rel,'release',return_value=live),patch.object(rel,'upload_asset') as upload:
             with self.assertRaisesRegex(ValueError,'draft'):rel.phase(args,assets)
@@ -150,6 +150,43 @@ class Tp819(unittest.TestCase):
         self.assertEqual(run(good),0)
         for field,value in [('id',500216036),('tag_name',c.OLD),('draft',False),('draft','true'),('target_commitish','main'),('target_commitish','0'*40),('assets',[{'name':'unexpected.tar'}]),('assets',None)]:
             self.assertNotEqual(run({**good,field:value}),0)
+    def test_live_official_stock_client_exact_signatures_and_cleanup(self):
+        seen=[]
+        def download(url,p,limit):
+            name=url.rsplit('/',1)[-1]
+            self.assertTrue(url.startswith('https://install.thingspanel.io/plugins/connectors/'))
+            self.assertEqual(limit,c.connector_bundle.MAX_SIGNATURE_BYTES if name.endswith('.sig') else c.connector_bundle.MAX_CATALOG_BYTES)
+            p.write_bytes((c.ROOT/'plugins/connectors'/name).read_bytes());seen.append(p)
+        with patch.object(c.connector_bundle,'_download_stream',side_effect=download):
+            c.verify_live_baseline(self.l,self.trust)
+        self.assertEqual(len(seen),8)
+        self.assertTrue(all(not p.parent.exists() for p in seen))
+    def test_live_official_helper_403_no_fallback_or_temp_leak(self):
+        import urllib.error
+        seen=[]
+        def denied(url,p,limit):
+            seen.append(p)
+            raise urllib.error.HTTPError(url,403,'Forbidden',{},None)
+        with patch.object(c.connector_bundle,'_download_stream',side_effect=denied) as f,patch.object(c.urllib.request,'urlopen') as generic:
+            with self.assertRaises(urllib.error.HTTPError):c.verify_live_baseline(self.l,self.trust)
+            self.assertEqual(f.call_count,1);generic.assert_not_called()
+        self.assertFalse(seen[0].parent.exists())
+    def test_live_hash_or_signature_mismatch_fail_closed_cleanup(self):
+        seen=[]
+        def bad_hash(url,p,limit):
+            p.write_bytes(b'unexpected');seen.append(p)
+        with patch.object(c.connector_bundle,'_download_stream',side_effect=bad_hash):
+            with self.assertRaisesRegex(ValueError,'live previous catalog changed'):c.verify_live_baseline(self.l,self.trust)
+        self.assertFalse(seen[0].parent.exists())
+        # Even if a malicious hand-edited lock were to match corrupt .sig bytes,
+        # official signature verification must block independently.
+        altered=copy.deepcopy(self.l);bad=b'bad signature';altered['baselines']['linux/amd64/classic']['signature_sha256']=c.hashbytes(bad)
+        seen.clear()
+        def bad_signature(url,p,limit):
+            n=url.rsplit('/',1)[-1];p.write_bytes(bad if n.endswith('.sig') else (c.ROOT/'plugins/connectors'/n).read_bytes());seen.append(p)
+        with patch.object(c.connector_bundle,'_download_stream',side_effect=bad_signature):
+            with self.assertRaises(Exception):c.verify_live_baseline(altered,self.trust)
+        self.assertTrue(all(not p.parent.exists() for p in seen))
     def test_baseline_unchanged_and_preparation_scope(self):
         # Current production workflow files are not modified by this module;
         # new workflow has only manual dispatch and main/repo+approved tag guards.

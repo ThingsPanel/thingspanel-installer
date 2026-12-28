@@ -21,7 +21,60 @@
       "signature_sha256": "042821d69b4bcd6b9f08c6ac2a48863a1e5f37f24b34212cb36bf3583b5b7e1c"
     }
   },
-  "candidate_images": {},
+  "candidate_images": {
+    "amd64": {
+      "artifact": {
+        "acceptance": {
+          "id": 18031361854,
+          "name": "modbus-stock-candidate-evidence-52248865542-1",
+          "sha256": "09a28998a4b1c2c43c2d5451262345776597defbd4569b74691e9e499b248fc9",
+          "zip_sha256": "00e2ac200dd67c905c546012a2c737a7663fe4f35f6e297fb0c0df5982c989c9"
+        },
+        "head_sha": "e15f25a6c3764d281235d4049bf6fcb6c71b5724",
+        "id": 18031173136,
+        "metadata_sha256": "6ef2047a17097c02ca363c600201d9c8cf310248a72f92913b08c4ac911b50d0",
+        "name": "modbus-managed-candidate-amd64-52248865542-1",
+        "repository": "ThingsPanel/modbus-protocol-plugin",
+        "run_attempt": 1,
+        "run_id": 52248865542,
+        "workflow_path": ".github/workflows/tp819-managed-stock-candidate.yml",
+        "zip_sha256": "381d18e0d67418e52c931e91b864f9e9b82a64359e3e0a493853c89b98d6274b"
+      },
+      "image_archive_sha256": "8c222a75d60b7eb60974730785e222b4a787f4ccd89fd524b8e965d5a81f7e30",
+      "image_archive_size": 22024192,
+      "image_id": "sha256:25844fca55e2b16510526bd9f857dd8cf03e7df8be0c899cbbdee8661c3023ea",
+      "manifest_id": "sha256:11d9cf3424748ffbf7c25670d6fc38ba98126f9d77553f047675c245ce4ce2ac",
+      "release_asset": "modbus-image-linux-amd64.tar",
+      "repo_tag": "thingspanel/modbus-managed:1.0.3-tp819-ci-52248865542-1-amd64",
+      "source_commit": "2560f280092d5331394ffb235a2736a0e50304d2"
+    },
+    "arm64": {
+      "artifact": {
+        "acceptance": {
+          "id": 18031366856,
+          "name": "modbus-managed-candidate-arm64-52249490502-1",
+          "sha256": "aa5d89781e8a546669a9eeebb585d616aefd8e543c913e4d90106cd8b4883e45",
+          "zip_sha256": "0a43bd4c656d8882800c5fcf6ac3928e3e16e86fee1bb65fad8b30bb69a37965"
+        },
+        "head_sha": "eeccd702fbee851bf84b1680a0f9b3903f9b3af7",
+        "id": 18031366856,
+        "metadata_sha256": "c522ec75179e13d6ff7b5d0360ac56fe17abf3583e0c75a0b862ed536cb7877d",
+        "name": "modbus-managed-candidate-arm64-52249490502-1",
+        "repository": "ThingsPanel/modbus-protocol-plugin",
+        "run_attempt": 1,
+        "run_id": 52249490502,
+        "workflow_path": ".github/workflows/tp819-managed-arm64-candidate.yml",
+        "zip_sha256": "0a43bd4c656d8882800c5fcf6ac3928e3e16e86fee1bb65fad8b30bb69a37965"
+      },
+      "image_archive_sha256": "81ca84dc24fb6bcdd77f4dba08d1e58283e3fb9626d38e6362cc9350de165bb9",
+      "image_archive_size": 21562880,
+      "image_id": "sha256:9c256d1872befb7875b6bb956fffbe2c23f6d768a7a7f5b2ea968bf041ec229d",
+      "manifest_id": "sha256:466ff72f5bd07263efe3ca507f475aeeb362a7f012037403af04514672a93b1c",
+      "release_asset": "modbus-image-linux-arm64.tar",
+      "repo_tag": "thingspanel/modbus-managed:1.0.3-tp819-ci-52249490502-1-arm64",
+      "source_commit": "2560f280092d5331394ffb235a2736a0e50304d2"
+    }
+  },
   "catalog_version": "1.6.1",
   "plugin": {
     "id": "modbus",
@@ -838,6 +891,7 @@
   "previous_tag": "plugin-connectors-v1.0.4",
   "previous_version": "1.6.0",
   "release_tag": "plugin-connectors-v1.0.5",
+  "review_receipt_sha256": "99fd80ed1671d1c062835c8ef0db842919ac0dac1b79fd1cbe8af5e132bbe49b",
   "schema": "tp819-modbus-single-replacement-lock-v1",
   "stock_public_root_sha256": "2e6b4e5f748a6145ebadf228471da257c578cff498fb0a6ea7b899eed1aeb7f3"
 }

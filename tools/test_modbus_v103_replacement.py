@@ -73,6 +73,7 @@ class ReplacementFixture(unittest.TestCase):
             'release_tag': replace.TAG, 'catalog_version': replace.VERSION,
             'stock_public_root_sha256': replace.TRUST, 'plugin': copy.deepcopy(replace.PLUGIN),
             'baselines': {}, 'previous_assets': {}, 'candidate_images': {},
+            'review_receipt_sha256': '8'*64,
         }
         assets = self.lock['previous_assets']
         for arch in replace.ARCHES:
@@ -134,7 +135,10 @@ class ReplacementFixture(unittest.TestCase):
                 'artifact': {'repository': 'ThingsPanel/thingspanel-installer',
                              'workflow_path': '.github/workflows/verified-candidate.yml',
                              'run_id': 1, 'run_attempt': 1, 'head_sha': '3' * 40,
-                             'name': 'synthetic-fixture-' + arch},
+                             'name': 'synthetic-fixture-' + arch, 'id': 123,
+                             'zip_sha256': '4'*64, 'metadata_sha256': '5'*64,
+                             'acceptance': {'id': 456, 'name': 'synthetic-proof-' + arch,
+                                            'zip_sha256': '6'*64, 'sha256': '7'*64}},
             }
         self.assertEqual(len(assets), 200)
 
@@ -170,6 +174,37 @@ class ReplacementFixture(unittest.TestCase):
         replace.verify_unsigned(self.out, self.lock, self.bases, meta, self.revision)
         self.assertEqual(len(list(self.out.iterdir())), 4)
         self.assertEqual(len(list(self.images.iterdir())), 192)
+
+    def test_managed_only_repositories_exact_tag_and_last_layer(self):
+        arch = 'amd64'
+        pin = self.lock['candidate_images'][arch]
+        archive = self.images / pin['release_asset']
+        original = archive.read_bytes()
+        with tarfile.open(archive) as source:
+            manifest = json.load(source.extractfile('manifest.json'))[0]
+        repo, tag = pin['repo_tag'].rsplit(':', 1)
+        last = manifest['Layers'][-1].rsplit('/', 1)[1]
+        good = jbytes({repo: {tag: last}})
+        for data in (good, jbytes({repo: {tag: '0'*64}}),
+                     jbytes({repo: {tag: last, 'extra': last}}),
+                     jbytes({'unrelated': {tag: last}}),
+                     ('{"%s":{"%s":"%s","%s":"%s"}}' % (repo,tag,last,tag,last)).encode()):
+            archive.write_bytes(original)
+            with tarfile.open(archive, 'a') as out:
+                member = tarfile.TarInfo('repositories')
+                member.size = len(data)
+                out.addfile(member, io.BytesIO(data))
+            with self.assertRaisesRegex(ValueError, 'invalid or duplicate archive member'):
+                image_metadata(archive, arch, 'modbus', entrypoint=replace.ENTRYPOINT, repo_tag=pin['repo_tag'])
+            if data == good:
+                self.assertEqual(image_metadata(archive, arch, 'modbus', entrypoint=replace.ENTRYPOINT,
+                                               repo_tag=pin['repo_tag'], managed_repositories=True)['image_id'], pin['image_id'])
+            else:
+                with self.assertRaisesRegex(ValueError, 'repositories'):
+                    image_metadata(archive, arch, 'modbus', entrypoint=replace.ENTRYPOINT,
+                                   repo_tag=pin['repo_tag'], managed_repositories=True)
+        with self.assertRaisesRegex(ValueError, 'restricted'):
+            image_metadata(archive, arch, 'other', repo_tag='thingspanel/other:1', managed_repositories=True)
 
     def test_incomplete_candidate_lock_and_old_release_identity_fail_closed(self):
         self.lock['candidate_images'].pop('arm64')

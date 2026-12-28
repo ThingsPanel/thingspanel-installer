@@ -35,23 +35,24 @@ python3 tools/replace_modbus_v103_catalog.py check-baseline --trust-root "$stage
 
 ## Artifact review and preparation
 
-The committed starter lock deliberately has empty `candidate_images`. It
-cannot produce a candidate catalog until a maintainer has verified the actual
-candidate receipts and reviewed the lock update. Confirm the official build/test
+The reviewed candidate lock now pins both exact actual archives. A maintainer
+must review these actual receipts before dispatch; confirm the official build/test
 workflow path, exact run ID, attempt, head SHA and artifact name; verify the
 build used the exact Modbus source, and that the AMD64 archive is the one tested
 by the dedicated stock platform harness. Require the appropriate ARM64 build
 verification separately. Do not infer platform/physical-device acceptance from
 a build or from this catalog helper.
 
-Populate **only** `candidate_images.amd64` and `candidate_images.arm64` in
-`packaging/modbus-v103-replacement-lock.json` from those reviewed receipts:
+The reviewed `candidate_images.amd64` and `candidate_images.arm64` in
+`packaging/modbus-v103-replacement-lock.json` record those reviewed receipts:
 `source_commit`, `release_asset` (the matching `modbus-image-linux-ARCH.tar`),
 `repo_tag` (candidate metadata's tag), `image_id` (Docker config digest),
 `manifest_id` (OCI manifest digest), `image_archive_sha256` and
 `image_archive_size` (candidate metadata's archive SHA/size); plus
 `artifact` with `repository`, `workflow_path`, `run_id`, `run_attempt`,
-`head_sha`, and `name`. The two candidate IDs must be distinct. All
+`head_sha`, `name`, numeric artifact `id`, outer ZIP SHA, metadata SHA and
+acceptance artifact ID/name/ZIP SHA and acceptance file SHA. The aggregate
+review receipt SHA is also pinned. The two candidate image IDs must be distinct. All
 candidate source and release identity values are fixed by this helper.
 The artifact information is a reviewed reference: this offline utility verifies
 the actual archive bytes and image metadata, not the external run's authority.
@@ -101,7 +102,7 @@ uses the same pinned Actions revisions and existing official signing key as
 `tp819-v104-connectors.yml`. It has no publish/activation operation, no Pages
 permission or environment, and no new key or cross-repository token. The
 committed lock must first contain both successfully reviewed actual workflow
-artifact receipts. Do not dispatch with an empty lock. Review the source/test
+artifact receipts (an empty/incomplete lock fails closed). Review the source/test
 acceptance, lock and workflow separately before making any remote changes.
 
 1. A maintainer retrieves the two authenticated candidate workflow artifacts
@@ -152,3 +153,21 @@ acceptance, lock and workflow separately before making any remote changes.
 No key access, signing, remote upload, release creation, publication or activation
 is performed by the offline builder/tests. Publication and stock signed-catalog
 installation/synthetic telemetry acceptance remain separate explicit gates.
+
+**Operator freeze:** Between draft creation, signing and staging, freeze
+other administrator edits to that exact draft/target. GitHub does not provide
+an atomic draft-state-and-upload primitive; stage checks draft state before
+every upload and verifies the final state/inventory, but a concurrent external
+publication can race any API sequence. Do not publish, rename, edit, delete,
+or add assets while this workflow runs. Publication is a separately reviewed
+operation after successful staging and exact receipt readback.
+
+**Actual review scope:** AMD64 run 52248865542/attempt 1 passed stock Linux
+platform synthetic rejection/recovery (four malformed frames); ARM64 run
+52249490502/attempt 1 passed native source/build/OCI/classic/reload only.
+No ARM stock-platform run, real hardware, production signing, release, or Pages
+activation has yet been performed. See the lock for exact evidence hashes.
+The managed-only Docker save `repositories` mapping in both authentic archives
+was reviewed: it must name exactly the expected repository/tag and last layer
+already verified in both manifests; ordinary Service connectors retain the
+original strict member policy. No candidate archive is repacked.

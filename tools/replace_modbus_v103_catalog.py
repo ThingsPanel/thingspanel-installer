@@ -98,15 +98,16 @@ def load_lock(path):
         require(re.fullmatch('[A-Za-z0-9][A-Za-z0-9._-]{0,127}', name) and
                 set(record) == {'sha256', 'size'} and hex64(record['sha256']) and
                 type(record['size']) is int and record['size'] > 0, 'invalid prior asset pin')
-    require(isinstance(lock['candidate_images'], dict), 'invalid candidate image pins')
+    require(isinstance(lock['candidate_images'], dict) and hex64(lock['review_receipt_sha256']),
+            'invalid candidate image pins or aggregate review receipt SHA')
     return lock
 
 
 def candidate_pins(lock):
     """A maintainer must record both independently validated artifact receipts.
 
-    The committed starter lock intentionally has no candidate image values. A
-    build cannot proceed until the exact reviewed artifacts are pinned.
+    A build cannot proceed until both exact reviewed artifacts and acceptance
+    receipts are pinned; it does not authenticate external runs offline.
     """
     images = lock['candidate_images']
     require(set(images) == set(ARCHES), 'reviewed candidate archives missing for one or both architectures')
@@ -128,6 +129,7 @@ def candidate_pins(lock):
         receipt = item['artifact']
         require(isinstance(receipt, dict) and set(receipt) == {
             'repository', 'workflow_path', 'run_id', 'run_attempt', 'head_sha', 'name',
+            'id', 'zip_sha256', 'metadata_sha256', 'acceptance',
         } and receipt['repository'] in (
             'ThingsPanel/thingspanel-installer', PLUGIN['repository']) and
             isinstance(receipt['workflow_path'], str) and re.fullmatch(
@@ -135,8 +137,16 @@ def candidate_pins(lock):
             type(receipt['run_id']) is int and receipt['run_id'] > 0 and
             type(receipt['run_attempt']) is int and receipt['run_attempt'] > 0 and
             hex40(receipt['head_sha']) and isinstance(receipt['name'], str) and
-            re.fullmatch(r'[A-Za-z0-9_.-]{1,200}', receipt['name']),
+            re.fullmatch(r'[A-Za-z0-9_.-]{1,200}', receipt['name']) and
+            type(receipt['id']) is int and receipt['id'] > 0 and
+            hex64(receipt['zip_sha256']) and hex64(receipt['metadata_sha256']),
             'missing reviewed candidate artifact receipt: ' + arch)
+        proof = receipt['acceptance']
+        require(isinstance(proof, dict) and set(proof) == {'id', 'name', 'zip_sha256', 'sha256'} and
+                type(proof['id']) is int and proof['id'] > 0 and
+                isinstance(proof['name'], str) and re.fullmatch(r'[A-Za-z0-9_.-]{1,200}', proof['name']) and
+                hex64(proof['zip_sha256']) and hex64(proof['sha256']),
+                'missing reviewed acceptance artifact receipt: ' + arch)
     return images
 
 
@@ -241,7 +251,8 @@ def verify_inputs(lock, bases, images):
             continue
         pin = pins[arch]
         verify_asset(path, {'sha256': pin['image_archive_sha256'], 'size': pin['image_archive_size']})
-        meta = image_metadata(path, arch, PLUGIN['id'], entrypoint=ENTRYPOINT, repo_tag=pin['repo_tag'])
+        meta = image_metadata(path, arch, PLUGIN['id'], entrypoint=ENTRYPOINT, repo_tag=pin['repo_tag'],
+                              managed_repositories=True)
         require(all(meta[k] == pin[k] for k in (
             'image_id', 'manifest_id', 'image_archive_sha256', 'image_archive_size')),
             'candidate archive differs from reviewed metadata: ' + arch)

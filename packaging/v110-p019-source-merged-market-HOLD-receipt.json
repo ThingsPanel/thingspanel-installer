@@ -1,0 +1,19 @@
+{
+  "status": "HOLD: source merge actual; requires formal signed/default stock pass and root approval prior to submission",
+  "source_merge": "3d7aec8f512f9ca15490c6412fd4db6cd93dde29",
+  "source_tree": "13d2ef8e01c4199bf3658654671eb7f939512e7f",
+  "production_candidate_source": "a1ab86ebeb09bb52fa2e065ebaf937877c458489",
+  "source_pr_receipt_sha256": "793fb015be3605dd173244ad8a05199505c476796b5184f094fffc4548bf2766",
+  "source_tree_receipt_sha256": "1ca86d2b45ef7ba9f3a5dbf04d99a4abafca03f77c267482dfe9aac0a6487875",
+  "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-homematic-local/blob/3d7aec8f512f9ca15490c6412fd4db6cd93dde29/README.md",
+  "docs_public_raw": {
+    "README.md": "4c366e86d084cf452a9609a89bca92e22e9c1014363bc1929eec5e0f6c09ac53",
+    "docs/control-candidate.md": "75b8a47c4c04eff2ef9a048fbd32b50125bc74b4c620ce8c6b3e62dec62bd9e2",
+    "LICENSE_SCOPE.md": "f84d4b81b1a08a129317a14c11d192fe0bd212c8c2f220c20c50e1f1308c3dfe"
+  },
+  "manifest_sha256": "34a7f0f57576cb9d18c2f5173e80101bd8b0c45a471f2e1a45362e497f3b0762",
+  "prior_cover_sha256": "9b006000a2eca6a387acb3f4a7c32c8593f201f71170db4996f07b05e7b5e80e",
+  "cover_policy": "retain approved existing cover",
+  "prior_handoff_sha256": "1b4e27c41ea17288436815032bd1f598472c66c01cd81fde8c37416dcef9262c",
+  "physical_hardware": "not tested"
+}

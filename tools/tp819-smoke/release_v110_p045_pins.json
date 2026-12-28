@@ -1,13 +1,117 @@
 {
-  "state": "HOLD_PENDING_PUBLIC_DEFAULT_PROOF",
+  "state": "HOLD_SIGNED_NOT_PUBLIC_DEFAULT_PROOF",
   "release_tag": "plugin-connectors-v1.0.10",
   "version": "1.6.6",
   "agent_sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
-  "catalog_sha256": null,
-  "sig_sha256": null,
-  "retained_entries_sha256": null,
+  "catalog_sha256": "0f572a12fcdab9aa5f83c84dab191ef8d9d92dd2eb761672ec65b2b936d97521",
+  "sig_sha256": "7e4bdb2d91868c7acbf8bcb07ccc8c36ccbea8e56bb1d100005fcee57667ec36",
+  "retained_entries_sha256": "f0c9d8e15389aee19bb98074bb4cdb40c036851eb28cf24a88239751e4adfb54",
   "retained_v109_93_sha256": "92a554e624515b464f11eccb583457b31ca7dba79f5ee79dec94931ccae68c83",
   "default_pages_commit": null,
-  "entry": null,
-  "peer_entry": null
+  "entry": {
+    "args": [],
+    "delivery": "on-demand",
+    "description": "Shelly 本地监测（含指定外置温度探头）、授权继电器/插座开关与 i3/i4 被动输入事件；外置温度探头仅监测（ThingsPanel 1.4.10 合成平台验收，未进行真机验收）",
+    "display_name": "Shelly 本地监测与授权控制 [shelly-local]",
+    "entrypoint": "/app",
+    "env": [
+      "CONNECTOR_SERVICE_IDENTIFIER=shelly-local",
+      "CONNECTOR_INSTANCE_ID=shelly-local-1",
+      "THINGSPANEL_BACKEND_URL=http://backend:9999",
+      "TP_MQTT_BROKER=tcp://mosquitto:1883",
+      "SERVICE_SYNC_INTERVAL=10s"
+    ],
+    "env_user": {
+      "SHELLY_ALLOWED_CIDRS": {
+        "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+        "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+        "required": true,
+        "secret": false
+      }
+    },
+    "health": {
+      "path": "/health",
+      "port": 9001
+    },
+    "id": "shelly-local",
+    "identity": {
+      "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+    },
+    "image_archive_sha256": "a3979ac7d08d47b7e6e830602e01bcbca9e831b24c88dca422ed7c3b897b0036",
+    "image_archive_size": 6778880,
+    "image_id": "sha256:516108c882f4bd2e2ddb176871836a5ec2fcdd673220ed078327686ead6295ef",
+    "image_platform": "linux/amd64",
+    "installer_commit": "a31cc9c214397724107023481584d01021979428",
+    "kind": "service",
+    "platform": {
+      "binding": "none",
+      "http_port": 9001,
+      "network_alias": "shelly-local",
+      "service_identifier": "shelly-local",
+      "service_plugin": {
+        "config": {
+          "http_address": "{alias}:{http_port}",
+          "sub_topic_prefix": "plugin/shelly-local/"
+        },
+        "description": "Shelly 本地监测（含指定外置温度探头）、授权继电器/插座开关与 i3/i4 被动输入事件；外置温度探头仅监测（ThingsPanel 1.4.10 合成平台验收，未进行真机验收）",
+        "name": "Shelly 本地监测与授权控制 [shelly-local]",
+        "service_type": 2
+      }
+    },
+    "source_commit": "518cc0735cc83e3d53ea6cb7e1e85fcd55f2176a",
+    "version": "1.0.4"
+  },
+  "peer_entry": {
+    "args": [],
+    "delivery": "on-demand",
+    "description": "Homematic CCU 本地计量监测；明确授权 HmIP-PSM 普通插座开关控制，独立输出反馈（ThingsPanel 1.4.10 合成平台验收，未进行真机验收）",
+    "display_name": "Homematic CCU 本地监测与授权插座开关 [homematic-local]",
+    "entrypoint": "/app",
+    "env": [
+      "CONNECTOR_SERVICE_IDENTIFIER=homematic-local",
+      "CONNECTOR_INSTANCE_ID=homematic-local-1",
+      "THINGSPANEL_BACKEND_URL=http://backend:9999",
+      "TP_MQTT_BROKER=tcp://mosquitto:1883",
+      "SERVICE_SYNC_INTERVAL=10s"
+    ],
+    "env_user": {
+      "HOMEMATIC_ALLOWED_CIDRS": {
+        "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+        "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+        "required": true,
+        "secret": false
+      }
+    },
+    "health": {
+      "path": "/health",
+      "port": 9001
+    },
+    "id": "homematic-local",
+    "identity": {
+      "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+    },
+    "image_archive_sha256": "07ca9f3ba06351c09dd2c7b9c6496a19cc98bd0bbc1a73734659faa66702cda5",
+    "image_archive_size": 6768640,
+    "image_id": "sha256:9ed8de5f732821172cd67545b536ec935bc93c3810b1cc25045a7ba0ac09166b",
+    "image_platform": "linux/amd64",
+    "installer_commit": "a31cc9c214397724107023481584d01021979428",
+    "kind": "service",
+    "platform": {
+      "binding": "none",
+      "http_port": 9001,
+      "network_alias": "homematic-local",
+      "service_identifier": "homematic-local",
+      "service_plugin": {
+        "config": {
+          "http_address": "{alias}:{http_port}",
+          "sub_topic_prefix": "plugin/homematic-local/"
+        },
+        "description": "Homematic CCU 本地计量监测；明确授权 HmIP-PSM 普通插座开关控制，独立输出反馈（ThingsPanel 1.4.10 合成平台验收，未进行真机验收）",
+        "name": "Homematic CCU 本地监测与授权插座开关 [homematic-local]",
+        "service_type": 2
+      }
+    },
+    "source_commit": "a1ab86ebeb09bb52fa2e065ebaf937877c458489",
+    "version": "1.0.2"
+  }
 }

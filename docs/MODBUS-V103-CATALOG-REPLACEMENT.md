@@ -93,3 +93,62 @@ Signing with the existing isolated official signer, staging an exact new
 unpublished draft, approval/publication, dedicated stock signed-image
 installation/synthetic telemetry verification and default Pages activation
 are separate operations outside this helper. None of them is invoked by it.
+
+## Proposed isolated official draft-only signing stage
+
+The separately reviewable workflow `.github/workflows/modbus-v103-draft-signing.yml`
+uses the same pinned Actions revisions and existing official signing key as
+`tp819-v104-connectors.yml`. It has no publish/activation operation, no Pages
+permission or environment, and no new key or cross-repository token. The
+committed lock must first contain both successfully reviewed actual workflow
+artifact receipts. Do not dispatch with an empty lock. Review the source/test
+acceptance, lock and workflow separately before making any remote changes.
+
+1. A maintainer retrieves the two authenticated candidate workflow artifacts
+   and verifies exact source/run attempt, SHA, size and container metadata.
+   These tar files must not be rebuilt or repacked. Put the exact archive bytes
+   under their expected release names in a new local directory.
+2. After the reviewed lock and workflow are merged to the official installer
+   main, obtain its exact reviewed SHA. A maintainer creates an explicitly
+   authorized *new* draft for `plugin-connectors-v1.0.5` targeted to this SHA,
+   records its numeric release ID and stages **only** the two verified Modbus
+   archives. Read back both remote digests/sizes. No earlier release or tag is
+   overwritten; no public release creation or default Pages activation.
+3. Only when this exact scope is authorized, a maintainer can dispatch the
+   approved workflow on main with the exact draft ID and tag:
+
+   ```sh
+   gh workflow run modbus-v103-draft-signing.yml --repo ThingsPanel/thingspanel-installer \
+     --ref main -f authorized_release_tag=plugin-connectors-v1.0.5 \
+     -f authorized_draft_release_id="$approved_numeric_draft_id"
+   ```
+
+   No cross-repository secret is needed: the approved candidate archives are
+   already the two assets of that same-repository unpublished draft. The
+   prepare job is GET-only, but GitHub requires contents:write for draft
+   visibility. It checks the exact numeric prior public release, all 200
+   previous asset metadata, exact new unpublished draft ID/tag/target, and
+   downloads the 188 retained archives, both original Agents and both exact
+   new archives by numeric asset IDs. Every byte is checked against the
+   reviewed pins. The prepare job creates the four candidate catalogs and
+   transfers the checked inputs by workflow artifact.
+4. The read-only sign job downloads only the unsigned catalog artifact;
+   independently regenerates expected catalog bytes from the reviewed lock
+   and verified old signed catalogs; then invokes the existing official
+   isolated signer. The key is confined to the same temporary-file pattern
+   as the existing official workflow (not exposed as an artifact or to
+   preparation/staging). It verifies all four signatures against the existing
+   stock public root.
+5. The final staging job rechecks every local byte, four signatures, all
+   200 expected assets and the exact target's draft state. Only missing assets
+   are uploaded via the exact numeric approved draft endpoint; any conflicting
+   or extra asset fails. The completed draft is verified against the exact
+   200 asset names/digests/sizes, still unpublished. No asset is clobbered or
+   deleted. If there is a partial staging failure, inspect the exact remote
+   state and get a separately reviewed recovery; do not recreate an existing
+   draft or blindly overwrite assets. An exact inventory preflight intentionally
+   requires the initial draft to contain only the two new candidate archives.
+
+No key access, signing, remote upload, release creation, publication or activation
+is performed by the offline builder/tests. Publication and stock signed-catalog
+installation/synthetic telemetry acceptance remain separate explicit gates.

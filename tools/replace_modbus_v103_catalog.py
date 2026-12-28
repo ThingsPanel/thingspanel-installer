@@ -331,10 +331,13 @@ def write_unsigned(out, catalogs, images=None):
         raise
 
 
-def verify_unsigned(out, lock, bases, metadata, revision):
+def verify_unsigned(out, lock, bases, metadata, revision, trust=None):
     directory(out)
     names = {catalog_name(a, s) for a in ARCHES for s in STORES}
-    require({p.name for p in out.iterdir()} == names, 'expected four unsigned catalogs only')
+    if trust is not None:
+        names |= {name + '.sig' for name in names}
+    require({p.name for p in out.iterdir()} == names,
+            'expected four unsigned catalogs only' if trust is None else 'expected four catalogs and four signatures only')
     first = out / catalog_name(ARCHES[0], STORES[0])
     regular(first)
     now = json.loads(first.read_text())['published_at']
@@ -343,6 +346,9 @@ def verify_unsigned(out, lock, bases, metadata, revision):
         path = out / catalog_name(arch, store)
         regular(path)
         require(path.read_bytes() == render(catalog), 'unsigned catalog bytes differ: ' + path.name)
+        if trust is not None:
+            regular(Path(str(path) + '.sig'))
+            require(plugin_catalog.load_verified(path, trust) == catalog, 'signed catalog differs: ' + path.name)
 
 
 def main():

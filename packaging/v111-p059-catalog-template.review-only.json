@@ -1,0 +1,50 @@
+{
+  "args": [],
+  "delivery": "on-demand",
+  "description": "Tinkerforge WARP local monitoring and per-device authorized stop only (synthetic stock platform tested)",
+  "display_name": "WARP 本地充电桩：监测与授权停止 [tinkerforge-warp-ws-local]",
+  "entrypoint": "/app",
+  "env": [
+    "CONNECTOR_SERVICE_IDENTIFIER=tinkerforge-warp-ws-local",
+    "CONNECTOR_INSTANCE_ID=tinkerforge-warp-ws-local-1",
+    "THINGSPANEL_BACKEND_URL=http://backend:9999",
+    "TP_MQTT_BROKER=tcp://mosquitto:1883",
+    "SERVICE_SYNC_INTERVAL=10s"
+  ],
+  "env_user": {
+    "WARP_ALLOWED_CIDRS": {
+      "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No management or cloud metadata networks. Required explicit value.",
+      "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+      "required": true,
+      "secret": false
+    }
+  },
+  "health": {
+    "path": "/health",
+    "port": 9001
+  },
+  "id": "tinkerforge-warp-ws-local",
+  "identity": {
+    "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+  },
+  "image_id": "sha256:b781bd371b3af0ed25f9438722739d2b195e2f2e8a68fdd74a31e0d58fa6ada3",
+  "image_platform": "linux/arm64",
+  "kind": "service",
+  "platform": {
+    "binding": "none",
+    "http_port": 9001,
+    "network_alias": "tinkerforge-warp-ws-local",
+    "service_identifier": "tinkerforge-warp-ws-local",
+    "service_plugin": {
+      "config": {
+        "http_address": "{alias}:{http_port}",
+        "sub_topic_prefix": "plugin/tinkerforge-warp-ws-local/"
+      },
+      "description": "Tinkerforge WARP local monitoring and per-device authorized stop only (synthetic stock platform tested)",
+      "name": "WARP 本地充电桩：监测与授权停止 [tinkerforge-warp-ws-local]",
+      "service_type": 2
+    }
+  },
+  "source_commit": "18c2d192e26cdb070e47ba1cd362d2953326ecac",
+  "version": "1.0.2"
+}

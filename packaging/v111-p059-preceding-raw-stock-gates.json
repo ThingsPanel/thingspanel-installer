@@ -1,0 +1,31 @@
+{
+  "catalog_version": "1.6.6",
+  "pages_commit": "51332a4f3696f9e6e256ef18a0295ef2f57408e3",
+  "pages_gate_sha256": "b7f812f89f5f74354437e366bca57b04b8965a453e6e50b3e0d8d1b579f02694",
+  "pages_run": 52362522367,
+  "public_release_id": 501276932,
+  "release_tag": "plugin-connectors-v1.0.10",
+  "scope": "v110 actual original raw default baseline gates for next single-target plan; no real hardware",
+  "verified_raw_stock": {
+    "P019": {
+      "acceptance_sha256": "80190c07cba46766de4315921f702d00d5881e54041e68af0356ccad2214d781",
+      "artifact_id": 18076659564,
+      "artifact_sha256": "2fa0ed04bec34ab6de10a1449022cb6b0e93353240d4516b2959a8648d35b857",
+      "conclusion": "success",
+      "head": "55af777c01ba4661beeca672339062589432ca50",
+      "physical_hardware": "未验收",
+      "run": 52363211495,
+      "scope": "official raw 1.0.2 on-demand install/grid and plug monitoring baseline/recovery/unbind, no raw positive control; prior same-app synthetic CA layer independent control evidence"
+    },
+    "P045": {
+      "acceptance_sha256": "a1ea61950bd7e9e6ada4a30b35de75872a6a6137c409825bcaa6d003b15c6907",
+      "artifact_id": 18079431525,
+      "artifact_sha256": "8c2adf15eafb5a18803164138c60da62927b80a26b93615a8c099b80c00ec6f9",
+      "conclusion": "success",
+      "head": "5d267343cb791f7e83ce316f9b1dc80a39f92175",
+      "physical_hardware": "未验收",
+      "run": 52363203727,
+      "scope": "official raw 1.0.4 on-demand and 11 monitoring/4 authorized relay/T030 stored synthetic events/T220 three hosts 18 bindings six valid/12 invalid/negative/unbind, no true hardware"
+    }
+  }
+}

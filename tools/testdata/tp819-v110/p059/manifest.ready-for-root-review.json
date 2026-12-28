@@ -1,0 +1,43 @@
+{
+  "plugin_id": "tinkerforge-warp-ws-local",
+  "version": "1.0.2",
+  "name": "WARP 本地充电桩：监测与授权停止",
+  "summary": "本地接入 Tinkerforge WARP Smart/Pro 充电桩及独立 WEM，采集设备状态、电表功率、电能、电压电流等实际支持字段。仅对支持厂家 HTTPS Digest 及手动允许槽的精确授权 WARP 绑定提供单次停止充电控制，默认关闭，独立槽位读回后才确认成功。不提供启动、解除停止、充电电流修改或 WEM 控制；真机及固件兼容待现场验证。",
+  "category": "device",
+  "repository_url": "https://github.com/ThingsPanel/thingspanel-connector-tinkerforge-warp-ws-local",
+  "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-tinkerforge-warp-ws-local/blob/18c2d192e26cdb070e47ba1cd362d2953326ecac/README.md",
+  "image": "ghcr.io/thingspanel/thingspanel-connector-tinkerforge-warp-ws-local@sha256:d485f4f3e3083241f0a9d2382ee112cc34be171270e9fd07e1f38ad76bf11de3",
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "license": "Apache-2.0",
+  "changelog": "免费 1.0.2 增量：保留原监测功能，新增严格绑定授权的 stop_charging，租户逐设备启用，核对有效运行身份、设备 UID、真实平台编号、受信 TLS 及操作员 CIDR，独立槽位读回确认后返回成功。官方 1.4.10 真实平台合成设备源及精确预构建镜像双验收通过；真机未验，不将 ACK 超时解释为设备权限拒绝。",
+  "content": {
+    "use_cases": [
+      "充电桩本地状态及电能数据监测。",
+      "支持且明确授权的充电桩单次停止充电请求及独立槽位读回。",
+      "独立 WEM 计量及原始状态监测。"
+    ],
+    "prerequisites": [
+      "管理员显式批准目标 CIDR、真实设备授权及其支持的 HTTPS/Digest；信任证书链与模型。",
+      "监测字段按实际设备固件；控制要求真实 WARP 设备支持手动允许槽4及官方 stop_charging，WEM不支持控制。"
+    ],
+    "setup_steps": [
+      "从正式签名目录安装后配置必填 WARP_ALLOWED_CIDRS；禁止 /0，无默认允许网络。",
+      "填写已有授权设备 HTTP(S) origin、凭证、采集间隔及可选独立 WEM；发现并绑定实际设备。",
+      "仅对核验支持的精确 WARP 绑定，在对应 protocol_config 显式启用布尔 enable_stop_control，默认关闭；全局接入凭证不授予控制权限。",
+      "配置 stop_charging 无参数命令；检查独立手动槽位的确认数据，不将 ACK 当作物理断电保证。超时或不一致先查看现场，不自动重试。"
+    ],
+    "faq": [
+      {
+        "question": "能控制所有充电功能或所有设备吗？",
+        "answer": "不能。仅声明窄范围、明确授权的单次停止充电控制；源/精确镜像合成平台验证使用 WARP4。WEM、其他充电控制、所有型号和固件真实行为均不宣称已验。"
+      },
+      {
+        "question": "停止回执成功是否代表物理断电？",
+        "answer": "不代表。成功表示厂商手动允许槽4经独立读回处于阻止状态；实际电流、接触器和安全状态仍由设备独立报告和现场核实。"
+      }
+    ]
+  }
+}

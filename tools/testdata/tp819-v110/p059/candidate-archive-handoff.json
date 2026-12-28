@@ -1,0 +1,309 @@
+{
+  "schema": "tp819-candidate-archive-handoff-v1",
+  "status": "review-only; unsigned; 1.0.1 approved; 1.0.2 not submitted",
+  "task": "P059",
+  "id": "tinkerforge-warp-ws-local",
+  "version": "1.0.2",
+  "source_commit": "18c2d192e26cdb070e47ba1cd362d2953326ecac",
+  "source_tree": "47a62e8506abacf8265be2a031ac7824f884224a",
+  "source_pr_head": "f55e757df64cf74f8017de36232f84b75f261657",
+  "repository": "ThingsPanel/thingspanel-connector-tinkerforge-warp-ws-local",
+  "source_template": {
+    "id": "tinkerforge-warp-ws-local",
+    "version": "1.0.2",
+    "kind": "service",
+    "description": "Tinkerforge WARP local monitoring and per-device opt-in stop only",
+    "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "image_platform": "linux/arm64",
+    "entrypoint": "/app",
+    "args": [],
+    "env": [
+      "CONNECTOR_SERVICE_IDENTIFIER=tinkerforge-warp-ws-local",
+      "CONNECTOR_INSTANCE_ID=tinkerforge-warp-ws-local-1",
+      "THINGSPANEL_BACKEND_URL=http://backend:9999",
+      "TP_MQTT_BROKER=tcp://mosquitto:1883",
+      "SERVICE_SYNC_INTERVAL=10s"
+    ],
+    "health": {
+      "port": 9001,
+      "path": "/health"
+    },
+    "platform": {
+      "binding": "none",
+      "service_identifier": "tinkerforge-warp-ws-local",
+      "http_port": 9001,
+      "service_plugin": {
+        "name": "tinkerforge-warp-ws-local",
+        "service_type": 2,
+        "description": "Tinkerforge WARP local monitoring and per-device opt-in stop only",
+        "config": {
+          "sub_topic_prefix": "plugin/tinkerforge-warp-ws-local/",
+          "http_address": "{alias}:{http_port}"
+        }
+      },
+      "network_alias": "tinkerforge-warp-ws-local"
+    },
+    "identity": {
+      "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+    },
+    "env_user": {
+      "WARP_ALLOWED_CIDRS": {
+        "required": true,
+        "secret": false,
+        "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No management or cloud metadata networks. Required explicit value.",
+        "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*"
+      }
+    }
+  },
+  "source_template_sha256": "c6e61dd3a824c12391ffab46c222c7b0c3d4e661b64075d10cfd8a1683b1791c",
+  "template": {
+    "args": [],
+    "delivery": "on-demand",
+    "description": "Tinkerforge WARP local monitoring and per-device authorized stop only (synthetic stock platform tested)",
+    "display_name": "WARP 本地充电桩：监测与授权停止 [tinkerforge-warp-ws-local]",
+    "entrypoint": "/app",
+    "env": [
+      "CONNECTOR_SERVICE_IDENTIFIER=tinkerforge-warp-ws-local",
+      "CONNECTOR_INSTANCE_ID=tinkerforge-warp-ws-local-1",
+      "THINGSPANEL_BACKEND_URL=http://backend:9999",
+      "TP_MQTT_BROKER=tcp://mosquitto:1883",
+      "SERVICE_SYNC_INTERVAL=10s"
+    ],
+    "env_user": {
+      "WARP_ALLOWED_CIDRS": {
+        "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No management or cloud metadata networks. Required explicit value.",
+        "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+        "required": true,
+        "secret": false
+      }
+    },
+    "health": {
+      "path": "/health",
+      "port": 9001
+    },
+    "id": "tinkerforge-warp-ws-local",
+    "identity": {
+      "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+    },
+    "image_id": "sha256:b781bd371b3af0ed25f9438722739d2b195e2f2e8a68fdd74a31e0d58fa6ada3",
+    "image_platform": "linux/arm64",
+    "kind": "service",
+    "platform": {
+      "binding": "none",
+      "http_port": 9001,
+      "network_alias": "tinkerforge-warp-ws-local",
+      "service_identifier": "tinkerforge-warp-ws-local",
+      "service_plugin": {
+        "config": {
+          "http_address": "{alias}:{http_port}",
+          "sub_topic_prefix": "plugin/tinkerforge-warp-ws-local/"
+        },
+        "description": "Tinkerforge WARP local monitoring and per-device authorized stop only (synthetic stock platform tested)",
+        "name": "WARP 本地充电桩：监测与授权停止 [tinkerforge-warp-ws-local]",
+        "service_type": 2
+      }
+    },
+    "source_commit": "18c2d192e26cdb070e47ba1cd362d2953326ecac",
+    "version": "1.0.2"
+  },
+  "template_sha256": "41ee8546655a310350fc99750e20aeb997dce02808dc2c0291cb0b611f2a7aa8",
+  "template_note": "Derived from signed currently published v109 P059 entry; later v111 release must re-read actual newly published v110 baseline before replacement. Existing required CIDR/no default and 10s interval/env/identity/alias preserved; installer_commit intentionally omitted until release lane pins reviewed revision. Template image_id is actual ARM64 config; actual four archive entries separately pin exact image/store hashes.",
+  "source_license_sha256": {
+    "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "LICENSE_SCOPE.md": "67dfdc75b722ec90edbdc0b41beab055f0ab18f3587ffd320dbc2d4eed3f3c16",
+    "NOTICE": "9a8530388cc69ae772d34776fcfbf5c03416d502496f974744059bb2a9ec08ba",
+    "licenses/github.com_eclipse_paho.mqtt.golang-LICENSE": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+    "licenses/github.com_eclipse_paho.mqtt.golang-NOTICE.md": "ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+    "licenses/github.com_eclipse_paho.mqtt.golang-NOTICE.upstream.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+    "licenses/github.com_gorilla_websocket-LICENSE": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+    "licenses/go-stdlib-LICENSE.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+    "licenses/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "licenses/go1.22.12-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "licenses/go1.22.12-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "licenses/golang.org_x_net-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "licenses/golang.org_x_net-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "licenses/golang.org_x_sync-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "licenses/golang.org_x_sync-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "licenses/thingspanel-sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "licenses/thingspanel-sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+  },
+  "public_index": "ghcr.io/thingspanel/thingspanel-connector-tinkerforge-warp-ws-local@sha256:d485f4f3e3083241f0a9d2382ee112cc34be171270e9fd07e1f38ad76bf11de3",
+  "images": {
+    "amd64": {
+      "image_id": "sha256:28775139bee6ecef4b6d24f3857408384331b68ab83f90f0e7cff39351d6cea8",
+      "manifest_id": "sha256:935c81c133cabceccbce3387bb9f985a71ac63ad9db6ad0af72e0b3fbb66d792",
+      "release_asset": "tinkerforge-warp-ws-local-image-linux-amd64.tar",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-tinkerforge-warp-ws-local:compatibility-test-amd64",
+      "license_file_sha256": {
+        "licenses/github.com_eclipse_paho.mqtt.golang-NOTICE.upstream.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/golang.org_x_sync-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/golang.org_x_sync-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/go-stdlib-LICENSE.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+        "licenses/go1.22.12-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/github.com_eclipse_paho.mqtt.golang-NOTICE.md": "ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+        "licenses/golang.org_x_net-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/go1.22.12-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/go-build-toolchain-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/go-build-toolchain-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/github.com_gorilla_websocket-LICENSE": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/github.com_eclipse_paho.mqtt.golang-LICENSE": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/golang.org_x_net-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/first-party/LICENSE_SCOPE.md": "67dfdc75b722ec90edbdc0b41beab055f0ab18f3587ffd320dbc2d4eed3f3c16",
+        "licenses/first-party/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/first-party/NOTICE": "9a8530388cc69ae772d34776fcfbf5c03416d502496f974744059bb2a9ec08ba",
+        "licenses/thingspanel-sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/thingspanel-sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "app_sha256": "d50e79b739617939e55caa2f69aa27482907dacb56b0375cea4b08c9c203ee12",
+      "go_version": "go1.22.12",
+      "image_archive_size": 6737920,
+      "image_archive_sha256": "1b96f062ea61c5be5df27a8a6375b32dac523b65a0c569c7f3ba27725d542652",
+      "layer_descriptors": [
+        {
+          "digest": "sha256:25f1d6b1951ac8eb3740558fe94cb83d377bdadf95fd9f98b50d2e1b96130471",
+          "size": 3630321,
+          "diff_id": "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2"
+        },
+        {
+          "digest": "sha256:0edb5dde936265af7b5b0baebe1df9fd22bfe2502d71a7d28471e2141e3f6f4e",
+          "size": 243135,
+          "diff_id": "sha256:524cdc89f0474ec698a65389491a1de6b54057230ee39a118706c7a33e34642e"
+        },
+        {
+          "digest": "sha256:343a5fbd66ff0ec0ccc9eb462f3397abc8a08f0cb6d0bebaea4304ac1fde33d5",
+          "size": 2819759,
+          "diff_id": "sha256:161c151752a84363f2e371399c4b893bd997679181bb65e728cee1b3ad470fa7"
+        },
+        {
+          "digest": "sha256:e2d540c4c4f204a7c1f3fb650136350d45780792930cf3d473749a9181065ed3",
+          "size": 12231,
+          "diff_id": "sha256:7df070684f22085aadc8a388ab5941d5a01d4f978226010f17fc0bd8bef2c6b8"
+        },
+        {
+          "digest": "sha256:df5c42a898278883b19617070129886a5b999173549aea3c8ba847e8b3b7c7e9",
+          "size": 969,
+          "diff_id": "sha256:419c1629c1ca9310550f25439ddac4530c608c5f5a4de31a5f7654f25a2f2cbf"
+        },
+        {
+          "digest": "sha256:67b3bd6c3be155f70fe7fc04391c095f99a553594d2edd7ab6842373214d280a",
+          "size": 809,
+          "diff_id": "sha256:4c13180e2b8310b22763a10f42947fe5f15174797e3c34045fc83ede0368cebb"
+        },
+        {
+          "digest": "sha256:f901cdf3af04c12b091dbc1dfffd68c80361f409be55c56920376ab0d9430b43",
+          "size": 5692,
+          "diff_id": "sha256:5110813c734ff645e4e8ff669e07f9cffc76788d73a55b410a294b23c59851fb"
+        }
+      ],
+      "stock_metadata_and_entry_checks": "PASS exact registry descriptors/config/layers and uncompressed DiffIDs, ELF64 architecture, Go1.22.12 pinned deps, exact app and 19 license bytes; no fixture CA; stock classic/containerd schema and current enhanced validator"
+    },
+    "arm64": {
+      "image_id": "sha256:b781bd371b3af0ed25f9438722739d2b195e2f2e8a68fdd74a31e0d58fa6ada3",
+      "manifest_id": "sha256:75e3d5cebfa7ddcda4605871c993d3b7a04423225adee2098b06fc69c21e0402",
+      "release_asset": "tinkerforge-warp-ws-local-image-linux-arm64.tar",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-tinkerforge-warp-ws-local:compatibility-test-arm64",
+      "license_file_sha256": {
+        "licenses/github.com_eclipse_paho.mqtt.golang-NOTICE.upstream.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/golang.org_x_sync-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/golang.org_x_sync-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/go-stdlib-LICENSE.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+        "licenses/go1.22.12-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/github.com_eclipse_paho.mqtt.golang-NOTICE.md": "ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+        "licenses/golang.org_x_net-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/go1.22.12-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/go-build-toolchain-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/go-build-toolchain-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/github.com_gorilla_websocket-LICENSE": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/github.com_eclipse_paho.mqtt.golang-LICENSE": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/golang.org_x_net-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/first-party/LICENSE_SCOPE.md": "67dfdc75b722ec90edbdc0b41beab055f0ab18f3587ffd320dbc2d4eed3f3c16",
+        "licenses/first-party/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/first-party/NOTICE": "9a8530388cc69ae772d34776fcfbf5c03416d502496f974744059bb2a9ec08ba",
+        "licenses/thingspanel-sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/thingspanel-sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+      },
+      "app_sha256": "3774388d9a182bb774fb747ed4fa4ae1bce702ebb0d2c70db1e6b8016347d72e",
+      "go_version": "go1.22.12",
+      "image_archive_size": 6973440,
+      "image_archive_sha256": "0008a6f04937d2436b5c2cef463c85b8007ce0ae2d83b976f53eef5bcf704755",
+      "layer_descriptors": [
+        {
+          "digest": "sha256:3f26bc2dec0b515f1c2818f6e13a8f1da1f88179a008445d4e587233386bff78",
+          "size": 4092319,
+          "diff_id": "sha256:88b4fba61c4c714a2fc173ddf7e9324a257304696830bf41ad28ecc58c11c95f"
+        },
+        {
+          "digest": "sha256:0e855b82d89787625eaaf528748725766911fe27988388c07e5c58bd2bc97939",
+          "size": 245806,
+          "diff_id": "sha256:9fea9ad637bf7943f21a53d4466909cef3c37a23e8b91699bf1d118033655257"
+        },
+        {
+          "digest": "sha256:9958c80e2f060b426905ebc465ae5cec576e04350e144828652921e5075898c9",
+          "size": 2599919,
+          "diff_id": "sha256:eb9de91c5b9bbcc533c0cbcc615b91088a458d776b23c7756fb4c89270fafd7e"
+        },
+        {
+          "digest": "sha256:e2d540c4c4f204a7c1f3fb650136350d45780792930cf3d473749a9181065ed3",
+          "size": 12231,
+          "diff_id": "sha256:7df070684f22085aadc8a388ab5941d5a01d4f978226010f17fc0bd8bef2c6b8"
+        },
+        {
+          "digest": "sha256:ad781552436bfb07f00791c77e7bf03fee82db2af5421a9632cbd024de3ae9e5",
+          "size": 969,
+          "diff_id": "sha256:a985eb8c0ebc5075005fa1a0929eff61d0cbb8d34f4cab7d44375333760ba74f"
+        },
+        {
+          "digest": "sha256:14e1d0ba8e4a4015966b30f14557e98832ae29ceb7dbd33506d62a5eaba37677",
+          "size": 808,
+          "diff_id": "sha256:82ee66a4a684eac4af078925f6481c874f31e8b5ce8eb81927c5d06b05377d17"
+        },
+        {
+          "digest": "sha256:a1853ba40a1befcdc01c38ddbd9d589e194813675121e6079f4a359c3860ce42",
+          "size": 5693,
+          "diff_id": "sha256:1876a7d22a6f0b7156ac50874e0e45ad7be445d9597412e960f786fc9e4de7a3"
+        }
+      ],
+      "stock_metadata_and_entry_checks": "PASS exact registry descriptors/config/layers and uncompressed DiffIDs, ELF64 architecture, Go1.22.12 pinned deps, exact app and 19 license bytes; no fixture CA; stock classic/containerd schema and current enhanced validator"
+    }
+  },
+  "market_manifest_draft": "manifest.ready-for-root-review.json",
+  "cover_file": "current-approved-cover.png",
+  "cover_sha256": "ae48aedffb07b37321c090589a2efc24bd1bc464adc8a34cedd32e83936de4a7",
+  "cover_url": "https://r.thingspanel.cn/api/market/plugins/tinkerforge-warp-ws-local/cover/ae48aedffb07b37321c090589a2efc24bd1bc464adc8a34cedd32e83936de4a7",
+  "fee_policy": "FREE Apache-2.0 first-party monitoring and stop-only increment; third-party/vendor rights retained; no paid expansion",
+  "stock_validator_commit": "a2c8b50b8caea78b704056494ee2a0445151c03b",
+  "official_v104_release_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+  "stock_validator_files": {
+    "build_connector_catalog.py": "4d39038010fb2d4e801af6db9ea444998b5ee1aba641b7dba71081ce17b8eeea",
+    "plugin_catalog.py": "136ae3a7dd18d0544317fdcd1388015f82e30bb5894222e1daaf09bf75a33987",
+    "plugin_bundle.py": "d699d622d128259df560a5a18e9d1710621ad4bddec3d0158e51e0f8d5e29733",
+    "tp819_v104_catalog.py": "1fd584c6462c1f0249077ff1d3be704ee6edc8e405817d2699c9c6a7f90e08ce"
+  },
+  "build_evidence": {
+    "run": 52351640059,
+    "attempt": 1,
+    "job": 161920535881,
+    "artifact_id": 18074051343,
+    "sha256": "ca702504207fbf70ccd2e3409d758657647bc2710087adbe47722e2bb0273feb"
+  },
+  "source_acceptance_evidence": {
+    "run": 52348341125,
+    "attempt": 1,
+    "job": 161909205438,
+    "artifact_id": 18070464875,
+    "sha256": "e12ddbbc332bfa26a768ef26c1c67fd04fb1d1d793ecc0fd712eda604bb5383d"
+  },
+  "stock_acceptance_evidence": {
+    "run": 52353167136,
+    "attempt": 1,
+    "job": 161925823552,
+    "artifact_id": 18074402860,
+    "sha256": "bd78c011013df01831b427ae20027b2d273cc3a4dff4342e656b30199a24b6c2",
+    "scope": "Exact public AMD64 candidate immutable app and 19 notices, actual stock 1.4.10 clean install in disposable CA-only derivative; original production 10s/CIDR; 3 synthetic monitor profiles, one opt-in WARP4 stop/readback native durable receipt; default-deny ACK timeout with zero attempts/writes is not permission denial; foreign/invalid/replay/unbind zero further mutation. Not signed archive / actual 1.0.1 upgrade / real hardware or market."
+  },
+  "note": "No signing, formal tag, release upload, marketplace mutation, image rebuild or device execution. Classic+OCI tar reconstructed directly from immutable registry bytes via original official v104 helper; four metadata checks not actual ARM64/containerd imports.",
+  "market_manifest_schema_validation": "PASS local official schema; existing verified ID-level cover retained, not submitted",
+  "stock_archive_evidence_sha256": "ad77203c6b157adb177dcac3d2dcdf6580092bf2440383708e0a8a5cf1d47619"
+}

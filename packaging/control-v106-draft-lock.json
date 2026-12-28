@@ -1,0 +1,601 @@
+{
+  "base_inventory_sha256": "b552a5db27e50ddd0dc6b006e769da6a28882eb223036cfa470ebab09eb9c855",
+  "catalog_version": "1.6.2",
+  "fritz_final_proof": {
+    "artifact_id": 18043599947,
+    "artifact_sha256": "16396acfca02579997f90a7b6ae093afd69eeafef215dc6c412f78ca5011f5aa",
+    "attempt": 1,
+    "head_sha": "90d5509507b29f74597007b31f98837754e0c1aa",
+    "public_index": "ghcr.io/thingspanel/thingspanel-connector-fritz-aha-local@sha256:d80a6da75e9f7c072e928a7cd33d6ffa00288d4fe0a705865006f9c4a06a0fa2",
+    "receipt_sha256": "970d79fba5ea44d49cd05b086beb90637ae4a96d78a9bb4af7e3acfa3168756d",
+    "run": 52282281234,
+    "runtime_contract_sha256": "a9584c8376222c787bbc97fa4af21965b7e8ad17889fa1a60e213a18f6772d07",
+    "source_commit": "3b4e3e7784bea270719708a4350fef8c92b5d1a4"
+  },
+  "release_tag": "plugin-connectors-v1.0.6",
+  "reviewed": {
+    "fritz-aha-local": {
+      "handoff": {
+        "build_evidence": {
+          "artifact_id": 18042334029,
+          "attempt": 1,
+          "run": 52279215225,
+          "sha256": "333aebdfd05d4a14153ea57d7151b2326382dc8965e86cd3e8a630a6465454ef"
+        },
+        "id": "fritz-aha-local",
+        "images": {
+          "amd64": {
+            "app_sha256": "81627c8c49f1ca9d268bd4bec7f9194aa7f89038b8d4961ab7a719c44b47739c",
+            "image_archive_sha256": "904c371f8cad1761efb2159f5192c196957d6533ebaed8a66bb7db80a88b6ad8",
+            "image_archive_size": 6778880,
+            "image_id": "sha256:e215760d39cb2fce4ba330f1c4b68baae320c61cd7b2bf0392a828b75cb49740",
+            "layer_descriptors": [
+              {
+                "diff_id": "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2",
+                "digest": "sha256:25f1d6b1951ac8eb3740558fe94cb83d377bdadf95fd9f98b50d2e1b96130471",
+                "size": 3630321
+              },
+              {
+                "diff_id": "sha256:573f8017d68533825996a7e77a0d585d869c1b1aa8e453befd614b833f874454",
+                "digest": "sha256:597449d51035097e0d6cc5d5735688a85875d34f9204d368e3f22100e862411b",
+                "size": 243137
+              },
+              {
+                "diff_id": "sha256:656fa7311c2ed6c78ebde33dc571f208789e1bb003c1cec0cff1d6ca526f627b",
+                "digest": "sha256:0d04039f8ab6d5ad3098d5b6eecc22754f6386abecadc089e63d9ef4b3c19431",
+                "size": 2863086
+              },
+              {
+                "diff_id": "sha256:7be0d44dc3ad6a907c7e7f738eea5972b997f0ba7fb00e47c8721a99e81ad85b",
+                "digest": "sha256:73ff8ff1a623871184a0e3f18356e8229d38ab4ca65f03252b0a1df45568942c",
+                "size": 984
+              },
+              {
+                "diff_id": "sha256:d00e14f2387a30ddced226d62508b7f632841d6ad86ed9f79a33c60211fc5a0a",
+                "digest": "sha256:1cecbe2ba4121e4393d0458e3e084bcc0c7f8163e55063d0f71a45ee6570d835",
+                "size": 826
+              },
+              {
+                "diff_id": "sha256:ef64512e1c353a0ae389644c609cf9d423c3a41f0a567d72c52c6a1d2faa9c4d",
+                "digest": "sha256:3c7dea1d11dbd676244d1fe5063a8c046cc5062e449c9169241400bffe23b342",
+                "size": 685
+              },
+              {
+                "diff_id": "sha256:9b8fde7c78522505d3b39eaaeac4c33977702b8a03bcf5fa3dcf3c9e80a92b36",
+                "digest": "sha256:2ca824a3644b04c462c70500bb577ccca2ae32a09cbf846d3d41cfca9b52a8f7",
+                "size": 12410
+              },
+              {
+                "diff_id": "sha256:2d23bc78ced7224f6bafa44ee60fece2aca2797078655a911f12d640037ef51a",
+                "digest": "sha256:14162b0f90d4f3a4ded8d784afff293092cf172a5134205f1257b9c85d5b93e4",
+                "size": 5438
+              }
+            ],
+            "license_file_sha256": {
+              "licenses/NOTICE": "2c2bb311ed694c98fba32e5e56b32873014ed6c87e043d7ab837758c10bb9d7f",
+              "licenses/thingspanel-first-party/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/thingspanel-first-party/LICENSE_SCOPE.md": "12cc1aa89de7ca626de12de8476847ba59251bdf7cdea471d4a21bba18ad6806",
+              "licenses/thingspanel-first-party/NOTICE": "2c2bb311ed694c98fba32e5e56b32873014ed6c87e043d7ab837758c10bb9d7f",
+              "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+              "licenses/third-party/eclipse-paho-NOTICE.md": "ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+              "licenses/third-party/go-stdlib-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+              "licenses/third-party/golang-org-x-net.PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+              "licenses/third-party/golang-org-x-sync.PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+              "licenses/third-party/golang-x-crypto-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/third-party/golang-x-crypto-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+              "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+              "licenses/third-party/reused-p001/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/third-party/reused-p001/NOTICE": "caac94695120d2994daa48a22a52cccf59f6c3f7e6c53b98d07857131c54ab97",
+              "licenses/third-party/thingspanel-sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/third-party/thingspanel-sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+            },
+            "manifest_id": "sha256:4dc860a449cb8315bd05782e29be06fa4804bfc193141acf6c029700cbda3b4b",
+            "release_asset": "fritz-aha-local-image-linux-amd64.tar",
+            "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-fritz-aha-local:compatibility-test-amd64",
+            "stock_metadata_and_entry_checks": "PASS classic/containerd exact registry descriptors, config and compressed layer bytes, uncompressed DiffIDs, executable ELF architecture, exact source + build toolchain license bytes; no fixture CA; no rebuild"
+          },
+          "arm64": {
+            "app_sha256": "ba1f6f0b80855b76e7ddabfb3a929b786106932fcb4019dedfd49bf428b95f4d",
+            "image_archive_sha256": "e2e31dfe8a9aa20600f564bcae7e06821846ed2e16b48612a5e76b829ae93c1d",
+            "image_archive_size": 7024640,
+            "image_id": "sha256:9be2837ddae37807223ddb476f1076476e7b4da1d6a5c60f170d55267f986f10",
+            "layer_descriptors": [
+              {
+                "diff_id": "sha256:88b4fba61c4c714a2fc173ddf7e9324a257304696830bf41ad28ecc58c11c95f",
+                "digest": "sha256:3f26bc2dec0b515f1c2818f6e13a8f1da1f88179a008445d4e587233386bff78",
+                "size": 4092319
+              },
+              {
+                "diff_id": "sha256:42d0e26ab7fc21ba593807a186beba7edcff623d73ac6e47f7cf78d0c3123289",
+                "digest": "sha256:61923ec8bd718bc99592a486c111561badf6026615f3551e693039606128cf54",
+                "size": 245806
+              },
+              {
+                "diff_id": "sha256:b402fcd66281ae0e4038e0da99c8d4c06cff71a41dab7777277b6e4dfc45c013",
+                "digest": "sha256:1a429404ae22983cfc434dcec237325c3f5b7f960d05093936017b2627585016",
+                "size": 2642598
+              },
+              {
+                "diff_id": "sha256:ca25d843934fcd05268b0be8520254dfb7a6b2bc5b0689cac4ddfa3f6e8eb314",
+                "digest": "sha256:e383edd10615b13fdf40c6fab26f9856102ba5475f8027022f6eba97f885a4f3",
+                "size": 983
+              },
+              {
+                "diff_id": "sha256:710c85e3b99eb2319dbbfabd0e875cf46d73396d0a2de39d8dbcebf90b6cfeeb",
+                "digest": "sha256:d691db54b155cea0b8f00fed28df5dfcb89fdc5795aaba0f83d009a60fcefbd0",
+                "size": 825
+              },
+              {
+                "diff_id": "sha256:3186473c21d652b4279367e93193c1f5040e9f851433d2dd862855ad92f4d667",
+                "digest": "sha256:7a0f0ce84c9471bba9bf8d60fd524780a150466223a3c24b259832862b0b4662",
+                "size": 686
+              },
+              {
+                "diff_id": "sha256:ac92c6cdd9d55ab791c2eb645e90ec882a4e265aea06bb72ba3719d85bbecc75",
+                "digest": "sha256:49282145446afbe791911dad59145959f848b3ee310206c294970a6639b4f8af",
+                "size": 12410
+              },
+              {
+                "diff_id": "sha256:16089476735dfd1a0090ff845c79f3bdb40684845e547fbd319e06e61cc82fe5",
+                "digest": "sha256:d66aafd933727672dca69c598095d1e9220c0b8c9204a6ab360f282d5944f648",
+                "size": 5439
+              }
+            ],
+            "license_file_sha256": {
+              "licenses/NOTICE": "2c2bb311ed694c98fba32e5e56b32873014ed6c87e043d7ab837758c10bb9d7f",
+              "licenses/thingspanel-first-party/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/thingspanel-first-party/LICENSE_SCOPE.md": "12cc1aa89de7ca626de12de8476847ba59251bdf7cdea471d4a21bba18ad6806",
+              "licenses/thingspanel-first-party/NOTICE": "2c2bb311ed694c98fba32e5e56b32873014ed6c87e043d7ab837758c10bb9d7f",
+              "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+              "licenses/third-party/eclipse-paho-NOTICE.md": "ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+              "licenses/third-party/go-stdlib-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+              "licenses/third-party/golang-org-x-net.PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+              "licenses/third-party/golang-org-x-sync.PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+              "licenses/third-party/golang-x-crypto-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/third-party/golang-x-crypto-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+              "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+              "licenses/third-party/reused-p001/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/third-party/reused-p001/NOTICE": "caac94695120d2994daa48a22a52cccf59f6c3f7e6c53b98d07857131c54ab97",
+              "licenses/third-party/thingspanel-sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/third-party/thingspanel-sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+            },
+            "manifest_id": "sha256:51218e7db9b9e617784de3fdb752c5c9e13d9e7579e2a1f807cc87485e4f74b7",
+            "release_asset": "fritz-aha-local-image-linux-arm64.tar",
+            "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-fritz-aha-local:compatibility-test-arm64",
+            "stock_metadata_and_entry_checks": "PASS classic/containerd exact registry descriptors, config and compressed layer bytes, uncompressed DiffIDs, executable ELF architecture, exact source + build toolchain license bytes; no fixture CA; no rebuild"
+          }
+        },
+        "public_index": "ghcr.io/thingspanel/thingspanel-connector-fritz-aha-local@sha256:d80a6da75e9f7c072e928a7cd33d6ffa00288d4fe0a705865006f9c4a06a0fa2",
+        "repository": "ThingsPanel/thingspanel-connector-fritz-aha-local",
+        "source_commit": "3b4e3e7784bea270719708a4350fef8c92b5d1a4",
+        "source_license_sha256": {
+          "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "LICENSE_SCOPE.md": "12cc1aa89de7ca626de12de8476847ba59251bdf7cdea471d4a21bba18ad6806",
+          "NOTICE": "2c2bb311ed694c98fba32e5e56b32873014ed6c87e043d7ab837758c10bb9d7f",
+          "licenses/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+          "licenses/eclipse-paho-NOTICE.md": "ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+          "licenses/golang-org-x-net.PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+          "licenses/golang-org-x-sync.PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+          "licenses/golang-x-crypto-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+          "licenses/golang-x-crypto-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+          "licenses/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+          "licenses/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+          "licenses/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+          "licenses/reused-p001/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "licenses/reused-p001/NOTICE": "caac94695120d2994daa48a22a52cccf59f6c3f7e6c53b98d07857131c54ab97",
+          "licenses/thingspanel-sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "licenses/thingspanel-sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+        },
+        "stock_acceptance_evidence": {
+          "artifact_id": 18043373670,
+          "attempt": 1,
+          "run": 52279964736,
+          "scope": "exact public AMD64 candidate/source layer; disposable fixture CA-only overlay; five monitoring profiles and DECT200 actual synthetic platform control; DECT210 denied; no real hardware or signed release. Prior lab fixed fixture CIDR/default reconcile, follow-up baseline 10s production-compatible contract CI required.",
+          "sha256": "a827bd615ac0eba4d05e88a1f52ed9f8892bc198c276ca523e573d0010f709a6"
+        },
+        "stock_validator_commit": "a2c8b50b8caea78b704056494ee2a0445151c03b",
+        "task": "P017",
+        "template": {
+          "args": [],
+          "delivery": "on-demand",
+          "description": "FRITZ! AHA/REST local monitoring and authorized AHA DECT 200 plug switch control (synthetic stock platform tested)",
+          "display_name": "FRITZ! 本地智能设备监测与授权插座控制 [fritz-aha-local]",
+          "entrypoint": "/app",
+          "env": [
+            "CONNECTOR_SERVICE_IDENTIFIER=fritz-aha-local",
+            "CONNECTOR_INSTANCE_ID=fritz-aha-local-1",
+            "THINGSPANEL_BACKEND_URL=http://backend:9999",
+            "TP_MQTT_BROKER=tcp://mosquitto:1883",
+            "SERVICE_SYNC_INTERVAL=10s"
+          ],
+          "env_user": {
+            "FRITZ_ALLOWED_CIDRS": {
+              "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+              "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+              "required": true,
+              "secret": false
+            },
+            "FRITZ_CONTROL_ASSETS": {
+              "default": "{}",
+              "description": "Operator-approved exact noncritical plug binding asset map; default disabled",
+              "required": false,
+              "secret": false
+            }
+          },
+          "health": {
+            "path": "/health",
+            "port": 9001
+          },
+          "id": "fritz-aha-local",
+          "identity": {
+            "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+          },
+          "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "image_platform": "linux/arm64",
+          "kind": "service",
+          "platform": {
+            "binding": "none",
+            "http_port": 9001,
+            "network_alias": "fritz-aha-local",
+            "service_identifier": "fritz-aha-local",
+            "service_plugin": {
+              "config": {
+                "http_address": "{alias}:{http_port}",
+                "sub_topic_prefix": "plugin/fritz-aha-local/"
+              },
+              "description": "FRITZ! AHA/REST local monitoring and authorized AHA DECT 200 plug switch control (synthetic stock platform tested)",
+              "name": "FRITZ! 本地智能设备监测与授权插座控制 [fritz-aha-local]",
+              "service_type": 2
+            }
+          },
+          "source_commit": "3b4e3e7784bea270719708a4350fef8c92b5d1a4",
+          "version": "1.0.2"
+        },
+        "version": "1.0.2"
+      },
+      "handoff_sha256": "44d805da6cc3274c5c84db35a4e9cd66d5796f0a2f3e510cdfb54c71de3fc645",
+      "manifest": {
+        "architectures": [
+          "amd64",
+          "arm64"
+        ],
+        "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-fritz-aha-local/blob/3b4e3e7784bea270719708a4350fef8c92b5d1a4/README.md",
+        "image": "ghcr.io/thingspanel/thingspanel-connector-fritz-aha-local@sha256:d80a6da75e9f7c072e928a7cd33d6ffa00288d4fe0a705865006f9c4a06a0fa2",
+        "license": "Apache-2.0",
+        "name": "FRITZ! 本地智能设备监测与授权插座控制",
+        "plugin_id": "fritz-aha-local",
+        "repository_url": "https://github.com/ThingsPanel/thingspanel-connector-fritz-aha-local",
+        "summary": "FRITZ!Box AHA 与本地 REST 智能家居监测，提供功率、电量、温度、开关状态及独立供电/馈电计量单元。指定 FRITZ!DECT 200 AHA 插座可进行默认禁用、明确授权的开启和关闭，独立状态读回确认后才返回成功。其他计量功能及型号仅监测；未进行真实设备/负载验收。",
+        "version": "1.0.2"
+      },
+      "manifest_sha256": "7fdc3922ef9c308479e707c328f3855476c814688cfaaba175c85f852079bfb1"
+    },
+    "shelly-local": {
+      "handoff": {
+        "build_evidence": {
+          "attempt": 1,
+          "run": 52278234631,
+          "sha256": "23fa66b85077b000621cd05d83a960ec86f14a2848e8f8a6714620fd47a421a0"
+        },
+        "id": "shelly-local",
+        "images": {
+          "amd64": {
+            "app_sha256": "e0cf1864219a02bbdb7eb93b5e7374ec4a06be67a95a3d940a4ac167ef546365",
+            "image_archive_sha256": "b3055d0cce9e43d50ef6f4c9dd1eafff5913a4db9f76f5b04532ac4433616ca3",
+            "image_archive_size": 6737920,
+            "image_id": "sha256:b836aae94f2d3f17b1f35ec6aca115bb3ddb73d927fd2b12d8712cd89eb17d5d",
+            "license_file_sha256": {
+              "licenses/thingspanel-first-party/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/thingspanel-first-party/LICENSE_SCOPE.md": "31dc43e56a037b7139708fe92cfc76b480e9b1008d6fbc87d17b72c6f48d3b03",
+              "licenses/thingspanel-first-party/NOTICE": "bc5ebb106c9e3fe6b0b80866d257923cea574a2d6cb68a90e4f0e6f14dbe5948",
+              "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+              "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+              "licenses/third-party/evcc-MIT-reference.txt": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+              "licenses/third-party/go-stdlib-LICENSE.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+              "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+              "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+              "licenses/third-party/p001-derived-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/third-party/sdk-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/third-party/sdk-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+            },
+            "manifest_id": "sha256:a95b9ff9bfcc353bd734140dc3965975473a06ed79b2728d65a0f7e9f8bbc253",
+            "release_asset": "shelly-local-image-linux-amd64.tar",
+            "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-shelly-local:compatibility-test-amd64",
+            "stock_metadata_and_entry_checks": "PASS classic/containerd; immutable original registry descriptors/config/layers; no rebuild"
+          },
+          "arm64": {
+            "app_sha256": "404c2da9c315d74aa8b7a0716517a190571932998443dbef39710a4a99353c75",
+            "image_archive_sha256": "ce8cec53e54398c1082bf25ace266105f336af29413496fc9abb292f5b68f45a",
+            "image_archive_size": 6983680,
+            "image_id": "sha256:1e8f10c1065e98eda6979d73e9f77ba4c2b0f0d201b800bcfa3e7fdf4fd47be3",
+            "license_file_sha256": {
+              "licenses/thingspanel-first-party/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/thingspanel-first-party/LICENSE_SCOPE.md": "31dc43e56a037b7139708fe92cfc76b480e9b1008d6fbc87d17b72c6f48d3b03",
+              "licenses/thingspanel-first-party/NOTICE": "bc5ebb106c9e3fe6b0b80866d257923cea574a2d6cb68a90e4f0e6f14dbe5948",
+              "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+              "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+              "licenses/third-party/evcc-MIT-reference.txt": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+              "licenses/third-party/go-stdlib-LICENSE.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+              "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+              "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+              "licenses/third-party/p001-derived-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/third-party/sdk-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/third-party/sdk-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+            },
+            "manifest_id": "sha256:5bb5479d279c4228d95736009ec3c0bc499a55e2885daa74bcfb8689c69bf548",
+            "release_asset": "shelly-local-image-linux-arm64.tar",
+            "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-shelly-local:compatibility-test-arm64",
+            "stock_metadata_and_entry_checks": "PASS classic/containerd; immutable original registry descriptors/config/layers; no rebuild"
+          }
+        },
+        "public_index": "ghcr.io/thingspanel/thingspanel-connector-shelly-local@sha256:07104ddd103b49a562ee6fae1a4755e80d662827f5875a378899cce50ded3014",
+        "repository": "ThingsPanel/thingspanel-connector-shelly-local",
+        "source_commit": "e432e3ca3fcc82547d938beb4a2f29407cd19074",
+        "source_license_sha256": {
+          "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "LICENSE_SCOPE.md": "31dc43e56a037b7139708fe92cfc76b480e9b1008d6fbc87d17b72c6f48d3b03",
+          "NOTICE": "bc5ebb106c9e3fe6b0b80866d257923cea574a2d6cb68a90e4f0e6f14dbe5948",
+          "licenses/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+          "licenses/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+          "licenses/evcc-MIT-reference.txt": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+          "licenses/go-stdlib-LICENSE.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+          "licenses/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+          "licenses/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+          "licenses/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+          "licenses/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+          "licenses/p001-derived-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "licenses/sdk-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "licenses/sdk-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+        },
+        "stock_acceptance_evidence": {
+          "attempt": 1,
+          "run": 52278910093,
+          "scope": "exact actual AMD64 candidate; seven monitoring and two switch synthetic native control; no physical devices or formal signed release",
+          "sha256": "c2b2644566bb437311e2d4be5a23de30437254a8706bfa9c7de85a8d80c17a1a"
+        },
+        "stock_validator_commit": "a2c8b50b8caea78b704056494ee2a0445151c03b",
+        "task": "P045",
+        "template": {
+          "args": [],
+          "description": "Shelly local monitoring and explicitly opted-in supported relay/socket control (candidate example)",
+          "entrypoint": "/app",
+          "env": [
+            "CONNECTOR_SERVICE_IDENTIFIER=shelly-local",
+            "CONNECTOR_INSTANCE_ID=shelly-local-1",
+            "THINGSPANEL_BACKEND_URL=http://backend:9999",
+            "TP_MQTT_BROKER=tcp://mosquitto:1883"
+          ],
+          "env_user": {
+            "SHELLY_ALLOWED_CIDRS": {
+              "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+              "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+              "required": true,
+              "secret": false
+            }
+          },
+          "health": {
+            "path": "/health",
+            "port": 9001
+          },
+          "id": "shelly-local",
+          "identity": {
+            "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+          },
+          "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "image_platform": "linux/arm64",
+          "kind": "service",
+          "platform": {
+            "binding": "none",
+            "http_port": 9001,
+            "service_identifier": "shelly-local",
+            "service_plugin": {
+              "config": {
+                "http_address": "{alias}:{http_port}",
+                "sub_topic_prefix": "plugin/shelly-local/"
+              },
+              "description": "Shelly local monitoring and explicitly opted-in supported relay/socket control (candidate example)",
+              "name": "shelly-local",
+              "service_type": 2
+            }
+          },
+          "version": "1.0.2"
+        },
+        "version": "1.0.2"
+      },
+      "handoff_sha256": "7cd4de43bed8c3d172799fdad96b5a0b6417b93eddae4868cd3760ac08c387b6",
+      "manifest": {
+        "architectures": [
+          "amd64",
+          "arm64"
+        ],
+        "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-shelly-local/blob/e432e3ca3fcc82547d938beb4a2f29407cd19074/README.md",
+        "image": "ghcr.io/thingspanel/thingspanel-connector-shelly-local@sha256:07104ddd103b49a562ee6fae1a4755e80d662827f5875a378899cce50ded3014",
+        "license": "Apache-2.0",
+        "name": "Shelly 本地组件监测与授权开关控制",
+        "plugin_id": "shelly-local",
+        "repository_url": "https://github.com/ThingsPanel/thingspanel-connector-shelly-local",
+        "summary": "Shelly Gen1/Gen2+ 原生本地 REST 多组件采集，包括功率、电量、分相计量与开关状态；明确支持的继电器/插座可按设备授权开/关，默认关闭，独立读取实际状态确认回执。计量专用组件仅监测，收费候选 Shelly Top AC 排除。确切 1.0.2 AMD64 镜像在原版 ThingsPanel 1.4.10 完成 7 个合成监测 profile 与 Gen1 PM、Gen2 Switch 原生命令、独立状态和新鲜当前/历史读回验收。真机未验。",
+        "version": "1.0.2"
+      },
+      "manifest_sha256": "a9d8b1ab9cd0a392d649bf5c81d61294c5eb2f99fb1e226ff0626f935a5a2c6c"
+    },
+    "sonoff-local": {
+      "handoff": {
+        "build_evidence": {
+          "archive_receipt_sha256": "8c467f533fde6532821d3162cebbf5b79437aaf9174cec81d4285e51ad38ad53",
+          "artifact_id": 18044595346,
+          "attempt": 1,
+          "licenses_sha256": "0e813eb7da9db90e2775c5bd1bf30abe79f25da300de433a9f957e2c4acdd5a3",
+          "run": 52278461865
+        },
+        "id": "sonoff-local",
+        "images": {
+          "amd64": {
+            "app_sha256": "cfb0e2489a9f915085f8e87d53838e5cea4ff5d527d5c252b7a616a54164bd00",
+            "image_archive_sha256": "b49cd158c2fe1a3bb315ceb87dc24088953db9db4980e916a8fb04ff3873bff2",
+            "image_archive_size": 6737920,
+            "image_id": "sha256:64787b44517e7a8aae444368b7ee50f5f89b8c06e623f00f488b936f0084941d",
+            "license_file_sha256": {
+              "licenses/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/LICENSE_SCOPE.md": "4af78d76af41b9b6695c8661d461fbe9099cb302e8ab69f35863ffbc97276155",
+              "licenses/NOTICE": "92e0e08074b480e5543ba157b8b06e5dd57228df3cf0881cc0d55217e6b171a4",
+              "licenses/go-stdlib-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+              "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+              "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+              "licenses/third-party/evcc-MIT-reference.txt": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+              "licenses/third-party/go-stdlib-LICENSE.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+              "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+              "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+              "licenses/third-party/p001-derived-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/third-party/sdk-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/third-party/sdk-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+            },
+            "manifest_id": "sha256:2715a0def3a78356aff29d09bf9526945db8cb643bd5a84e20902884e6a84259",
+            "release_asset": "sonoff-local-image-linux-amd64.tar",
+            "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-sonoff-local:compatibility-test-amd64",
+            "stock_metadata_and_entry_checks": "PASS classic config ID + containerd OCI manifest ID and exact data; no rebuild or local containerd import"
+          },
+          "arm64": {
+            "app_sha256": "59940ce778904c4501eec0c6b9f1d8cbe242c7fd6e3cb08ea0018dd258bdf1cf",
+            "image_archive_sha256": "4b3d794c1de65df850f9579f79264a3a5004016f225030c4292c06e1d64920f8",
+            "image_archive_size": 6983680,
+            "image_id": "sha256:0325e4b4c3904d8c3d5b3a0ca86fcf621ba2a2b5625fa2c15f956a02ee280bf5",
+            "license_file_sha256": {
+              "licenses/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/LICENSE_SCOPE.md": "4af78d76af41b9b6695c8661d461fbe9099cb302e8ab69f35863ffbc97276155",
+              "licenses/NOTICE": "92e0e08074b480e5543ba157b8b06e5dd57228df3cf0881cc0d55217e6b171a4",
+              "licenses/go-stdlib-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+              "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+              "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+              "licenses/third-party/evcc-MIT-reference.txt": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+              "licenses/third-party/go-stdlib-LICENSE.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+              "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+              "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+              "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+              "licenses/third-party/p001-derived-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/third-party/sdk-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+              "licenses/third-party/sdk-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+            },
+            "manifest_id": "sha256:6467f44d8d6eb8868891104dca7d489035748ccb900abe9e3cd86fc2450dce34",
+            "release_asset": "sonoff-local-image-linux-arm64.tar",
+            "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-sonoff-local:compatibility-test-arm64",
+            "stock_metadata_and_entry_checks": "PASS classic config ID + containerd OCI manifest ID and exact data; no rebuild or local containerd import"
+          }
+        },
+        "public_index": "ghcr.io/thingspanel/thingspanel-connector-sonoff-local@sha256:0710d10f60f8083b764047f81651eabe3d3842d6bd2ff70252d7176a3a13605a",
+        "repository": "ThingsPanel/thingspanel-connector-sonoff-local",
+        "source_commit": "53eba79f21efc955be11d0f06e43820e1633e00f",
+        "source_license_sha256": {
+          "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "LICENSE_SCOPE.md": "4af78d76af41b9b6695c8661d461fbe9099cb302e8ab69f35863ffbc97276155",
+          "NOTICE": "92e0e08074b480e5543ba157b8b06e5dd57228df3cf0881cc0d55217e6b171a4",
+          "licenses/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+          "licenses/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+          "licenses/evcc-MIT-reference.txt": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+          "licenses/go-stdlib-LICENSE.txt": "911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+          "licenses/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+          "licenses/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+          "licenses/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+          "licenses/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+          "licenses/p001-derived-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "licenses/sdk-APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "licenses/sdk-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+        },
+        "stock_acceptance_evidence": {
+          "attempt": 1,
+          "job": 161672542544,
+          "run": 52278461865,
+          "scope": "exact public AMD64 candidate; three monitoring fixtures and two native relay synthetic controls, ACL and revocation; no physical devices or formal signed release",
+          "sha256": "364936d54af2f45e42ff95119a4a30ae77cd3c969cdc4db9e8df301e40b8f99f"
+        },
+        "stock_validator_commit": "a2c8b50b8caea78b704056494ee2a0445151c03b",
+        "task": "P051",
+        "template": {
+          "args": [],
+          "description": "SONOFF OpenEdge MINI-1GSP / PRO-2GSP monitoring and opt-in relay control",
+          "entrypoint": "/app",
+          "env": [
+            "CONNECTOR_SERVICE_IDENTIFIER=sonoff-local",
+            "CONNECTOR_INSTANCE_ID=sonoff-local-1",
+            "THINGSPANEL_BACKEND_URL=http://backend:9999",
+            "TP_MQTT_BROKER=tcp://mosquitto:1883"
+          ],
+          "env_user": {
+            "SONOFF_ALLOWED_CIDRS": {
+              "description": "Operator-approved exact device/API CIDRs, comma separated; /0 forbidden; no management/metadata networks. Explicit value required.",
+              "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+              "required": true,
+              "secret": false
+            },
+            "SONOFF_CONTROL_ASSETS": {
+              "default": "{}",
+              "description": "Exact operator-approved platform binding IDs to tenant_id/device_number/remote_id/endpoint map; disabled when empty; per-device control_enabled must also be true.",
+              "required": false,
+              "secret": false
+            }
+          },
+          "health": {
+            "path": "/health",
+            "port": 9001
+          },
+          "id": "sonoff-local",
+          "identity": {
+            "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+          },
+          "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "image_platform": "linux/arm64",
+          "kind": "service",
+          "platform": {
+            "binding": "none",
+            "http_port": 9001,
+            "service_identifier": "sonoff-local",
+            "service_plugin": {
+              "config": {
+                "http_address": "{alias}:{http_port}",
+                "sub_topic_prefix": "plugin/sonoff-local/"
+              },
+              "description": "SONOFF OpenEdge MINI-1GSP / PRO-2GSP monitoring and opt-in relay control",
+              "name": "sonoff-local",
+              "service_type": 2
+            }
+          },
+          "version": "1.0.2"
+        },
+        "version": "1.0.2"
+      },
+      "handoff_sha256": "59ac8fa7ea6bfb632b1ee121e876ed0981399f40e0158f42476cc51fd9ad1b8a",
+      "manifest": {
+        "architectures": [
+          "amd64",
+          "arm64"
+        ],
+        "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-sonoff-local/blob/53eba79f21efc955be11d0f06e43820e1633e00f/README.md",
+        "image": "ghcr.io/thingspanel/thingspanel-connector-sonoff-local@sha256:0710d10f60f8083b764047f81651eabe3d3842d6bd2ff70252d7176a3a13605a",
+        "license": "Apache-2.0",
+        "name": "SONOFF OpenEdge 本地监测与开关控制",
+        "plugin_id": "sonoff-local",
+        "repository_url": "https://github.com/ThingsPanel/thingspanel-connector-sonoff-local",
+        "summary": "通过本地 OpenEdge 接口监测 SONOFF MINI-1GSP 和 PRO-2GSP 的通道状态、功率及电量。设备所有者明确授权、平台绑定控制启用且操作员精确白名单匹配时支持手动开关，并独立读回状态确认；默认禁用控制，不支持 PRO-4GSP 控制。部署须设置授权设备精确 CIDR，禁止 /0。已在 ThingsPanel 1.4.10 合成设备实际平台验收，真机未验。",
+        "version": "1.0.2"
+      },
+      "manifest_sha256": "6d3168eee8e10b73f46aa5c8d587ea7330e72ef3cf0c5b1ee717a4ae7d73ee5d"
+    }
+  },
+  "root_review_receipt_sha256": null,
+  "schema": "tp819-control-v106-draft-lock-v1"
+}

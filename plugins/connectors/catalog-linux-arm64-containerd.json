@@ -3908,8 +3908,8 @@
     {
       "args": [],
       "delivery": "on-demand",
-      "description": "Sessy local battery and P1 read-only",
-      "display_name": "Sessy 电池/P1 电表（只读） [sessy-local]",
+      "description": "Sessy Smart Battery 与 P1 电表本地采集，提供电池功率、SOC、各相电压、充放电量以及 P1 电网功率、电量和分相计量。仅电池已明确授权绑定且原厂设备处于 Open/API 模式时，支持请求停止充放电功率（零设定），独立读取实际功率和设定值确认；默认禁用。P1 为计量监测，非零功率设定、策略切换、紧急停机和安全保护不在范围。原版 ThingsPanel 1.4.10 合成设备监测和授权停止功率闭环已通过，未进行真实设备及负载验收。",
+      "display_name": "Sessy 电池/P1 本地监测与授权停止功率 [sessy-local]",
       "entrypoint": "/app",
       "env": [
         "CONNECTOR_SERVICE_IDENTIFIER=sessy-local",
@@ -3934,11 +3934,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "7e8b18b43f7dc0d7d0b7d08ffee1a585ef178a188b97f9825dfc2cd3548b9a87",
-      "image_archive_size": 6952960,
-      "image_id": "sha256:57a2fd4a3eedd413328a77952c00369ee4949b78145060e73b1511ebeca5b5cd",
+      "image_archive_sha256": "ebfc0a99d6ff462a31704597d9f1a1206b82377c514969043189b1f669044733",
+      "image_archive_size": 6973440,
+      "image_id": "sha256:895cdded2bd85da16b52ab6393c75b530a725120ae7779680f426db4f7de585d",
       "image_platform": "linux/arm64",
-      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "installer_commit": "24e65a874bae0c4d5d09ac5ad3e64d78d472ea24",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -3950,13 +3950,13 @@
             "http_address": "{alias}:{http_port}",
             "sub_topic_prefix": "plugin/sessy-local/"
           },
-          "description": "Sessy local battery and P1 read-only",
-          "name": "Sessy 电池/P1 电表（只读） [sessy-local]",
+          "description": "Sessy Smart Battery 与 P1 电表本地采集，提供电池功率、SOC、各相电压、充放电量以及 P1 电网功率、电量和分相计量。仅电池已明确授权绑定且原厂设备处于 Open/API 模式时，支持请求停止充放电功率（零设定），独立读取实际功率和设定值确认；默认禁用。P1 为计量监测，非零功率设定、策略切换、紧急停机和安全保护不在范围。原版 ThingsPanel 1.4.10 合成设备监测和授权停止功率闭环已通过，未进行真实设备及负载验收。",
+          "name": "Sessy 电池/P1 本地监测与授权停止功率 [sessy-local]",
           "service_type": 2
         }
       },
-      "source_commit": "e58b0f07a3604f8613b8ec65c097f8170bf45eab",
-      "version": "1.0.1"
+      "source_commit": "6709c5fd714db9183bd2f4c41115480d09c702f6",
+      "version": "1.0.2"
     },
     {
       "args": [],
@@ -4448,9 +4448,9 @@
       "version": "1.0.1"
     }
   ],
-  "published_at": 1798457918,
-  "release_tag": "plugin-connectors-v1.0.6",
+  "published_at": 1798465233,
+  "release_tag": "plugin-connectors-v1.0.7",
   "schema": "thingspanel.plugin-catalog.v1",
   "target_platform": "linux/arm64",
-  "version": "1.6.2"
+  "version": "1.6.3"
 }

@@ -1,0 +1,62 @@
+{
+  "release_tag": "plugin-connectors-v1.0.7",
+  "version": "1.6.3",
+  "agent_sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
+  "catalog_sha256": "e1b51dce4ab21c11c266ed026b91152002c52ce0a3ec5ba1361317130f4f3192",
+  "sig_sha256": "1f9ba505aac71e96ce5880523ed0850eb12a3a838eb19db4da48c0ec3b574255",
+  "entries": {
+    "P044": {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Sessy Smart Battery 与 P1 电表本地采集，提供电池功率、SOC、各相电压、充放电量以及 P1 电网功率、电量和分相计量。仅电池已明确授权绑定且原厂设备处于 Open/API 模式时，支持请求停止充放电功率（零设定），独立读取实际功率和设定值确认；默认禁用。P1 为计量监测，非零功率设定、策略切换、紧急停机和安全保护不在范围。原版 ThingsPanel 1.4.10 合成设备监测和授权停止功率闭环已通过，未进行真实设备及负载验收。",
+      "display_name": "Sessy 电池/P1 本地监测与授权停止功率 [sessy-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=sessy-local",
+        "CONNECTOR_INSTANCE_ID=sessy-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "SESSY_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API CIDRs, comma separated; /0 forbidden; no management/metadata networks. Explicit value required.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "sessy-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "8a7f1109b9a24645c7b0ed4772b106df60ab0130aee9c179e434dd1b13c6789e",
+      "image_archive_size": 6727680,
+      "image_id": "sha256:3ad6a45650de07d01c24981321062f7c4b0fefd43cf8e3e00176dd1e6ae65663",
+      "image_platform": "linux/amd64",
+      "installer_commit": "24e65a874bae0c4d5d09ac5ad3e64d78d472ea24",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "sessy-local",
+        "service_identifier": "sessy-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/sessy-local/"
+          },
+          "description": "Sessy Smart Battery 与 P1 电表本地采集，提供电池功率、SOC、各相电压、充放电量以及 P1 电网功率、电量和分相计量。仅电池已明确授权绑定且原厂设备处于 Open/API 模式时，支持请求停止充放电功率（零设定），独立读取实际功率和设定值确认；默认禁用。P1 为计量监测，非零功率设定、策略切换、紧急停机和安全保护不在范围。原版 ThingsPanel 1.4.10 合成设备监测和授权停止功率闭环已通过，未进行真实设备及负载验收。",
+          "name": "Sessy 电池/P1 本地监测与授权停止功率 [sessy-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "6709c5fd714db9183bd2f4c41115480d09c702f6",
+      "version": "1.0.2"
+    }
+  }
+}

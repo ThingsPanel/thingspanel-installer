@@ -10,14 +10,21 @@ import plan_control_v106_catalog as plan
 import replace_modbus_v103_catalog as prior
 import plugin_bundle
 
+HISTORICAL_V104 = Path(__file__).resolve().parent / "testdata/tp819-v104/plugins/connectors"
+
 
 def sh(text):return hashlib.sha256(text.encode()).hexdigest()
 
 class ControlPlanTest(unittest.TestCase):
     def setUp(self):
         self.lock=plan.base_inventory()
-        self.bases={(a,s):json.loads((prior.BASELINE/prior.catalog_name(a,s)).read_text())
-                    for a in prior.ARCHES for s in prior.STORES}
+        self.bases={}
+        for a in prior.ARCHES:
+            for s in prior.STORES:
+                name=prior.catalog_name(a,s);path=HISTORICAL_V104/name
+                prior.verify_asset(path,self.lock['previous_assets'][name])
+                prior.verify_asset(Path(str(path)+'.sig'),self.lock['previous_assets'][name+'.sig'])
+                self.bases[(a,s)]=json.loads(path.read_text())
         prior.validate_baseline_structure(self.lock,self.bases)
         self.reviewed={}
         for name,(_,_,prefix,extra) in plan.SCOPE.items():

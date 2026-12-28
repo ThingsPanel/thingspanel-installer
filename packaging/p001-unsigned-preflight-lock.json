@@ -1,0 +1,58 @@
+{
+  "baseline_count": 69,
+  "baseline_release_tag": "plugin-connectors-v1.0.3",
+  "baseline_version": "1.5.1",
+  "baselines": {
+    "plugins/connectors/catalog-linux-amd64-containerd.json": {
+      "agent_sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
+      "arch": "amd64",
+      "catalog_sha256": "c2d7ba95642e23dd49249a2762b6524dd3a375e507e053dbb505419fe26f8e00",
+      "signature_sha256": "c0e50ded4827cc89e183a71939374549db335f66c3465cd8422eb48fb60c7930",
+      "store": "containerd"
+    },
+    "plugins/connectors/catalog-linux-amd64.json": {
+      "agent_sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
+      "arch": "amd64",
+      "catalog_sha256": "8887ad3e23d40c672a36e024e0275985380612166e49691bb39062f9fa27ed9b",
+      "signature_sha256": "815ffead974f94702c69c9fd86f6a0c8b28c67da61dedf6eaca17d5aa1f3c6dd",
+      "store": "classic"
+    },
+    "plugins/connectors/catalog-linux-arm64-containerd.json": {
+      "agent_sha256": "99882cf93a7d7e090ee0d76aa637538bc1a2d9590a690adae927149b63329c64",
+      "arch": "arm64",
+      "catalog_sha256": "55d2a6622064bed97ae6387cebcd7b41c27f0852884900eb9042f45bab5e283d",
+      "signature_sha256": "eed086a1f3488b821412c68b0dbacf6c270968ad2ad0ed8f647cfa3a23d7a06e",
+      "store": "containerd"
+    },
+    "plugins/connectors/catalog-linux-arm64.json": {
+      "agent_sha256": "99882cf93a7d7e090ee0d76aa637538bc1a2d9590a690adae927149b63329c64",
+      "arch": "arm64",
+      "catalog_sha256": "9ab390050d299163443d71d55f17853ec07b92a20c55b4338a254490113d91b3",
+      "signature_sha256": "b1420e3d1246c4b4eed98fa81ae4f136837b8d2baa29743d083d9137ec10282a",
+      "store": "classic"
+    }
+  },
+  "id": "http-poll",
+  "images": {
+    "amd64": {
+      "image_archive_sha256": "fece13964f2f0e0ec405f0029bc621c0dc2c078dfadeda77addc0a4548f12875",
+      "image_archive_size": 6707200,
+      "image_id": "sha256:dffd4eaac1ee47b0268441d29ffd5a9dc06c5c2f48b1198c03fb18f57ae74463",
+      "manifest_id": "sha256:3b5e608027fb53d5dc68c3e838751742bf941b8e0dda9d30bd68ce1de283c140"
+    },
+    "arm64": {
+      "image_archive_sha256": "5ef9756347fe0de8c988d93bc55911a74e67d015eeb4aadc142313a05eac37be",
+      "image_archive_size": 6963200,
+      "image_id": "sha256:e1d5e02c59c91551a5df261620cb6e172b9c77c8cf4965342c92924a56525036",
+      "manifest_id": "sha256:d8a29b30b744aed2a215ae0b09aca4637719a8fd236d865d16fcef56b287e549"
+    }
+  },
+  "installer_commit": "a2c8b50b8caea78b704056494ee2a0445151c03b",
+  "installer_main_commit": "8c8f924fe435203fd3a9ca5e70242ff1499f68ad",
+  "official_public_trust_sha256": "2e6b4e5f748a6145ebadf228471da257c578cff498fb0a6ea7b899eed1aeb7f3",
+  "public_image": "ghcr.io/thingspanel/thingspanel-connector-http-poll@sha256:19a12d71a2304f053565dca6bb71601098677d6561a16878e0b1705693279c7b",
+  "source_commit": "3f4a5f419ca369aee60238ba561fdfd55ea7d662",
+  "stock_image_metadata_source_sha256": "4d39038010fb2d4e801af6db9ea444998b5ee1aba641b7dba71081ce17b8eeea",
+  "template_sha256": "bb23c3626ce9105c9ee5c2b0068aa460412aca1aff7f55c0899467374f6f6c86",
+  "version": "1.0.1"
+}

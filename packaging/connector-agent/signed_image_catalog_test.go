@@ -19,6 +19,7 @@ const tp819Release = "plugin-connectors-v1.0.4"
 
 type tp819ImagePin struct {
 	ImageID     string `json:"image_id"`
+	ManifestID  string `json:"manifest_id"`
 	ArchiveSHA  string `json:"image_archive_sha256"`
 	ArchiveSize int64  `json:"image_archive_size"`
 }
@@ -58,7 +59,7 @@ func readTP819Candidates(root string) (map[string]tp819Candidate, error) {
 		}
 		for _, arch := range []string{"amd64", "arm64"} {
 			i, ok := c.Images[arch]
-			if !ok || len(i.ImageID) != 71 || i.ImageID[:7] != "sha256:" || !digest.MatchString(i.ImageID[7:]) || !digest.MatchString(i.ArchiveSHA) || i.ArchiveSize <= 0 {
+			if !ok || len(i.ImageID) != 71 || i.ImageID[:7] != "sha256:" || !digest.MatchString(i.ImageID[7:]) || len(i.ManifestID) != 71 || i.ManifestID[:7] != "sha256:" || !digest.MatchString(i.ManifestID[7:]) || !digest.MatchString(i.ArchiveSHA) || i.ArchiveSize <= 0 {
 				return nil, fmt.Errorf("invalid TP819 image pin %q/%s", c.ID, arch)
 			}
 		}
@@ -172,7 +173,11 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 			for _, plugin := range catalog.Plugins[69:] {
 				pin, ok := pins[plugin.ID]
 				image := pin.Images[runtime.GOARCH]
-				if !ok || seen[plugin.ID] || plugin.Version != pin.Version || plugin.SourceCommit != pin.SourceCommit || plugin.ImageID != image.ImageID || plugin.ArchiveSHA != image.ArchiveSHA || plugin.ArchiveSize != image.ArchiveSize || plugin.Delivery != "on-demand" || plugin.ImagePlatform != "linux/"+runtime.GOARCH {
+				wantImageID := image.ImageID
+				if store == "-containerd" {
+					wantImageID = image.ManifestID
+				}
+				if !ok || seen[plugin.ID] || plugin.Version != pin.Version || plugin.SourceCommit != pin.SourceCommit || plugin.ImageID != wantImageID || plugin.ArchiveSHA != image.ArchiveSHA || plugin.ArchiveSize != image.ArchiveSize || plugin.Delivery != "on-demand" || plugin.ImagePlatform != "linux/"+runtime.GOARCH {
 					t.Fatalf("TP819 reviewed candidate mismatch %q", plugin.ID)
 				}
 				seen[plugin.ID] = true

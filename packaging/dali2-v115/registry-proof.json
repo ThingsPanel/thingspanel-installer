@@ -1,0 +1,51 @@
+{
+  "id": "dali2",
+  "version": "1.1.0",
+  "source_commit": "5ee1e89a75ae822bfa475956a005818464eb5ce7",
+  "candidate_tree_sha256": "280a88fef2ce5afa4bb9a16647e4f834d24406f2d4f72b2f53ac6dd3c6b2ea0b",
+  "git_tree": "de9ea8f67e557dbcc90c46ef5c358c7949165279",
+  "image": "ghcr.io/thingspanel/thingspanel-plugin-dali2@sha256:c849018bd9b5ef31d695dc64b8fa83393534b6b719f5cadb0920745bfd96e00a",
+  "platform_modified": false,
+  "platform_acceptance_claimed": false,
+  "resource_center_submission": false,
+  "status": "image_structural_verified",
+  "anonymous_full_pull_verified": true,
+  "platforms": [
+    {
+      "architecture": "amd64",
+      "manifest_digest": "sha256:284990613dc258a59084a95aa13d3a22f93cc1f53ef05f1e2648719323d937ea",
+      "user": "10001:10001",
+      "entrypoint": [
+        "/app"
+      ],
+      "environment": [
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "CONNECTOR_LISTEN_ADDR=:9001"
+      ],
+      "directories": {},
+      "binary_sha256": "51a4f211ab769490a2e125b0077f76851d0cc0d36f87ccc92c3ff34fe7f3bce2",
+      "static_ELF": true,
+      "license_files_matched": 62,
+      "ca_bundle_present": true,
+      "no_config_labels_volumes_onbuild": true
+    },
+    {
+      "architecture": "arm64",
+      "manifest_digest": "sha256:fa5674a6a723260b8cffa11e99c5263d9af21c70f0a6f72a32486533203b7bdd",
+      "user": "10001:10001",
+      "entrypoint": [
+        "/app"
+      ],
+      "environment": [
+        "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "CONNECTOR_LISTEN_ADDR=:9001"
+      ],
+      "directories": {},
+      "binary_sha256": "52d2e4f44eff9737773561d016e330c8fea8e93c0ff0f369d377f9e028ecbf86",
+      "static_ELF": true,
+      "license_files_matched": 62,
+      "ca_bundle_present": true,
+      "no_config_labels_volumes_onbuild": true
+    }
+  ]
+}

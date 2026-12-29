@@ -94,7 +94,12 @@ def main():
     for key in ('trust-root','out','images'):a.add_argument('--'+key,type=Path,required=key!='images')
     for key in ('authorized-tag','draft','revision','approved-revision','review-receipt'):a.add_argument('--'+key,required=True)
     x=a.parse_args();require(x.authorized_tag==plan.TAG and x.revision==x.approved_revision,'explicit desired tag/revision required')
-    l=review(x.draft,x.review_receipt);p,h=plan.prelock();bases=plan.baselines(p,x.trust_root);verify_live_candidate(h);verify_live_prior(p);live_baseline(p,x.trust_root);old_assets(p);exact_draft(x.draft,x.revision)
+    l=review(x.draft,x.review_receipt);p,h=plan.prelock();bases=plan.baselines(p,x.trust_root);verify_live_candidate(h);verify_live_prior(p);live_baseline(p,x.trust_root);old_assets(p)
+    # The sign job deliberately uses contents:read, which cannot enumerate private
+    # drafts. Prepare and stage keep exact live private checks with their existing
+    # scoped write-capable tokens; both verification modes retain exact root lock,
+    # source/public/default checks, and deterministic unsigned/signed byte review.
+    if x.phase in ('prepare','stage'):exact_draft(x.draft,x.revision)
     if x.phase=='prepare':require(x.images is not None,'images required');prepare(p,bases,h,l,x.draft,x.revision,x.images,x.out,x.trust_root)
     elif x.phase=='stage':require(x.images is not None,'images required');stage(p,bases,h,l,x.draft,x.revision,x.images,x.out,x.trust_root)
     else:plan.verify_output(x.out,bases,h,x.revision,x.trust_root if x.phase=='verify-signed' else None)

@@ -1,0 +1,3 @@
+# Linux Docker 手动部署（不适用于 stock Agent 一键安装）
+
+独立双容器 companion，镜像以固定 digest 发布。两个容器使用独立 UID 10001（broker）、10002（bridge）、只读根、无 Linux capability、no-new-privileges。只有 bridge 容器有持久状态挂载。Linux host network 用于同一受信 LAN 的 mDNS 和 HAP，不能转发公网、不能用 Docker Desktop 假定等效。不使用 privileged、Docker socket 或任意 host volume。仅在管理员明确配置防火墙和接口后部署。配置示例与安装步骤见 `release-candidate/README.md`，平台 API key 仅放 broker 私有目录。分别设置角色目录 0700 和文件 0600 的对应 UID/GID、状态目录0700归10002。显式填写实际 LAN IPv4、有效 HTTPS platform CA、独立 mTLS 证书与 capability、实际物模型/设备。`HOMEKIT_BRIDGE_IMAGE` 设置已验证固定镜像摘要。先 `docker compose up -d broker`，确认启动，再启动 bridge。若要暂停/撤权，停止两个服务并撤销平台 API key。物理 iPhone 未验收，实际测试由拥有者执行；软件测试证据与用户说明分开。不声称兼容 stock Agent，不使用官方北向投递插件合同，也不登记到 Agent 签名安装目录。

@@ -1,0 +1,25 @@
+# Separate manual Linux companion, NOT Agent-managed plugin. Pin image by digest.
+services:
+  broker:
+    image: ${HOMEKIT_BRIDGE_IMAGE:?set the verified image digest}
+    user: "10001:10001"
+    command: ["broker", "/etc/tp-home-bridge/broker/config.json"]
+    network_mode: host
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    volumes:
+      - ./broker:/etc/tp-home-bridge/broker:ro
+    restart: "no"
+  bridge:
+    image: ${HOMEKIT_BRIDGE_IMAGE:?set the verified image digest}
+    user: "10002:10002"
+    command: ["bridge", "/etc/tp-home-bridge/bridge/config.json"]
+    network_mode: host
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    volumes:
+      - ./bridge:/etc/tp-home-bridge/bridge:ro
+      - ./state:/var/lib/tp-home-bridge:rw
+    restart: "no"

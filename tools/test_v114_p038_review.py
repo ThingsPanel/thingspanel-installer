@@ -32,9 +32,9 @@ class Tests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'HOLD P014'):p.image_inputs(self.pre,self.h,{'id':'energy-data','version':'1.0.2'})
   with self.assertRaisesRegex(ValueError,'HOLD P014'):p.planned(self.bases,self.h,self.template,'1'*40,int(time.time()),{'id':'energy-data'})
  def test_signing_gate_hold(self):
-  with self.assertRaisesRegex(ValueError,'HOLD actual v113'):p.publication_gate(self.pre)
-  x=copy.deepcopy(self.pre);x['baseline'].update(default_activation_receipt='fixture',raw_default_stock_receipt='fixture')
-  with self.assertRaisesRegex(ValueError,'HOLD no final'):p.publication_gate(x)
+  with self.assertRaisesRegex(ValueError,'HOLD no final'):p.publication_gate(self.pre)
+  x=copy.deepcopy(self.pre);x['baseline']['raw_default_stock_receipt']=None
+  with self.assertRaisesRegex(ValueError,'HOLD actual v113'):p.publication_gate(x)
  def test_bad_raw_stock_and_fixture_regression(self):
   with self.assertRaises(ValueError):p.validate_stock('PASS untested',[p.RAW_MARK])
   with self.assertRaises(ValueError):p.validate_stock('\n'.join(p.FIXTURE_MARKS+['FAIL stock']),p.FIXTURE_MARKS)

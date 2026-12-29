@@ -1236,7 +1236,19 @@
     },
     "entries": 97,
     "public_proof_sha256": "320c61ad8f46bd126fb5ffd85d2ebe39b84ec8f5c2f87cbdc439cd23758383a3",
-    "raw_default_stock_receipt": null,
+    "raw_default_stock_receipt": {
+      "attempt": 1,
+      "evidence_sha256": {
+        "v114-v113-modbus-fresh-acceptance.txt": "623f5bf5eb2784884bc48971b2878d1163898729f6c06644d689139e6eaf92e1",
+        "v114-v113-modbus-reapply-acceptance.txt": "2909a802b9fd4ac17b0ff988006c898853e7990946e09972061891cf681cb50b",
+        "v114-v113-raw-combined-proof.json": "5054d0a24bbec4afd57c0464f3cde952b5be64e3f12e7a074f883f5b4869e35c"
+      },
+      "head_sha": "7e1faa228c5f1af1868d50b4a67eb6116fbf25be",
+      "repository": "ThingsPanel/modbus-protocol-plugin",
+      "run": 52438830704,
+      "sha256": "5054d0a24bbec4afd57c0464f3cde952b5be64e3f12e7a074f883f5b4869e35c",
+      "workflow": ".github/workflows/tp819-official-default-modbus-v113.yml"
+    },
     "release_id": 501755422,
     "tag": "plugin-connectors-v1.0.13",
     "target_commitish": "037dc1d01694783576a6572280736a0bc8cf1de0"

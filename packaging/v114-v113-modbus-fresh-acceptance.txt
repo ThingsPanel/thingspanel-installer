@@ -1,0 +1,313 @@
+TP819 Modbus official default v113 stock Linux x86_64 synthetic fixture; no physical or point-ACL claim
+source 7e1faa228c5f1af1868d50b4a67eb6116fbf25be
+installer v1.4.10 commit a2c8b50b8caea78b704056494ee2a0445151c03b (frontend 1.4.10; backend/encore/broker 1.4.9)
+START fetch-official-release
+PASS fetch-official-release
+PASS pinned release tag/commit a2c8b50b8caea78b704056494ee2a0445151c03b
+START prepare-isolated-stack
+PASS prepare-isolated-stack
+START native-prepare
+PASS native-prepare
+PASS Compose isolation (loopback only; private DB/Redis/network)
+PASS native Linux private file ownership (broker 1883:1883; root-only notification identities)
+START pull-official-images
+PASS pull-official-images
+START native-bootstrap
+PASS native-bootstrap
+START start-official-stack
+PASS start-official-stack
+START verify-official-platform
+PASS verify-official-platform
+PASS actual platform Web/native APIs, scheduler, notification authentication, backend API v1.4.9
+START activate-original-stock
+PASS activate-original-stock
+PASS official-default-v113-signed-preload
+START start-official-scope-watcher
+PASS start-official-scope-watcher
+PASS install-candidate exact-image
+PASS RTU bind
+PASS RTU bad-crc-baseline-current
+PASS RTU bad-crc-baseline-history
+PASS RTU bad-crc-invalid-wire
+PASS RTU bad-crc-invalid-no-current-or-history
+PASS RTU wrong-unit-baseline-current
+PASS RTU wrong-unit-baseline-history
+PASS RTU wrong-unit-invalid-wire
+PASS RTU wrong-unit-invalid-no-current-or-history
+PASS RTU recovery-current
+PASS RTU recovery-history
+PASS RTU cleanup
+PASS TCP bind
+PASS TCP wrong-fc-baseline-current
+PASS TCP wrong-fc-baseline-history
+PASS TCP wrong-fc-invalid-wire
+PASS TCP wrong-fc-invalid-no-current-or-history
+PASS TCP wrong-unit-baseline-current
+PASS TCP wrong-unit-baseline-history
+PASS TCP wrong-unit-invalid-wire
+PASS TCP wrong-unit-invalid-no-current-or-history
+PASS TCP recovery-current
+PASS TCP recovery-history
+PASS TCP cleanup
+PASS install-candidate cleanup
+PASS RTU-valid-coil binding-template
+PASS RTU-valid-coil binding-model-rw
+PASS RTU-valid-coil binding-gateway-config
+PASS RTU-valid-coil binding-child-config
+PASS RTU-valid-coil binding-child-heartbeat
+PASS RTU-valid-coil binding-gateway-device
+PASS RTU-valid-coil binding-child-device
+PASS RTU-valid-coil binding-scope-refresh
+PASS RTU-valid-coil legacy-rw-binding
+PASS RTU-valid-coil api-admitted
+PASS RTU-valid-coil one-exact-wire-write
+PASS RTU-valid-coil matched-ack-and-independent-poll
+PASS RTU-valid-coil cleanup
+PASS RTU-valid-coil legacy-compatibility-case-complete
+PASS TCP-valid-coil binding-template
+PASS TCP-valid-coil binding-model-rw
+PASS TCP-valid-coil binding-gateway-config
+PASS TCP-valid-coil binding-child-config
+PASS TCP-valid-coil binding-child-heartbeat
+PASS TCP-valid-coil binding-gateway-device
+PASS TCP-valid-coil binding-child-device
+PASS TCP-valid-coil binding-scope-refresh
+PASS TCP-valid-coil legacy-rw-binding
+PASS TCP-valid-coil api-admitted
+PASS TCP-valid-coil one-exact-wire-write
+PASS TCP-valid-coil matched-ack-and-independent-poll
+PASS TCP-valid-coil cleanup
+PASS TCP-valid-coil legacy-compatibility-case-complete
+PASS RTU-valid-u16 binding-template
+PASS RTU-valid-u16 binding-model-rw
+PASS RTU-valid-u16 binding-gateway-config
+PASS RTU-valid-u16 binding-child-config
+PASS RTU-valid-u16 binding-child-heartbeat
+PASS RTU-valid-u16 binding-gateway-device
+PASS RTU-valid-u16 binding-child-device
+PASS RTU-valid-u16 binding-scope-refresh
+PASS RTU-valid-u16 legacy-rw-binding
+PASS RTU-valid-u16 api-admitted
+PASS RTU-valid-u16 one-exact-wire-write
+PASS RTU-valid-u16 matched-ack-and-independent-poll
+PASS RTU-valid-u16 cleanup
+PASS RTU-valid-u16 legacy-compatibility-case-complete
+PASS TCP-valid-u16 binding-template
+PASS TCP-valid-u16 binding-model-rw
+PASS TCP-valid-u16 binding-gateway-config
+PASS TCP-valid-u16 binding-child-config
+PASS TCP-valid-u16 binding-child-heartbeat
+PASS TCP-valid-u16 binding-gateway-device
+PASS TCP-valid-u16 binding-child-device
+PASS TCP-valid-u16 binding-scope-refresh
+PASS TCP-valid-u16 legacy-rw-binding
+PASS TCP-valid-u16 api-admitted
+PASS TCP-valid-u16 one-exact-wire-write
+PASS TCP-valid-u16 matched-ack-and-independent-poll
+PASS TCP-valid-u16 cleanup
+PASS TCP-valid-u16 legacy-compatibility-case-complete
+PASS RTU-valid-i32 binding-template
+PASS RTU-valid-i32 binding-model-rw
+PASS RTU-valid-i32 binding-gateway-config
+PASS RTU-valid-i32 binding-child-config
+PASS RTU-valid-i32 binding-child-heartbeat
+PASS RTU-valid-i32 binding-gateway-device
+PASS RTU-valid-i32 binding-child-device
+PASS RTU-valid-i32 binding-scope-refresh
+PASS RTU-valid-i32 legacy-rw-binding
+PASS RTU-valid-i32 api-admitted
+PASS RTU-valid-i32 one-exact-wire-write
+PASS RTU-valid-i32 matched-ack-and-independent-poll
+PASS RTU-valid-i32 cleanup
+PASS RTU-valid-i32 legacy-compatibility-case-complete
+PASS TCP-valid-i32 binding-template
+PASS TCP-valid-i32 binding-model-rw
+PASS TCP-valid-i32 binding-gateway-config
+PASS TCP-valid-i32 binding-child-config
+PASS TCP-valid-i32 binding-child-heartbeat
+PASS TCP-valid-i32 binding-gateway-device
+PASS TCP-valid-i32 binding-child-device
+PASS TCP-valid-i32 binding-scope-refresh
+PASS TCP-valid-i32 legacy-rw-binding
+PASS TCP-valid-i32 api-admitted
+PASS TCP-valid-i32 one-exact-wire-write
+PASS TCP-valid-i32 matched-ack-and-independent-poll
+PASS TCP-valid-i32 cleanup
+PASS TCP-valid-i32 legacy-compatibility-case-complete
+PASS TCP-matched-ack-no-application binding-template
+PASS TCP-matched-ack-no-application binding-model-rw
+PASS TCP-matched-ack-no-application binding-gateway-config
+PASS TCP-matched-ack-no-application binding-child-config
+PASS TCP-matched-ack-no-application binding-child-heartbeat
+PASS TCP-matched-ack-no-application binding-gateway-device
+PASS TCP-matched-ack-no-application binding-child-device
+PASS TCP-matched-ack-no-application binding-scope-refresh
+PASS TCP-matched-ack-no-application legacy-rw-binding
+PASS TCP-matched-ack-no-application api-admitted
+PASS TCP-matched-ack-no-application one-exact-wire-write
+PASS TCP-matched-ack-no-application matched-ack-no-applied-no-false-telemetry
+PASS TCP-matched-ack-no-application cleanup
+PASS TCP-matched-ack-no-application legacy-compatibility-case-complete
+PASS RTU-bad-ack-crc binding-template
+PASS RTU-bad-ack-crc binding-model-rw
+PASS RTU-bad-ack-crc binding-gateway-config
+PASS RTU-bad-ack-crc binding-child-config
+PASS RTU-bad-ack-crc binding-child-heartbeat
+PASS RTU-bad-ack-crc binding-gateway-device
+PASS RTU-bad-ack-crc binding-child-device
+PASS RTU-bad-ack-crc binding-scope-refresh
+PASS RTU-bad-ack-crc legacy-rw-binding
+PASS RTU-bad-ack-crc api-admitted
+PASS RTU-bad-ack-crc one-exact-wire-write
+PASS RTU-bad-ack-crc invalid-ack-driver-close-no-retry
+PASS RTU-bad-ack-crc invalid-ack-no-false-telemetry
+PASS RTU-bad-ack-crc cleanup
+PASS RTU-bad-ack-crc legacy-compatibility-case-complete
+PASS TCP-bad-ack-transaction binding-template
+PASS TCP-bad-ack-transaction binding-model-rw
+PASS TCP-bad-ack-transaction binding-gateway-config
+PASS TCP-bad-ack-transaction binding-child-config
+PASS TCP-bad-ack-transaction binding-child-heartbeat
+PASS TCP-bad-ack-transaction binding-gateway-device
+PASS TCP-bad-ack-transaction binding-child-device
+PASS TCP-bad-ack-transaction binding-scope-refresh
+PASS TCP-bad-ack-transaction legacy-rw-binding
+PASS TCP-bad-ack-transaction api-admitted
+PASS TCP-bad-ack-transaction one-exact-wire-write
+PASS TCP-bad-ack-transaction invalid-ack-driver-close-no-retry
+PASS TCP-bad-ack-transaction invalid-ack-no-false-telemetry
+PASS TCP-bad-ack-transaction cleanup
+PASS TCP-bad-ack-transaction legacy-compatibility-case-complete
+PASS TCP-bad-ack-echo binding-template
+PASS TCP-bad-ack-echo binding-model-rw
+PASS TCP-bad-ack-echo binding-gateway-config
+PASS TCP-bad-ack-echo binding-child-config
+PASS TCP-bad-ack-echo binding-child-heartbeat
+PASS TCP-bad-ack-echo binding-gateway-device
+PASS TCP-bad-ack-echo binding-child-device
+PASS TCP-bad-ack-echo binding-scope-refresh
+PASS TCP-bad-ack-echo legacy-rw-binding
+PASS TCP-bad-ack-echo api-admitted
+PASS TCP-bad-ack-echo one-exact-wire-write
+PASS TCP-bad-ack-echo invalid-ack-driver-close-no-retry
+PASS TCP-bad-ack-echo invalid-ack-no-false-telemetry
+PASS TCP-bad-ack-echo cleanup
+PASS TCP-bad-ack-echo legacy-compatibility-case-complete
+PASS RTU-bad-ack-exception binding-template
+PASS RTU-bad-ack-exception binding-model-rw
+PASS RTU-bad-ack-exception binding-gateway-config
+PASS RTU-bad-ack-exception binding-child-config
+PASS RTU-bad-ack-exception binding-child-heartbeat
+PASS RTU-bad-ack-exception binding-gateway-device
+PASS RTU-bad-ack-exception binding-child-device
+PASS RTU-bad-ack-exception binding-scope-refresh
+PASS RTU-bad-ack-exception legacy-rw-binding
+PASS RTU-bad-ack-exception api-admitted
+PASS RTU-bad-ack-exception one-exact-wire-write
+PASS RTU-bad-ack-exception invalid-ack-driver-close-no-retry
+PASS RTU-bad-ack-exception invalid-ack-no-false-telemetry
+PASS RTU-bad-ack-exception cleanup
+PASS RTU-bad-ack-exception legacy-compatibility-case-complete
+PASS TCP-bad-ack-empty binding-template
+PASS TCP-bad-ack-empty binding-model-rw
+PASS TCP-bad-ack-empty binding-gateway-config
+PASS TCP-bad-ack-empty binding-child-config
+PASS TCP-bad-ack-empty binding-child-heartbeat
+PASS TCP-bad-ack-empty binding-gateway-device
+PASS TCP-bad-ack-empty binding-child-device
+PASS TCP-bad-ack-empty binding-scope-refresh
+PASS TCP-bad-ack-empty legacy-rw-binding
+PASS TCP-bad-ack-empty api-admitted
+PASS TCP-bad-ack-empty one-exact-wire-write
+PASS TCP-bad-ack-empty invalid-ack-driver-close-no-retry
+PASS TCP-bad-ack-empty invalid-ack-no-false-telemetry
+PASS TCP-bad-ack-empty cleanup
+PASS TCP-bad-ack-empty legacy-compatibility-case-complete
+PASS RTU-no-wire-fc02 binding-template
+PASS RTU-no-wire-fc02 binding-model-rw
+PASS RTU-no-wire-fc02 binding-gateway-config
+PASS RTU-no-wire-fc02 binding-child-config
+PASS RTU-no-wire-fc02 binding-child-heartbeat
+PASS RTU-no-wire-fc02 binding-gateway-device
+PASS RTU-no-wire-fc02 binding-child-device
+PASS RTU-no-wire-fc02 binding-scope-refresh
+PASS RTU-no-wire-fc02 legacy-rw-binding
+PASS RTU-no-wire-fc02 api-admitted
+PASS RTU-no-wire-fc02 zero-wire-not-point-authorization
+PASS RTU-no-wire-fc02 cleanup
+PASS RTU-no-wire-fc02 legacy-compatibility-case-complete
+PASS TCP-no-wire-fc04 binding-template
+PASS TCP-no-wire-fc04 binding-model-rw
+PASS TCP-no-wire-fc04 binding-gateway-config
+PASS TCP-no-wire-fc04 binding-child-config
+PASS TCP-no-wire-fc04 binding-child-heartbeat
+PASS TCP-no-wire-fc04 binding-gateway-device
+PASS TCP-no-wire-fc04 binding-child-device
+PASS TCP-no-wire-fc04 binding-scope-refresh
+PASS TCP-no-wire-fc04 legacy-rw-binding
+PASS TCP-no-wire-fc04 api-admitted
+PASS TCP-no-wire-fc04 zero-wire-not-point-authorization
+PASS TCP-no-wire-fc04 cleanup
+PASS TCP-no-wire-fc04 legacy-compatibility-case-complete
+PASS TCP-no-wire-transform binding-template
+PASS TCP-no-wire-transform binding-model-rw
+PASS TCP-no-wire-transform binding-gateway-config
+PASS TCP-no-wire-transform binding-child-config
+PASS TCP-no-wire-transform binding-child-heartbeat
+PASS TCP-no-wire-transform binding-gateway-device
+PASS TCP-no-wire-transform binding-child-device
+PASS TCP-no-wire-transform binding-scope-refresh
+PASS TCP-no-wire-transform legacy-rw-binding
+PASS TCP-no-wire-transform api-admitted
+PASS TCP-no-wire-transform zero-wire-not-point-authorization
+PASS TCP-no-wire-transform cleanup
+PASS TCP-no-wire-transform legacy-compatibility-case-complete
+PASS RTU-no-wire-fraction binding-template
+PASS RTU-no-wire-fraction binding-model-rw
+PASS RTU-no-wire-fraction binding-gateway-config
+PASS RTU-no-wire-fraction binding-child-config
+PASS RTU-no-wire-fraction binding-child-heartbeat
+PASS RTU-no-wire-fraction binding-gateway-device
+PASS RTU-no-wire-fraction binding-child-device
+PASS RTU-no-wire-fraction binding-scope-refresh
+PASS RTU-no-wire-fraction legacy-rw-binding
+PASS RTU-no-wire-fraction api-admitted
+PASS RTU-no-wire-fraction zero-wire-not-point-authorization
+PASS RTU-no-wire-fraction cleanup
+PASS RTU-no-wire-fraction legacy-compatibility-case-complete
+PASS TCP-no-wire-overflow binding-template
+PASS TCP-no-wire-overflow binding-model-rw
+PASS TCP-no-wire-overflow binding-gateway-config
+PASS TCP-no-wire-overflow binding-child-config
+PASS TCP-no-wire-overflow binding-child-heartbeat
+PASS TCP-no-wire-overflow binding-gateway-device
+PASS TCP-no-wire-overflow binding-child-device
+PASS TCP-no-wire-overflow binding-scope-refresh
+PASS TCP-no-wire-overflow legacy-rw-binding
+PASS TCP-no-wire-overflow api-admitted
+PASS TCP-no-wire-overflow zero-wire-not-point-authorization
+PASS TCP-no-wire-overflow cleanup
+PASS TCP-no-wire-overflow legacy-compatibility-case-complete
+PASS synthetic legacy raw compatibility and ACK/measurement separation; NOT CE point authorization, real hardware, or official publication
+PASS official-default fresh-complete
+PASS original signed default Modbus preload and isolated platform fixture; managed reapply is not automatic UI upgrade; no physical or point-ACL claim
+automation-scheduler running healthy
+backend running healthy
+broker-owner running healthy
+encore-api running 
+frontend running 
+mosquitto running 
+notification-aliyunsms running 
+notification-aliyunvoice running 
+notification-core running 
+notification-dingtalk running 
+notification-gateway running 
+notification-manager running 
+notification-smtp running 
+notification-unipush running 
+notification-webhook running 
+notification-wecom running 
+postgres running healthy
+redis running healthy
+thingsvis-server running healthy
+thingsvis-studio running healthy

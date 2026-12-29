@@ -1,0 +1,101 @@
+{
+  "id": "tuya-local",
+  "version": "0.1.0",
+  "kind": "service",
+  "description": "Tuya authenticated owner-local metering socket",
+  "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "image_platform": "linux/amd64",
+  "entrypoint": "/app",
+  "args": [],
+  "env": [
+    "CONNECTOR_SERVICE_IDENTIFIER=tuya-local",
+    "THINGSPANEL_BACKEND_URL=http://backend:9999",
+    "CONNECTOR_INSTANCE_ID=tuya-local-lab-1",
+    "TP_MQTT_BROKER=tcp://mosquitto:1883",
+    "SERVICE_SYNC_INTERVAL=10s"
+  ],
+  "health": {
+    "port": 9001,
+    "path": "/health"
+  },
+  "platform": {
+    "binding": "none",
+    "service_identifier": "tuya-local",
+    "http_port": 9001,
+    "service_plugin": {
+      "name": "tuya-local",
+      "service_type": 2,
+      "description": "Owner-authorized LAN metering socket",
+      "config": {
+        "sub_topic_prefix": "plugin/tuya-local/",
+        "http_address": "{alias}:{http_port}"
+      }
+    },
+    "network_alias": "tuya-local"
+  },
+  "identity": {
+    "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+  },
+  "env_user": {
+    "TUYA_OWNER_HOST": {
+      "description": "Literal authorized private IP",
+      "required": true,
+      "secret": false
+    },
+    "TUYA_OWNER_DEVICE_ID_SECRET": {
+      "description": "Owner authorized device ID",
+      "required": true,
+      "secret": true
+    },
+    "TUYA_OWNER_LOCAL_KEY_SECRET": {
+      "description": "Owner authorized 16-byte local key",
+      "required": true,
+      "secret": true
+    },
+    "TUYA_OWNER_PRODUCT_ID": {
+      "description": "Verified product ID",
+      "required": true,
+      "secret": false
+    },
+    "TUYA_OWNER_MODEL": {
+      "description": "Verified metering socket model",
+      "required": true,
+      "secret": false
+    },
+    "TUYA_OWNER_FIRMWARE": {
+      "description": "Verified firmware",
+      "required": true,
+      "secret": false
+    },
+    "TUYA_OWNER_PROFILE": {
+      "description": "Verified DP schema and protocol",
+      "required": true,
+      "secret": false,
+      "pattern": "metering-socket-20240621-dp1-18-19-20-v35"
+    },
+    "TUYA_OWNER_MODE": {
+      "description": "Owner self-hosted and authorized",
+      "required": true,
+      "secret": false,
+      "pattern": "owner-self-hosted"
+    },
+    "TUYA_OWNER_TENANT_ID": {
+      "description": "Exactly one authorized tenant",
+      "required": true,
+      "secret": false,
+      "pattern": "[A-Za-z0-9_-]{1,128}"
+    },
+    "TUYA_OWNER_REFERENCE_SECRET": {
+      "description": "Random 256-bit non-vendor opaque reference",
+      "required": true,
+      "secret": true,
+      "pattern": "[0-9a-f]{64}"
+    },
+    "TUYA_ALLOWED_CIDRS": {
+      "secret": false,
+      "required": true,
+      "description": "Explicit operator-approved device private LAN CIDRs. No universal route."
+    }
+  },
+  "delivery": "on-demand"
+}

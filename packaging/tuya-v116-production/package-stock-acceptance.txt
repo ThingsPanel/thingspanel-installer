@@ -1,0 +1,111 @@
+P063 exact packaged platform acceptance: Linux x86_64 GitHub-hosted Docker Engine, no registry/market publication, synthetic fixtures only
+source 94404df759759497984551f1de689bd893c5e683
+installer v1.4.10 commit a2c8b50b8caea78b704056494ee2a0445151c03b (frontend 1.4.10; backend/encore/broker 1.4.9)
+START fetch-official-release
+PASS fetch-official-release
+PASS pinned release tag/commit a2c8b50b8caea78b704056494ee2a0445151c03b
+START prepare-isolated-stack
+PASS prepare-isolated-stack
+START native-prepare
+PASS native-prepare
+PASS Compose isolation (loopback only; private DB/Redis/network)
+PASS native Linux private file ownership (broker 1883:1883; root-only notification identities)
+START pull-official-images
+PASS pull-official-images
+START native-bootstrap
+PASS native-bootstrap
+START start-official-stack
+PASS start-official-stack
+START verify-official-platform
+PASS verify-official-platform
+PASS actual platform Web/native APIs, scheduler, notification authentication, backend API v1.4.9
+START official-signed-catalog
+PASS official-signed-catalog
+START official-agent-download
+PASS official-agent-download
+PASS official unmodified linux/amd64 Agent SHA256 baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656 (release plugin-connectors-v1.0.2; architecture-specific binary, no embedded VCS revision)
+START pull-exact-package
+PASS pull-exact-package
+PASS exact-package-store-identity containerd sha256:ef32a74ed5e48b88573d22ebc1c201ccdfdb4c80728cbf368cb2d1abd0f3a552
+PASS exact-package-archive-config raw config SHA sha256:0b002a6965d19cebe9cf84a993c9d060df3a52da9067ad8892b33336a0c51d76
+PASS exact-package-create-stopped
+PASS exact-package-copy-app
+PASS exact-package-remove-stopped
+PASS exact-package-app-digest
+PASS exact-package-local-tag
+PASS exact-package-local-tag-config-id
+PASS immutable package AMD64 child ef32a74ed5e48b88573d22ebc1c201ccdfdb4c80728cbf368cb2d1abd0f3a552 config sha256:0b002a6965d19cebe9cf84a993c9d060df3a52da9067ad8892b33336a0c51d76 app sha256:3f7bec78a8d99e2900adeedd5b0be4b51a8e10c552286806eb247ff6c06b3b17 actual-store containerd runtime-id sha256:ef32a74ed5e48b88573d22ebc1c201ccdfdb4c80728cbf368cb2d1abd0f3a552
+START lab-signing-key
+PASS lab-signing-key
+START lab-public-root
+PASS lab-public-root
+START lab-sign-catalog
+PASS lab-sign-catalog
+START lab-verify-catalog
+PASS lab-verify-catalog
+START build-simulator
+PASS build-simulator
+START fixture-bridge-endpoints
+PASS fixture-bridge-endpoints
+START start-simulator
+PASS start-simulator
+PASS stock private network preserved; only backend/broker-owner (shared mosquitto namespace) dual-attached to internal fixture bridge; fixture LAN and IPv4 outbound reject
+START verify-stock-after-fixture-network
+PASS verify-stock-after-fixture-network
+START start-official-agent
+PASS start-official-agent
+START actual-owner-install
+PASS actual-owner-install
+START actual-owner-discovery-bind
+PASS actual-owner-discovery-bind
+START refresh-broker-scope
+PASS refresh-broker-scope
+START actual-current-history-online-unbind
+PASS actual-current-history-online-unbind
+PASS all fixed exact packaged stock synthetic gates; no real Tuya hardware or market release
+automation-scheduler running healthy
+backend running healthy
+broker-owner running healthy
+encore-api running 
+frontend running 
+mosquitto running 
+notification-aliyunsms running 
+notification-aliyunvoice running 
+notification-core running 
+notification-dingtalk running 
+notification-gateway running 
+notification-manager running 
+notification-smtp running 
+notification-unipush running 
+notification-webhook running 
+notification-wecom running 
+postgres running healthy
+redis running healthy
+thingsvis-server running healthy
+thingsvis-studio running healthy
+PASS NET backend identity
+PASS NET backend connected
+PASS NET mosquitto shared-namespace
+PASS NET broker-owner identity
+PASS NET broker-owner connected
+PASS GATE signed catalog secret field contract and opt-out installation refused
+PASS GATE missing secret pending config and zero upstream
+PASS GATE actual enabled install and secret keys only in API
+PASS GATE exact packaged image app verified in actual Agent runtime
+PASS GATE actual rootless runtime with secret injection and no pre-access upstream
+PASS GATE actual runtime only on internal bridge and exact local DNS endpoints
+PASS GATE scoped installation database row contains names not secret values
+PASS GATE actual tenant voucher form excludes vendor credentials
+PASS GATE wrong ref opt-out and foreign tenant no discovery or upstream
+PASS GATE foreign forged binding rejected or no telemetry and zero upstream
+PASS GATE legitimate owner identity cache from actual authenticated LAN fixture
+PASS GATE copied reference cannot trigger upstream or expose vendor secrets
+PASS GATE actual owner bound identity and foreign detail denied
+PASS GATE actual broker shared namespace preserved after stock scope refresh
+PASS GATE four fresh actual current measurements
+PASS GATE four actual history measurements
+PASS GATE owner online actual status
+PASS GATE foreign tenant no current data
+PASS GATE independent authenticated fixture query count
+PASS GATE owner unbound access revoked and no later upstream
+PASS GATE actual backend Agent logs contain no fixture secrets

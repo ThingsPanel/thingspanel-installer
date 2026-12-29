@@ -1,0 +1,182 @@
+{
+  "build_evidence_sha256": "95cb930a112012682291b5f11b7751504335b88152ba802372d8a1a2feea578d",
+  "build_run": "52512016760",
+  "catalog_template_sha256": "3e81da6c057321601db2eeafc21fb7b8f3285705f80e939d1d27192dbdaefcdb",
+  "id": "tuya-local",
+  "images": {
+    "amd64": {
+      "app_sha256": "sha256:3f7bec78a8d99e2900adeedd5b0be4b51a8e10c552286806eb247ff6c06b3b17",
+      "diff_ids": [
+        "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2",
+        "sha256:f45248b0aeb5a84e1bd5c6ee62e06ec75417468bb4fb5f6b926589f0eca2e94f",
+        "sha256:607cc0b5b7cb2ce55961c8346f7d4c4a6d7ce7f0eb0306340fd957bd64ccc899",
+        "sha256:d75d22c9f338a47092ae2fd59cad32035ee3ab909e0de224738c2751a0057e5c",
+        "sha256:196677092c48a90c6941086c2a194d9c8047730e8ec052847443a5a21d54b246",
+        "sha256:15130e227f65f01a5f26a2ba20023d222d7abc437ad1acfaaf7932b9ffa3433f",
+        "sha256:c8484b0e58fb9dd6712a2e8d723cd84599f0c25be17793f7a9a9e99627d2f10f"
+      ],
+      "image_archive_sha256": "1eed230e085ac93abc747acf008ab42c63ee464069acb0009b32de964c662892",
+      "image_archive_size": 6717440,
+      "image_id": "sha256:0b002a6965d19cebe9cf84a993c9d060df3a52da9067ad8892b33336a0c51d76",
+      "license_file_sha256": {
+        "licenses/LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/NOTICE": "sha256:8b6b9270fbb14146f3df6fa6f7a28fae76133e5fd3727be7fbcb924266db8543",
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "sha256:e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "sha256:91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/third-party/go-stdlib-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/go-stdlib-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-net-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-sync-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "sha256:2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/third-party/p001-derived-APACHE-2.0.txt": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/thingspanel-sdk/LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/thingspanel-sdk/LICENSE_SCOPE.md": "sha256:33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/third-party/tuyalan-APACHE-2.0.txt": "sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "licenses/third-party/tuyalan-NOTICE.txt": "sha256:b15f823e5f6cbc9395c73a036fda8f9c82b3709e95c0ab37bdc86bef92b64e45",
+        "licenses/third-party/tuyalan-PROVENANCE.md": "sha256:610ea641e171ee6d38d18a56602afc770aa6cbb0ef4ba2a8dc35ad930fc11ca7"
+      },
+      "manifest_id": "sha256:ef32a74ed5e48b88573d22ebc1c201ccdfdb4c80728cbf368cb2d1abd0f3a552",
+      "registry_child_descriptor": {
+        "digest": "sha256:ef32a74ed5e48b88573d22ebc1c201ccdfdb4c80728cbf368cb2d1abd0f3a552",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "platform": {
+          "architecture": "amd64",
+          "os": "linux"
+        },
+        "size": 1619
+      },
+      "registry_layers": [
+        {
+          "digest": "sha256:25f1d6b1951ac8eb3740558fe94cb83d377bdadf95fd9f98b50d2e1b96130471",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 3630321
+        },
+        {
+          "digest": "sha256:249660628947c865317e08c7f2511656b172c906e0be4b49a3cf656d0285c299",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 244207
+        },
+        {
+          "digest": "sha256:3cbd9035efddd1f6caf0f80e61f5cb05700742b1cc66e53324215e4c5f81c1ee",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 2803072
+        },
+        {
+          "digest": "sha256:e7ca158391e01b659ef786a15a69ee1e2ed6f23b2265fd1a6207b14b93239553",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 985
+        },
+        {
+          "digest": "sha256:de21181947046e16a4fd90d0757aaf5818cfc58f32bf239bc1658a09a7f4f438",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 826
+        },
+        {
+          "digest": "sha256:cd4e046dd62cbcdb33c445b4fed311a101fb8e2058dbb84f1e24510c2b5bc4f3",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 5007
+        },
+        {
+          "digest": "sha256:3cc6e64a92fc71bfeffdfea403459ae0c1b6ca8c05e31c201871e8c490d78d21",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 17132
+        }
+      ],
+      "release_asset": "tuya-local-image-linux-amd64.tar",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-tuya-local:compatibility-test-amd64"
+    },
+    "arm64": {
+      "app_sha256": "sha256:ac8df03f944bbe3cbaee6b8118d13b0ff795cb57bbfaf1d1f220b2d065942869",
+      "diff_ids": [
+        "sha256:88b4fba61c4c714a2fc173ddf7e9324a257304696830bf41ad28ecc58c11c95f",
+        "sha256:20d341d517f9c4a377e3e703f7a660ababa7ba4f63974bd0d0a830f9aea64a78",
+        "sha256:410471e5a2a8d5cbd21286676d021206be6e58694f826b427933943bed9b3f4d",
+        "sha256:54cef2ac5cf6e9764da6e76df508cb9d2ff16f73306bf1d81f2e2e3230efa320",
+        "sha256:e22a6cb412cbe3bb6f5f50d174f31deed2274aea66da663f73921b2aeb2e9dda",
+        "sha256:2114e518814b60396a401d64db5b5c0a94ba249f46d27045e54fe85959b1728a",
+        "sha256:53c389b2dfa44a3ea18f4d43f3aa3056bb6d08261e10668e4fb356bd85268a6f"
+      ],
+      "image_archive_sha256": "12e5d7dee24ed01f68e5fece2b13cd8b55e628fa7eed70a56264acd4f6043af4",
+      "image_archive_size": 6973440,
+      "image_id": "sha256:74c9077fc76d18ce7356de51846737a267484f562f79e8e9c80f930d048e390a",
+      "license_file_sha256": {
+        "licenses/LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/NOTICE": "sha256:8b6b9270fbb14146f3df6fa6f7a28fae76133e5fd3727be7fbcb924266db8543",
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "sha256:e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "sha256:91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/third-party/go-stdlib-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/go-stdlib-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-net-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-sync-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "sha256:2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/third-party/p001-derived-APACHE-2.0.txt": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/thingspanel-sdk/LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/thingspanel-sdk/LICENSE_SCOPE.md": "sha256:33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/third-party/tuyalan-APACHE-2.0.txt": "sha256:c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+        "licenses/third-party/tuyalan-NOTICE.txt": "sha256:b15f823e5f6cbc9395c73a036fda8f9c82b3709e95c0ab37bdc86bef92b64e45",
+        "licenses/third-party/tuyalan-PROVENANCE.md": "sha256:610ea641e171ee6d38d18a56602afc770aa6cbb0ef4ba2a8dc35ad930fc11ca7"
+      },
+      "manifest_id": "sha256:ed1d21c04fef8dec0cff7fb0f8705e53ac50c2e4b6b8915ca6cf2428e0c318a9",
+      "registry_child_descriptor": {
+        "digest": "sha256:ed1d21c04fef8dec0cff7fb0f8705e53ac50c2e4b6b8915ca6cf2428e0c318a9",
+        "mediaType": "application/vnd.oci.image.manifest.v1+json",
+        "platform": {
+          "architecture": "arm64",
+          "os": "linux"
+        },
+        "size": 1619
+      },
+      "registry_layers": [
+        {
+          "digest": "sha256:3f26bc2dec0b515f1c2818f6e13a8f1da1f88179a008445d4e587233386bff78",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 4092319
+        },
+        {
+          "digest": "sha256:cb75555bbd5485068b3cde8ee1ababb7c0d6624b73d65f8c15bef303991d6f15",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 246834
+        },
+        {
+          "digest": "sha256:7a8878c2516334a998cda9bf9380881de6904d4b7559c7a815069e01fe67595b",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 2587905
+        },
+        {
+          "digest": "sha256:3cd0e723b36f667b94fdf897f726205c309dcdeef6c886320ba301c70735d447",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 984
+        },
+        {
+          "digest": "sha256:7e268159d3782dea8b826206d9087dbf8b1d86156765183efbed8af3f971083b",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 827
+        },
+        {
+          "digest": "sha256:4bfbc53bae6fda64bfd03ffd4fee14c61a411d1bc674e90467abf755b9eee41f",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 5007
+        },
+        {
+          "digest": "sha256:25056d312b9f5479f703cb83563871158c611f7828f7f2018b624e2148dcd69a",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 17132
+        }
+      ],
+      "release_asset": "tuya-local-image-linux-arm64.tar",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-tuya-local:compatibility-test-arm64"
+    }
+  },
+  "index_digest": "sha256:8dbcca60b4bbf534391b58477d4c36ddba4cb7f67c57ab6994fe3a749ddf5421",
+  "schema": "tp819-candidate-archive-preflight-v1",
+  "source_commit": "22c4b38657bfc8d9ef059c115d02aad239cf8798",
+  "source_template_sha256": "bf3fe9f00b7172516c01fd4409b2bc789ea866dc1467fd7fe7b3d10763329b71",
+  "source_tree": "aaaf4127697c8d74398c57e19f0a63a8b4f877b8",
+  "status": "review-only archives; no signature, remote write or publication",
+  "task": "P063",
+  "version": "0.1.0"
+}

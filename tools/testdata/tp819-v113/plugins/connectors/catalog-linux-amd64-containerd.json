@@ -1,0 +1,4568 @@
+{
+  "agent_sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
+  "expires_at": 2109866166,
+  "image_store": "containerd",
+  "plugins": [
+    {
+      "args": [],
+      "description": "Home Assistant device connector: HA state_changed events become ThingsPanel telemetry, platform commands call HA services.",
+      "entrypoint": "/usr/local/bin/homeassistant-service",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=homeassistant",
+        "CONNECTOR_INSTANCE_ID=homeassistant-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "LOG_LEVEL=info"
+      ],
+      "env_from_stack": {
+        "TP_MQTT_PASS": "TP_PROTOCOL_MQTT_PASSWORD",
+        "TP_MQTT_USER": "TP_PROTOCOL_MQTT_USER"
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "homeassistant",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "8fd426bc22c249f0f32a1eca00b17c0a2925f0ce7e24593b8b15e96b48a2776f",
+      "image_id": "sha256:7a7a0aedf108809e4f288303c96d4c495a357e72cbd7f0a20d291d31e2e0c4bc",
+      "image_platform": "linux/amd64",
+      "installer_commit": "1f2f5a96cf5617b468460634e0616d25e8fecafc",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "homeassistant",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/homeassistant/"
+          },
+          "description": "Home Assistant device connector (installed by the plugin installer)",
+          "name": "Home Assistant",
+          "service_type": 2
+        }
+      },
+      "sdk_commit": "fa39f24ea7bdcbe781029ec515713e7804250134",
+      "source_commit": "0b3240e060def50e124495f478a79ea9d1809ab0",
+      "version": "1.0.0"
+    },
+    {
+      "args": [
+        "-c",
+        "/app/config/config.yaml"
+      ],
+      "description": "HTTP device uplink, direct downlink and long polling; devices are created from HTTP templates in ThingsPanel.",
+      "entrypoint": "/app/tp-plugin-http",
+      "env": [
+        "P_PLATFORM_MANAGED=true",
+        "P_PLATFORM_SERVICE_IDENTIFIER=HTTP",
+        "P_PLATFORM_URL=http://backend:9999",
+        "P_PLATFORM_MQTT_BROKER=tcp://mosquitto:1883",
+        "P_SERVER_AUTO_REGISTER=false",
+        "P_LOG_ENABLEFILE=false",
+        "P_LOG_DEVICE_LOG_ENABLED=false"
+      ],
+      "env_from_stack": {
+        "P_PLATFORM_MQTT_PASSWORD": "TP_HTTP_MQTT_PASSWORD",
+        "P_PLATFORM_MQTT_USERNAME": "TP_HTTP_MQTT_USER"
+      },
+      "health": {
+        "path": "/health",
+        "port": 19091
+      },
+      "id": "http-adapter",
+      "identity": {
+        "token_env": "P_PLATFORM_API_TOKEN"
+      },
+      "image_archive_sha256": "04bef59a36c94c6e4d70fb27c1c977921cb195080bd93e4f3730d57719d1708b",
+      "image_id": "sha256:a74ef2c129e260d6572637774c28ce2b5febd0f01414e7ff71eab51fba9c6d4f",
+      "image_platform": "linux/amd64",
+      "installer_commit": "bd639a0c7484ea70bfd3a90a2b5cbb6a7d125229",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 19091,
+        "network_alias": "tp-plugin-http-adapter",
+        "service_identifier": "HTTP",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/HTTP/"
+          },
+          "description": "Managed HTTP protocol plugin",
+          "name": "HTTP",
+          "service_type": 1
+        }
+      },
+      "source_commit": "247579be25b7125dd2f9a5c7b4f975e56ccdb695",
+      "version": "1.2.1"
+    },
+    {
+      "description": "Poll approved Modbus TCP devices directly or connect TCP and RTU gateways and their subdevices.",
+      "display_name": "Modbus",
+      "entrypoint": "/app/tp-plugin-modbus",
+      "env": [
+        "MODBUS_SERVER_ADDRESS=0.0.0.0:1502",
+        "MODBUS_CONFIG_FILE=/app/config.yaml",
+        "MODBUS_THINGSPANEL_MANAGED=true",
+        "MODBUS_THINGSPANEL_ADDRESS=http://backend:9999",
+        "MODBUS_MQTT_BROKER=tcp://mosquitto:1883"
+      ],
+      "env_from_stack": {
+        "MODBUS_DIRECT_ALLOWED_TARGETS": "TP_MODBUS_DIRECT_ALLOWED_TARGETS",
+        "MODBUS_MQTT_PASSWORD": "TP_MODBUS_MQTT_PASSWORD",
+        "MODBUS_MQTT_USERNAME": "TP_MODBUS_MQTT_USER"
+      },
+      "health": {
+        "path": "/health",
+        "port": 1503
+      },
+      "id": "modbus",
+      "identity": {
+        "token_env": "MODBUS_THINGSPANEL_TOKEN"
+      },
+      "image_archive_sha256": "12cef946564d5522f623a2fa3204dd44750a4f8d811c1585719f7e8a01aec7bc",
+      "image_archive_size": 22050816,
+      "image_id": "sha256:3002e37423cd894895bc1704c340dd9fb5d217f5d7f571d92d8bd11f9e31d918",
+      "image_platform": "linux/amd64",
+      "installer_commit": "037dc1d01694783576a6572280736a0bc8cf1de0",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 1503,
+        "network_alias": "tp-plugin-modbus",
+        "service_identifier": "MODBUS",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/modbus/"
+          },
+          "description": "Managed Modbus TCP and RTU protocol plugin",
+          "name": "Modbus",
+          "service_type": 1
+        }
+      },
+      "source_commit": "105d44d8ff61e77c9dac24293d8685eef4713d48",
+      "version": "1.0.4"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "BLE 广播 ThingsPanel connector",
+      "display_name": "BLE 广播 [ble-adv]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=ble-adv",
+        "CONNECTOR_INSTANCE_ID=ble-adv-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "ble-adv",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "4618243b7fba01a20d047fcacd57985def0995d006e099c7771126dc88811640",
+      "image_archive_size": 3317760,
+      "image_id": "sha256:a7a4480f2282a261bd85844daa18dfe722bcb2eef173e67a5b5714135ec9b07a",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "ble-adv",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/ble-adv/"
+          },
+          "description": "BLE 广播 ThingsPanel connector",
+          "name": "BLE 广播 [ble-adv]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "BLE GATT ThingsPanel connector",
+      "display_name": "BLE GATT [ble-gatt]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=ble-gatt",
+        "CONNECTOR_INSTANCE_ID=ble-gatt-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "ble-gatt",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "5578b1806ae2e91d3235caa656549455e8f43aa0db524b3b10dd30ff4fe12b79",
+      "image_archive_size": 3491840,
+      "image_id": "sha256:28bf38f0571b4787b3c84064264e438a728d77eae6ce69f21fcde0320aa29035",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "ble-gatt",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/ble-gatt/"
+          },
+          "description": "BLE GATT ThingsPanel connector",
+          "name": "BLE GATT [ble-gatt]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "BTHome ThingsPanel connector",
+      "display_name": "BTHome [bthome]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=bthome",
+        "CONNECTOR_INSTANCE_ID=bthome-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "bthome",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "165119b58c0124b4e2fe7acec8e708fd7b2ab886414ac9f8b4c36106e8fda9fe",
+      "image_archive_size": 3491840,
+      "image_id": "sha256:0934fb8e63d85332c2732300f551799c98c67a576ae641c5a9cefb96591c36d1",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "bthome",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/bthome/"
+          },
+          "description": "BTHome ThingsPanel connector",
+          "name": "BTHome [bthome]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "CAN + DBC ThingsPanel connector",
+      "display_name": "CAN + DBC [can-dbc]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=can-dbc",
+        "CONNECTOR_INSTANCE_ID=can-dbc-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "can-dbc",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "5138b8094a63a865447a9bc9904cb7edfbb6ff4fbb44a7b252a60bb1b9ce9b0a",
+      "image_archive_size": 3440640,
+      "image_id": "sha256:d5969005ef0c195b2ce7f7b99da461e2838f19b0c9ad46a671ae97a1c3af44f6",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "can-dbc",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/can-dbc/"
+          },
+          "description": "CAN + DBC ThingsPanel connector",
+          "name": "CAN + DBC [can-dbc]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "CJ/T 188 ThingsPanel connector",
+      "display_name": "CJ/T 188 [cjt188]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=cjt188",
+        "CONNECTOR_INSTANCE_ID=cjt188-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "cjt188",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "a08e3262909935239dbe7e56b95eddf7e28ba5a6fcde8d8666d74d7874165967",
+      "image_archive_size": 3317760,
+      "image_id": "sha256:59cfa9c4a6c24bc6b5bfd8fdba9ad31a9a8bda0288da89504aab1014f6a5f8c9",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "cjt188",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/cjt188/"
+          },
+          "description": "CJ/T 188 ThingsPanel connector",
+          "name": "CJ/T 188 [cjt188]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "DALI-2 ThingsPanel connector",
+      "display_name": "DALI-2 [dali2]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=dali2",
+        "CONNECTOR_INSTANCE_ID=dali2-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "dali2",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "3603a96770baacaf2e2d7b10b098f0d920343d8b55e212a9649751e23a48f5a0",
+      "image_archive_size": 3317760,
+      "image_id": "sha256:383fa946b62fc32800f1834f978b58fd044e2687c42ff89c18579b04fc5630fa",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "dali2",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/dali2/"
+          },
+          "description": "DALI-2 ThingsPanel connector",
+          "name": "DALI-2 [dali2]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "DJI Cloud API ThingsPanel connector",
+      "display_name": "DJI Cloud API [dji-cloud]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=dji-cloud",
+        "CONNECTOR_INSTANCE_ID=dji-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "dji-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "c29d53a533307e18087b50c190d87842845bfe0b2df3492d6bb12c76bf461e4d",
+      "image_archive_size": 3328000,
+      "image_id": "sha256:e60fdd9afb89096ec73e070bce412456284e6573d6edcc6de2f7cae004f0d5f7",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "dji-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/dji-cloud/"
+          },
+          "description": "DJI Cloud API ThingsPanel connector",
+          "name": "DJI Cloud API [dji-cloud]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "DLMS/COSEM LN TCP WRAPPER read-only connector via local Gurux bridge",
+      "display_name": "DLMS/COSEM [dlms]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=dlms",
+        "CONNECTOR_INSTANCE_ID=dlms-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "dlms",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "7bae6204a4903912d08f602e1d7f5245f641508d029504c13cc274306754db25",
+      "image_archive_size": 57937920,
+      "image_id": "sha256:eb1e9ae6127a63475c790cead60ed372cbdaff1b347fdb0b0a64d2dedffd7cbf",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "dlms",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/dlms/"
+          },
+          "description": "DLMS/COSEM LN TCP WRAPPER read-only connector via local Gurux bridge",
+          "name": "DLMS/COSEM [dlms]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "DL/T 698.45 ThingsPanel connector",
+      "display_name": "DL/T 698.45 [dlt698]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=dlt698",
+        "CONNECTOR_INSTANCE_ID=dlt698-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "dlt698",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "5fdc935feca6a9dab6c71a83103c0616712f5491e7dc1d715507cad56713d0aa",
+      "image_archive_size": 3328000,
+      "image_id": "sha256:152482ecf8faa9b748fc47db7eb72600237f9cbcb39f6990f6f5c2a0da0d50a9",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "dlt698",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/dlt698/"
+          },
+          "description": "DL/T 698.45 ThingsPanel connector",
+          "name": "DL/T 698.45 [dlt698]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "DNP3 ThingsPanel connector",
+      "display_name": "DNP3 [dnp3]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=dnp3",
+        "CONNECTOR_INSTANCE_ID=dnp3-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "dnp3",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "382d2b12238b5b48abe82809afb6721a15d90751acf0ab078194eb5efb988369",
+      "image_archive_size": 3481600,
+      "image_id": "sha256:f125dd029a31992967a0612f7c489d617fabeca9491db5e67d497ba1fd6fc9cf",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "dnp3",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/dnp3/"
+          },
+          "description": "DNP3 ThingsPanel connector",
+          "name": "DNP3 [dnp3]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "EEBUS ThingsPanel connector",
+      "display_name": "EEBUS [eebus]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=eebus",
+        "CONNECTOR_INSTANCE_ID=eebus-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "eebus",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "160d3c5e1c4925968331454dc70d5ec22a52034ee5679bbbdad1e7236c6d1088",
+      "image_archive_size": 5007360,
+      "image_id": "sha256:5f1af2f89db66018bf79c0671e86af9457a53a520fb62f9a4188f5c931fc9ee2",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "eebus",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/eebus/"
+          },
+          "description": "EEBUS ThingsPanel connector",
+          "name": "EEBUS [eebus]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "EnOcean ThingsPanel connector",
+      "display_name": "EnOcean [enocean]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=enocean",
+        "CONNECTOR_INSTANCE_ID=enocean-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "enocean",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "c73637ad6a634f6de70dc5add0b38fe3c54f82c0624eee2c72358e665b63cb06",
+      "image_archive_size": 3328000,
+      "image_id": "sha256:ca50549335c3626030f2490a8332be1b14e6915445917e70e03a6c318beafeea",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "enocean",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/enocean/"
+          },
+          "description": "EnOcean ThingsPanel connector",
+          "name": "EnOcean [enocean]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "ESPHome Native API ThingsPanel connector",
+      "display_name": "ESPHome Native API [esphome]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=esphome",
+        "CONNECTOR_INSTANCE_ID=esphome-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "esphome",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "9584a2563ef8a53514b966624c8c718309280bab22943ade30f4e24aed3c24ff",
+      "image_archive_size": 5140480,
+      "image_id": "sha256:5598b11a4265c508e6fa06b8737da9176a6385c0bc1752f130e8cba747478c60",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "esphome",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/esphome/"
+          },
+          "description": "ESPHome Native API ThingsPanel connector",
+          "name": "ESPHome Native API [esphome]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "EtherCAT ThingsPanel connector",
+      "display_name": "EtherCAT [ethercat]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=ethercat",
+        "CONNECTOR_INSTANCE_ID=ethercat-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "ethercat",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "b9d254efd658f0efd97c6042c2e3d422a8ffa2ca2176ec25787bf9514d60362a",
+      "image_archive_size": 3481600,
+      "image_id": "sha256:6dc9f23e937fafe79a0e1b67d474a4cbb5714df896170590b35c5d3aec424636",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "ethercat",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/ethercat/"
+          },
+          "description": "EtherCAT ThingsPanel connector",
+          "name": "EtherCAT [ethercat]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "欧姆龙 FINS ThingsPanel connector",
+      "display_name": "欧姆龙 FINS [fins]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=fins",
+        "CONNECTOR_INSTANCE_ID=fins-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "fins",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "ec89b992238825472d4c4720889844262e51216c12b907629a3b6d403e760031",
+      "image_archive_size": 3328000,
+      "image_id": "sha256:63a963e643bfc9015d0feee9c4847708839669cbfbbba44f83d0a9a231cb5d35",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "fins",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/fins/"
+          },
+          "description": "欧姆龙 FINS ThingsPanel connector",
+          "name": "欧姆龙 FINS [fins]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "FANUC FOCAS ThingsPanel connector",
+      "display_name": "FANUC FOCAS [focas]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=focas",
+        "CONNECTOR_INSTANCE_ID=focas-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "focas",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "afce5d302d1fffe302bbcf9e7ef843e92872b8f70f2260c91484eec466356dd6",
+      "image_archive_size": 3368960,
+      "image_id": "sha256:27bc7287c39efc209c4848b3785ed28a2e511f505cff4ec6d70dc1fb50e3a562",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "focas",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/focas/"
+          },
+          "description": "FANUC FOCAS ThingsPanel connector",
+          "name": "FANUC FOCAS [focas]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "三菱 FX Serial ThingsPanel connector",
+      "display_name": "三菱 FX Serial [fx-serial]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=fx-serial",
+        "CONNECTOR_INSTANCE_ID=fx-serial-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "fx-serial",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "b85160440c7c4c47e271da3d530d11f1b360424b7b2939db5914035776bd3e45",
+      "image_archive_size": 3328000,
+      "image_id": "sha256:711305803727f64fe0179a2b4940015275759e3171bcd83b784e03f28cab23bd",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "fx-serial",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/fx-serial/"
+          },
+          "description": "三菱 FX Serial ThingsPanel connector",
+          "name": "三菱 FX Serial [fx-serial]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "GB/T 32960 ThingsPanel connector",
+      "display_name": "GB/T 32960 [gb32960]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=gb32960",
+        "CONNECTOR_INSTANCE_ID=gb32960-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "gb32960",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "a45832f36294112731f7bdb7f24950a9f56ba82b4faad9122eb46678ea70b841",
+      "image_archive_size": 4433920,
+      "image_id": "sha256:d579d1ac437708121506e87a180832aeea3de0e8046046758ac0435772fa6861",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "gb32960",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/gb32960/"
+          },
+          "description": "GB/T 32960 ThingsPanel connector",
+          "name": "GB/T 32960 [gb32960]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "HART ThingsPanel connector",
+      "display_name": "HART [hart]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=hart",
+        "CONNECTOR_INSTANCE_ID=hart-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "hart",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "5eb6538a01f394d866117accdfbfe8655cdca97923dd2cf6df1b0724b4c1cd6f",
+      "image_archive_size": 3440640,
+      "image_id": "sha256:5e275c5c46fc721b339814e1cb3e15eb740cc27b35f95ca9c1914a9e02cd2107",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "hart",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/hart/"
+          },
+          "description": "HART ThingsPanel connector",
+          "name": "HART [hart]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "欧姆龙 Host Link ThingsPanel connector",
+      "display_name": "欧姆龙 Host Link [hostlink]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=hostlink",
+        "CONNECTOR_INSTANCE_ID=hostlink-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "hostlink",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "abc2117116775c7bde5027a226a8c142bd904427551bf74887dd1c9cb7011c7d",
+      "image_archive_size": 3317760,
+      "image_id": "sha256:2bb6d23b7150f5444c2628a7e31cef0d14d999d15ff56e81ed44803ab6a7fd51",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "hostlink",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/hostlink/"
+          },
+          "description": "欧姆龙 Host Link ThingsPanel connector",
+          "name": "欧姆龙 Host Link [hostlink]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "IEEE 2030.5 ThingsPanel connector",
+      "display_name": "IEEE 2030.5 [ieee2030-5]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=ieee2030-5",
+        "CONNECTOR_INSTANCE_ID=ieee2030-5-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "ieee2030-5",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "68656b394a7a514f3867078d42b8f4e291beea54000a43d934b1cc7c472a72f1",
+      "image_archive_size": 3430400,
+      "image_id": "sha256:c280a9def96933fb683acf162c5904bdd1f17d1872725329d95713f0cdd099fd",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "ieee2030-5",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/ieee2030-5/"
+          },
+          "description": "IEEE 2030.5 ThingsPanel connector",
+          "name": "IEEE 2030.5 [ieee2030-5]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "IO-Link ThingsPanel connector",
+      "display_name": "IO-Link [io-link]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=io-link",
+        "CONNECTOR_INSTANCE_ID=io-link-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "io-link",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "3346fa146006685668546a3dcb9f25e700db8fbc096354b2065cdee96f864141",
+      "image_archive_size": 3471360,
+      "image_id": "sha256:5e7fbda7c74ad91ab60b0a887405aa57007bb76ce31c758820e9e2e0a67081a5",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "io-link",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/io-link/"
+          },
+          "description": "IO-Link ThingsPanel connector",
+          "name": "IO-Link [io-link]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "SAE J1939 ThingsPanel connector",
+      "display_name": "SAE J1939 [j1939]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=j1939",
+        "CONNECTOR_INSTANCE_ID=j1939-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "j1939",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "cee545079ee0e05bbcdc997f86271346e15a76914f66e0403c385589950c86f9",
+      "image_archive_size": 3420160,
+      "image_id": "sha256:cfde72462d6e1b4c961caa2a1e1d532cf64a71a6443c84b3f10f9cca44668a85",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "j1939",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/j1939/"
+          },
+          "description": "SAE J1939 ThingsPanel connector",
+          "name": "SAE J1939 [j1939]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "JT/T 1078 ThingsPanel connector",
+      "display_name": "JT/T 1078 [jt1078]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=jt1078",
+        "CONNECTOR_INSTANCE_ID=jt1078-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "jt1078",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "c2e36c25c46f41e2f330061e35b4933191df7cb5ff0848f2556f575d199047f8",
+      "image_archive_size": 3317760,
+      "image_id": "sha256:46b9ce5bdf761f713b6d15bb35c3728d2b0ee33e01c37e6d01f8fb8342f59d6e",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "jt1078",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/jt1078/"
+          },
+          "description": "JT/T 1078 ThingsPanel connector",
+          "name": "JT/T 1078 [jt1078]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "MassRobotics AMR ThingsPanel connector",
+      "display_name": "MassRobotics AMR [massrobotics]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=massrobotics",
+        "CONNECTOR_INSTANCE_ID=massrobotics-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "massrobotics",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "50e3383037b1145b8101da4aad374c279149c1ad5a7f46755198538af5dbf0e5",
+      "image_archive_size": 3328000,
+      "image_id": "sha256:f1e3c0f9a2dd7d5986faa6a11b727bf145eaa3d516d9e6765d27b66c8c3d2c59",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "massrobotics",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/massrobotics/"
+          },
+          "description": "MassRobotics AMR ThingsPanel connector",
+          "name": "MassRobotics AMR [massrobotics]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "MAVLink ThingsPanel connector",
+      "display_name": "MAVLink [mavlink]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=mavlink",
+        "CONNECTOR_INSTANCE_ID=mavlink-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "mavlink",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "5c26a922d6798f20164dd4e5aadbdf4cfc1d5337e290deea2258b06246a5766f",
+      "image_archive_size": 3553280,
+      "image_id": "sha256:32ce9c28ed9da8116046b43b09fd6003d2aed7e37c469a840d5b57f40975768f",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "mavlink",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/mavlink/"
+          },
+          "description": "MAVLink ThingsPanel connector",
+          "name": "MAVLink [mavlink]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "M-Bus ThingsPanel connector",
+      "display_name": "M-Bus [mbus]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=mbus",
+        "CONNECTOR_INSTANCE_ID=mbus-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "mbus",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "b73b7d58ff0e56d2bb9fb779f8d7a0fbb857a520c39a2a35af0c9f8362461638",
+      "image_archive_size": 3328000,
+      "image_id": "sha256:149ce325f6d46a0ee26f0d4ae7846ad4e73f9b0d1b7c196eb42f68e2c1fa6666",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "mbus",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/mbus/"
+          },
+          "description": "M-Bus ThingsPanel connector",
+          "name": "M-Bus [mbus]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "三菱 MC / SLMP ThingsPanel connector",
+      "display_name": "三菱 MC / SLMP [mc-slmp]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=mc-slmp",
+        "CONNECTOR_INSTANCE_ID=mc-slmp-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "mc-slmp",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "d5c184172b5798e361d545c0b1a8fa896291c67542657579b76d067baced0c85",
+      "image_archive_size": 3317760,
+      "image_id": "sha256:149e613178ed7fc5069d5313c6e7a0e5f07be2c66301ff06298a7877f35b37a6",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "mc-slmp",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/mc-slmp/"
+          },
+          "description": "三菱 MC / SLMP ThingsPanel connector",
+          "name": "三菱 MC / SLMP [mc-slmp]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "MTConnect ThingsPanel connector",
+      "display_name": "MTConnect [mtconnect]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=mtconnect",
+        "CONNECTOR_INSTANCE_ID=mtconnect-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "mtconnect",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "6481e11cb79968e8906c428037f6c48c94ebf5604835dbf5b59f5e7c2c689494",
+      "image_archive_size": 3368960,
+      "image_id": "sha256:c2c376877e08f123b68c6071c4e8419950b58ca5812d1eb7bcee6ec248a3dd65",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "mtconnect",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/mtconnect/"
+          },
+          "description": "MTConnect ThingsPanel connector",
+          "name": "MTConnect [mtconnect]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "NMEA 0183 ThingsPanel connector",
+      "display_name": "NMEA 0183 [nmea0183]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=nmea0183",
+        "CONNECTOR_INSTANCE_ID=nmea0183-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "nmea0183",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "a9e0131eaa4aab1fcd38c7f5bc19a6e56d2edd44f28f0b60718dd529bba4c10e",
+      "image_archive_size": 3328000,
+      "image_id": "sha256:53c4ff3f412b28e7c26cbfcb1d77a0e73b1997982a41672c67d52734307b8ccc",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "nmea0183",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/nmea0183/"
+          },
+          "description": "NMEA 0183 ThingsPanel connector",
+          "name": "NMEA 0183 [nmea0183]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "NMEA 2000 ThingsPanel connector",
+      "display_name": "NMEA 2000 [nmea2000]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=nmea2000",
+        "CONNECTOR_INSTANCE_ID=nmea2000-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "nmea2000",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "c274709b1bed565155b296c8b0866bec9ecf3d75bdb0bae84d694043045bc913",
+      "image_archive_size": 3317760,
+      "image_id": "sha256:34bf0035c1ba4af860adf8369c69d1564214d51f4c8f939cf7dbc1139cc3991b",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "nmea2000",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/nmea2000/"
+          },
+          "description": "NMEA 2000 ThingsPanel connector",
+          "name": "NMEA 2000 [nmea2000]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "OBD-II ThingsPanel connector",
+      "display_name": "OBD-II [obd2]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=obd2",
+        "CONNECTOR_INSTANCE_ID=obd2-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "obd2",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "cf75e99eae7c7fdedd13c8db796f701a996b6b88aad4ca325f389948f2f31d62",
+      "image_archive_size": 3317760,
+      "image_id": "sha256:8f3b12b1cb834c0e4e1c7ac4b9ad78984bc4bdf0813003c6c094d2bd4ffd0e62",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "obd2",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/obd2/"
+          },
+          "description": "OBD-II ThingsPanel connector",
+          "name": "OBD-II [obd2]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "OCPI ThingsPanel connector",
+      "display_name": "OCPI [ocpi]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=ocpi",
+        "CONNECTOR_INSTANCE_ID=ocpi-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "ocpi",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "f11d9541eab4212c6d08a671fd94f8ae2cba74e4976dcbe4db2906035131ed9d",
+      "image_archive_size": 3328000,
+      "image_id": "sha256:7710b7b9d3a020ca114d71add048d90d397e25c977b8e86e3a3e101f143008c4",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "ocpi",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/ocpi/"
+          },
+          "description": "OCPI ThingsPanel connector",
+          "name": "OCPI [ocpi]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "OCPP 1.6J/2.0.1/2.1 监测插件；须先启动本目录自带 OCPP WebSocket bridge 并配置 bridge_url/api_token，详见 README.md",
+      "display_name": "OCPP [ocpp]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=ocpp",
+        "CONNECTOR_INSTANCE_ID=ocpp-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "ocpp",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "5eff66ff271eefa2d827de69bc9f45320b25497582e6e7f6a81faac7a66a8847",
+      "image_archive_size": 3778560,
+      "image_id": "sha256:dd0c221e1aa39fe180beb94e9e4038827cf4809846a1206764af0158db857720",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "ocpp",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/ocpp/"
+          },
+          "description": "OCPP ThingsPanel connector",
+          "name": "OCPP [ocpp]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "OMS ThingsPanel connector",
+      "display_name": "OMS [oms]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=oms",
+        "CONNECTOR_INSTANCE_ID=oms-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "oms",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "18c94b02d5f57892b584aa718b166c6f2719600a0ac885c753fd5940d98f4bee",
+      "image_archive_size": 38400000,
+      "image_id": "sha256:f23b8c1ebbd47a3d163a30dc28a01f834ed31fff592323ee47f531714111707f",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "oms",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/oms/"
+          },
+          "description": "OMS ThingsPanel connector",
+          "name": "OMS [oms]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "OPC UA Robotics ThingsPanel connector",
+      "display_name": "OPC UA Robotics [opcua-robotics]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=opcua-robotics",
+        "CONNECTOR_INSTANCE_ID=opcua-robotics-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "opcua-robotics",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "88d909ee82aee350534391514eaa21cba51d2e98186599566c19ed060f696789",
+      "image_archive_size": 3655680,
+      "image_id": "sha256:9e62195b5f265609f0de958a5aa2b7c9ab643c2e0806c3fcb41490ff1edaf6f9",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "opcua-robotics",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/opcua-robotics/"
+          },
+          "description": "OPC UA Robotics ThingsPanel connector",
+          "name": "OPC UA Robotics [opcua-robotics]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "OpenADR ThingsPanel connector",
+      "display_name": "OpenADR [openadr]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=openadr",
+        "CONNECTOR_INSTANCE_ID=openadr-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "openadr",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "41fd6a260e770953bf165fc948b72f3b965a43902aeedaa624e447f2acd2a686",
+      "image_archive_size": 3389440,
+      "image_id": "sha256:be9c0a67ec641ecdf0b8c8c241bddc716a60c84e7a34560405f5a4f54256efa6",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "openadr",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/openadr/"
+          },
+          "description": "OpenADR ThingsPanel connector",
+          "name": "OpenADR [openadr]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "只读 Siemens S7 主站中的 PROFINET IO 映射，S7 ISO-on-TCP；不含实时控制栈和总线自动扫描",
+      "display_name": "PROFINET IO [profinet]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=profinet",
+        "CONNECTOR_INSTANCE_ID=profinet-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "profinet",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "47ed25bf9a0e0267b426a6c55a131b47e7dbba379fd462728607248de32dd54c",
+      "image_archive_size": 3461120,
+      "image_id": "sha256:48e52f7834966152429250c267c99548bca133a7ca5fac4bb1453e14a5be75c7",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "profinet",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/profinet/"
+          },
+          "description": "只读 Siemens S7 主站中的 PROFINET IO 映射，S7 ISO-on-TCP；不含实时控制栈和总线自动扫描",
+          "name": "PROFINET IO [profinet]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "ROS 2 / DDS ThingsPanel connector",
+      "display_name": "ROS 2 / DDS [ros2]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=ros2",
+        "CONNECTOR_INSTANCE_ID=ros2-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "ros2",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "56effb1dced74c667de9371f56b9d423c8ac4671ae3622a42c69f59054cbd12a",
+      "image_archive_size": 3440640,
+      "image_id": "sha256:503c60eb52dbcabbc29c23ababb580f67af28dd1da4c63be5d74cc3c8570e6a1",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "ros2",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/ros2/"
+          },
+          "description": "ROS 2 / DDS ThingsPanel connector",
+          "name": "ROS 2 / DDS [ros2]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "SDI-12 ThingsPanel connector",
+      "display_name": "SDI-12 [sdi12]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=sdi12",
+        "CONNECTOR_INSTANCE_ID=sdi12-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "sdi12",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "161861264cd860f9208526c7c99707b345d1ec41c176c7abcbda093d29e24f64",
+      "image_archive_size": 3338240,
+      "image_id": "sha256:0e3a5023e7381b57e1bab66cd93a95bc2ac4011b0760796c3854f37552942f72",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "sdi12",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/sdi12/"
+          },
+          "description": "SDI-12 ThingsPanel connector",
+          "name": "SDI-12 [sdi12]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Sparkplug B ThingsPanel connector",
+      "display_name": "Sparkplug B [sparkplug]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=sparkplug",
+        "CONNECTOR_INSTANCE_ID=sparkplug-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "sparkplug",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "1a6c4927405c127f80fb19186391e970ff6f541cab075968665c25e5b7370671",
+      "image_archive_size": 4536320,
+      "image_id": "sha256:4e46b2f9d38377dde5ef967e605872340c27aa72d13664fd87213c26bb8fd2cb",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "sparkplug",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/sparkplug/"
+          },
+          "description": "Sparkplug B ThingsPanel connector",
+          "name": "Sparkplug B [sparkplug]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "SunSpec Modbus ThingsPanel connector",
+      "display_name": "SunSpec Modbus [sunspec]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=sunspec",
+        "CONNECTOR_INSTANCE_ID=sunspec-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "sunspec",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "aba1b325e4eb520d13ca5dc1b38bd4b99eb2f697c0c38a3c29fbd6c0f4012aee",
+      "image_archive_size": 3389440,
+      "image_id": "sha256:2ffd403f0e94ca26d6be5429f56c45c28dd29a009ba609d27fcbfc70b6d8d12a",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "sunspec",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/sunspec/"
+          },
+          "description": "SunSpec Modbus ThingsPanel connector",
+          "name": "SunSpec Modbus [sunspec]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Thread ThingsPanel connector",
+      "display_name": "Thread [thread]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=thread",
+        "CONNECTOR_INSTANCE_ID=thread-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "thread",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "9f2f90d5c5bbda752a75b715b5ea432ea551d4a88a03c98bba732db4a00f00ec",
+      "image_archive_size": 3317760,
+      "image_id": "sha256:e14842d7e44233e4bc38a6304664eb24285c7026e726dda87de344bd6b8e13f0",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "thread",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/thread/"
+          },
+          "description": "Thread ThingsPanel connector",
+          "name": "Thread [thread]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "UWB 定位 ThingsPanel connector",
+      "display_name": "UWB 定位 [uwb]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=uwb",
+        "CONNECTOR_INSTANCE_ID=uwb-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "uwb",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "ea7de7c2423edc3afa308fb370a9b314a336b5b53cad687da927365ccabb47b5",
+      "image_archive_size": 3317760,
+      "image_id": "sha256:d2736714facaffac02fb462f36093013f9abe4b033e428f14e46ca002e1fe384",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "uwb",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/uwb/"
+          },
+          "description": "UWB 定位 ThingsPanel connector",
+          "name": "UWB 定位 [uwb]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "VDA 5050 ThingsPanel connector",
+      "display_name": "VDA 5050 [vda5050]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=vda5050",
+        "CONNECTOR_INSTANCE_ID=vda5050-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "vda5050",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "bca9067d33042425e778a164f75efa5ec72292b04c5e9cffe613c3603a0bbd01",
+      "image_archive_size": 3665920,
+      "image_id": "sha256:347583b71e5acb56e7fe5c9626eed652d87398a42346f20d957f539e66fb3e9b",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "vda5050",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/vda5050/"
+          },
+          "description": "VDA 5050 ThingsPanel connector",
+          "name": "VDA 5050 [vda5050]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Wi-SUN FAN ThingsPanel connector",
+      "display_name": "Wi-SUN FAN [wisun]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=wisun",
+        "CONNECTOR_INSTANCE_ID=wisun-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "wisun",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "50410afcf12b695791ccfa3695b59bf211d7a843abbcb016ece2bdc533131381",
+      "image_archive_size": 3502080,
+      "image_id": "sha256:7347e75d8416582e2d16ab7fe070ca81b2664af8e754f5ba037b4660a2bdde6b",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "wisun",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/wisun/"
+          },
+          "description": "Wi-SUN FAN ThingsPanel connector",
+          "name": "Wi-SUN FAN [wisun]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Wireless M-Bus ThingsPanel connector",
+      "display_name": "Wireless M-Bus [wmbus]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=wmbus",
+        "CONNECTOR_INSTANCE_ID=wmbus-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "wmbus",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "0fa509f76efe451993daf23426a05cd99cf37a671257183942d8accb384af758",
+      "image_archive_size": 3317760,
+      "image_id": "sha256:c4c31fd152392564396115949181c541828fbf864190818b79732f4c9e1cc356",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "wmbus",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/wmbus/"
+          },
+          "description": "Wireless M-Bus ThingsPanel connector",
+          "name": "Wireless M-Bus [wmbus]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Zenoh ThingsPanel connector",
+      "display_name": "Zenoh [zenoh]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=zenoh",
+        "CONNECTOR_INSTANCE_ID=zenoh-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "zenoh",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "2a5bd8fb40580def675d14c8db48023cb7cc2d2f53acad4c5602a147ad7936fe",
+      "image_archive_size": 3328000,
+      "image_id": "sha256:54d75b2da562d2194afca28b4b7e3a85310785edc32475c8f979e40f5127d498",
+      "image_platform": "linux/amd64",
+      "installer_commit": "91c00b81463a01ebf34c56fab1fd0d05a553dc86",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "zenoh",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/zenoh/"
+          },
+          "description": "Zenoh ThingsPanel connector",
+          "name": "Zenoh [zenoh]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "432df3714ec7e8718b458be5a1629ce65c58633a",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "南方电网 ThingsPanel connector",
+      "display_name": "南方电网 [csg-power]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=csg-power",
+        "CONNECTOR_INSTANCE_ID=csg-power-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "csg-power",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "30c461fcd616ec712f0a357c2f315a4cd3b25940bf973e0467c97fca1db4e542",
+      "image_archive_size": 3338240,
+      "image_id": "sha256:d7cca8d7f99a8ed4c5b1dd63ff26539cbc72fc4448296d5bc601c2f30d547819",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "csg-power",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/csg-power/"
+          },
+          "description": "南方电网 ThingsPanel connector",
+          "name": "南方电网 [csg-power]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "2dfefd883c4cae269f1e27542157b1982fc20e08",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "go2rtc 视频流状态 ThingsPanel connector",
+      "display_name": "go2rtc [go2rtc]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=go2rtc",
+        "CONNECTOR_INSTANCE_ID=go2rtc-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "go2rtc",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "e5004813bffb3a8079f3d9dd4c9e7ff4671ff22b4edee73edd522aaa7f047eed",
+      "image_archive_size": 3328000,
+      "image_id": "sha256:93c0dd8ee9c4ce71607198a41e8772569062d5fa6256f1f089b4b1e2ff35c61b",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "go2rtc",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/go2rtc/"
+          },
+          "description": "go2rtc 视频流状态 ThingsPanel connector",
+          "name": "go2rtc [go2rtc]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "87c07052d08940d6cf7ec1e01e73519d593000d3",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "格力云端 ThingsPanel connector",
+      "display_name": "格力云端 [gree-cloud]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=gree-cloud",
+        "CONNECTOR_INSTANCE_ID=gree-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "gree-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "dff49f76390afb1a3994f28cea4dd5a1b99826d57264dcb2acc057acc38f55dd",
+      "image_archive_size": 3348480,
+      "image_id": "sha256:f86a5f2612f81f7346d54e9dff017e6c42f76e43008da56a77a976f623330eee",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "gree-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/gree-cloud/"
+          },
+          "description": "格力云端 ThingsPanel connector",
+          "name": "格力云端 [gree-cloud]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "b211244e7d8752804e37203805c07e081e6a6379",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "格力 V1 空调局域网只读采集，使用已有授权会话",
+      "display_name": "格力局域网 [gree-lan]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=gree-lan",
+        "CONNECTOR_INSTANCE_ID=gree-lan-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "gree-lan",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "29f15a8b9cc7f90a034dc507a49b433f91d8c8654be273db5091593c2d957452",
+      "image_archive_size": 3338240,
+      "image_id": "sha256:5126701740fbd6aa5783237521ee9303a4c85543dd285bfabae39deed5d97f0c",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "gree-lan",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/gree-lan/"
+          },
+          "description": "格力 V1 空调局域网只读采集，使用已有授权会话",
+          "name": "格力局域网 [gree-lan]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "1f8b3f14718ac7ad4ff75c34618604e4ee3d594c",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "贵州燃气 ThingsPanel connector",
+      "display_name": "贵州燃气 [guizhou-gas]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=guizhou-gas",
+        "CONNECTOR_INSTANCE_ID=guizhou-gas-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "guizhou-gas",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "5844e8f7bd29dd9e2c7e362a64c07c4df4f1034819bbfe80fa2fb8a27abc0803",
+      "image_archive_size": 3338240,
+      "image_id": "sha256:609857f6de6b16467eeeacde6706f1561a67465b743080010b8234c2766d5b73",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "guizhou-gas",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/guizhou-gas/"
+          },
+          "description": "贵州燃气 ThingsPanel connector",
+          "name": "贵州燃气 [guizhou-gas]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "9a57b294174a28d6fcf56fafa6be27cf302e7fc6",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "海尔智家空调只读接入（已授权会话）",
+      "display_name": "海尔智家 [haier-cloud]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=haier-cloud",
+        "CONNECTOR_INSTANCE_ID=haier-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "haier-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "bb3754db388f0033492f2191ff33db7e3223c3c16b383ddd1cbf60ce9dc3f70c",
+      "image_archive_size": 3348480,
+      "image_id": "sha256:09cd16373ee2662d501fc73dfc3ac56461c1ece1cd9bd33885614fce752a9cca",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "haier-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/haier-cloud/"
+          },
+          "description": "海尔智家空调只读接入（已授权会话）",
+          "name": "海尔智家 [haier-cloud]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "9e9e0a7aeef6c2d109543213550e6abfc61c2b9f",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "美的云端 ThingsPanel connector",
+      "display_name": "美的云端 [midea-cloud]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=midea-cloud",
+        "CONNECTOR_INSTANCE_ID=midea-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "midea-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "a1119a8cbfa3e2510621d86c41c9936e4b9bdbfa37824613d8a0ff0f0c3f8707",
+      "image_archive_size": 3338240,
+      "image_id": "sha256:81ed06a46fdc5db966cfa0ee9a29673d7be5c171bbf42ef9025e5e8c7a53a215",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "midea-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/midea-cloud/"
+          },
+          "description": "美的云端 ThingsPanel connector",
+          "name": "美的云端 [midea-cloud]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "512ce9fc6e2ca1de90d8b082a3dd694c38c41fdb",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "美的局域网 0xAC 空调 V2/V3 基础状态只读接入",
+      "display_name": "美的局域网 [midea-lan]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=midea-lan",
+        "CONNECTOR_INSTANCE_ID=midea-lan-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "midea-lan",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "11209a51930c2cdaae3232c080696a8b5f6e3a528db9c312e4e6c500623da104",
+      "image_archive_size": 3348480,
+      "image_id": "sha256:67541f566f1349d46e796b8efc8939e1ad1bb4f7ef706af867c1504e2d7c54cc",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "midea-lan",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/midea-lan/"
+          },
+          "description": "美的局域网 0xAC 空调 V2/V3 基础状态只读接入",
+          "name": "美的局域网 [midea-lan]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "899cb1912c29043db177b53d9c500acef03e3cdb",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "米家摄像头云端 ThingsPanel connector",
+      "display_name": "米家摄像头云端 [mijia-camera-cloud]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=mijia-camera-cloud",
+        "CONNECTOR_INSTANCE_ID=mijia-camera-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "mijia-camera-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "3911a7b0cfb6dee1aeedb8ac82d5fdd78deb38c652a22501ea5750dda58e742d",
+      "image_archive_size": 3348480,
+      "image_id": "sha256:236dcaf32eb31df71fbcbcb366fb85ed3a423e67a2101037a662d5b2ed9055f6",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "mijia-camera-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/mijia-camera-cloud/"
+          },
+          "description": "米家摄像头云端 ThingsPanel connector",
+          "name": "米家摄像头云端 [mijia-camera-cloud]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "ab5954843cda79ab565b46ebdd0802c8fbb8f938",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Open-Meteo气象 ThingsPanel connector",
+      "display_name": "Open-Meteo气象 [open-meteo]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=open-meteo",
+        "CONNECTOR_INSTANCE_ID=open-meteo-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "open-meteo",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "17ca1f1de138d83d11c5c577e1380038d0ca9db80eb5ab176f4394c4d99b7f6a",
+      "image_archive_size": 3338240,
+      "image_id": "sha256:f3cc42b68dd58a8b87fe582fbc5f84d7823a98d8601ae73085f4708ff3d86b5c",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "open-meteo",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/open-meteo/"
+          },
+          "description": "Open-Meteo气象 ThingsPanel connector",
+          "name": "Open-Meteo气象 [open-meteo]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "e5d83ac38720f76e4dd20f07a4ac550ed866f817",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "和风天气 ThingsPanel connector",
+      "display_name": "和风天气 [qweather]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=qweather",
+        "CONNECTOR_INSTANCE_ID=qweather-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "qweather",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "c324a191d80438428c8a19049c0880af92f026306fb4c4213cf1756a43586f28",
+      "image_archive_size": 3338240,
+      "image_id": "sha256:b0e43349bad77ef2aa7f95be62145de0bc0a51d8a370ac7f1e56d6e2ade6ff69",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "qweather",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/qweather/"
+          },
+          "description": "和风天气 ThingsPanel connector",
+          "name": "和风天气 [qweather]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "9f7bd742df00c3aa8786e36e2c1cb147ad0085dc",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "石头云端 ThingsPanel connector",
+      "display_name": "石头云端 [roborock-cloud]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=roborock-cloud",
+        "CONNECTOR_INSTANCE_ID=roborock-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "roborock-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "8a09ecf85e23f0872f3b685ab72c8d1006ebf9f14200b77876a7611003475e8b",
+      "image_archive_size": 3440640,
+      "image_id": "sha256:c61c4101b68137d7138c6af4810094bf7d260822c9ee6d833c05157a1a8d95b0",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "roborock-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/roborock-cloud/"
+          },
+          "description": "石头云端 ThingsPanel connector",
+          "name": "石头云端 [roborock-cloud]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "4c7aa5776fff452fe067df500445ffa13abc19fc",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "石头局域网 ThingsPanel connector",
+      "display_name": "石头局域网 [roborock-lan]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=roborock-lan",
+        "CONNECTOR_INSTANCE_ID=roborock-lan-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "roborock-lan",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "f79be7a9f671c4ec220c83baf3ce13d79682907119c9e7332d5dd7139e75a216",
+      "image_archive_size": 3450880,
+      "image_id": "sha256:c6214ad8a391ca7360b24f5313b2e388e168fdc83115b25dbe0a1ff056d6c027",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "roborock-lan",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/roborock-lan/"
+          },
+          "description": "石头局域网 ThingsPanel connector",
+          "name": "石头局域网 [roborock-lan]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "94f5acb2de9969706647e2cacdd12e8f5e2afcff",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "网上国网 ThingsPanel connector",
+      "display_name": "网上国网 [stategrid-power]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=stategrid-power",
+        "CONNECTOR_INSTANCE_ID=stategrid-power-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "stategrid-power",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "cbd5b21bfe9028e62ff64ab1173e51cb5de0384f799a2ec15d487eaebff69a95",
+      "image_archive_size": 3573760,
+      "image_id": "sha256:293bb74cbcbec7c9e09d0e5a391af6586d6ba4a2024d40168df6d072c8ce403e",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "stategrid-power",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/stategrid-power/"
+          },
+          "description": "网上国网 ThingsPanel connector",
+          "name": "网上国网 [stategrid-power]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "1fdb0e36f5d8c4815765bea47520db4704a61ce0",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "涂鸦云端 ThingsPanel connector",
+      "display_name": "涂鸦云端 [tuya-cloud]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=tuya-cloud",
+        "CONNECTOR_INSTANCE_ID=tuya-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "tuya-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "51f1490c3fea687bc40899ab1f1bb815b9cc72915d00ad7aef96d29171fa8fa5",
+      "image_archive_size": 3338240,
+      "image_id": "sha256:67f34df664c4f79b27c806a49aea60718d04e4d9c82861cb79888c0c9d392fd2",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "tuya-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/tuya-cloud/"
+          },
+          "description": "涂鸦云端 ThingsPanel connector",
+          "name": "涂鸦云端 [tuya-cloud]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "43ac01561345ecac022b8eeddac1621be7a7c086",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "小米设备只读接入，支持米家 MIoT 云端温湿度计和 miIO 局域网插座",
+      "display_name": "米家 Xiaomi [xiaomi]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=xiaomi",
+        "CONNECTOR_INSTANCE_ID=xiaomi-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "xiaomi",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "45e5c02f4b61ec9907305dda5541312f7505bf419ef5f495d13c6037adab9a8e",
+      "image_archive_size": 3358720,
+      "image_id": "sha256:d9c1f6e4c23c028669afbd6f615fbc31cd4c0a5f619256ff3ee8c2f255853f96",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "xiaomi",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/xiaomi/"
+          },
+          "description": "小米设备只读接入，支持米家 MIoT 云端温湿度计和 miIO 局域网插座",
+          "name": "米家 Xiaomi [xiaomi]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "7931efd6228a42d297830559c41329601b56ca10",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "小爱音箱MiNA ThingsPanel connector",
+      "display_name": "小爱音箱MiNA [xiaomi-mina]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=xiaomi-mina",
+        "CONNECTOR_INSTANCE_ID=xiaomi-mina-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "xiaomi-mina",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "5f15b7636b2a25acb10790c1fa31f562846bde5ed10372de090f344041453efa",
+      "image_archive_size": 3338240,
+      "image_id": "sha256:8d59afe699f1d0b43423ff43d738c88dfa62b9039f46fd09c32e6a4ecbbe44f0",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "xiaomi-mina",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/xiaomi-mina/"
+          },
+          "description": "小爱音箱MiNA ThingsPanel connector",
+          "name": "小爱音箱MiNA [xiaomi-mina]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "4dc5944e0ac97e9ea39e322e58a98b829595e5fb",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "小米路由器 ThingsPanel connector",
+      "display_name": "小米路由器 [xiaomi-router]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=xiaomi-router",
+        "CONNECTOR_INSTANCE_ID=xiaomi-router-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "xiaomi-router",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "53524b92700303a598c65132a0c49bc71bfe20bff6620d07728dd7d6f7042790",
+      "image_archive_size": 3338240,
+      "image_id": "sha256:c772af2133d448e2ebc04b238e60a27033bf6d455581a1f6fb603479ce09c563",
+      "image_platform": "linux/amd64",
+      "installer_commit": "518793ca166f468ee78a16d57f83a83c07a6f690",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "service_identifier": "xiaomi-router",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/xiaomi-router/"
+          },
+          "description": "小米路由器 ThingsPanel connector",
+          "name": "小米路由器 [xiaomi-router]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "52deced6cf75b0972d1f253f6363c21e6a9b1bb4",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "HTTP active GET polling with optional source freshness and integer status guards; managed control requires compatible owner backend and validated model.",
+      "display_name": "HTTP 主动采集（默认监测） [http-poll]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=http-poll",
+        "CONNECTOR_INSTANCE_ID=http-poll-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "HTTP_POLL_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "http-poll",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "cccbed293ee18951c57c5be27bce5747aae4c9813eb045020eb1b06949d93e6f",
+      "image_archive_size": 6758400,
+      "image_id": "sha256:b1e8d0c5eed8cf0d9f97321e1f31a30584dfb4ebe501fa4d65fb4dcc1dfcd04a",
+      "image_platform": "linux/amd64",
+      "installer_commit": "3df297cb7c9cbcc77f7117cd515453b4db290000",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "http-poll",
+        "service_identifier": "http-poll",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/http-poll/"
+          },
+          "description": "HTTP active GET polling with optional source freshness and integer status guards; managed control requires compatible owner backend and validated model.",
+          "name": "HTTP 主动采集（默认监测） [http-poll]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "00de0512b7ab19ca86ff6e1aec228653853c86d9",
+      "version": "1.1.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Danfoss ComLynx TLX read-only PV meter",
+      "display_name": "Danfoss TLX ComLynx 本地采集（只读） [danfoss-tlx-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=danfoss-tlx-local",
+        "CONNECTOR_INSTANCE_ID=danfoss-tlx-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "DANFOSS_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "danfoss-tlx-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "54b3398973a5a7b488adce3266235b2e0fa7ae4d948bb51a59898215c2ef7338",
+      "image_archive_size": 6686720,
+      "image_id": "sha256:ea975e6cd62a503bbb8867a5f3d911148ca72f550633cc78d5b7cec2c0681765",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "danfoss-tlx-local",
+        "service_identifier": "danfoss-tlx-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/danfoss-tlx-local/"
+          },
+          "description": "Danfoss ComLynx TLX read-only PV meter",
+          "name": "Danfoss TLX ComLynx 本地采集（只读） [danfoss-tlx-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "d014402c9ea1b64900d4be690291c62f208d0473",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Candidate example; not signed or released.",
+      "display_name": "Discovergy / inexogy 云端电表（只读） [discovergy-cloud]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=discovergy-cloud",
+        "CONNECTOR_INSTANCE_ID=discovergy-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=5s"
+      ],
+      "env_user": {
+        "INEXOGY_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API CIDRs, comma separated; /0 forbidden; no management/metadata networks. Explicit value required.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "discovergy-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "6487292b2e3c0c61847ac568197c034a0aabf85a45dd325368d7fa2fe31a1ab3",
+      "image_archive_size": 6696960,
+      "image_id": "sha256:dcb2bd26f06295bdfbc6c620aef3963268ceb6709a849dbf9e7016af4eaecf45",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "discovergy-cloud",
+        "service_identifier": "discovergy-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/discovergy-cloud/"
+          },
+          "description": "Read-only inexogy cloud meter",
+          "name": "Discovergy / inexogy 云端电表（只读） [discovergy-cloud]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "766e2fcc0b8ef997a0eab3c10474db0a62af4d24",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "DSMR/P1 local read-only electricity meter",
+      "display_name": "DSMR/P1 本地电表（只读） [dsmr-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=dsmr-local",
+        "CONNECTOR_INSTANCE_ID=dsmr-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "DSMR_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "dsmr-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "967936fc9d0a257dc46a2f6bb92436b07bedf465016a5876eafb5bf57b249ce9",
+      "image_archive_size": 6696960,
+      "image_id": "sha256:788089b97d15506eb0839634f0c62d5c330ed77c03ee3e29b07f5ac7e1178ed3",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "dsmr-local",
+        "service_identifier": "dsmr-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/dsmr-local/"
+          },
+          "description": "DSMR/P1 local read-only electricity meter",
+          "name": "DSMR/P1 本地电表（只读） [dsmr-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "870a3885e31661770eb6feb98cc7ecc3c82880d3",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Edimax SP-2101W read-only power and relay state",
+      "display_name": "Edimax 智能插座（只读） [edimax-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=edimax-local",
+        "CONNECTOR_INSTANCE_ID=edimax-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "EDIMAX_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "edimax-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "7ad5228a5638c9d559c78b6040472d8c13244c4ac006dae44361dbe6a312af8d",
+      "image_archive_size": 6645760,
+      "image_id": "sha256:2d9988e114e7d0cdc2cdfca458b77d9e29dbcec8d5a95e54554c6c4014cc7b18",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "edimax-local",
+        "service_identifier": "edimax-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/edimax-local/"
+          },
+          "description": "Edimax SP-2101W read-only power and relay state",
+          "name": "Edimax 智能插座（只读） [edimax-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "89376743bee71820fdf985181190fdab4c0b2601",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Energy series and forecasts (read-only)",
+      "display_name": "能源服务时序（只读） [energy-data]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=energy-data",
+        "CONNECTOR_INSTANCE_ID=energy-data-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "ENERGY_DATA_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "energy-data",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "56be64dbd775dd328a05a971468737037ecb4009aee1416db660c423fcc9fbbe",
+      "image_archive_size": 6830080,
+      "image_id": "sha256:33ab99c1d3f68b8e2b58243e41af28a9267e3ac64f5899ef6e5da361f0f9f710",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "energy-data",
+        "service_identifier": "energy-data",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/energy-data/"
+          },
+          "description": "Energy series and forecasts (read-only)",
+          "name": "能源服务时序（只读） [energy-data]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "f0f5a779909a7f6e3ea5e6125416bf285737a1f4",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "FRITZ!Box AHA 与本地 REST 智能家居监测，提供功率、电量、温度、开关状态及独立供电/馈电计量单元。指定 FRITZ!DECT 200 AHA 插座可进行默认禁用、明确授权的开启和关闭，独立状态读回确认后才返回成功。其他计量功能及型号仅监测；未进行真实设备/负载验收。",
+      "display_name": "FRITZ! 本地智能设备监测与授权插座控制 [fritz-aha-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=fritz-aha-local",
+        "CONNECTOR_INSTANCE_ID=fritz-aha-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "FRITZ_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        },
+        "FRITZ_CONTROL_ASSETS": {
+          "default": "{}",
+          "description": "Operator-approved exact noncritical plug binding asset map; default disabled",
+          "required": false,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "fritz-aha-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "904c371f8cad1761efb2159f5192c196957d6533ebaed8a66bb7db80a88b6ad8",
+      "image_archive_size": 6778880,
+      "image_id": "sha256:4dc860a449cb8315bd05782e29be06fa4804bfc193141acf6c029700cbda3b4b",
+      "image_platform": "linux/amd64",
+      "installer_commit": "a3e458be2cee6ebac7ab1de67e19dd921d04e86c",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "fritz-aha-local",
+        "service_identifier": "fritz-aha-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/fritz-aha-local/"
+          },
+          "description": "FRITZ!Box AHA 与本地 REST 智能家居监测，提供功率、电量、温度、开关状态及独立供电/馈电计量单元。指定 FRITZ!DECT 200 AHA 插座可进行默认禁用、明确授权的开启和关闭，独立状态读回确认后才返回成功。其他计量功能及型号仅监测；未进行真实设备/负载验收。",
+          "name": "FRITZ! 本地智能设备监测与授权插座控制 [fritz-aha-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "3b4e3e7784bea270719708a4350fef8c92b5d1a4",
+      "version": "1.0.2"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "GoodWe AA55 local read-only UDP telemetry",
+      "display_name": "GoodWe AA55 本地逆变器（只读） [goodwe-aa55-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=goodwe-aa55-local",
+        "CONNECTOR_INSTANCE_ID=goodwe-aa55-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "GOODWE_AA55_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "goodwe-aa55-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "e7ac572aa6f28c127d4ea3d2e2780b53e85bdd3229ae448e04f4ab9f76ecb9a3",
+      "image_archive_size": 6696960,
+      "image_id": "sha256:8d2cceffa02258ff6c238a2784e4ab6dd1df6b18328001b4399434270f52a3c3",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "goodwe-aa55-local",
+        "service_identifier": "goodwe-aa55-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/goodwe-aa55-local/"
+          },
+          "description": "GoodWe AA55 local read-only UDP telemetry",
+          "name": "GoodWe AA55 本地逆变器（只读） [goodwe-aa55-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "fc3ba35570fec01104c61ff2549b167805449162",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Homematic CCU 本地计量监测；明确授权 HmIP-PSM 普通插座开关控制，独立输出反馈（ThingsPanel 1.4.10 合成平台验收，未进行真机验收）",
+      "display_name": "Homematic CCU 本地监测与授权插座开关 [homematic-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=homematic-local",
+        "CONNECTOR_INSTANCE_ID=homematic-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "HOMEMATIC_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "homematic-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "07ca9f3ba06351c09dd2c7b9c6496a19cc98bd0bbc1a73734659faa66702cda5",
+      "image_archive_size": 6768640,
+      "image_id": "sha256:f2c933337f3d030a88a0d259f7f98e8ba5da8968cf93f23afaf9d048f0a6b7f9",
+      "image_platform": "linux/amd64",
+      "installer_commit": "a31cc9c214397724107023481584d01021979428",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "homematic-local",
+        "service_identifier": "homematic-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/homematic-local/"
+          },
+          "description": "Homematic CCU 本地计量监测；明确授权 HmIP-PSM 普通插座开关控制，独立输出反馈（ThingsPanel 1.4.10 合成平台验收，未进行真机验收）",
+          "name": "Homematic CCU 本地监测与授权插座开关 [homematic-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "a1ab86ebeb09bb52fa2e065ebaf937877c458489",
+      "version": "1.0.2"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Indevolt local read-only storage and grid telemetry",
+      "display_name": "Indevolt 本地采集（只读） [indevolt-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=indevolt-local",
+        "CONNECTOR_INSTANCE_ID=indevolt-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "INDEVOLT_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "indevolt-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "881b9fe88f3194b79d714e5f28a24450e1d695a6dba3345d97c0063d1fb29a55",
+      "image_archive_size": 6696960,
+      "image_id": "sha256:62c580ac490e59e36e7469c2f267e42f176df5bc1dedc9ea3a349dd9d00424d7",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "indevolt-local",
+        "service_identifier": "indevolt-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/indevolt-local/"
+          },
+          "description": "Indevolt local read-only storage and grid telemetry",
+          "name": "Indevolt 本地采集（只读） [indevolt-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "a60e711f3d3e7735ab21adb0eef10bc37c0e4d4e",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Legacy NRGkick Connect local read-only charger telemetry",
+      "display_name": "NRGkick Connect 旧代本地充电监测（只读） [nrgkick-connect-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=nrgkick-connect-local",
+        "CONNECTOR_INSTANCE_ID=nrgkick-connect-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "NRGKICK_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "nrgkick-connect-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "453e4ab6dc1004f59ea866bae26c0945f21745d06087cba08eace1a233958919",
+      "image_archive_size": 6615040,
+      "image_id": "sha256:b967d6fe1526b436f64e182ebabf9fbf9e677a152a467d945f6cf6ad235fa2d7",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "nrgkick-connect-local",
+        "service_identifier": "nrgkick-connect-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/nrgkick-connect-local/"
+          },
+          "description": "Legacy NRGkick Connect local read-only charger telemetry",
+          "name": "NRGkick Connect 旧代本地充电监测（只读） [nrgkick-connect-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "2276482bf13a08e995e3d4ca7be80aa274115f76",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "OpenEMS/FENECON local REST channel collection (read-only)",
+      "display_name": "OpenEMS/FENECON 本地采集（只读） [openems-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=openems-local",
+        "CONNECTOR_INSTANCE_ID=openems-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "OPENEMS_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "openems-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "d034ccf9490af3f5fdcfd38ed9830a2a2bb0f93ea857209503876b76d39025be",
+      "image_archive_size": 6707200,
+      "image_id": "sha256:0e9bac2d181cb7b1df7cbcc4c1dd5a31f1bd695230c9af464a565bc79d1edd4c",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "openems-local",
+        "service_identifier": "openems-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/openems-local/"
+          },
+          "description": "OpenEMS/FENECON local REST channel collection (read-only)",
+          "name": "OpenEMS/FENECON 本地采集（只读） [openems-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "b7e036bcba29ec8d0e4e0a31449673e77592ae2c",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "OpenEVSE local read-only WebSocket telemetry",
+      "display_name": "OpenEVSE 充电桩本地只读采集 [openevse-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=openevse-local",
+        "CONNECTOR_INSTANCE_ID=openevse-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "OPENEVSE_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "openevse-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "60d5acf31cef4806713e21367b276d05d0c6a07219030b09a6b8c4b85fc65c52",
+      "image_archive_size": 6696960,
+      "image_id": "sha256:7702836c980fb196cb9dc996b0b74fe9e7ce00f47354d3e694a330a27c8873ce",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "openevse-local",
+        "service_identifier": "openevse-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/openevse-local/"
+          },
+          "description": "OpenEVSE local read-only WebSocket telemetry",
+          "name": "OpenEVSE 充电桩本地只读采集 [openevse-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "74a0f828a4687f63b8fe60aef369ad110a0efa14",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "OVMS Server V2 owner-managed server stored telemetry (read-only)",
+      "display_name": "OVMS 自托管服务器缓存采集（只读） [ovms-cloud]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=ovms-cloud",
+        "CONNECTOR_INSTANCE_ID=ovms-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "OVMS_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API CIDRs, comma separated; /0 forbidden; no management/metadata networks. Explicit value required.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "ovms-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "81ddb181331226e76dbb971b3da645b2721fa195857f8fec746105feb5d00a1e",
+      "image_archive_size": 6707200,
+      "image_id": "sha256:f5f95b6f4c5242628f014cf0da8f8d195b2511f5c53e7a6d2062dea053c4d48d",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "ovms-cloud",
+        "service_identifier": "ovms-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/ovms-cloud/"
+          },
+          "description": "OVMS Server V2 owner-managed server stored telemetry (read-only)",
+          "name": "OVMS 自托管服务器缓存采集（只读） [ovms-cloud]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "0d66cfbe6ccef1cf50e0f760ff5209f20e6b653f",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "INRO Pantabox local read-only charger",
+      "display_name": "Pantabox 本地充电桩（只读） [pantabox-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=pantabox-local",
+        "CONNECTOR_INSTANCE_ID=pantabox-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "PANTABOX_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "pantabox-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "8b4361947c76aee6d25f3bb95872c545ef2384fc70400de43ab8e431d012918c",
+      "image_archive_size": 6686720,
+      "image_id": "sha256:b4c5f5e681b029a87c3e429bea593f27186b8214ef6914c86dfcac8c1c4fd2ec",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "pantabox-local",
+        "service_identifier": "pantabox-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/pantabox-local/"
+          },
+          "description": "INRO Pantabox local read-only charger",
+          "name": "Pantabox 本地充电桩（只读） [pantabox-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "e0edbd2546729c03f4a46b17bbf36d1987924348",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "RCT Power local fixed register read-only monitoring",
+      "display_name": "RCT Power 本地采集（只读） [rct-power-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=rct-power-local",
+        "CONNECTOR_INSTANCE_ID=rct-power-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "RCT_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "rct-power-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "6d1356dd40c13009d40d1280cf1a2528d5921d9602c7ebcd7d58371caef806ae",
+      "image_archive_size": 6696960,
+      "image_id": "sha256:21f99d88db128ca09eeb5db923db3b35fbe71e6cef6938c6b0cb11b4cdfa405e",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "rct-power-local",
+        "service_identifier": "rct-power-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/rct-power-local/"
+          },
+          "description": "RCT Power local read-only",
+          "name": "RCT Power 本地采集（只读） [rct-power-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "c67b69e5bef617cf7138538664c9291da3f27b02",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Sessy Smart Battery 与 P1 电表本地采集，提供电池功率、SOC、各相电压、充放电量以及 P1 电网功率、电量和分相计量。仅电池已明确授权绑定且原厂设备处于 Open/API 模式时，支持请求停止充放电功率（零设定），独立读取实际功率和设定值确认；默认禁用。P1 为计量监测，非零功率设定、策略切换、紧急停机和安全保护不在范围。原版 ThingsPanel 1.4.10 合成设备监测和授权停止功率闭环已通过，未进行真实设备及负载验收。",
+      "display_name": "Sessy 电池/P1 本地监测与授权停止功率 [sessy-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=sessy-local",
+        "CONNECTOR_INSTANCE_ID=sessy-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "SESSY_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API CIDRs, comma separated; /0 forbidden; no management/metadata networks. Explicit value required.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "sessy-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "8a7f1109b9a24645c7b0ed4772b106df60ab0130aee9c179e434dd1b13c6789e",
+      "image_archive_size": 6727680,
+      "image_id": "sha256:6970d34d8ad49acc403945ecde9b7191a721b47db1a2ed83e49964913dc54d85",
+      "image_platform": "linux/amd64",
+      "installer_commit": "24e65a874bae0c4d5d09ac5ad3e64d78d472ea24",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "sessy-local",
+        "service_identifier": "sessy-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/sessy-local/"
+          },
+          "description": "Sessy Smart Battery 与 P1 电表本地采集，提供电池功率、SOC、各相电压、充放电量以及 P1 电网功率、电量和分相计量。仅电池已明确授权绑定且原厂设备处于 Open/API 模式时，支持请求停止充放电功率（零设定），独立读取实际功率和设定值确认；默认禁用。P1 为计量监测，非零功率设定、策略切换、紧急停机和安全保护不在范围。原版 ThingsPanel 1.4.10 合成设备监测和授权停止功率闭环已通过，未进行真实设备及负载验收。",
+          "name": "Sessy 电池/P1 本地监测与授权停止功率 [sessy-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "6709c5fd714db9183bd2f4c41115480d09c702f6",
+      "version": "1.0.2"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Shelly 本地监测（含指定外置温度探头）、授权继电器/插座开关与 i3/i4 被动输入事件；外置温度探头仅监测（ThingsPanel 1.4.10 合成平台验收，未进行真机验收）",
+      "display_name": "Shelly 本地监测与授权控制 [shelly-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=shelly-local",
+        "CONNECTOR_INSTANCE_ID=shelly-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "SHELLY_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "shelly-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "a3979ac7d08d47b7e6e830602e01bcbca9e831b24c88dca422ed7c3b897b0036",
+      "image_archive_size": 6778880,
+      "image_id": "sha256:68c8d5405340df18b63bae62f2852ed17a195480fa18a387b85de9dcf22eb986",
+      "image_platform": "linux/amd64",
+      "installer_commit": "a31cc9c214397724107023481584d01021979428",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "shelly-local",
+        "service_identifier": "shelly-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/shelly-local/"
+          },
+          "description": "Shelly 本地监测（含指定外置温度探头）、授权继电器/插座开关与 i3/i4 被动输入事件；外置温度探头仅监测（ThingsPanel 1.4.10 合成平台验收，未进行真机验收）",
+          "name": "Shelly 本地监测与授权控制 [shelly-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "518cc0735cc83e3d53ea6cb7e1e85fcd55f2176a",
+      "version": "1.0.4"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "SMA Energy Meter and SHM passive Speedwire telemetry",
+      "display_name": "SMA Speedwire 本地被动电表（只读） [sma-speedwire-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=sma-speedwire-local",
+        "CONNECTOR_INSTANCE_ID=sma-speedwire-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "SMA_SPEEDWIRE_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API CIDRs, comma separated; /0 forbidden; no management/metadata networks. Explicit value required.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        },
+        "SMA_SPEEDWIRE_INTERFACE": {
+          "description": "Explicit approved up multicast network interface; passive only; no default.",
+          "pattern": "[A-Za-z0-9_.:-]{1,15}",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "sma-speedwire-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "183a3710596c48b6891970b2c41f84736defbe833938d29b0079aab6ba5a2263",
+      "image_archive_size": 6604800,
+      "image_id": "sha256:64d7495fcbf85633a45103fb31464bc827d768a036d32f9db758f5c3ea1b8f3f",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "sma-speedwire-local",
+        "service_identifier": "sma-speedwire-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/sma-speedwire-local/"
+          },
+          "description": "SMA Energy Meter and SHM passive Speedwire telemetry",
+          "name": "SMA Speedwire 本地被动电表（只读） [sma-speedwire-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "9b431f8f05f88c13b57d5cd2e87e1eddb6d4f583",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Deye Micro Solarman V5 local read-only meter",
+      "display_name": "Solarman V5 本地逆变器（只读） [solarman-v5-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=solarman-v5-local",
+        "CONNECTOR_INSTANCE_ID=solarman-v5-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "SOLARMAN_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "solarman-v5-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "b253d24b731d76774caea6179c77058bc4c6bee67bf9dc49624733f175f2ed38",
+      "image_archive_size": 6594560,
+      "image_id": "sha256:5b2865d6d7b9784247934a8b9dc915a4b1c75b50deba790f42feeaf97dc5e9bb",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "solarman-v5-local",
+        "service_identifier": "solarman-v5-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/solarman-v5-local/"
+          },
+          "description": "Deye Micro Solarman V5 local read-only meter",
+          "name": "Solarman V5 本地逆变器（只读） [solarman-v5-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "1b86fd219e2c1053297952a1e36bfcb7e8588695",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "通过本地 OpenEdge 接口监测 SONOFF MINI-1GSP 和 PRO-2GSP 的通道状态、功率及电量。设备所有者明确授权、平台绑定控制启用且操作员精确白名单匹配时支持手动开关，并独立读回状态确认；默认禁用控制，不支持 PRO-4GSP 控制。部署须设置授权设备精确 CIDR，禁止 /0。已在 ThingsPanel 1.4.10 合成设备实际平台验收，真机未验。",
+      "display_name": "SONOFF OpenEdge 本地监测与开关控制 [sonoff-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=sonoff-local",
+        "CONNECTOR_INSTANCE_ID=sonoff-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "SONOFF_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API CIDRs, comma separated; /0 forbidden; no management/metadata networks. Explicit value required.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        },
+        "SONOFF_CONTROL_ASSETS": {
+          "default": "{}",
+          "description": "Exact operator-approved platform binding IDs to tenant_id/device_number/remote_id/endpoint map; disabled when empty; per-device control_enabled must also be true.",
+          "required": false,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "sonoff-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "b49cd158c2fe1a3bb315ceb87dc24088953db9db4980e916a8fb04ff3873bff2",
+      "image_archive_size": 6737920,
+      "image_id": "sha256:2715a0def3a78356aff29d09bf9526945db8cb643bd5a84e20902884e6a84259",
+      "image_platform": "linux/amd64",
+      "installer_commit": "a3e458be2cee6ebac7ab1de67e19dd921d04e86c",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "sonoff-local",
+        "service_identifier": "sonoff-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/sonoff-local/"
+          },
+          "description": "通过本地 OpenEdge 接口监测 SONOFF MINI-1GSP 和 PRO-2GSP 的通道状态、功率及电量。设备所有者明确授权、平台绑定控制启用且操作员精确白名单匹配时支持手动开关，并独立读回状态确认；默认禁用控制，不支持 PRO-4GSP 控制。部署须设置授权设备精确 CIDR，禁止 /0。已在 ThingsPanel 1.4.10 合成设备实际平台验收，真机未验。",
+          "name": "SONOFF OpenEdge 本地监测与开关控制 [sonoff-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "53eba79f21efc955be11d0f06e43820e1633e00f",
+      "version": "1.0.2"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "TP-Link Tapo native authenticated KLAPv2 read-only",
+      "display_name": "TP-Link Tapo 本地计量（只读） [tapo-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=tapo-local",
+        "CONNECTOR_INSTANCE_ID=tapo-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "TAPO_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "tapo-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "8a87dbc1ee6ed71c4768788136c10ff2ee4cba6046c71f6aabb1f6426d9a4c00",
+      "image_archive_size": 6707200,
+      "image_id": "sha256:ffaa0bbc5a1d2a908f98083475c2e7e8fc0101563c22905c96b846beb5d13b38",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "tapo-local",
+        "service_identifier": "tapo-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/tapo-local/"
+          },
+          "description": "TP-Link Tapo native authenticated KLAPv2 read-only",
+          "name": "TP-Link Tapo 本地计量（只读） [tapo-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "bcab23d01f89a3ff86a2caf5e5287ff3a611d55d",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Tinkerforge WARP local monitoring and per-device authorized stop only (synthetic stock platform tested)",
+      "display_name": "WARP 本地充电桩：监测与授权停止 [tinkerforge-warp-ws-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=tinkerforge-warp-ws-local",
+        "CONNECTOR_INSTANCE_ID=tinkerforge-warp-ws-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "WARP_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "tinkerforge-warp-ws-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "1b96f062ea61c5be5df27a8a6375b32dac523b65a0c569c7f3ba27725d542652",
+      "image_archive_size": 6737920,
+      "image_id": "sha256:935c81c133cabceccbce3387bb9f985a71ac63ad9db6ad0af72e0b3fbb66d792",
+      "image_platform": "linux/amd64",
+      "installer_commit": "457e09253880f945ea28ed414ee2d7983889eeb1",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "tinkerforge-warp-ws-local",
+        "service_identifier": "tinkerforge-warp-ws-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/tinkerforge-warp-ws-local/"
+          },
+          "description": "Tinkerforge WARP local monitoring and per-device authorized stop only (synthetic stock platform tested)",
+          "name": "WARP 本地充电桩：监测与授权停止 [tinkerforge-warp-ws-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "18c2d192e26cdb070e47ba1cd362d2953326ecac",
+      "version": "1.0.2"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "TP-Link Kasa legacy H-Series read-only",
+      "display_name": "TP-Link Kasa HS110 本地用电计量（只读） [tplink-kasa-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=tplink-kasa-local",
+        "CONNECTOR_INSTANCE_ID=tplink-kasa-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "KASA_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "tplink-kasa-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "38959164e39091b97649433f5bb57cb8538fa0b120fd1e2bfc29aa3cfbbcabb3",
+      "image_archive_size": 6707200,
+      "image_id": "sha256:240960706a1c7b02f9a8dfe9be5f1a046dd5f3c86c8b2a6f0233f37bce601860",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "tplink-kasa-local",
+        "service_identifier": "tplink-kasa-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/tplink-kasa-local/"
+          },
+          "description": "TP-Link Kasa legacy H-Series read-only",
+          "name": "TP-Link Kasa HS110 本地用电计量（只读） [tplink-kasa-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "f2121890e0d03a918f2b2dd925f514651a24c414",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "TQ EM local read-only HTTP telemetry",
+      "display_name": "TQ EM 本地电表（只读） [tq-em-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=tq-em-local",
+        "CONNECTOR_INSTANCE_ID=tq-em-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "TQ_EM_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "tq-em-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "672a9c3633f9b8fb9ac0596aedab272b676cd0f78158e73ff34d7e2181f8dd46",
+      "image_archive_size": 6707200,
+      "image_id": "sha256:48b0589490967a795d9f183648da19d27388729befe70d8e5064bfce9ba6aa81",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "tq-em-local",
+        "service_identifier": "tq-em-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/tq-em-local/"
+          },
+          "description": "TQ EM local read-only HTTP telemetry",
+          "name": "TQ EM 本地电表（只读） [tq-em-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "57b6abfde9d9f786c2f163f0d1092f6e2f96c70c",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Volkszähler WebSocket read-only electricity channel",
+      "display_name": "Volkszähler WebSocket 电表（只读） [volkszaehler-ws]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=volkszaehler-ws",
+        "CONNECTOR_INSTANCE_ID=volkszaehler-ws-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "VZ_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "volkszaehler-ws",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "572640e071f865bb201c87b6318cc37f4bb8592a4d27c75a84c583b1563654a4",
+      "image_archive_size": 6686720,
+      "image_id": "sha256:bfd3a7f770e2bd7e20ce953af567ecc45f76b98606aa7620cba7ce2f7e911253",
+      "image_platform": "linux/amd64",
+      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "volkszaehler-ws",
+        "service_identifier": "volkszaehler-ws",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/volkszaehler-ws/"
+          },
+          "description": "Volkszähler WebSocket read-only electricity channel",
+          "name": "Volkszähler WebSocket 电表（只读） [volkszaehler-ws]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "00243f88f2583ea0b02eeb30444102d51bf508f2",
+      "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "适用兼容普通客户接口的旧版 Powerwall 2 / Backup Gateway 2 本地监测",
+      "display_name": "Tesla Powerwall 本地能源监测 [powerwall-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=powerwall-local",
+        "CONNECTOR_INSTANCE_ID=powerwall-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "POWERWALL_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact Gateway LAN destination CIDRs, comma separated. No /0 or management networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        },
+        "POWERWALL_GATEWAY_CA_B64": {
+          "description": "Independently verified approved Gateway trust anchor: one DER X.509 certificate in standard single-line base64, no private key, max 8192 chars.",
+          "pattern": "[A-Za-z0-9+/]+={0,2}",
+          "required": true,
+          "secret": true
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "powerwall-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "7557e00aa912dd5bdd1a907015ec23b5a0095283295ebd26082fe10daa100787",
+      "image_archive_size": 6707200,
+      "image_id": "sha256:da58b6f2bc2d5dfe23e82ef46da570a51bf93c9fa26cced04f765eaa5dd8b4e3",
+      "image_platform": "linux/amd64",
+      "installer_commit": "c32e345158782c95eb8b376a9e9e23c24f2bba13",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "powerwall-local",
+        "service_identifier": "powerwall-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/powerwall-local/"
+          },
+          "description": "适用兼容普通客户接口的旧版 Powerwall 2 / Backup Gateway 2 本地监测",
+          "name": "Tesla Powerwall 本地能源监测 [powerwall-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "9dff33be6d744d6ab78c3ec65fb2dd0852f66c47",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "E3/DC RSCP local read-only meter",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=e3dc-rscp-local",
+        "CONNECTOR_INSTANCE_ID=e3dc-rscp-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "RSCP_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device destination CIDRs, comma separated; /0 forbidden. No management or metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "e3dc-rscp-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "cd6bd425930a6bc04bd1d974a1e615f57ae1264be1e0e134d495927428520cac",
+      "image_archive_size": 6604800,
+      "image_id": "sha256:f5978f2054acda927fcc1b5148b558e3fba1192599505b86fffb290b231d6846",
+      "image_platform": "linux/amd64",
+      "installer_commit": "c32e345158782c95eb8b376a9e9e23c24f2bba13",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "e3dc-rscp-local",
+        "service_identifier": "e3dc-rscp-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/e3dc-rscp-local/"
+          },
+          "description": "E3/DC RSCP local read-only meter",
+          "name": "e3dc-rscp-local",
+          "service_type": 2
+        }
+      },
+      "source_commit": "b21aec942fcf79e230434d751dc51767570a8187",
+      "version": "1.0.0"
+    }
+  ],
+  "published_at": 1798512051,
+  "release_tag": "plugin-connectors-v1.0.13",
+  "schema": "thingspanel.plugin-catalog.v1",
+  "target_platform": "linux/amd64",
+  "version": "1.6.9"
+}

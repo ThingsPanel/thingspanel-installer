@@ -3319,8 +3319,8 @@
     {
       "args": [],
       "delivery": "on-demand",
-      "description": "Energy series and forecasts (read-only)",
-      "display_name": "能源服务时序（只读） [energy-data]",
+      "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+      "display_name": "能源服务时序 [energy-data]",
       "entrypoint": "/app",
       "env": [
         "CONNECTOR_SERVICE_IDENTIFIER=energy-data",
@@ -3345,11 +3345,11 @@
       "identity": {
         "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
       },
-      "image_archive_sha256": "4df6f0096bcd6ad94b895ac6cdb66e0476ee97f00b6740c28ad22bb09107a4c6",
-      "image_archive_size": 7075840,
-      "image_id": "sha256:afc560759e5c147c4489228fe5e9dd43a5cc05d93c94b39c823b86d028ba296c",
+      "image_archive_sha256": "4ee752431621bba0ae4cbc5d46830fcd2e414770c048bc33e586bbc216296740",
+      "image_archive_size": 7096320,
+      "image_id": "sha256:18ad2ee4b3b18be515ff000d3ffee054c081785a152068c9cfd4b056443536f4",
       "image_platform": "linux/arm64",
-      "installer_commit": "12144f4159e924d0c5fb93964c3bded80d341a99",
+      "installer_commit": "984acd73852b80f3bd7b3d4cd9f6c58ad5c6941c",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -3361,13 +3361,13 @@
             "http_address": "{alias}:{http_port}",
             "sub_topic_prefix": "plugin/energy-data/"
           },
-          "description": "Energy series and forecasts (read-only)",
-          "name": "能源服务时序（只读） [energy-data]",
+          "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+          "name": "能源服务时序 [energy-data]",
           "service_type": 2
         }
       },
-      "source_commit": "f0f5a779909a7f6e3ea5e6125416bf285737a1f4",
-      "version": "1.0.1"
+      "source_commit": "1ea8c56896980056382088bc0b9166c49cafad01",
+      "version": "1.0.2"
     },
     {
       "args": [],
@@ -4557,11 +4557,97 @@
       },
       "source_commit": "b21aec942fcf79e230434d751dc51767570a8187",
       "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "P038 owner-only Pleos Vehicle Data API monitoring candidate (Europe; private scope; no controls)",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=pleos-cloud",
+        "CONNECTOR_INSTANCE_ID=pleos-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "PLEOS_OWNER_BRAND": {
+          "description": "Own vehicle's European brand",
+          "pattern": "hyundai|kia|genesis",
+          "required": true,
+          "secret": false
+        },
+        "PLEOS_OWNER_CLIENT_ID_SECRET": {
+          "description": "Authorized owner's My Vehicle API client ID",
+          "required": true,
+          "secret": true
+        },
+        "PLEOS_OWNER_CLIENT_SECRET": {
+          "description": "Authorized owner's My Vehicle API client secret",
+          "required": true,
+          "secret": true
+        },
+        "PLEOS_OWNER_REFERENCE_SECRET": {
+          "description": "Operator-generated random 32-byte opaque reference in lowercase hex; not a vendor credential",
+          "pattern": "[0-9a-f]{64}",
+          "required": true,
+          "secret": true
+        },
+        "PLEOS_OWNER_TENANT_ID": {
+          "description": "Exactly one authorized platform tenant ID",
+          "pattern": "[A-Za-z0-9_-]{1,128}",
+          "required": true,
+          "secret": false
+        },
+        "PLEOS_OWNER_VIN_SECRET": {
+          "description": "Exact own vehicle VIN",
+          "pattern": "[A-HJ-NPR-Z0-9]{17}",
+          "required": true,
+          "secret": true
+        },
+        "PLEOS_PRIVATE_PROTOTYPE": {
+          "description": "Confirm personal owner self-host and accepted OEM terms; not commercial permission",
+          "pattern": "owner-self-hosted",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "pleos-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "a3b315f4ac893717ca5d0004fdd0cb45c94c682bb57a47e499784ae8424d16db",
+      "image_archive_size": 6963200,
+      "image_id": "sha256:9f89ed1de205d70a336cf56b03ca985f1fb0cda3cbc2992fb9a95bcd6b458a61",
+      "image_platform": "linux/arm64",
+      "installer_commit": "984acd73852b80f3bd7b3d4cd9f6c58ad5c6941c",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "pleos-cloud",
+        "service_identifier": "pleos-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/pleos-cloud/"
+          },
+          "description": "EU owner-only read-only vehicle data",
+          "name": "Pleos 自有车辆监测",
+          "service_type": 2
+        }
+      },
+      "source_commit": "e8c0e8c3b74d0ee69fec4229a46a6761126aaca6",
+      "version": "0.1.0"
     }
   ],
-  "published_at": 1798512051,
-  "release_tag": "plugin-connectors-v1.0.13",
+  "published_at": 1798516372,
+  "release_tag": "plugin-connectors-v1.0.14",
   "schema": "thingspanel.plugin-catalog.v1",
   "target_platform": "linux/arm64",
-  "version": "1.6.9"
+  "version": "1.6.10"
 }

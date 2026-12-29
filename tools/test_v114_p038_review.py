@@ -8,7 +8,7 @@ class Tests(unittest.TestCase):
   cls.temp=tempfile.TemporaryDirectory();cls.trust=pathlib.Path(cls.temp.name)/'root.pem';cls.trust.write_bytes(update.PLUGIN_TRUST_PEM);cls.pre,cls.h,cls.template=p.prelock()
   # Local pre-activation preview uses exact saved anonymous public signed bytes.
   # Normal CI after actual activation uses the repository signed catalog; no skip.
-  base=p.ROOT/'plugins/connectors';tag=json.loads((base/'catalog-linux-amd64.json').read_text())['release_tag'];base=base if tag==p.OLD else p.ROOT.parent/'public-v113';cls.bases=p.baselines(cls.pre,cls.trust,base)
+  base=p.ROOT/'tools/testdata/tp819-v113/plugins/connectors';cls.bases=p.baselines(cls.pre,cls.trust,base)
  @classmethod
  def tearDownClass(cls):cls.temp.cleanup()
  def test_actual_signed_public_v113(self):self.assertEqual(len(self.bases),4);self.assertEqual(len(p.pins(self.pre)),204)

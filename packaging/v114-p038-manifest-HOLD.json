@@ -1,0 +1,51 @@
+{
+  "plugin_id": "pleos-cloud",
+  "version": "0.1.0",
+  "name": "Pleos 自有车辆数据监测（个人自托管）",
+  "summary": "通过 Pleos 官方 My Vehicle API，在 ThingsPanel 中监测欧洲地区符合条件的 Hyundai、Kia、Genesis 自有车辆电量、充电状态、预计充电时间、续航和里程。使用车主个人授权密钥，仅用于本人自托管；不提供远程控制、定位或第三方代管服务。",
+  "category": "device",
+  "repository_url": "https://github.com/ThingsPanel/thingspanel-connector-pleos-cloud",
+  "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-pleos-cloud/blob/b721ccdd309a2b5912cdf6d3526fc0d74077be5d/README.md",
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "license": "Apache-2.0",
+  "changelog": "0.1.0：新增个人自托管车辆状态监测，按单品牌、单车辆、单租户隔离，支持设备发现、绑定与状态采集。",
+  "content": {
+    "use_cases": [
+      "车主在自己的 ThingsPanel 中查看电池剩余电量、充电枪连接与充电状态。",
+      "按车辆最近一次上报查看剩余充电时间、预计续航及里程，并结合实际字段可用性查看数据历史。"
+    ],
+    "prerequisites": [
+      "仅适用 Pleos 官方欧洲 My Vehicle API 支持的已登记自有车辆。每个个人密钥按品牌签发，具体车型、字段、服务订阅和所在地区须在官方平台核对。",
+      "车主在官方平台亲自取得个人 Client ID 和 Client Secret，阅读并接受当前适用的品牌条款及隐私声明；核对资费、服务限额、允许采集频率和数据保留义务。",
+      "每个实例仅对应一个指定租户、一个品牌、一辆车，供本人自托管；无公共回调、商业代管、多人共享或第三方数据服务。宿主机管理员可读取运行环境，必须保护安装密钥和本地数据。"
+    ],
+    "setup_steps": [
+      "在 Pleos Playground 选择自己的品牌、确认已登记车辆，并按官方个人使用流程取得 API key；不向插件提供品牌账户密码。",
+      "在 ThingsPanel 插件安装配置填写 PLEOS_OWNER_BRAND、PLEOS_OWNER_TENANT_ID 及自己的 Client ID、Client Secret、VIN；生成独立随机32字节接入引用（64位小写十六进制），填写 PLEOS_OWNER_REFERENCE_SECRET，并在 PLEOS_PRIVATE_PROTOTYPE 明确选择 owner-self-hosted。",
+      "仅在指定租户接入设备，填写管理员生成的 owner_reference 与本人授权确认 owner_personal_use=true。不要将 VIN、厂商密钥或账户密码写入接入凭证。限制插件回调网络，不对公网暴露。",
+      "查看电量、充电状态、续航、里程和历史，具体字段依当前车辆的支持范围；停止使用时解绑设备，并在厂商页面撤销个人 API key。"
+    ],
+    "faq": [
+      {
+        "question": "为什么在线状态与实际车辆不同？",
+        "answer": "在线表示本次数据采集链路成功，并非车辆实时在线。车辆服务可返回最近一次上报；车型、服务订阅及数据更新频率可能不同，缺失数据不补零。"
+      },
+      {
+        "question": "能远程控制车辆或查看定位吗？",
+        "answer": "不能。只读取上述车辆状态，不发送控制指令、不唤醒车辆、不采集定位或行程。"
+      },
+      {
+        "question": "插件免费是否代表厂商 API 免费？",
+        "answer": "免费 Apache-2.0 只覆盖插件首方源码，不包含厂商服务、车辆数据权利、订阅或 API 费用。具体条款、价格和额度由车主在官方平台核对。"
+      },
+      {
+        "question": "可以用于车队、多个客户或商业服务吗？",
+        "answer": "本插件仅支持个人车主的本人自托管场景。第三方或商业数据访问需另行取得厂商要求的业务项目、车辆数据同意和相关授权，不能使用个人密钥代替。"
+      }
+    ]
+  },
+  "image": "ghcr.io/thingspanel/thingspanel-connector-pleos-cloud@sha256:74c3fd23c066d6dbfe2806e3088f6539eb4b5e2bd52d8b91ab51505c74a5bd00"
+}

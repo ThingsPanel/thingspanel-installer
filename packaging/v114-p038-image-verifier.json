@@ -1,0 +1,86 @@
+{
+  "architectures": {
+    "amd64": {
+      "app_digest": "sha256:e73d81a284628d41aa5552c8d0e58f427ddcce815563970a4016febab629509e",
+      "child_digest": "sha256:4ac1a30b237628d8a5dd9be653486e8b6520402854a6f15ff6435301d4ec75e2",
+      "config_bytes_verified": true,
+      "config_digest": "sha256:94dc8440ce3ee6cefda1d1799a2012dd9169a7442c50a914d574087142d9cb96",
+      "entrypoint": [
+        "/app"
+      ],
+      "first_party_sha256": {
+        "LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "LICENSE_SCOPE.md": "sha256:514e7c208ccfb59c0df13b6146bef2b6ff55c2c702a07cbafaec81f1160d3b26",
+        "NOTICE": "sha256:3f1d593cdb0339a9b3b89a5d8b25955b6fd9ccaa3083d1072bdf4767fa382c78"
+      },
+      "go_stdlib_file_sha256": {
+        "go-stdlib-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "go-stdlib-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+      },
+      "pulled_exact": true,
+      "third_party_file_count": 14,
+      "third_party_sha256": {
+        "eclipse-paho-LICENSE.txt": "sha256:e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "eclipse-paho-NOTICE.md": "sha256:ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+        "golang-org-x-net.PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "golang-org-x-sync.PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "golang-x-crypto-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "golang-x-crypto-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "golang-x-net-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "golang-x-sync-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "gorilla-websocket-LICENSE.txt": "sha256:2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "reused-p001/LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "reused-p001/NOTICE": "sha256:caac94695120d2994daa48a22a52cccf59f6c3f7e6c53b98d07857131c54ab97",
+        "reused-p017-NOTICE.txt": "sha256:592a7f9d229668703d5371087049b84d2b74b24a1b61336eaf1934abc7a575e8",
+        "thingspanel-sdk/LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "thingspanel-sdk/LICENSE_SCOPE.md": "sha256:33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+      },
+      "user": "65534:65534"
+    },
+    "arm64": {
+      "app_digest": "sha256:604665243edb9fefebfd6e4c185c26231e6c9149266930dde49216495f2d6fcf",
+      "child_digest": "sha256:f42a07bc01044213536ac69d429728a1c263a336eefa2bab6ef57fa94009127c",
+      "config_bytes_verified": true,
+      "config_digest": "sha256:9f89ed1de205d70a336cf56b03ca985f1fb0cda3cbc2992fb9a95bcd6b458a61",
+      "entrypoint": [
+        "/app"
+      ],
+      "first_party_sha256": {
+        "LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "LICENSE_SCOPE.md": "sha256:514e7c208ccfb59c0df13b6146bef2b6ff55c2c702a07cbafaec81f1160d3b26",
+        "NOTICE": "sha256:3f1d593cdb0339a9b3b89a5d8b25955b6fd9ccaa3083d1072bdf4767fa382c78"
+      },
+      "go_stdlib_file_sha256": {
+        "go-stdlib-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "go-stdlib-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc"
+      },
+      "pulled_exact": true,
+      "third_party_file_count": 14,
+      "third_party_sha256": {
+        "eclipse-paho-LICENSE.txt": "sha256:e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "eclipse-paho-NOTICE.md": "sha256:ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+        "golang-org-x-net.PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "golang-org-x-sync.PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "golang-x-crypto-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "golang-x-crypto-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "golang-x-net-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "golang-x-sync-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "gorilla-websocket-LICENSE.txt": "sha256:2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "reused-p001/LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "reused-p001/NOTICE": "sha256:caac94695120d2994daa48a22a52cccf59f6c3f7e6c53b98d07857131c54ab97",
+        "reused-p017-NOTICE.txt": "sha256:592a7f9d229668703d5371087049b84d2b74b24a1b61336eaf1934abc7a575e8",
+        "thingspanel-sdk/LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "thingspanel-sdk/LICENSE_SCOPE.md": "sha256:33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+      },
+      "user": "65534:65534"
+    }
+  },
+  "image": "ghcr.io/thingspanel/thingspanel-connector-pleos-cloud@sha256:74c3fd23c066d6dbfe2806e3088f6539eb4b5e2bd52d8b91ab51505c74a5bd00",
+  "index_digest": "sha256:74c3fd23c066d6dbfe2806e3088f6539eb4b5e2bd52d8b91ab51505c74a5bd00",
+  "source": "e8c0e8c3b74d0ee69fec4229a46a6761126aaca6",
+  "tag": "ghcr.io/thingspanel/thingspanel-connector-pleos-cloud:candidate-0.1.0-e8c0e8c3b74d0ee69fec4229a46a6761126aaca6-52432774702-1",
+  "verification": "actual exact registry candidate identity and bytes; packaged stock/default signed and physical acceptance are separate",
+  "verifier_workflow_revision": "e419f7aece1863323ed1eff962c0b9326f8ad746",
+  "version": "0.1.0",
+  "workflow_revision": "e5800f0cd7fff0576402c9573761bc0f25ef6f80"
+}

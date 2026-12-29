@@ -1,0 +1,58 @@
+{
+  "state": "HOLD_ANONYMOUS_IMAGE_SIGNED_DEFAULT_AND_MARKET_AUTH",
+  "task": "P038",
+  "plugin_id": "pleos-cloud",
+  "version": "0.1.0",
+  "manifest_sha256": "5412bf8366799311f6fbd3cd7656839f9feb1a31bc9ca4b12a315d607cfbec04",
+  "manifest_size": 4130,
+  "cover_sha256": "329a426d90fa108c31e1aa12fb7178e3c249e18fffaa6d4c2326531b486f4660",
+  "production_source": "e8c0e8c3b74d0ee69fec4229a46a6761126aaca6",
+  "candidate_image": "ghcr.io/thingspanel/thingspanel-connector-pleos-cloud@sha256:74c3fd23c066d6dbfe2806e3088f6539eb4b5e2bd52d8b91ab51505c74a5bd00",
+  "candidate_evidence_sha256": "5b4cc980bcfa2659b788cb3f8051ff0528c24debc10b08bbe2e2dcbb94930254",
+  "build_run": 52432774702,
+  "readonly_verify_run": 52433935165,
+  "architecture_pins": {
+    "amd64": {
+      "child_digest": "sha256:4ac1a30b237628d8a5dd9be653486e8b6520402854a6f15ff6435301d4ec75e2",
+      "config_digest": "sha256:94dc8440ce3ee6cefda1d1799a2012dd9169a7442c50a914d574087142d9cb96",
+      "app_digest": "sha256:e73d81a284628d41aa5552c8d0e58f427ddcce815563970a4016febab629509e"
+    },
+    "arm64": {
+      "child_digest": "sha256:f42a07bc01044213536ac69d429728a1c263a336eefa2bab6ef57fa94009127c",
+      "config_digest": "sha256:9f89ed1de205d70a336cf56b03ca985f1fb0cda3cbc2992fb9a95bcd6b458a61",
+      "app_digest": "sha256:604665243edb9fefebfd6e4c185c26231e6c9149266930dde49216495f2d6fcf"
+    }
+  },
+  "actual_raw_stock": {
+    "run": 52434275912,
+    "acceptance_sha256": "35360198d4d3c060f13e1e10dcfc4f190c91b5551da8fee61b458dbf287729e5",
+    "scope": "exact original package installed healthy/no upstream fixture without synthetic CA; no live vendor"
+  },
+  "actual_ca_only_stock": {
+    "run": 52434324867,
+    "acceptance_sha256": "ad48c16af8de96a99cf99801ba47cf6a8a198b2b9194e03863e9bfaa66f86d18",
+    "scope": "same production app and original layers; separate synthetic CA-only full Kia fixture, six fields, isolation/revocation and no mutation; not raw or verified vendor account"
+  },
+  "docs": {
+    "current_actual_public_documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-pleos-cloud/blob/e8c0e8c3b74d0ee69fec4229a46a6761126aaca6/README.md",
+    "pending_local_clean_readme_commit": "c50abf57cac236c7ed481fa3eedb36170d0bff7f",
+    "pending_local_clean_readme_tree": "9eb7d458d2b33b3e4ba718a079b5e63a1801575b",
+    "parent_actual_main": "e419f7aece1863323ed1eff962c0b9326f8ad746",
+    "clean_readme_sha256": "59925aacdbea553b42282a17d17f49daf072790c818bae9b48c90e513a847cb2",
+    "patch_sha256": "49f15f412f44c3010e7e207c1ac25e3a9dbde2761bb808f6ace0b828a101f1e0",
+    "status": "actual normal PR4 merged and anonymous exact bytes verified; original production source unchanged",
+    "actual_public_documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-pleos-cloud/blob/b721ccdd309a2b5912cdf6d3526fc0d74077be5d/README.md",
+    "actual_merge": "b721ccdd309a2b5912cdf6d3526fc0d74077be5d",
+    "actual_tree": "9eb7d458d2b33b3e4ba718a079b5e63a1801575b",
+    "actual_anonymous_readme_sha256": "59925aacdbea553b42282a17d17f49daf072790c818bae9b48c90e513a847cb2",
+    "actual_pr_receipt_sha256": "af67b7477f82c8abee1768c4ef9950658990943ae384d6fe77946cf4915af926",
+    "actual_merge_tree_receipt_sha256": "f034330ba1622bce397c3e9fd17893eb8d95072a55ff726486515c233fb74df6"
+  },
+  "rights_scope": "free first-party Apache-2.0 personal single-brand/car/tenant EU My Vehicle API selfhosting only; actual owner rights/terms, fees/limits and privacy obligations remain required; no remote control, true cloud/vehicle, commercial or third-party provider entitlement claim",
+  "missing": [
+    "independent public anonymous immutable image byte retrieval",
+    "official signed directory/default install acceptance",
+    "fresh authenticated market dedup and root release authorization"
+  ],
+  "market_mutations": 0
+}

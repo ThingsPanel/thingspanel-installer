@@ -10,7 +10,7 @@ class Tests(unittest.TestCase):
         cls.temp=tempfile.TemporaryDirectory();cls.addClassCleanup(cls.temp.cleanup)
         sys.path.insert(0,str(p.ROOT/'config/native'));import update
         cls.trust=pathlib.Path(cls.temp.name)/'stock-root.pem';cls.trust.write_bytes(update.PLUGIN_TRUST_PEM)
-        cls.b=p.baselines(cls.pre,cls.trust)
+        cls.b=p.baselines(cls.pre,cls.trust,base_dir=p.ROOT/'tools/testdata/tp819-v111/plugins/connectors')
     def test_exact_draft_signer_authority_only(self):
         self.assertEqual(self.pre['pending']['market_receipt_id'] if 'market_receipt_id' in self.pre['pending'] else self.pre['pending']['approved_public_market_manifest'],None)
         self.assertEqual(stage.APPROVED_DRAFT,'501707159')
@@ -71,6 +71,16 @@ class Tests(unittest.TestCase):
             self.assertEqual([e['id'] for e in c['plugins'][95:]],[p.ID,p.P011_ID])
             self.assertEqual(len(c['plugins']),97)
             self.assertEqual(c['plugins'][-1]['source_commit'],p.P011_SOURCE)
+    def test_actual_v112_signed_default_exact_transform(self):
+        extra=p.optional_p011({'p011_prelock_sha256':p.P011_PRELOCK_SHA})
+        # Actual official signer bytes, not generated/signed by this test.
+        out=p.ROOT/'plugins/connectors'
+        p.verify_output(out,self.b,self.h,self.template,'c32e345158782c95eb8b376a9e9e23c24f2bba13',self.trust,extra)
+        got={(a,s):p.plugin_catalog.load_verified(out/p.prior.catalog_name(a,s),self.trust) for a in p.ARCHES for s in p.STORES}
+        self.assertEqual(len(got),4)
+        for key,c in got.items():
+            self.assertEqual(c['plugins'][:95],self.b[key]['plugins'])
+            self.assertEqual([e['id'] for e in c['plugins'][95:]],[p.ID,p.P011_ID])
     def test_private_draft_candidate_ids(self):
         pins={n:{**v,'asset_id':i+1,'state':'uploaded'} for i,(n,v) in enumerate(p.chosen(self.h).items())}
         remote={n:{'id':v['asset_id'],'digest':'sha256:'+v['sha256'],'size':v['size'],'state':'uploaded'} for n,v in pins.items()}

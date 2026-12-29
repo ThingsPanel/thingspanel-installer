@@ -4445,11 +4445,122 @@
       },
       "source_commit": "00243f88f2583ea0b02eeb30444102d51bf508f2",
       "version": "1.0.1"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "适用兼容普通客户接口的旧版 Powerwall 2 / Backup Gateway 2 本地监测",
+      "display_name": "Tesla Powerwall 本地能源监测 [powerwall-local]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=powerwall-local",
+        "CONNECTOR_INSTANCE_ID=powerwall-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "POWERWALL_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact Gateway LAN destination CIDRs, comma separated. No /0 or management networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        },
+        "POWERWALL_GATEWAY_CA_B64": {
+          "description": "Independently verified approved Gateway trust anchor: one DER X.509 certificate in standard single-line base64, no private key, max 8192 chars.",
+          "pattern": "[A-Za-z0-9+/]+={0,2}",
+          "required": true,
+          "secret": true
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "powerwall-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "6d71fac5c59e6fac24a78e96a875160451d6c6d9f57faa4fbff0d0c1ce51097f",
+      "image_archive_size": 6952960,
+      "image_id": "sha256:ec0981ba66b8a2a0e04295d3e7e38845b7bb1a3d418d0417105a4a0c859c65d2",
+      "image_platform": "linux/arm64",
+      "installer_commit": "c32e345158782c95eb8b376a9e9e23c24f2bba13",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "powerwall-local",
+        "service_identifier": "powerwall-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/powerwall-local/"
+          },
+          "description": "适用兼容普通客户接口的旧版 Powerwall 2 / Backup Gateway 2 本地监测",
+          "name": "Tesla Powerwall 本地能源监测 [powerwall-local]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "9dff33be6d744d6ab78c3ec65fb2dd0852f66c47",
+      "version": "1.0.0"
+    },
+    {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "E3/DC RSCP local read-only meter",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=e3dc-rscp-local",
+        "CONNECTOR_INSTANCE_ID=e3dc-rscp-local-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "RSCP_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device destination CIDRs, comma separated; /0 forbidden. No management or metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "e3dc-rscp-local",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "4fca3a89cabab30be1c83624b9a8d089c2a3d53dc39718a5d6bd346f444f056b",
+      "image_archive_size": 6860800,
+      "image_id": "sha256:f684914890ce8dad0fc3b58370d90b3e305f294b72b7f96fb358d0dabe64035e",
+      "image_platform": "linux/arm64",
+      "installer_commit": "c32e345158782c95eb8b376a9e9e23c24f2bba13",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "e3dc-rscp-local",
+        "service_identifier": "e3dc-rscp-local",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/e3dc-rscp-local/"
+          },
+          "description": "E3/DC RSCP local read-only meter",
+          "name": "e3dc-rscp-local",
+          "service_type": 2
+        }
+      },
+      "source_commit": "b21aec942fcf79e230434d751dc51767570a8187",
+      "version": "1.0.0"
     }
   ],
-  "published_at": 1798486306,
-  "release_tag": "plugin-connectors-v1.0.11",
+  "published_at": 1798508211,
+  "release_tag": "plugin-connectors-v1.0.12",
   "schema": "thingspanel.plugin-catalog.v1",
   "target_platform": "linux/arm64",
-  "version": "1.6.7"
+  "version": "1.6.8"
 }

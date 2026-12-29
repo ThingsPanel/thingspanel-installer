@@ -92,6 +92,7 @@ func TestAcceptMarketSignedProfiles(t *testing.T) {
 	verifySignedProfiles(t, root, filepath.Join(root, "tools/testdata/tp819-v108/plugins/connectors"))
 	verifySignedProfiles(t, root, filepath.Join(root, "tools/testdata/tp819-v109/plugins/connectors"))
 	verifySignedProfiles(t, root, filepath.Join(root, "tools/testdata/tp819-v110/plugins/connectors"))
+	verifySignedProfiles(t, root, filepath.Join(root, "tools/testdata/tp819-v111/plugins/connectors"))
 }
 func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 	t.Helper()
@@ -200,6 +201,9 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 		if catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease || catalog.ReleaseTag == httpPollRelease || catalog.ReleaseTag == batchV110Release || catalog.ReleaseTag == p059V111Release {
 			verifyScopedSignedReplacement(t, root, path, store, catalog.ReleaseTag, catalog.Version, raw)
 		}
+		if catalog.ReleaseTag == additiveV112Release {
+			verifyV112SignedAdditions(t, root, path, store, catalog.Version, raw)
+		}
 		secrets, err := OpenSecretStore(filepath.Join(t.TempDir(), "secrets.json"))
 		if err != nil {
 			t.Fatal(err)
@@ -214,7 +218,7 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 				t.Fatal("unexpected connector", entry.ID)
 			}
 			var values map[string]string
-			if (catalog.ReleaseTag == tp819Release || catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease || catalog.ReleaseTag == httpPollRelease || catalog.ReleaseTag == batchV110Release || catalog.ReleaseTag == p059V111Release) && expected[entry.ID].SourceCommit != "" {
+			if (catalog.ReleaseTag == tp819Release || catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease || catalog.ReleaseTag == httpPollRelease || catalog.ReleaseTag == batchV110Release || catalog.ReleaseTag == p059V111Release || catalog.ReleaseTag == additiveV112Release) && expected[entry.ID].SourceCommit != "" {
 				// Prior 18 updates do not require TP819 operator settings.
 				pins, pinErr := readTP819Candidates(root)
 				if pinErr != nil {
@@ -226,7 +230,7 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 					}
 					values = map[string]string{}
 					for name, spec := range entry.EnvUser {
-						if (catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease || catalog.ReleaseTag == httpPollRelease || catalog.ReleaseTag == batchV110Release || catalog.ReleaseTag == p059V111Release) &&
+						if (catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease || catalog.ReleaseTag == httpPollRelease || catalog.ReleaseTag == batchV110Release || catalog.ReleaseTag == p059V111Release || catalog.ReleaseTag == additiveV112Release) &&
 							((entry.ID == "fritz-aha-local" && name == "FRITZ_CONTROL_ASSETS") || (entry.ID == "sonoff-local" && name == "SONOFF_CONTROL_ASSETS")) {
 							if spec.Required || spec.Secret || spec.Default != "{}" {
 								t.Fatalf("unexpected default-deny control policy for %s/%s", entry.ID, name)
@@ -251,9 +255,18 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 					}
 				}
 			}
-			_, err = builder.Build(entry, entry.ID, 1, values, "test-only-unusable")
-			if err != nil || entry.Public().DisplayName == entry.ID {
-				t.Fatalf("bad entry %s: %v", entry.ID, err)
+			if catalog.ReleaseTag == additiveV112Release && isV112Addition(entry.ID) {
+				values = v112OperatorValues(t, builder, entry)
+				profile, err := builder.Build(entry, entry.ID, 1, values, "test-only-unusable")
+				if err != nil {
+					t.Fatalf("bad v112 entry %s: %v", entry.ID, err)
+				}
+				verifyV112Profile(t, entry, profile)
+			} else {
+				_, err = builder.Build(entry, entry.ID, 1, values, "test-only-unusable")
+				if err != nil || entry.Public().DisplayName == entry.ID {
+					t.Fatalf("bad entry %s: %v", entry.ID, err)
+				}
 			}
 			count++
 		}
@@ -576,8 +589,9 @@ func verifyScopedSignedReplacement(t *testing.T, root, path, store, tag, version
 // not weaken the old catalog's exact ID and profile-count checks.
 func expectedSignedConnectorIDs(root, tag string) (map[string]reviewedConnector, error) {
 	// The exact signed replacement checks separately prove the allowed source/image deltas.
-	// No new ID, not even the held v105, is admitted.
-	if tag == controlRelease || tag == sessyRelease || tag == shellyRelease || tag == httpPollRelease || tag == batchV110Release || tag == p059V111Release {
+	// Only v112 admits the two reviewed new IDs; the held v105 remains excluded.
+	additive := tag == additiveV112Release
+	if tag == controlRelease || tag == sessyRelease || tag == shellyRelease || tag == httpPollRelease || tag == batchV110Release || tag == p059V111Release || additive {
 		tag = tp819Release
 	}
 	if tag != "plugin-connectors-v1.0.0" && tag != "plugin-connectors-v1.0.1" && tag != "plugin-connectors-v1.0.2" && tag != apacheRelease && tag != tp819Release {
@@ -645,6 +659,14 @@ func expectedSignedConnectorIDs(root, tag string) (map[string]reviewedConnector,
 		for id, pin := range pins {
 			if _, dup := expected[id]; dup {
 				return nil, fmt.Errorf("duplicate TP819 connector %q", id)
+			}
+			expected[id] = reviewedConnector{SourceCommit: pin.SourceCommit}
+		}
+	}
+	if additive {
+		for id, pin := range v112ExpectedCandidates() {
+			if _, duplicate := expected[id]; duplicate {
+				return nil, fmt.Errorf("duplicate v112 connector %q", id)
 			}
 			expected[id] = reviewedConnector{SourceCommit: pin.SourceCommit}
 		}

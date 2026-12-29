@@ -4,7 +4,7 @@ root=pathlib.Path(__file__).resolve().parent
 sys.path.insert(0,str(root.parent))
 import plugin_catalog,build_connector_catalog
 baseline_commit='457e09253880f945ea28ed414ee2d7983889eeb1'
-labels={'broadlink-local':'Broadlink SP3S 局域网瞬时功率与开关状态（只读）','meross-local':'Meross 局域网电压、电流与瞬时功率（只读）','mysensors-mqtt':'MySensors MQTT 遥测（只读）'}
+labels={'broadlink-local':'Broadlink SP3S/RM4 mini 温湿度、瞬时功率与开关状态（只读）','meross-local':'Meross 局域网电压、电流与瞬时功率（只读）','mysensors-mqtt':'MySensors MQTT 遥测（只读）'}
 def scope(pattern,description):
  return {'required':True,'secret':False,'pattern':pattern,'description':description}
 # Syntactic constraints and user-visible operator policy; connector itself enforces exact private-IP allowlisting.
@@ -15,7 +15,7 @@ prefix=r'[A-Za-z0-9_-]{1,64}(?:/[A-Za-z0-9_-]{1,64}){0,5}'
 number=r'(?:0|[1-9][0-9]?|1[0-9]{2}|2[0-4][0-9]|25[0-4])'
 ch=prefix+'/'+number+'-'+number
 operator_scopes={
- 'broadlink-local':{'BROADLINK_ALLOWED_IPS':scope(iplist,'Owner-approved exact private IPv4 device list; comma separated; UDP/80. No management/network infrastructure IPs.')},
+ 'broadlink-local':{'BROADLINK_ALLOWED_IPS':scope(iplist,'Owner-approved exact private IPv4 device list; comma separated; UDP/80. Separate SP3S and RM4 mini 0x51DA access-point vouchers, RM4 must have original temperature/humidity sensor cable. No management/network infrastructure IPs; no IR/RF or switch control in this catalog.')},
  'meross-local':{'MEROSS_ALLOWED_IPS':scope(iplist,'Owner-approved exact private IPv4 device list; comma separated; HTTP/80. No management/network infrastructure IPs.')},
  'mysensors-mqtt':{'MQTT_SOURCE_BROKER':scope(r'(?:tcp|ssl)://[A-Za-z0-9.-]+:(?:[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])','Operator-approved single dedicated source broker; tcp only on isolated private LAN; ssl with verified certificate for TLS. Do not use platform broker, management endpoints or shared credentials. No URL credentials/query/path.'),
                   'MQTT_SOURCE_ALLOWED_PREFIXES':scope(prefix+'(?: *, *'+prefix+')*','Exact authorized MQTT prefixes, not wildcard; comma-separated. Dedicated per-tenant ACL and isolated instance.'),
@@ -64,9 +64,12 @@ def run(args):
      image_archive_size=meta['image_archive_size'],image_archive_sha256=meta['image_archive_sha256'],
      delivery='on-demand',display_name=labels[name]+' ['+name+']',env_user=operator_scopes[name])
     # Only existing authoritative runtime env and one explicit disable flag, no per-device defaults or secrets.
-    assert e['env']==[f'CONNECTOR_SERVICE_IDENTIFIER={name}',f'CONNECTOR_INSTANCE_ID={name}-1','THINGSPANEL_BACKEND_URL=http://backend:9999','TP_MQTT_BROKER=tcp://mosquitto:1883']
+    expected_env=[f'CONNECTOR_SERVICE_IDENTIFIER={name}',f'CONNECTOR_INSTANCE_ID={name}-1','THINGSPANEL_BACKEND_URL=http://backend:9999','TP_MQTT_BROKER=tcp://mosquitto:1883']
+    if name=='broadlink-local':
+     expected_env.append('BROADLINK_ENABLE_SWITCH_CONTROL=false')
+     assert pin['catalog_commit'] and pin['source_commit'] != pin['catalog_commit']
+    assert e['env']==expected_env
     e['env'].append('SERVICE_SYNC_INTERVAL=10s')
-    if name=='broadlink-local':e['env'].append('BROADLINK_ENABLE_SWITCH_CONTROL=false')
     e['platform']['network_alias']=name;e['platform']['service_plugin']['name']=e['display_name']
     assert e['identity']=={'token_env':'TP_PLUGIN_RUNTIME_TOKEN'}
     plugin_catalog.check_entry(e);catalog['plugins'].append(e)

@@ -1,27 +1,28 @@
 {
   "broadlink-local": {
-    "version": "1.0.0",
-    "source_commit": "8b2e0347c8d7ae1efac211a83b81379b189d16b1",
-    "index": "sha256:79f6e810c82dbc66ba2736acdd80014b6015d1845438d2e0336ef89a086ec457",
-    "template_sha256": "sha256:224734d84f792e1da84ea34833e1168523b052447739d8489f5e51c4078607ea",
     "architectures": {
       "amd64": {
-        "manifest_id": "sha256:3a230628f08ec3d66dbcf18f2a8f21bd137490175e7466d3b2e5513540057c01",
-        "image_id": "sha256:a6e784880c5d3c55545706b1f9d39db7fdcb95b52b7c8db4835abeb7b3de5f9d",
-        "image_archive_size": 6727680,
-        "image_archive_sha256": "ae570a2cbba8d131237efb7113b0cbeec33641b18332604fb9ac619864d639d9",
+        "diff_ids_verified": true,
+        "image_archive_sha256": "a56fc9ad0af821789fbc25b6dd89d61c3a9dacb041fa1426aabd1994b171f3d7",
+        "image_archive_size": 6809600,
+        "image_id": "sha256:96dd7ee64abc36714cb0eec87889511801a63276f490b7f267902c4abb49c7e9",
         "layers_verified": 5,
-        "diff_ids_verified": true
+        "manifest_id": "sha256:32ca5f01ab6dad5b5b956d52e73783300b6d3358d3555e15d5935c746592c035"
       },
       "arm64": {
-        "manifest_id": "sha256:386342308caf353f1579a066c5651618430207c2e40cedc3482fc90587aa6b57",
-        "image_id": "sha256:3bf2eaae38930ad06f7fb172a32b38fe6f478af5f4274a34b644240a1dfe09ae",
-        "image_archive_size": 6973440,
-        "image_archive_sha256": "c23679281780042cdba93668b376a3eb84a11ffee47881dbcafae990aca19518",
+        "diff_ids_verified": true,
+        "image_archive_sha256": "1d4702dc58093e7bfab01025206a6b985cd57d182a3a724c10d1f68a0d1c7549",
+        "image_archive_size": 7055360,
+        "image_id": "sha256:34b0edb3684ddda98a4e498fdb3cfb11e601931f7f50d8dbb6e48e2bb52a340c",
         "layers_verified": 5,
-        "diff_ids_verified": true
+        "manifest_id": "sha256:e891c45262eb0d981d47cd4f20f1c675369e9a35497f8835de7a48b7292ca57c"
       }
-    }
+    },
+    "catalog_commit": "41f54b55367d80935f9fc971d56bf48d098f3e60",
+    "index": "sha256:11b3190a0d5c06fc7790c905c4a04ce065fbc98fec1871ef7487bccad829fcb0",
+    "source_commit": "b9d5629a56485f6e8827e34c68d51ea73efb4648",
+    "template_sha256": "sha256:14aa4896e62abb7d5b1c9f7f5fe9dc46e22b12191ac7ecdded25b9ea99df2be5",
+    "version": "1.1.0"
   },
   "meross-local": {
     "version": "1.0.0",

@@ -3,7 +3,7 @@ import hashlib, json, pathlib, tarfile, urllib.request, urllib.parse, gzip, io, 
 from concurrent.futures import ThreadPoolExecutor
 root=pathlib.Path(__file__).resolve().parent
 PINS={
-'broadlink-local':('1.0.0','8b2e0347c8d7ae1efac211a83b81379b189d16b1','inputs/broadlink-local.json'),
+'broadlink-local':('1.1.0','41f54b55367d80935f9fc971d56bf48d098f3e60','inputs/broadlink-local.json'),
 'meross-local':('1.0.0','07e0d432145de1a292464c85021a10b8f20cd7ce','inputs/meross-local.json'),
 'mysensors-mqtt':('1.1.0','c58c9c9c085ddb21fefb886454dd16b9034ff1be','inputs/mysensors-mqtt.json')}
 def sha(b):return 'sha256:'+hashlib.sha256(b).hexdigest()
@@ -30,6 +30,9 @@ def pack(item):
   (source/f).write_bytes(b)
  assert j((source/'plugin-catalog-entry.example.json').read_bytes())['version']==version
  result={'version':version,'source_commit':commit,'index':sha(index),'template_sha256':sha((source/'plugin-catalog-entry.example.json').read_bytes()),'architectures':{}}
+ if 'catalog_commit' in expected:
+  assert commit==expected['catalog_commit']
+  result['source_commit']=expected['commit'];result['catalog_commit']=commit
  for arch in ('amd64','arm64'):
   d,=[x for x in j(index)['manifests'] if x.get('platform',{}).get('architecture')==arch and x['platform']['os']=='linux']
   assert d['digest']==expected['architectures'][arch]['manifest']
@@ -62,5 +65,10 @@ def pack(item):
   print(name,arch,'validated',dest.stat().st_size,flush=True)
  return name,result
 if __name__=='__main__':
- with ThreadPoolExecutor(max_workers=3) as x: results=dict(x.map(pack,PINS.items()))
- assert results==j((root/'expected-lock.json').read_bytes()), 'archive reconstruction differs from checked-in lock'; (root/'locked-images.json').write_text(json.dumps(results,indent=2)+'\n')
+ import argparse
+ parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--only',choices=tuple(PINS));args=parser.parse_args()
+ selected={k:v for k,v in PINS.items() if args.only is None or k==args.only}
+ with ThreadPoolExecutor(max_workers=3) as x: results=dict(x.map(pack,selected.items()))
+ expected=j((root/'expected-lock.json').read_bytes())
+ assert results=={k:expected[k] for k in selected}, 'archive reconstruction differs from checked-in lock'
+ if args.only is None: (root/'locked-images.json').write_text(json.dumps(results,indent=2)+'\n')

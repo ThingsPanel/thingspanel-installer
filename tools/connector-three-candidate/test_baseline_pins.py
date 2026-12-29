@@ -5,7 +5,7 @@ pins=json.loads((ROOT/'baseline-pins.json').read_text())
 lock=json.loads((ROOT/'expected-lock.json').read_text())
 assert pins['tag']=='plugin-connectors-v1.0.11' and pins['commit']=='457e09253880f945ea28ed414ee2d7983889eeb1'
 assert set(lock)=={'broadlink-local','meross-local','mysensors-mqtt'}
-assert [lock[k]['version'] for k in ('broadlink-local','meross-local','mysensors-mqtt')]==['1.0.0','1.0.0','1.1.0']
+assert [lock[k]['version'] for k in ('broadlink-local','meross-local','mysensors-mqtt')]==['1.1.0','1.0.0','1.1.0']
 assert sum(k.endswith('-image-linux-amd64.tar') for k in pins['assets'])==95
 assert sum(k.endswith('-image-linux-arm64.tar') for k in pins['assets'])==95
 for name,record in lock.items():
@@ -13,6 +13,8 @@ for name,record in lock.items():
  assert set(record['architectures'])=={'amd64','arm64'}
  evidence=json.loads((ROOT/'inputs'/f'{name}.json').read_text())
  assert evidence['index']==record['index']
+ if name=='broadlink-local':
+  assert record['catalog_commit']==evidence['catalog_commit'] and record['source_commit']==evidence['commit'] and record['catalog_commit']!=record['source_commit']
  for arch,m in record['architectures'].items():
   assert m['image_id']==evidence['architectures'][arch]['config']
   assert m['manifest_id']==evidence['architectures'][arch]['manifest']

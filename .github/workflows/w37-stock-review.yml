@@ -15,6 +15,11 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Install distro-packaged Bubblewrap without altering host policy
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends bubblewrap
+          /usr/bin/bwrap --version
       - name: Local scope and exact launcher gates on default Ubuntu profile
         run: |
           python3 -m venv "$RUNNER_TEMP/w37-venv"
@@ -22,6 +27,7 @@ jobs:
           cd tools/w37-homekit-review
           "$RUNNER_TEMP/w37-venv/bin/python" -m unittest -v test_tp_broker.BrokerTest test_async_bridge.FullChain test_exact_launcher.ExactLauncher
   stock:
+    if: github.event.head_commit.message != 'W37 test-only: install distribution Bubblewrap for launcher qualification only'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:

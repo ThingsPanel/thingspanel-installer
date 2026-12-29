@@ -3,7 +3,7 @@ import argparse,copy,json,pathlib,re,sys,hashlib,time
 root=pathlib.Path(__file__).resolve().parent
 sys.path.insert(0,str(root.parent))
 import plugin_catalog,build_connector_catalog
-baseline_commit='457e09253880f945ea28ed414ee2d7983889eeb1'
+baseline_commit='c32e345158782c95eb8b376a9e9e23c24f2bba13'
 labels={'broadlink-local':'Broadlink SP3S/RM4 mini 温湿度、瞬时功率与开关状态（只读）','meross-local':'Meross 局域网电压、电流与瞬时功率（只读）','mysensors-mqtt':'MySensors MQTT 遥测（只读）'}
 def scope(pattern,description):
  return {'required':True,'secret':False,'pattern':pattern,'description':description}
@@ -29,11 +29,11 @@ def run(args):
  import subprocess
  installer_head=subprocess.check_output(['git','-C',str(root.parent.parent),'rev-parse','HEAD'],text=True).strip()
  assert installer_head==args.installer_commit, 'run from exact intended installer commit'
- assert args.release_tag!='plugin-connectors-v1.0.11' and args.version!='1.6.7'
- actual_version=tuple(map(int,args.version.split('.')));assert actual_version>(1,6,7)
+ assert args.release_tag!='plugin-connectors-v1.0.12' and args.version!='1.6.8'
+ actual_version=tuple(map(int,args.version.split('.')));assert actual_version>(1,6,8)
  out=pathlib.Path(args.out).resolve();assert out != root.parent.parent and root.parent.parent not in out.parents, 'candidate output must be outside installer repository';out.mkdir(parents=True,exist_ok=True)
  assert not list(out.iterdir()), 'empty staging directory required'
- release=json.loads((root/'baseline'/'release.json').read_text());assert release['tag_name']=='plugin-connectors-v1.0.11' and release['target_commitish']==baseline_commit
+ release=json.loads((root/'baseline'/'release.json').read_text());assert release['tag_name']=='plugin-connectors-v1.0.12' and release['target_commitish']==baseline_commit
  assets={a['name']:a for a in release['assets']}
  pins=json.loads((root/'baseline-pins.json').read_text());assert {k:{'size':v['size'],'sha256':v['digest'][7:]} for k,v in assets.items()}==pins['assets']
  assert not out.is_relative_to(pathlib.Path(args.existing_archives).resolve()), 'output cannot be nested in old release assets'
@@ -44,8 +44,8 @@ def run(args):
    catalog=plugin_catalog.load_verified(root/'baseline'/filename,root/'baseline'/'trust-root.pem')
    assert (root.parent.parent/'plugins/connectors'/filename).read_bytes()==(root/'baseline'/filename).read_bytes(), 'tracked catalog changed'
    assert (root.parent.parent/'plugins/connectors'/(filename+'.sig')).read_bytes()==(root/'baseline'/(filename+'.sig')).read_bytes(), 'tracked catalog signature changed'
-   assert catalog['release_tag']=='plugin-connectors-v1.0.11' and catalog['version']=='1.6.7'
-   old=copy.deepcopy(catalog['plugins']);assert len(old)==95 and not set(x['id'] for x in old)&set(lock)
+   assert catalog['release_tag']=='plugin-connectors-v1.0.12' and catalog['version']=='1.6.8'
+   old=copy.deepcopy(catalog['plugins']);assert len(old)==97 and not set(x['id'] for x in old)&set(lock)
    for e in old:
     name=_release_image_name(e['id'],arch);a=assets[name]
     assert a['digest']=='sha256:'+e['image_archive_sha256'] and (not e.get('image_archive_size') or a['size']==e['image_archive_size']), 'old asset metadata changed'
@@ -73,12 +73,12 @@ def run(args):
     e['platform']['network_alias']=name;e['platform']['service_plugin']['name']=e['display_name']
     assert e['identity']=={'token_env':'TP_PLUGIN_RUNTIME_TOKEN'}
     plugin_catalog.check_entry(e);catalog['plugins'].append(e)
-   assert catalog['plugins'][:95]==old and len({e['id'] for e in catalog['plugins']})==98
+   assert catalog['plugins'][:97]==old and len({e['id'] for e in catalog['plugins']})==100
    assert args.published_at>catalog['published_at'] and args.published_at<catalog['expires_at']
    catalog.update(version=args.version,release_tag=args.release_tag,published_at=args.published_at)
    plugin_catalog.validate_catalog_bundle(catalog)
    (out/filename).write_text(json.dumps(catalog,indent=2,sort_keys=True,ensure_ascii=False)+'\n')
-   print(filename,'UNSIGNED candidate, 95 existing preserved, 3 additions')
+   print(filename,'UNSIGNED candidate, 97 existing preserved, 3 additions')
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__)
  p.add_argument('--installer-commit',required=True);p.add_argument('--release-tag',required=True);p.add_argument('--version',required=True)

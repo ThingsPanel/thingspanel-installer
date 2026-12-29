@@ -1,0 +1,215 @@
+{
+  "schema": "tp819-candidate-archive-handoff-v1",
+  "status": "exact package acceptance and original archives verified; root release review only, no signing/upload/default/market",
+  "task": "P041",
+  "id": "powerwall-local",
+  "version": "1.0.0",
+  "source_commit": "9dff33be6d744d6ab78c3ec65fb2dd0852f66c47",
+  "repository": "ThingsPanel/thingspanel-connector-powerwall-local",
+  "public_index": "ghcr.io/thingspanel/thingspanel-connector-powerwall-local@sha256:f6cddb719ca50a47632498d274d9bd4843caa8ceeb21f4a5cfce7b3fa94b25ab",
+  "template": {
+    "id": "powerwall-local",
+    "version": "1.0.0",
+    "kind": "service",
+    "description": "适用兼容普通客户接口的旧版 Powerwall 2 / Backup Gateway 2 本地监测",
+    "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "image_platform": "linux/arm64",
+    "entrypoint": "/app",
+    "args": [],
+    "env": [
+      "CONNECTOR_SERVICE_IDENTIFIER=powerwall-local",
+      "CONNECTOR_INSTANCE_ID=powerwall-local-1",
+      "THINGSPANEL_BACKEND_URL=http://backend:9999",
+      "TP_MQTT_BROKER=tcp://mosquitto:1883",
+      "SERVICE_SYNC_INTERVAL=10s"
+    ],
+    "health": {
+      "port": 9001,
+      "path": "/health"
+    },
+    "platform": {
+      "binding": "none",
+      "service_identifier": "powerwall-local",
+      "http_port": 9001,
+      "service_plugin": {
+        "name": "Tesla Powerwall 本地能源监测 [powerwall-local]",
+        "service_type": 2,
+        "description": "适用兼容普通客户接口的旧版 Powerwall 2 / Backup Gateway 2 本地监测",
+        "config": {
+          "sub_topic_prefix": "plugin/powerwall-local/",
+          "http_address": "{alias}:{http_port}"
+        }
+      },
+      "network_alias": "powerwall-local"
+    },
+    "identity": {
+      "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+    },
+    "delivery": "on-demand",
+    "display_name": "Tesla Powerwall 本地能源监测 [powerwall-local]",
+    "env_user": {
+      "POWERWALL_ALLOWED_CIDRS": {
+        "description": "Operator-approved exact Gateway LAN destination CIDRs, comma separated. No /0 or management networks. Required explicit value.",
+        "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+        "required": true,
+        "secret": false
+      },
+      "POWERWALL_GATEWAY_CA_B64": {
+        "description": "Independently verified approved Gateway trust anchor: one DER X.509 certificate in standard single-line base64, no private key, max 8192 chars.",
+        "pattern": "[A-Za-z0-9+/]+={0,2}",
+        "required": true,
+        "secret": true
+      }
+    }
+  },
+  "template_sha256": "0e77f36525b48b246a4f8ed69f114e9512c6a0fbbc2ca33d7c2d27a42368b495",
+  "production_template_sha256": "91e228e61a9fe4ad3996ffced9313b5fbf28009af5bf1ebfadac2d28ff9c0c6b",
+  "images": {
+    "amd64": {
+      "image_id": "sha256:84d4fd9abb14518c0d18d63bc1858b587f447d1db6698cd83aecd302e364e0c5",
+      "manifest_id": "sha256:da58b6f2bc2d5dfe23e82ef46da570a51bf93c9fa26cced04f765eaa5dd8b4e3",
+      "image_archive_size": 6707200,
+      "image_archive_sha256": "7557e00aa912dd5bdd1a907015ec23b5a0095283295ebd26082fe10daa100787",
+      "release_asset": "powerwall-local-image-linux-amd64.tar",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-powerwall-local:compatibility-test-amd64",
+      "app_sha256": "b589f4acfbace61a36e0340828781dc171106f9e781798410e8b8207415b5504",
+      "diff_ids": [
+        "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2",
+        "sha256:0f3719b58acb83a9d5ccd8ec8cbd5fc0ae5765d37cc1c957ce79be620ec6eeff",
+        "sha256:16e09d762ffdfcc8cffd753bf63af77de73b00324114ddb581a26576953b4150",
+        "sha256:6c17ee097bdef359d54093f422aacfe40aef7222e31239dc2ec422374238e678",
+        "sha256:83713a4dd5ef44db48bbef9844cac3c4852c32df72a84f7436186909e5374790",
+        "sha256:d5b525a75bcd9d09d800c53be2fb5b837c0ed0e750003dd6844f11b1b2ea073b",
+        "sha256:630df0d5ef88e206d6d53750420792b24c3ca156c991b9f2296c2fb9b5b0a228"
+      ],
+      "license_file_sha256": {
+        "licenses/third-party/go-stdlib-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/LICENSE_SCOPE.md": "f1e6a49b89b4a5dd4cce4725785e7062cc316dce80d1ffec4dca29036a3fe4be",
+        "licenses/NOTICE": "21c0b9293ce9f754282adeb39a081e02b7f1fc7158e6a74f5331a934fe26e700",
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-net-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-sync-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/third-party/reference/evcc-MIT.txt": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+        "licenses/third-party/reference/go-powerwall-v0.3.0-LICENSE.md": "feebfc43acb6ff9dee0ed8347c50be949ef0b7f1cfdbfdb599f32e07b5a183d7",
+        "licenses/third-party/reused-p001/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/reused-p001/NOTICE": "caac94695120d2994daa48a22a52cccf59f6c3f7e6c53b98d07857131c54ab97",
+        "licenses/third-party/testbroker/copier-LICENSE.txt": "04a07632499685c7614e52e822b0ac0ec0767b4e9b2a3e8ae7cb52ed0d4df3c7",
+        "licenses/third-party/testbroker/mochi-MIT.md": "180400632c314750a28b48bee5dc5767888bb16fd88f1750d11d9debb35fec34",
+        "licenses/third-party/testbroker/websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/third-party/testbroker/xid-LICENSE.txt": "c480873f0ff2b7e2c539bdd84fb4da4178d8d02479c94924f7bffeafb7add358",
+        "licenses/third-party/testbroker/yaml-LICENSE.txt": "d18f6323b71b0b768bb5e9616e36da390fbd39369a81807cca352de4e4e6aa0b",
+        "licenses/third-party/thingspanel-sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/thingspanel-sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+      },
+      "stock_metadata_and_entry_checks": "PASS classic/containerd; exact original registry descriptors/config/layers; no rebuild or CA overlay"
+    },
+    "arm64": {
+      "image_id": "sha256:ec0981ba66b8a2a0e04295d3e7e38845b7bb1a3d418d0417105a4a0c859c65d2",
+      "manifest_id": "sha256:30cdf6facb8a36062288a307af9fb8dc7b55895ea8598cbbf9be70a0723c95a3",
+      "image_archive_size": 6952960,
+      "image_archive_sha256": "6d71fac5c59e6fac24a78e96a875160451d6c6d9f57faa4fbff0d0c1ce51097f",
+      "release_asset": "powerwall-local-image-linux-arm64.tar",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-powerwall-local:compatibility-test-arm64",
+      "app_sha256": "c04fd79be99f2e82efd52e1d21bf504d2ddd2d647fc474ebd0e34511b08d4bf8",
+      "diff_ids": [
+        "sha256:88b4fba61c4c714a2fc173ddf7e9324a257304696830bf41ad28ecc58c11c95f",
+        "sha256:4dbd8a566064186c7416d927ae77ce54c9aa227417083629f52f1b00b14385da",
+        "sha256:151d135f3e9ffdeb5ce418314200b124b345414010f77ff027491432338ca024",
+        "sha256:47bbbc7e883d8e0adf6ba4a00e19f585f1eb2c34632df3804f818f197dfcfae4",
+        "sha256:c4620892934c8a8c7db208c3ebdd0076e112c133e7f8e29a1151c0b62ecdd494",
+        "sha256:90751b6221506dd618b2c214ee7c884cea8cb641615da180c6565c58f79ad2be",
+        "sha256:35f02c4a952308977e520fc96c51b8db31368d7030feb6e8ffb195526a34bbc4"
+      ],
+      "license_file_sha256": {
+        "licenses/third-party/go-stdlib-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/LICENSE_SCOPE.md": "f1e6a49b89b4a5dd4cce4725785e7062cc316dce80d1ffec4dca29036a3fe4be",
+        "licenses/NOTICE": "21c0b9293ce9f754282adeb39a081e02b7f1fc7158e6a74f5331a934fe26e700",
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-net-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-sync-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/third-party/reference/evcc-MIT.txt": "c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+        "licenses/third-party/reference/go-powerwall-v0.3.0-LICENSE.md": "feebfc43acb6ff9dee0ed8347c50be949ef0b7f1cfdbfdb599f32e07b5a183d7",
+        "licenses/third-party/reused-p001/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/reused-p001/NOTICE": "caac94695120d2994daa48a22a52cccf59f6c3f7e6c53b98d07857131c54ab97",
+        "licenses/third-party/testbroker/copier-LICENSE.txt": "04a07632499685c7614e52e822b0ac0ec0767b4e9b2a3e8ae7cb52ed0d4df3c7",
+        "licenses/third-party/testbroker/mochi-MIT.md": "180400632c314750a28b48bee5dc5767888bb16fd88f1750d11d9debb35fec34",
+        "licenses/third-party/testbroker/websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/third-party/testbroker/xid-LICENSE.txt": "c480873f0ff2b7e2c539bdd84fb4da4178d8d02479c94924f7bffeafb7add358",
+        "licenses/third-party/testbroker/yaml-LICENSE.txt": "d18f6323b71b0b768bb5e9616e36da390fbd39369a81807cca352de4e4e6aa0b",
+        "licenses/third-party/thingspanel-sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/thingspanel-sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+      },
+      "stock_metadata_and_entry_checks": "PASS classic/containerd; exact original registry descriptors/config/layers; no rebuild or CA overlay"
+    }
+  },
+  "stock_validator_commit": "a2c8b50b8caea78b704056494ee2a0445151c03b",
+  "baseline_prior_verified": {
+    "catalog-linux-amd64-containerd.json": {
+      "sha256": "97ec6d787e2730762991f464a1d13d86704e1ce0d360e125e44080c58f0d7afa",
+      "sig_sha256": "1c2e721ec8e6e91ca8952d7c18598d3c6030fa4e18e4d38ccf3da6157ab5091e",
+      "version": "1.6.7",
+      "release_tag": "plugin-connectors-v1.0.11",
+      "count": 95
+    },
+    "catalog-linux-amd64.json": {
+      "sha256": "c9fe41a97dea6218cfe7c8bc53ae6624248bcd81f1422ed77e47711e90770b81",
+      "sig_sha256": "2a3a86c982383b4bc8ff69fc8c68c9a82cbbec83efa413e7aef98d6c30cc05a0",
+      "version": "1.6.7",
+      "release_tag": "plugin-connectors-v1.0.11",
+      "count": 95
+    },
+    "catalog-linux-arm64-containerd.json": {
+      "sha256": "df09d224b95c313679fa88591791e2b86c3d7da0734fac3c12bfaf7c9027c2d6",
+      "sig_sha256": "6982f346c375a230f799d3202f4cd964d40c7f139772c5df6c37fc57226742e1",
+      "version": "1.6.7",
+      "release_tag": "plugin-connectors-v1.0.11",
+      "count": 95
+    },
+    "catalog-linux-arm64.json": {
+      "sha256": "a9056ee40e93761d501876a8b5efd1f6e61b4a30cf543d6205484d7be36f5e30",
+      "sig_sha256": "0d89c0af09642abf1e7345e6321dcfac4c555385611b1e5f7178b6b85db99584",
+      "version": "1.6.7",
+      "release_tag": "plugin-connectors-v1.0.11",
+      "count": 95
+    }
+  },
+  "build_evidence": {
+    "run": 52418600425,
+    "attempt": 1,
+    "artifact": 18101307210,
+    "sha256": "c9cff0ccc1b998e1bdca3af5390ec1dcc5c2aa93b664db80267ded292c50dc3f"
+  },
+  "anonymous_registry_evidence_sha256": "5396a8efc9d6c74414c30bdc2d75e6aa0c895f55bff83713050d7739c0470f3a",
+  "technical_acceptance_evidence": {
+    "run": 52416900553,
+    "attempt": 1,
+    "source": "9dff33be6d744d6ab78c3ec65fb2dd0852f66c47",
+    "sha256": "33852de829c861e7395a53cfcbaa1bc1d4e3a35a22e5afd19b825c80a3737abd"
+  },
+  "packaged_stock_acceptance_evidence": {
+    "run": 52420349149,
+    "attempt": 1,
+    "job": 162154430238,
+    "artifact": 18102586872,
+    "artifact_sha256": "57f8bd8c61f1ae6cfbd81714e5b594c21b6d219277b2114023e8b8913da43b03",
+    "artifact_size": 2218,
+    "acceptance_sha256": "adc62997652dc5c566ac27ae1c10b3454ad4335b9271c2278e80809b72f46516",
+    "harness_commit": "976550f125774836241118c436aae55b1ac1db43",
+    "production_source_commit": "9dff33be6d744d6ab78c3ec65fb2dd0852f66c47",
+    "scope": "stock Linux AMD64 exact original production candidate image, normal operator CA secret, no CA derivative or rebuild, independent synthetic fixture, four roles and two tenants full lifecycle; no public default archive/physical assertion"
+  },
+  "preflight_sha256": "22df981e1c5075121e273ebacd878e1555d7ffcd03eb199d033a61a9ba48f0b8",
+  "current_live_baseline_receipt_sha256": "f0e4e589aa8b725de6b81f2cdd6a28b8fd42e7987ad2a8e89c4613e2db743a44"
+}

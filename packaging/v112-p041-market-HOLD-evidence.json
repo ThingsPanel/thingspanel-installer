@@ -1,0 +1,61 @@
+{
+  "status": "HOLD; no actual signed default stock evidence, no submission, approval or cover upload",
+  "task": "P041",
+  "plugin_id": "powerwall-local",
+  "version": "1.0.0",
+  "manifest": "manifest.1.0.0.public-content-review.json",
+  "manifest_sha256": "e516b24db1ce13dd35680c6306837d7efd4c184532b6ae5f04e4839ebcd69a35",
+  "manifest_size": 3108,
+  "schema_validation": {
+    "official_current_agent_version": "1.5.0",
+    "official_agent_sha256": "8d7d60dfe2d2a7d7830c8d74e98a58e72c232ab3841c3462ce8b2bb74e7bc7d7",
+    "local_installed_mcp_version": "1.5.0",
+    "receipt_sha256": "9c0277395fc674347942f031d97c8b10775373e16276d02dbc8addf978867a66",
+    "remote_calls": 0,
+    "result": "PASS local only; no receipt created"
+  },
+  "cover": {
+    "file": "cover.1.0.0.png",
+    "sha256": "79cdad807b97aebcecd6f9006b10749d1014e89c47f313fbebcd772ff3ec62f4",
+    "format": "PNG",
+    "width": 300,
+    "height": 140,
+    "scope": "original generic Powerwall Gateway energy-monitoring illustration; separate asset, strict plugin submit schema has no cover field; use normal authorized separate cover workflow only after formal gate"
+  },
+  "public_documentation": {
+    "immutable_source": "9dff33be6d744d6ab78c3ec65fb2dd0852f66c47",
+    "url": "https://github.com/ThingsPanel/thingspanel-connector-powerwall-local/blob/9dff33be6d744d6ab78c3ec65fb2dd0852f66c47/README.md",
+    "actual_anonymous_exact_bytes": {
+      "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "legacy-customer-review.md": "f5183bdfd940246edf7b4950bb8a07ba52b4fa9ad58b5716d899cf46d7a01992",
+      "NOTICE": "21c0b9293ce9f754282adeb39a081e02b7f1fc7158e6a74f5331a934fe26e700",
+      "README.md": "7c608ec712044045fd7fa73797008684bf062230dd3bbaf5fb61fa5073d8bf5c",
+      "LICENSE_SCOPE.md": "f1e6a49b89b4a5dd4cce4725785e7062cc316dce80d1ffec4dca29036a3fe4be",
+      "acceptance.md": "c1f9e367e6750c3227d2763cef8930a57200c50c15940f7ae054666fae8a4d09"
+    }
+  },
+  "image": {
+    "ref": "ghcr.io/thingspanel/thingspanel-connector-powerwall-local@sha256:f6cddb719ca50a47632498d274d9bd4843caa8ceeb21f4a5cfce7b3fa94b25ab",
+    "anonymous_full_registry_receipt_sha256": "5396a8efc9d6c74414c30bdc2d75e6aa0c895f55bff83713050d7739c0470f3a",
+    "package_run": 52418600425
+  },
+  "platform_evidence": {
+    "source_stock_run": 52416900553,
+    "packaged_stock_run": 52420349149,
+    "packaged_stock_acceptance_sha256": "adc62997652dc5c566ac27ae1c10b3454ad4335b9271c2278e80809b72f46516",
+    "archive_handoff_sha256": "ebc5ca57183a54cd6ef268e54381f3aeca36cf8339be1987c03bf8671e140a86",
+    "official_signed_default_stock_gate": null,
+    "physical_hardware": "not tested"
+  },
+  "current_dedup": {
+    "public_plugin_catalog_count": 66,
+    "public_exact_plugin_matches": 0,
+    "plugin_detail_http": 404,
+    "public_templates_count": 31,
+    "matching_powerwall_tesla_templates": 0,
+    "authenticated_version_lookup": "No existing authorized token in this process; anonymous endpoint 401; pending/private submission dedup must be confirmed through existing approved identity before later real submission",
+    "github_exact_public_repo": "ThingsPanel/thingspanel-connector-powerwall-local id1515871450",
+    "related_repo": "P056 distinct private Fleet cloud, not same P041"
+  },
+  "checked_at": "2026-12-29T09:04:27+08:00"
+}

@@ -1,0 +1,49 @@
+{
+  "plugin_id": "e3dc-rscp-local",
+  "version": "1.0.0",
+  "name": "E3/DC RSCP 本地能源监测",
+  "summary": "通过用户授权的本地 RSCP 接口，采集兼容 E3/DC S10 单设备的电网、光伏和电池功率及 SOC，支持各计量用途独立绑定、在线状态与历史数据。免费基础监测，不包含充电桩或设备控制。",
+  "category": "device",
+  "repository_url": "https://github.com/ThingsPanel/thingspanel-connector-e3dc-rscp-local",
+  "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-e3dc-rscp-local/blob/b21aec942fcf79e230434d751dc51767570a8187/README.md",
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "license": "Apache-2.0",
+  "changelog": "1.0.0：新增兼容 S10 单设备的本地免费基础计量监测，按电网、光伏和电池选择用途。",
+  "content": {
+    "use_cases": [
+      "家庭储能系统的电网、光伏及电池状态监测。",
+      "本地采集并在 ThingsPanel 中按用途独立展示实时与历史数据。"
+    ],
+    "prerequisites": [
+      "使用实际兼容本地 RSCP 只读契约的 E3/DC S10 单设备，核对实际固件；设备所有者在用户资料中设置本人授权的 RSCP 密码（至少6字符且最多32字节），提供获授权普通用户账号及密码，权限仅接受 USER 10。",
+      "管理员明确批准设备本地目标 CIDR，单设备端口5033；仅在可信隔离局域网使用，不向公网开放。不使用安装员、服务管理员或默认密码。"
+    ],
+    "setup_steps": [
+      "在 ThingsPanel 1.4.10 签名目录安装，管理员填写 RSCP_ALLOWED_CIDRS（禁止 /0、平台管理和云元数据网络）。",
+      "创建租户独立接入点，填写设备 host、本人获授权普通用户账号及密码、RSCP 密码、采样周期10–3600秒（默认30秒），选择 grid、pv 或 battery 用途。",
+      "发现后按实际用途绑定，核对实时及历史字段、单位和方向。光伏 external_power 默认 true，按 PV−ADD 计算；false 保留原始PV。没有电池时不选 battery。"
+    ],
+    "faq": [
+      {
+        "question": "是否支持设备控制？",
+        "answer": "本版本仅免费提供电网、光伏和电池监测，不包含充电桩、电池调度、Smart-Power、限功率及设备设置。"
+      },
+      {
+        "question": "需要厂商云账号或开放公网吗？",
+        "answer": "不需要云接口。使用物主明确授权的普通本地 RSCP 账号及密钥，在隔离可信网络采集，不向公网开放。"
+      },
+      {
+        "question": "支持哪些计量字段？",
+        "answer": "兼容 S10 单设备的 Grid/PV/Battery 三用途独立绑定。电网功率原始符号须现场核对；电池功率负充电、正放电，SOC为百分比；不提供累计电量或相电参量。实际型号、固件、方向及权限现场核对。"
+      },
+      {
+        "question": "认证或读数不正确怎么办？",
+        "answer": "核对普通 USER 10 权限、授权密码、设备身份和网络。错误类型、CRC、SOC 范围或身份不匹配时不伪造数据，标离线；有效真实零值保留，恢复后正常采集。"
+      }
+    ]
+  },
+  "image": "ghcr.io/thingspanel/thingspanel-connector-e3dc-rscp-local@sha256:7221c0042f616b7de673dec44e3e0b44bfa521e033906bbf28017697b8243b9f"
+}

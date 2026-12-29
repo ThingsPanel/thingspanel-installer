@@ -1,4 +1,6 @@
 {
+  "tag": "plugin-connectors-v1.0.12",
+  "commit": "c32e345158782c95eb8b376a9e9e23c24f2bba13",
   "assets": {
     "ble-adv-image-linux-amd64.tar": {
       "sha256": "4618243b7fba01a20d047fcacd57985def0995d006e099c7771126dc88811640",
@@ -33,36 +35,36 @@
       "size": 3112960
     },
     "catalog-linux-amd64-containerd.json": {
-      "sha256": "97ec6d787e2730762991f464a1d13d86704e1ce0d360e125e44080c58f0d7afa",
-      "size": 165418
+      "sha256": "2d1eb70ba96fcd5604a9628d1dadeb49feab060768611a4a02ed20b5b216a9b9",
+      "size": 169892
     },
     "catalog-linux-amd64-containerd.json.sig": {
-      "sha256": "1c2e721ec8e6e91ca8952d7c18598d3c6030fa4e18e4d38ccf3da6157ab5091e",
+      "sha256": "5426532a3314d23e9fef5c77869f7473a1a77a58caa7039fc4926929c6e30c0a",
       "size": 71
     },
     "catalog-linux-amd64.json": {
-      "sha256": "c9fe41a97dea6218cfe7c8bc53ae6624248bcd81f1422ed77e47711e90770b81",
-      "size": 165387
+      "sha256": "b3fb7304b2c8fd2018475865f56d4dd785e23f4c63b170ee674deaf70c9acbbc",
+      "size": 169861
     },
     "catalog-linux-amd64.json.sig": {
-      "sha256": "2a3a86c982383b4bc8ff69fc8c68c9a82cbbec83efa413e7aef98d6c30cc05a0",
+      "sha256": "78c4f199d2a940f61be21737cf216bf0f791886788d60a8fe4a8841c70205a39",
       "size": 70
     },
     "catalog-linux-arm64-containerd.json": {
-      "sha256": "df09d224b95c313679fa88591791e2b86c3d7da0734fac3c12bfaf7c9027c2d6",
-      "size": 165418
+      "sha256": "bf82ff2edec79995e3160c64956d7cd2d8388a74a13e1868b6540ffcf0fbbe83",
+      "size": 169892
     },
     "catalog-linux-arm64-containerd.json.sig": {
-      "sha256": "6982f346c375a230f799d3202f4cd964d40c7f139772c5df6c37fc57226742e1",
-      "size": 71
+      "sha256": "2af6350cd88ed97b1a19aad71a5a559eb62127463881842d38897852e5b6e8e3",
+      "size": 70
     },
     "catalog-linux-arm64.json": {
-      "sha256": "a9056ee40e93761d501876a8b5efd1f6e61b4a30cf543d6205484d7be36f5e30",
-      "size": 165387
+      "sha256": "28f29c179864cb650c9f48b56d98ae29e51706660a975102ef5c9a403b92efc7",
+      "size": 169861
     },
     "catalog-linux-arm64.json.sig": {
-      "sha256": "0d89c0af09642abf1e7345e6321dcfac4c555385611b1e5f7178b6b85db99584",
-      "size": 71
+      "sha256": "f7e60cb3711c38062d1b4432e6b73aa04cd07de8c137ba341e062e0cbb7bbb37",
+      "size": 70
     },
     "cjt188-image-linux-amd64.tar": {
       "sha256": "a08e3262909935239dbe7e56b95eddf7e28ba5a6fcde8d8666d74d7874165967",
@@ -143,6 +145,14 @@
     "dsmr-local-image-linux-arm64.tar": {
       "sha256": "18bda2b3b01053ad6fa9e3fc2d1744d606d021857d8eb1b7e44495a51e1f58fb",
       "size": 6942720
+    },
+    "e3dc-rscp-local-image-linux-amd64.tar": {
+      "sha256": "cd6bd425930a6bc04bd1d974a1e615f57ae1264be1e0e134d495927428520cac",
+      "size": 6604800
+    },
+    "e3dc-rscp-local-image-linux-arm64.tar": {
+      "sha256": "4fca3a89cabab30be1c83624b9a8d089c2a3d53dc39718a5d6bd346f444f056b",
+      "size": 6860800
     },
     "edimax-local-image-linux-amd64.tar": {
       "sha256": "7ad5228a5638c9d559c78b6040472d8c13244c4ac006dae44361dbe6a312af8d",
@@ -552,6 +562,14 @@
       "sha256": "f447f97e6cc26f5cdd2018655cb5b6e8ae5cc022bf6c5025ec67e4fbe142e02c",
       "size": 6942720
     },
+    "powerwall-local-image-linux-amd64.tar": {
+      "sha256": "7557e00aa912dd5bdd1a907015ec23b5a0095283295ebd26082fe10daa100787",
+      "size": 6707200
+    },
+    "powerwall-local-image-linux-arm64.tar": {
+      "sha256": "6d71fac5c59e6fac24a78e96a875160451d6c6d9f57faa4fbff0d0c1ce51097f",
+      "size": 6952960
+    },
     "profinet-image-linux-amd64.tar": {
       "sha256": "47ed25bf9a0e0267b426a6c55a131b47e7dbba379fd462728607248de32dd54c",
       "size": 3461120
@@ -800,7 +818,5 @@
       "sha256": "43255554bd11552c07751d01d9720878211c31b4ad00531858185871ee6b864b",
       "size": 3000320
     }
-  },
-  "commit": "457e09253880f945ea28ed414ee2d7983889eeb1",
-  "tag": "plugin-connectors-v1.0.11"
+  }
 }

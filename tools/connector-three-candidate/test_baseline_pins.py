@@ -3,11 +3,16 @@ import json,pathlib,re
 ROOT=pathlib.Path(__file__).resolve().parent
 pins=json.loads((ROOT/'baseline-pins.json').read_text())
 lock=json.loads((ROOT/'expected-lock.json').read_text())
-assert pins['tag']=='plugin-connectors-v1.0.11' and pins['commit']=='457e09253880f945ea28ed414ee2d7983889eeb1'
+assert pins['tag']=='plugin-connectors-v1.0.12' and pins['commit']=='c32e345158782c95eb8b376a9e9e23c24f2bba13'
+carry=json.loads((ROOT/'baseline-transition-v111-v112.json').read_text())
+assert len(carry['previous_assets'])==190 and len(carry['added_assets'])==4
+assert all(pins['assets'][k]==v for k,v in carry['previous_assets'].items())
+assert all(pins['assets'][k]==v for k,v in carry['added_assets'].items())
+assert not set(carry['previous_assets'])&set(carry['added_assets'])
 assert set(lock)=={'broadlink-local','meross-local','mysensors-mqtt'}
 assert [lock[k]['version'] for k in ('broadlink-local','meross-local','mysensors-mqtt')]==['1.1.0','1.0.0','1.1.0']
-assert sum(k.endswith('-image-linux-amd64.tar') for k in pins['assets'])==95
-assert sum(k.endswith('-image-linux-arm64.tar') for k in pins['assets'])==95
+assert sum(k.endswith('-image-linux-amd64.tar') for k in pins['assets'])==97
+assert sum(k.endswith('-image-linux-arm64.tar') for k in pins['assets'])==97
 for name,record in lock.items():
  assert re.fullmatch('[0-9a-f]{40}',record['source_commit'])
  assert set(record['architectures'])=={'amd64','arm64'}
@@ -20,7 +25,7 @@ for name,record in lock.items():
   assert m['manifest_id']==evidence['architectures'][arch]['manifest']
   assert m['layers_verified']==5 and m['diff_ids_verified'] is True and len(m['image_archive_sha256'])==64
   assert f'{name}-image-linux-{arch}.tar' not in pins['assets']
-print('PASS 190 exact existing archive asset metadata pins, 3 additions with six architecture pins; no collisions')
+print('PASS 194 exact existing archive asset metadata pins, 3 additions with six architecture pins; no collisions')
 # Recheck signed baseline files if downloaded using the real existing official tools and actual inventory.
 if (ROOT/'baseline'/'release.json').exists():
  import sys;sys.path.insert(0,str(ROOT.parent))
@@ -30,9 +35,10 @@ if (ROOT/'baseline'/'release.json').exists():
   for suffix in ('','-containerd'):
    name=f'catalog-linux-{arch}{suffix}.json'
    cat=plugin_catalog.load_verified(ROOT/'baseline'/name,ROOT/'baseline'/'trust-root.pem')
-   assert len(cat['plugins'])==95 and not set(lock)&{entry['id'] for entry in cat['plugins']}
+   assert len(cat['plugins'])==97 and not set(lock)&{entry['id'] for entry in cat['plugins']}
+   assert [entry['id'] for entry in cat['plugins'][-2:]]==carry['new_ids']
    for entry in cat['plugins']:
     p=pins['assets'][_release_image_name(entry['id'],arch)]
     assert p['sha256']==entry['image_archive_sha256']
     assert not entry.get('image_archive_size') or p['size']==entry['image_archive_size']
- print('PASS four real signature-verified 95-entry catalogs and all existing archive asset metadata')
+ print('PASS four real signature-verified 97-entry catalogs and all existing archive asset metadata')

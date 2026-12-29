@@ -1,0 +1,16 @@
+{
+  "schema": "tp819-pre-release-manifest-review-v1",
+  "authorization": "manifest-review-only",
+  "manifest_sha256": "e516b24db1ce13dd35680c6306837d7efd4c184532b6ae5f04e4839ebcd69a35",
+  "plugin_id": "powerwall-local",
+  "version": "1.0.0",
+  "image": "ghcr.io/thingspanel/thingspanel-connector-powerwall-local@sha256:f6cddb719ca50a47632498d274d9bd4843caa8ceeb21f4a5cfce7b3fa94b25ab",
+  "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-powerwall-local/blob/9dff33be6d744d6ab78c3ec65fb2dd0852f66c47/README.md",
+  "source_commit": "9dff33be6d744d6ab78c3ec65fb2dd0852f66c47",
+  "market_status": "HOLD",
+  "market_receipt_id": null,
+  "cover_sha256": "79cdad807b97aebcecd6f9006b10749d1014e89c47f313fbebcd772ff3ec62f4",
+  "scope": "Root expressly approved exact pre-release manifest/source/image/cover review only; no market publication or draft signer authority.",
+  "canonical_HOLD_sha256": "076d8b0a42923ef02a48449ec44ffab3b753b6e2f257939ad7ed7489b0580272",
+  "schema_receipt_sha256": "9c0277395fc674347942f031d97c8b10775373e16276d02dbc8addf978867a66"
+}

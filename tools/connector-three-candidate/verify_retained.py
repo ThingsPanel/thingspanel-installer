@@ -19,11 +19,11 @@ def check(item):
   temp.replace(f)
  return {'name':name,'passed':True,'size':a['size'],'sha256':a['sha256']}
 items=sorted((k,v) for k,v in p['assets'].items() if k.endswith('.tar'))
-assert len(items)==190
+assert len(items)==194
 results=[]
 with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
  for x in pool.map(check,items):
   print(x['name'],x['passed'],flush=True);results.append(x)
   (d/'retained-verification.json').write_text(json.dumps({'release':p['tag'],'commit':p['commit'],'verified_at':int(time.time()),'results':results},indent=2))
 assert all(x['passed'] for x in results)
-print('PASS: 190 exact retained archives',sum(x['size'] for x in results))
+print('PASS: 194 exact retained archives',sum(x['size'] for x in results))

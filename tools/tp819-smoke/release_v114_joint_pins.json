@@ -1,0 +1,227 @@
+{
+  "catalog_entries": 98,
+  "catalog_sha256": "cf6e334b80b43ec4c295e25e230369db60f313f3878a6efe5fb99cb65e9866b1",
+  "catalog_version": "1.6.10",
+  "default_pages_commit": "267a02e10f80c09816faa1c47c7c8cc01d4cb409",
+  "exact_signed_entries": {
+    "energy-data": {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+      "display_name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=energy-data",
+        "CONNECTOR_INSTANCE_ID=energy-data-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "ENERGY_DATA_ALLOWED_CIDRS": {
+          "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+          "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "energy-data",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "c08e600ddeb048a5f3a550f07b20575deb98e012f0ad318424d2cb4dbb7f9411",
+      "image_archive_size": 6850560,
+      "image_id": "sha256:499302ca9cdcc801c9ec0c2048f79eba361244a45b7b68c15049c9ce5b88180f",
+      "image_platform": "linux/amd64",
+      "installer_commit": "984acd73852b80f3bd7b3d4cd9f6c58ad5c6941c",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "energy-data",
+        "service_identifier": "energy-data",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/energy-data/"
+          },
+          "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+          "name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+          "service_type": 2
+        }
+      },
+      "source_commit": "1ea8c56896980056382088bc0b9166c49cafad01",
+      "version": "1.0.2"
+    },
+    "pleos-cloud": {
+      "args": [],
+      "delivery": "on-demand",
+      "description": "P038 owner-only Pleos Vehicle Data API monitoring candidate (Europe; private scope; no controls)",
+      "entrypoint": "/app",
+      "env": [
+        "CONNECTOR_SERVICE_IDENTIFIER=pleos-cloud",
+        "CONNECTOR_INSTANCE_ID=pleos-cloud-1",
+        "THINGSPANEL_BACKEND_URL=http://backend:9999",
+        "TP_MQTT_BROKER=tcp://mosquitto:1883",
+        "SERVICE_SYNC_INTERVAL=10s"
+      ],
+      "env_user": {
+        "PLEOS_OWNER_BRAND": {
+          "description": "Own vehicle's European brand",
+          "pattern": "hyundai|kia|genesis",
+          "required": true,
+          "secret": false
+        },
+        "PLEOS_OWNER_CLIENT_ID_SECRET": {
+          "description": "Authorized owner's My Vehicle API client ID",
+          "required": true,
+          "secret": true
+        },
+        "PLEOS_OWNER_CLIENT_SECRET": {
+          "description": "Authorized owner's My Vehicle API client secret",
+          "required": true,
+          "secret": true
+        },
+        "PLEOS_OWNER_REFERENCE_SECRET": {
+          "description": "Operator-generated random 32-byte opaque reference in lowercase hex; not a vendor credential",
+          "pattern": "[0-9a-f]{64}",
+          "required": true,
+          "secret": true
+        },
+        "PLEOS_OWNER_TENANT_ID": {
+          "description": "Exactly one authorized platform tenant ID",
+          "pattern": "[A-Za-z0-9_-]{1,128}",
+          "required": true,
+          "secret": false
+        },
+        "PLEOS_OWNER_VIN_SECRET": {
+          "description": "Exact own vehicle VIN",
+          "pattern": "[A-HJ-NPR-Z0-9]{17}",
+          "required": true,
+          "secret": true
+        },
+        "PLEOS_PRIVATE_PROTOTYPE": {
+          "description": "Confirm personal owner self-host and accepted OEM terms; not commercial permission",
+          "pattern": "owner-self-hosted",
+          "required": true,
+          "secret": false
+        }
+      },
+      "health": {
+        "path": "/health",
+        "port": 9001
+      },
+      "id": "pleos-cloud",
+      "identity": {
+        "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+      },
+      "image_archive_sha256": "558db8d9d62b5e9c6b2ab0101ec5cb08615da951f1d616e299e55e3f14e0ca80",
+      "image_archive_size": 6707200,
+      "image_id": "sha256:94dc8440ce3ee6cefda1d1799a2012dd9169a7442c50a914d574087142d9cb96",
+      "image_platform": "linux/amd64",
+      "installer_commit": "984acd73852b80f3bd7b3d4cd9f6c58ad5c6941c",
+      "kind": "service",
+      "platform": {
+        "binding": "none",
+        "http_port": 9001,
+        "network_alias": "pleos-cloud",
+        "service_identifier": "pleos-cloud",
+        "service_plugin": {
+          "config": {
+            "http_address": "{alias}:{http_port}",
+            "sub_topic_prefix": "plugin/pleos-cloud/"
+          },
+          "description": "EU owner-only read-only vehicle data",
+          "name": "Pleos \u81ea\u6709\u8f66\u8f86\u76d1\u6d4b",
+          "service_type": 2
+        }
+      },
+      "source_commit": "e8c0e8c3b74d0ee69fec4229a46a6761126aaca6",
+      "version": "0.1.0"
+    }
+  },
+  "expected_products": {
+    "energy-data": {
+      "app_sha256": "02815dc70e65936ffb0fa6bb084bdf08a777203f91bf501e7937395a557072d4",
+      "archive_sha256": "c08e600ddeb048a5f3a550f07b20575deb98e012f0ad318424d2cb4dbb7f9411",
+      "archive_size": 6850560,
+      "id": "energy-data",
+      "image_id": "sha256:499302ca9cdcc801c9ec0c2048f79eba361244a45b7b68c15049c9ce5b88180f",
+      "license_file_sha256": {
+        "licenses/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/LICENSE_SCOPE.md": "37bc948cd7a6122882393af0f69a2a85e6877b562f850a2d4cf6231729e0521c",
+        "licenses/NOTICE": "0581322c39cd36c807dfcc966c7c280e1937e7eed84649b171e0a64ec096166a",
+        "licenses/third-party/Go-stdlib-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/Go-stdlib-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/ThingsPanel-SDK-LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/ThingsPanel-SDK-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d"
+      },
+      "manifest_id": "sha256:37f3503bdf92d8210bcf27a75926bc7d4c1f0ebe1b6b53f4e78df4f0ae388058",
+      "source_commit": "1ea8c56896980056382088bc0b9166c49cafad01",
+      "version": "1.0.2"
+    },
+    "pleos-cloud": {
+      "app_sha256": "e73d81a284628d41aa5552c8d0e58f427ddcce815563970a4016febab629509e",
+      "archive_sha256": "558db8d9d62b5e9c6b2ab0101ec5cb08615da951f1d616e299e55e3f14e0ca80",
+      "archive_size": 6707200,
+      "id": "pleos-cloud",
+      "image_id": "sha256:94dc8440ce3ee6cefda1d1799a2012dd9169a7442c50a914d574087142d9cb96",
+      "license_file_sha256": {
+        "licenses/NOTICE": "3f1d593cdb0339a9b3b89a5d8b25955b6fd9ccaa3083d1072bdf4767fa382c78",
+        "licenses/thingspanel-first-party/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/thingspanel-first-party/LICENSE_SCOPE.md": "514e7c208ccfb59c0df13b6146bef2b6ff55c2c702a07cbafaec81f1160d3b26",
+        "licenses/thingspanel-first-party/NOTICE": "3f1d593cdb0339a9b3b89a5d8b25955b6fd9ccaa3083d1072bdf4767fa382c78",
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+        "licenses/third-party/go-stdlib-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-org-x-net.PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-org-x-sync.PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-x-crypto-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-crypto-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/third-party/reused-p001/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/reused-p001/NOTICE": "caac94695120d2994daa48a22a52cccf59f6c3f7e6c53b98d07857131c54ab97",
+        "licenses/third-party/reused-p017-NOTICE.txt": "592a7f9d229668703d5371087049b84d2b74b24a1b61336eaf1934abc7a575e8",
+        "licenses/third-party/thingspanel-sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/thingspanel-sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+      },
+      "manifest_id": "sha256:4ac1a30b237628d8a5dd9be653486e8b6520402854a6f15ff6435301d4ec75e2",
+      "source_commit": "e8c0e8c3b74d0ee69fec4229a46a6761126aaca6",
+      "version": "0.1.0"
+    }
+  },
+  "prior_actual_tests": {
+    "energy-data": {
+      "ca_only_fixture": 52439199156,
+      "raw": 52439007707,
+      "raw_attempt": 2
+    },
+    "pleos-cloud": {
+      "ca_only_fixture": 52434324867,
+      "raw": 52434275912
+    }
+  },
+  "release_id": 501821646,
+  "release_tag": "plugin-connectors-v1.0.14",
+  "retained_entries_sha256": "7ebe8aba7c36ba607ef3e2493652c1dea5f7ef237eb33e7419cb1ece32b378b6",
+  "signature_sha256": "fe412e5e5b1e8e03835d8e93606f9b84f431cee43f7e118e23db5b3701fb2229",
+  "source_handoff_files": {
+    "v114-p014-candidate-evidence.json": "4ece70edcc58c1c08d6ad89af7cdd23a5b427ffa2b662fdc3759e7433f97b44f",
+    "v114-p014-catalog-template.review-only.json": "b622318572085f0d658a613226fe97c47b534bc8a3045c0567b270758263bd6a",
+    "v114-p014-original-preflight.HOLD.json": "cc8dd793194da742cf73252c96db9c6ad1202490fb190a5e866566d97533cf49",
+    "v114-p038-handoff.json": "1a81aacadcbc2ab116bcee86768d2405ff7643f1f5232eaa8ec09d0b0e7df850"
+  },
+  "state": "PUBLIC_DEFAULT_VERIFIED"
+}

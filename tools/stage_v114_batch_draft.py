@@ -1,4 +1,4 @@
-"""Exact P038 add/P014 replace batch draft-only workflow REVIEW; final numeric authority absent.
+"""Exact P038 add/P014 replace batch draft-only workflow; exact reviewed private draft authority only.
 No release creation, publication, tag mutation, signing key handling, or Pages update.
 """
 import argparse,hashlib,tempfile,time
@@ -13,7 +13,7 @@ import stage_v111_p059_draft as proofs
 import replace_modbus_v103_catalog as prior
 import plan_control_v106_catalog as shared
 LOCK=a.PACK/'v114-batch-final-draft-lock.json';ROOT_RECEIPT=a.PACK/'v114-batch-root-draft-review.json'
-APPROVED_DRAFT=None;APPROVED_LOCK=None;APPROVED_RECEIPT=None
+APPROVED_DRAFT='501821646';APPROVED_LOCK='1f90bd82d1d213afdde9df51f61cbcdc77c0dd205f2f36eeaeb15bbb0b8bd6df';APPROVED_RECEIPT='dbec629ba77564df3795e0e1cd99cfe95275073a43341c208c5c42eba43884d6'
 RAW_PREDECESSOR='5054d0a24bbec4afd57c0464f3cde952b5be64e3f12e7a074f883f5b4869e35c'
 P014_REPO='ThingsPanel/thingspanel-connector-energy-data'
 P038_BUILD_DIFF={('modified','.github/workflows/acceptance-v1410.yml'),('added','.github/workflows/build-license-candidate.yml'),('modified','ci/v1410/README.md'),('modified','ci/v1410/run.sh'),('modified','ci/v1410/test_owner_stock.py'),('added','ci/verify-p038-candidate.py')}

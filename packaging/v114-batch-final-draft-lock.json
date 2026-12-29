@@ -1,0 +1,36 @@
+{
+  "candidate_asset_pins": {
+    "energy-data-image-linux-amd64.tar": {
+      "asset_id": 962580204,
+      "sha256": "c08e600ddeb048a5f3a550f07b20575deb98e012f0ad318424d2cb4dbb7f9411",
+      "size": 6850560,
+      "state": "uploaded"
+    },
+    "energy-data-image-linux-arm64.tar": {
+      "asset_id": 962582572,
+      "sha256": "4ee752431621bba0ae4cbc5d46830fcd2e414770c048bc33e586bbc216296740",
+      "size": 7096320,
+      "state": "uploaded"
+    },
+    "pleos-cloud-image-linux-amd64.tar": {
+      "asset_id": 962584297,
+      "sha256": "558db8d9d62b5e9c6b2ab0101ec5cb08615da951f1d616e299e55e3f14e0ca80",
+      "size": 6707200,
+      "state": "uploaded"
+    },
+    "pleos-cloud-image-linux-arm64.tar": {
+      "asset_id": 962584894,
+      "sha256": "a3b315f4ac893717ca5d0004fdd0cb45c94c682bb57a47e499784ae8424d16db",
+      "size": 6963200,
+      "state": "uploaded"
+    }
+  },
+  "catalog_version": "1.6.10",
+  "draft_id": 501821646,
+  "p014_option_sha256": "82d9d94e2b955abf4f8d54f5eb0dfb98ab9bea0455e42df3fb114ad90bd3fc25",
+  "p038_prelock_sha256": "a465c3f8396c68118174428c472bb4fa5135f95eb192fb89300afbf7e9e10074",
+  "prior_raw_combined_receipt_sha256": "5054d0a24bbec4afd57c0464f3cde952b5be64e3f12e7a074f883f5b4869e35c",
+  "reviewed_draft_initial_target": "89d566ce1d0b311378aef88dd536bbc34f2dd3a4",
+  "schema": "tp819-v114-batch-final-draft-lock-v1",
+  "tag": "plugin-connectors-v1.0.14"
+}

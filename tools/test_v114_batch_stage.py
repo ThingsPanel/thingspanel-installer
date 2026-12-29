@@ -12,7 +12,13 @@ class Tests(unittest.TestCase):
  @classmethod
  def tearDownClass(cls):cls.tmp.cleanup()
  def test_actual_final_approval_absent(self):
-  with self.assertRaisesRegex(ValueError,'HOLD'):stage.review('1','unapproved')
+  with mock.patch.object(stage,'APPROVED_DRAFT',None),self.assertRaisesRegex(ValueError,'HOLD'):stage.review('1','unapproved')
+ def test_actual_independently_reviewed_draft_lock(self):
+  l=stage.review(stage.APPROVED_DRAFT,stage.APPROVED_RECEIPT)
+  self.assertEqual(l['draft_id'],501821646)
+  self.assertEqual(hashlib.sha256(stage.shared.jbytes(l)).hexdigest(),'dde862e1b879b4ff2288a5014975cb244d96e64f648fb31521f423f285bd9793')
+  with self.assertRaises(ValueError):stage.review('1',stage.APPROVED_RECEIPT)
+  with self.assertRaises(ValueError):stage.review(stage.APPROVED_DRAFT,'0'*64)
  def test_pure_unsigned_exact_output(self):
   with tempfile.TemporaryDirectory() as d:
    out=pathlib.Path(d)/'out';a.prior.write_unsigned(out,o.planned(self.bases,self.h,self.t,self.p,self.pt,'1'*40,int(time.time())));o.verify_output(out,self.bases,self.h,self.t,self.p,self.pt,'1'*40)

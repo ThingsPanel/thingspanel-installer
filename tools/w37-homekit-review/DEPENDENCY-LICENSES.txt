@@ -1,0 +1,22 @@
+aiohomekit 4.0.1 Apache-2.0
+aiocoap 0.4.18 MIT AND BSD-3-Clause
+aiohappyeyeballs 2.7.1 PSF-2.0
+async-interrupt 1.2.2 Apache-2.0
+bleak 3.1.0 MIT
+dbus-fast 5.2.0 MIT
+bleak-retry-connector 4.7.1 MIT
+bluetooth-adapters 2.4.0 Apache-2.0
+aiooui 0.1.11 MIT
+uart-devices 0.1.1 MIT
+usb-devices 0.5.1 MIT
+chacha20poly1305 0.0.3 LGPL
+chacha20poly1305-reuseable 0.13.2 Apache-2.0 OR BSD-3-Clause
+cryptography 50.0.0 Apache-2.0 OR BSD-3-Clause
+cffi 2.1.1 MIT-0
+pycparser 3.0 BSD-3-Clause
+orjson 3.13.0 MPL-2.0 AND (Apache-2.0 OR MIT)
+zeroconf 0.154.1 LGPL-2.1-or-later
+ifaddr 0.2.0 MIT
+hap-python 4.9.2 Apache License 2.0
+async-timeout 5.0.1 Apache 2
+h11 0.16.0 MIT

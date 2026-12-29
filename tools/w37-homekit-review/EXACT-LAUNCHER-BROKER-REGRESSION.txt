@@ -1,0 +1,14 @@
+test_actual_tls_valid_and_denied (test_tp_broker.BrokerTest.test_actual_tls_valid_and_denied) ... ok
+test_no_optimistic_success_or_retry (test_tp_broker.BrokerTest.test_no_optimistic_success_or_retry) ... ok
+test_revoke_and_concurrent_operation (test_tp_broker.BrokerTest.test_revoke_and_concurrent_operation) ... ok
+test_tls_untrusted_and_wrong_key (test_tp_broker.BrokerTest.test_tls_untrusted_and_wrong_key) ... ok
+test_encrypted_hap_mtls_broker_and_tls_backend_fixture (test_async_bridge.FullChain.test_encrypted_hap_mtls_broker_and_tls_backend_fixture) ... Executing <Task pending name='Task-2' coro=<FullChain.test_encrypted_hap_mtls_broker_and_tls_backend_fixture() running at /workspace/scratch/252057bd8df6/round8/vendor/homekit-bridge/test_async_bridge.py:13> wait_for=<_GatheringFuture pending cb=[Task.task_wakeup()] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/tasks.py:712> cb=[_run_until_complete_cb() at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:181] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 1.389 seconds
+Executing <Task pending name='Task-2' coro=<FullChain.test_encrypted_hap_mtls_broker_and_tls_backend_fixture() running at /workspace/scratch/252057bd8df6/round8/vendor/homekit-bridge/test_async_bridge.py:19> wait_for=<Future pending cb=[Task.task_wakeup()] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:448> cb=[_run_until_complete_cb() at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:181] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.121 seconds
+Executing <Task finished name='Task-2' coro=<FullChain.test_encrypted_hap_mtls_broker_and_tls_backend_fixture() done, defined at /workspace/scratch/252057bd8df6/round8/vendor/homekit-bridge/test_async_bridge.py:11> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.306 seconds
+ok
+test_exact_packaged_launcher_scope_recreation_and_failure (test_exact_launcher.ExactLauncher.test_exact_packaged_launcher_scope_recreation_and_failure) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 21.016s
+
+OK

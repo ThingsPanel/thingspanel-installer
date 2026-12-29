@@ -1,0 +1,55 @@
+name: W37 isolated stock CE API and HAP acceptance (review only)
+on:
+  push:
+    branches: [test/w37-homekit-stock-review-20261229]
+    paths: ['.github/workflows/w37-stock-review.yml']
+permissions:
+  contents: read
+jobs:
+  launcher:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      TP819_PROJECT: tp819-ci-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Local scope and exact launcher gates on default Ubuntu profile
+        run: |
+          python3 -m venv "$RUNNER_TEMP/w37-venv"
+          "$RUNNER_TEMP/w37-venv/bin/pip" install -r tools/w37-homekit-review/requirements-test.txt paho-mqtt==2.1.0
+          cd tools/w37-homekit-review
+          "$RUNNER_TEMP/w37-venv/bin/python" -m unittest -v test_tp_broker.BrokerTest test_async_bridge.FullChain test_exact_launcher.ExactLauncher
+  stock:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      TP819_PROJECT: tp819-ci-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Provision isolated test dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/w37-venv"
+          "$RUNNER_TEMP/w37-venv/bin/pip" install -r tools/w37-homekit-review/requirements-test.txt paho-mqtt==2.1.0
+      - name: Real disposable stock CE and W37 native MQTT
+        run: |
+          export TP819_LAB_DIR="$RUNNER_TEMP/$TP819_PROJECT/stack"
+          export TP819_EVIDENCE="$RUNNER_TEMP/$TP819_PROJECT/evidence"
+          export TP819_PYTHON="$RUNNER_TEMP/w37-venv/bin/python"
+          rc=0
+          sudo env "PATH=$PATH" "GITHUB_ACTIONS=$GITHUB_ACTIONS" "RUNNER_OS=$RUNNER_OS" "RUNNER_ARCH=$RUNNER_ARCH" "RUNNER_TEMP=$RUNNER_TEMP" "TP819_PROJECT=$TP819_PROJECT" "TP819_LAB_DIR=$TP819_LAB_DIR" "TP819_EVIDENCE=$TP819_EVIDENCE" "TP819_PYTHON=$TP819_PYTHON" bash tools/w37-homekit-review/stock-ci/run.sh || rc=$?
+          if sudo test -f "$TP819_EVIDENCE/acceptance.txt"; then
+            sudo chown "$(id -u):$(id -g)" "$(dirname "$TP819_LAB_DIR")" "$TP819_EVIDENCE" "$TP819_EVIDENCE/acceptance.txt"
+          fi
+          exit "$rc"
+      - name: Sanitized actual acceptance results
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: W37-stock-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/${{ env.TP819_PROJECT }}/evidence/acceptance.txt
+          if-no-files-found: warn
+          retention-days: 14

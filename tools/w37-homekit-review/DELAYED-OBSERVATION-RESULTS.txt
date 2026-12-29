@@ -1,0 +1,6 @@
+test_receipt_before_observation_no_second_write (test_tp_broker.BrokerTest.test_receipt_before_observation_no_second_write) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.324s
+
+OK

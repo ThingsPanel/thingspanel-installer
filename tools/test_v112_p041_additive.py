@@ -11,10 +11,16 @@ class Tests(unittest.TestCase):
         sys.path.insert(0,str(p.ROOT/'config/native'));import update
         cls.trust=pathlib.Path(cls.temp.name)/'stock-root.pem';cls.trust.write_bytes(update.PLUGIN_TRUST_PEM)
         cls.b=p.baselines(cls.pre,cls.trust)
-    def test_exact_review_only_no_signer_authority(self):
+    def test_exact_draft_signer_authority_only(self):
         self.assertEqual(self.pre['pending']['market_receipt_id'] if 'market_receipt_id' in self.pre['pending'] else self.pre['pending']['approved_public_market_manifest'],None)
-        self.assertIsNone(stage.APPROVED_DRAFT);self.assertIsNone(stage.APPROVED_LOCK);self.assertIsNone(stage.APPROVED_RECEIPT)
-        with self.assertRaises(ValueError):stage.review('1','0'*64)
+        self.assertEqual(stage.APPROVED_DRAFT,'501707159')
+        lock,extra=stage.review(stage.APPROVED_DRAFT,stage.APPROVED_RECEIPT)
+        self.assertEqual(len(lock['candidate_asset_pins']),4);self.assertIsNotNone(extra)
+        for draft,receipt in (('1',stage.APPROVED_RECEIPT),(stage.APPROVED_DRAFT,'0'*64)):
+            with self.assertRaises(ValueError):stage.review(draft,receipt)
+        for key in ('APPROVED_DRAFT','APPROVED_LOCK','APPROVED_RECEIPT'):
+            with patch.object(stage,key,None),self.assertRaises(ValueError):stage.review('501707159','0'*64)
+        with patch.object(stage,'APPROVED_LOCK','0'*64),self.assertRaises(ValueError):stage.review(stage.APPROVED_DRAFT,stage.APPROVED_RECEIPT)
     def test_prior_four_catalogs_and_all_assets(self):
         self.assertEqual(len(self.b),4);self.assertEqual(len(p.pins(self.pre)),200)
         self.assertEqual(len(p.image_inputs(self.pre,self.h)),194)

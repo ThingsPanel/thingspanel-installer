@@ -1,0 +1,57 @@
+{
+  "catalog_version": "1.6.8",
+  "default_files": {
+    "catalog-linux-amd64-containerd.json": {
+      "sha256": "2d1eb70ba96fcd5604a9628d1dadeb49feab060768611a4a02ed20b5b216a9b9",
+      "size": 169892
+    },
+    "catalog-linux-amd64-containerd.json.sig": {
+      "sha256": "5426532a3314d23e9fef5c77869f7473a1a77a58caa7039fc4926929c6e30c0a",
+      "size": 71
+    },
+    "catalog-linux-amd64.json": {
+      "sha256": "b3fb7304b2c8fd2018475865f56d4dd785e23f4c63b170ee674deaf70c9acbbc",
+      "size": 169861
+    },
+    "catalog-linux-amd64.json.sig": {
+      "sha256": "78c4f199d2a940f61be21737cf216bf0f791886788d60a8fe4a8841c70205a39",
+      "size": 70
+    },
+    "catalog-linux-arm64-containerd.json": {
+      "sha256": "bf82ff2edec79995e3160c64956d7cd2d8388a74a13e1868b6540ffcf0fbbe83",
+      "size": 169892
+    },
+    "catalog-linux-arm64-containerd.json.sig": {
+      "sha256": "2af6350cd88ed97b1a19aad71a5a559eb62127463881842d38897852e5b6e8e3",
+      "size": 70
+    },
+    "catalog-linux-arm64.json": {
+      "sha256": "28f29c179864cb650c9f48b56d98ae29e51706660a975102ef5c9a403b92efc7",
+      "size": 169861
+    },
+    "catalog-linux-arm64.json.sig": {
+      "sha256": "f7e60cb3711c38062d1b4432e6b73aa04cd07de8c137ba341e062e0cbb7bbb37",
+      "size": 70
+    }
+  },
+  "entries": 97,
+  "main": "cbaa35599f599a16648f22e0e529fbec76264425",
+  "new_ids": [
+    "powerwall-local",
+    "e3dc-rscp-local"
+  ],
+  "pages_build_status": "built",
+  "pages_deployment": 8919565409,
+  "pages_deployment_success_status": 26069421572,
+  "pages_run": 52429771369,
+  "pr": 63,
+  "pr_ci": 52429386024,
+  "public_release_proof_sha256": "c174f464ad23d5c915738aefcd86a8b27a346da749d7695ab63f5bb04b14355e",
+  "release_id": 501707159,
+  "release_tag": "plugin-connectors-v1.0.12",
+  "schema": "tp819-v112-default-pages-activation-proof-v1",
+  "stock_actual_install_pending": true,
+  "stock_signatures_verified": 4,
+  "tree": "83ccf715d660d3df8dc7a4dc2ed0d712ec338cb9",
+  "unchanged_95": true
+}

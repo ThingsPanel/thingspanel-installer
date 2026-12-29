@@ -1,4 +1,4 @@
-"""Modbus-only draft staging REVIEW/HOLD. No authorized numeric draft or raw predecessor gate yet.
+"""Modbus-only draft staging REVIEW/HOLD. Actual predecessor gates passed; no authorized numeric draft or final root signing approval yet.
 Never creates a release/tag, overwrites assets, publishes, signs or changes Pages.
 """
 import argparse,hashlib,tempfile,time
@@ -13,14 +13,19 @@ import replace_modbus_v103_catalog as prior
 import plan_control_v106_catalog as shared
 LOCK=plan.PACK/'v113-modbus-final-draft-lock.json';ROOT_RECEIPT=plan.PACK/'v113-modbus-root-draft-review.json'
 # Explicitly absent. Must be replaced by independently reviewed actual pins in a later revision.
-APPROVED_DRAFT=None;APPROVED_LOCK=None;APPROVED_RECEIPT=None;PREDECESSOR_RAW_RECEIPT=None
+APPROVED_DRAFT=None;APPROVED_LOCK=None;APPROVED_RECEIPT=None
+PREDECESSOR_RAW_RECEIPT="21a579a1355181cdfab2704265232f9884151b19f778f4fc289b33898f407810"
 SOURCE_DIFF={('added',f'ci/tp819-stock-candidate/{p}') for p in ('build_combined_candidate.sh','control_probe.py','prepare_harness.py','prepare_lab_candidate.sh','probe.py','test_control_probe.py','test_verify_archive.py','verify_archive.py')}|{('added','.github/workflows/tp819-managed-combined-candidate.yml')}
 
 def review(draft,approval):
     require(PREDECESSOR_RAW_RECEIPT is not None,'HOLD both actual P041/P011 raw default stock gates absent')
     require(LOCK.is_file() and ROOT_RECEIPT.is_file() and APPROVED_DRAFT is not None and APPROVED_LOCK is not None and APPROVED_RECEIPT is not None,'HOLD actual numeric draft/lock/independent root signing approval absent')
-    # Intentionally cannot finalize until verified prior raw receipt schema is actually available.
-    require(False,'HOLD final reviewed raw proof binding not yet implemented; do not dispatch')
+    l=plan.read_exact(LOCK,APPROVED_LOCK);r=plan.read_exact(ROOT_RECEIPT,APPROVED_RECEIPT);p,h=plan.prelock()
+    require(set(l)=={'schema','tag','catalog_version','prelock_sha256','prior_raw_combined_receipt_sha256','draft_id','reviewed_draft_initial_target','candidate_asset_pins'} and l['schema']=='tp819-v113-modbus-final-draft-lock-v1' and l['tag']==plan.TAG and l['catalog_version']==plan.VERSION and l['prelock_sha256']==plan.PRE_SHA and l['prior_raw_combined_receipt_sha256']==PREDECESSOR_RAW_RECEIPT and type(l['draft_id']) is int and l['draft_id']>0 and str(l['draft_id'])==draft==APPROVED_DRAFT and approval==APPROVED_RECEIPT and prior.hex40(l['reviewed_draft_initial_target']),'wrong exact final lock scope')
+    pins=l['candidate_asset_pins'];expected=plan.chosen(h);require(set(pins)==set(expected) and len({v['asset_id'] for v in pins.values()})==2 and all(type(v['asset_id']) is int and v['asset_id']>0 and set(v)=={'asset_id','sha256','size','state'} and v['state']=='uploaded' and {k:v[k] for k in ('sha256','size')}==expected[n] for n,v in pins.items()),'actual two candidate asset pins mismatch')
+    content=hashlib.sha256(shared.jbytes(l)).hexdigest()
+    require(r['schema']=='tp819-v113-modbus-root-draft-review-v1' and r['authorization']=='draft-signing-only' and r['tag']==plan.TAG and str(r['draft_id'])==draft and r['reviewed_lock_content_sha256']==content and r['prelock_sha256']==plan.PRE_SHA and r['prior_raw_combined_receipt_sha256']==PREDECESSOR_RAW_RECEIPT and r['candidate_asset_pins']==pins==r['verified_candidate_assets'] and r['verified_initial_target']==l['reviewed_draft_initial_target'] and r['market_receipt_id'] is None,'independent root review mismatch')
+    return l
 
 def verify_live_candidate(h):
     src=staging.gh_json(f'repos/{plan.REPO}/commits/{plan.SOURCE}')
@@ -31,6 +36,13 @@ def verify_live_candidate(h):
     for a in plan.ARCHES:
         for kind in ('proof','candidate'):
             x=h['architectures'][a][kind+'_artifact'];prior_stage.verify_live_run(plan.REPO,{'run':plan.RUN,'attempt':plan.ATTEMPT,'head_sha':plan.HEAD,'workflow':'.github/workflows/tp819-managed-combined-candidate.yml','artifact_id':x['id'],'artifact_sha256':x['sha256']})
+
+def verify_live_prior(p):
+    raw=p['baseline']['previous_raw_stock_gates'];combined=plan.read_exact(plan.PACK/'v113-v112-combined-raw-stock-proof.json',raw['combined_receipt_sha256'])
+    require(raw['combined_receipt_sha256']==PREDECESSOR_RAW_RECEIPT,'wrong preceding gate')
+    for j in combined['jobs'].values():prior_stage.verify_live_run(staging.REPO,{'run':raw['run'],'attempt':raw['attempt'],'head_sha':raw['head_sha'],'workflow':raw['workflow'],'artifact_id':j['artifact_id'],'artifact_sha256':j['artifact_sha256']})
+    page=p['baseline']['previous_default_pages_gate'];d=staging.gh_json(f'repos/{staging.REPO}/deployments/{page["deployment"]}');require(d['id']==page['deployment'] and d['sha']==page['activation_commit'] and d['environment']=='github-pages','actual default deployment identity drift')
+    status=staging.gh_json(f'repos/{staging.REPO}/deployments/{page["deployment"]}/statuses/{page["deployment_status"]}');require(status['id']==page['deployment_status'] and status['state']=='success','actual default deployment status drift')
 
 def live_baseline(p,trust):
     with tempfile.TemporaryDirectory(prefix='tp819-v113-live-base-') as tmp:
@@ -82,7 +94,7 @@ def main():
     for key in ('trust-root','out','images'):a.add_argument('--'+key,type=Path,required=key!='images')
     for key in ('authorized-tag','draft','revision','approved-revision','review-receipt'):a.add_argument('--'+key,required=True)
     x=a.parse_args();require(x.authorized_tag==plan.TAG and x.revision==x.approved_revision,'explicit desired tag/revision required')
-    l=review(x.draft,x.review_receipt);p,h=plan.prelock();bases=plan.baselines(p,x.trust_root);verify_live_candidate(h)
+    l=review(x.draft,x.review_receipt);p,h=plan.prelock();bases=plan.baselines(p,x.trust_root);verify_live_candidate(h);verify_live_prior(p);live_baseline(p,x.trust_root);old_assets(p);exact_draft(x.draft,x.revision)
     if x.phase=='prepare':require(x.images is not None,'images required');prepare(p,bases,h,l,x.draft,x.revision,x.images,x.out,x.trust_root)
     elif x.phase=='stage':require(x.images is not None,'images required');stage(p,bases,h,l,x.draft,x.revision,x.images,x.out,x.trust_root)
     else:plan.verify_output(x.out,bases,h,x.revision,x.trust_root if x.phase=='verify-signed' else None)

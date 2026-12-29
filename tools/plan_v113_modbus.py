@@ -7,7 +7,7 @@ import replace_modbus_v103_catalog as prior
 import plan_control_v106_catalog as shared
 from plan_v112_p041 import read_exact
 ROOT=Path(__file__).resolve().parents[1];PACK=ROOT/'packaging'
-PRE=PACK/'v113-modbus-public-prelock.json';PRE_SHA='a14e2a5b83024473029e55e87cfae81ea2298ecc2c0b1bded32bc76bd6ade4da'
+PRE=PACK/'v113-modbus-public-prelock.json';PRE_SHA='0a6b116711db0449cdcd89bffba235015bfeed708ac5cb8cda4d2ff454f1fefa'
 OLD='plugin-connectors-v1.0.12'; OLD_VERSION='1.6.8';OLD_ID=501707159;OLD_TARGET='c32e345158782c95eb8b376a9e9e23c24f2bba13'
 TAG='plugin-connectors-v1.0.13'; VERSION='1.6.9';ID='modbus';REPO='ThingsPanel/modbus-protocol-plugin'
 SOURCE='105d44d8ff61e77c9dac24293d8685eef4713d48';TREE='4b2e868bb93d9724c71a5b05045fdfecf402e062';MERGE='b6a7c6414e7343488949538176f46b2fcf072eda'
@@ -27,7 +27,7 @@ def validate_stock(lines):
 def prelock():
     p=read_exact(PRE,PRE_SHA);b=p['baseline'];c=p['candidate'];files=c['evidence_sha256']
     require(p['schema']=='tp819-v113-modbus-public-prelock-v1' and b['release_id']==OLD_ID and b['release_target']==OLD_TARGET and b['tag']==OLD and b['catalog_version']==OLD_VERSION and b['catalog_count']==97 and b['public_metadata_verified'] is True,'real public predecessor identity drift')
-    require(b['previous_raw_stock_gates'] is None and p['production_signing'] is False and p['market'] is False,'review-only prelock must remain HOLD')
+    require(p['production_signing'] is False and p['market'] is False,'review-only prelock cannot authorize signing or market')
     page_pin=b['previous_default_pages_gate'];require(page_pin=={'sha256':'1246e019be639cc215d2311bdb82f08bd57c404433d2da91329db0cbe9a784ef','activation_commit':'cbaa35599f599a16648f22e0e529fbec76264425','deployment':8919565409,'deployment_status':26069421572},'actual Pages receipt pin drift')
     pages=read_exact(PACK/'v113-v112-default-pages-proof.json',page_pin['sha256'])
     require(pages['activation_commit']==page_pin['activation_commit'] and pages['deployment']==page_pin['deployment'] and pages['deployment_status']==page_pin['deployment_status'] and pages['deployment_conclusion']=='success' and pages['release_id']==OLD_ID and pages['catalog_source_commit']==OLD_TARGET and pages['release_tag']==OLD and pages['catalog_version']==OLD_VERSION and pages['entries']==97 and pages['prior_entries_unchanged']==95 and pages['prior_v111_public_release_unchanged'] is True and pages['official_root_signatures']==4,'actual Pages receipt mismatch')
@@ -50,7 +50,21 @@ def prelock():
     pins=b['all_prior_asset_pins'];require(len(pins)==len({v['asset_id'] for v in pins.values()})==204 and all(type(v['asset_id']) is int and v['asset_id']>0 and v['state']=='uploaded' for v in pins.values()),'actual prior asset ID inventory drift')
     require(len(pub['anonymous_public_files'])==8 and pub['anonymous_public_files']==pages['public_default_exact_live_files'],'public and actual default bytes differ')
     for n,v in pub['anonymous_public_files'].items():require({k:pins[n][k] for k in ('sha256','size')}==v,'public eight signed bytes metadata drift')
+    verify_prior_raw(p,pub,pages)
     return p,h
+
+def verify_prior_raw(p,pub,pages):
+    raw=p['baseline']['previous_raw_stock_gates'];files=raw['evidence_sha256']
+    require(raw['combined_receipt_sha256']=='21a579a1355181cdfab2704265232f9884151b19f778f4fc289b33898f407810' and raw['run']==52430215806 and raw['attempt']==1 and raw['head_sha']=='4b361d87e1d9fd6c0518f4eb61bc306a01f581f5' and raw['workflow']=='.github/workflows/tp819-v104-p001-official-smoke.yml','exact prior raw gate drift')
+    require(set(files)=={'v113-v112-combined-raw-stock-proof.json','v113-v112-p011-raw-acceptance.txt','v113-v112-p041-raw-acceptance.txt','v113-v112-sdk-pages-proof.json'},'prior raw evidence inventory drift')
+    combined=read_exact(PACK/'v113-v112-combined-raw-stock-proof.json',files['v113-v112-combined-raw-stock-proof.json']);sdk=read_exact(PACK/'v113-v112-sdk-pages-proof.json',files['v113-v112-sdk-pages-proof.json'])
+    require(files['v113-v112-combined-raw-stock-proof.json']==raw['combined_receipt_sha256'] and combined['schema']=='tp819-v112-combined-default-stock-acceptance-v1' and combined['conclusion']=='success' and combined['run']==raw['run'] and combined['attempt']==raw['attempt'] and combined['workflow_head']==raw['head_sha'] and combined['release_id']==OLD_ID and combined['release_tag']==OLD and combined['catalog_version']==OLD_VERSION and combined['entries']==97 and combined['unchanged_prior_entries']==95 and combined['pages_main']==pages['activation_commit'] and combined['pages_deployment']==pages['deployment'] and combined['actual_default_activation_receipt_sha256']==files['v113-v112-sdk-pages-proof.json'] and combined['catalog_amd64_sha256']==pub['anonymous_public_files']['catalog-linux-amd64.json']['sha256'],'actual raw default identity drift')
+    require(sdk['main']==pages['activation_commit'] and sdk['pages_deployment']==pages['deployment'] and sdk['default_files']==pages['public_default_exact_live_files'] and sdk['public_release_proof_sha256']==p['baseline']['public_proof_sha256'],'SDK default proof drift')
+    require(set(combined['jobs'])=={'P011','P041'},'both actual prior jobs required')
+    markers={'P011':'PASS P011 OFFICIAL SIGNED DEFAULT PAGES exact production 1.0.0 on-demand and three RSCP synthetic monitor usages; physical hardware NOT tested','P041':'PASS P041 OFFICIAL SIGNED DEFAULT PAGES raw exact production 1.0.0 on-demand and four-role/two-tenant synthetic monitoring acceptance; ordinary installed CA secret, no CA derivative; physical hardware NOT tested'}
+    for task,j in combined['jobs'].items():
+        path=PACK/f'v113-v112-{task.lower()}-raw-acceptance.txt';prior.regular(path);require(digest(path)==j['acceptance_sha256']==files[path.name] and j['conclusion']=='success' and j['physical_hardware']=='not tested' and j['market_status']=='not evaluated by this receipt','prior raw stock proof mismatch');lines=set(path.read_text().splitlines());require(markers[task] in lines and not any(x.startswith(('FAIL ','FAIL_GATE ')) for x in lines),'prior raw gate failed')
+    return combined
 
 def pins(p):return {n:{k:v[k] for k in ('sha256','size')} for n,v in p['baseline']['all_prior_asset_pins'].items()}
 def chosen(h):return {plugin_bundle._release_image_name(ID,a):{k:x[m] for k,m in [('sha256','image_archive_sha256'),('size','image_archive_size')]} for a,x in h['architectures'].items()}

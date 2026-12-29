@@ -1,0 +1,44 @@
+{
+  "actual_default_activation_receipt_sha256": "db9f1fd0343c4cd6386714dd271b9092232f7d980b9a0e8a81f2627880df53cb",
+  "attempt": 1,
+  "catalog_amd64_sha256": "b3fb7304b2c8fd2018475865f56d4dd785e23f4c63b170ee674deaf70c9acbbc",
+  "catalog_version": "1.6.8",
+  "conclusion": "success",
+  "entries": 97,
+  "jobs": {
+    "P011": {
+      "acceptance_sha256": "90783386d5a214e992a58a0fcc4d5f53ecc6e565e555132ffd11167b588a6378",
+      "artifact_id": 18106239342,
+      "artifact_sha256": "201834c3c768a0f99f5277d6b303c7e423effadf03b966ea48b640775a39432f",
+      "artifact_size": 2217,
+      "conclusion": "success",
+      "job_id": 162187525123,
+      "market_status": "not evaluated by this receipt",
+      "physical_hardware": "not tested",
+      "production_source_commit": "b21aec942fcf79e230434d751dc51767570a8187",
+      "scope": "three RSCP usages, ordinary USER10 encrypted monitoring; invalid/elevated auth, wrong CRC/serial offline unchanged, recovery, foreign tenant denied, unbind no poll, independent fixed-request wire audit"
+    },
+    "P041": {
+      "acceptance_sha256": "ad9c4184ea348a422ac19f3b8f7ed629adba73abdf6752ea6dbaf4aa56d411ec",
+      "artifact_id": 18107461261,
+      "artifact_sha256": "5ca7161a04c067e6995163505c8dd697455e0db49f98c18f3b34c79bedc48656",
+      "artifact_size": 2105,
+      "conclusion": "success",
+      "job_id": 162187524685,
+      "market_status": "not evaluated by this receipt",
+      "physical_hardware": "not tested",
+      "production_source_commit": "9dff33be6d744d6ab78c3ec65fb2dd0852f66c47",
+      "scope": "four roles, two tenants, ordinary operator CA secret, terminal auth denial no retry, unaffected zero, credential recovery, foreign tenant deny, unbind"
+    }
+  },
+  "official_agent_sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
+  "pages_deployment": 8919565409,
+  "pages_main": "cbaa35599f599a16648f22e0e529fbec76264425",
+  "release_id": 501707159,
+  "release_tag": "plugin-connectors-v1.0.12",
+  "run": 52430215806,
+  "schema": "tp819-v112-combined-default-stock-acceptance-v1",
+  "scope": "actual original ThingsPanel1.4.10 Linux AMD64 stock default publicly signed catalog, on-demand original archive install, exact runtime and isolated synthetic telemetry; no local preloaded image, catalog URL or trust override; no physical hardware or market result claimed",
+  "unchanged_prior_entries": 95,
+  "workflow_head": "4b361d87e1d9fd6c0518f4eb61bc306a01f581f5"
+}

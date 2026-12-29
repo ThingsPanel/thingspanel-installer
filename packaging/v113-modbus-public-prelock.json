@@ -1234,7 +1234,19 @@
       "deployment_status": 26069421572,
       "sha256": "1246e019be639cc215d2311bdb82f08bd57c404433d2da91329db0cbe9a784ef"
     },
-    "previous_raw_stock_gates": null,
+    "previous_raw_stock_gates": {
+      "attempt": 1,
+      "combined_receipt_sha256": "21a579a1355181cdfab2704265232f9884151b19f778f4fc289b33898f407810",
+      "evidence_sha256": {
+        "v113-v112-combined-raw-stock-proof.json": "21a579a1355181cdfab2704265232f9884151b19f778f4fc289b33898f407810",
+        "v113-v112-p011-raw-acceptance.txt": "90783386d5a214e992a58a0fcc4d5f53ecc6e565e555132ffd11167b588a6378",
+        "v113-v112-p041-raw-acceptance.txt": "ad9c4184ea348a422ac19f3b8f7ed629adba73abdf6752ea6dbaf4aa56d411ec",
+        "v113-v112-sdk-pages-proof.json": "db9f1fd0343c4cd6386714dd271b9092232f7d980b9a0e8a81f2627880df53cb"
+      },
+      "head_sha": "4b361d87e1d9fd6c0518f4eb61bc306a01f581f5",
+      "run": 52430215806,
+      "workflow": ".github/workflows/tp819-v104-p001-official-smoke.yml"
+    },
     "public_metadata_verified": true,
     "public_proof_sha256": "c174f464ad23d5c915738aefcd86a8b27a346da749d7695ab63f5bb04b14355e",
     "release_id": 501707159,

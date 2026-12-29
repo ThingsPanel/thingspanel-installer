@@ -1,0 +1,126 @@
+P011 official signed DEFAULT Pages exact production monitoring acceptance: Linux x86_64 disposable runner, synthetic fixture only
+exact production source b21aec942fcf79e230434d751dc51767570a8187; prior exact packaged CI52421872604 acceptance401b14fd32ae262e8b3f26e8885def4ff5ce4d94386238df050075c5e29cba11
+installer v1.4.10 commit a2c8b50b8caea78b704056494ee2a0445151c03b (frontend 1.4.10; backend/encore/broker 1.4.9)
+START fetch-official-release
+PASS fetch-official-release
+PASS pinned release tag/commit a2c8b50b8caea78b704056494ee2a0445151c03b
+START prepare-isolated-stack
+PASS prepare-isolated-stack
+START native-prepare
+PASS native-prepare
+PASS Compose isolation (loopback only; private DB/Redis/network)
+PASS native Linux private file ownership (broker 1883:1883; root-only notification identities)
+START pull-official-images
+PASS pull-official-images
+START native-bootstrap
+PASS native-bootstrap
+START start-official-stack
+PASS start-official-stack
+START verify-official-platform
+PASS verify-official-platform
+PASS actual platform Web/native APIs, scheduler, notification authentication, backend API v1.4.9
+START exact-clean-images-absent
+PASS exact-clean-images-absent
+START build-simulator
+PASS build-simulator
+START start-simulator
+PASS start-simulator
+START start-official-agent
+PASS start-official-agent
+PASS stock updater default Pages exact v112 signed catalog/signature/Agent; 97 entries, 95 retained, both on-demand images absent
+actual installation API state {'id': 'c49db77c-5976-4452-97e6-3a7f31866bb9', 'plugin_id': 'e3dc-rscp-local', 'state': 'installing', 'desired': 'enabled', 'health': '', 'version': '1.0.0', 'generation': 0, 'op_step': '', 'error_code': ''}
+actual installation API state {'id': 'c49db77c-5976-4452-97e6-3a7f31866bb9', 'plugin_id': 'e3dc-rscp-local', 'state': 'enabled', 'desired': 'enabled', 'health': 'ok', 'version': '1.0.0', 'generation': 1, 'op_step': '', 'error_code': ''}
+PASS official on-demand image absent before install
+PASS official on-demand image absent with missing CIDR
+PASS official on-demand image absent after forbidden CIDRs
+Agent activation ledger {'generation': 1, 'start_intent': True, 'started': True, 'stop_intent': False, 'revoked': False}
+Docker same ID True running True started_at 2026-12-29T02:08:21.707976994Z
+P011 direct container health True
+PASS required operator CIDR without default
+PASS missing and invalid CIDRs keep pending_config with no runtime
+PASS explicit fixture CIDR accepted through actual install config
+PASS official API install state enabled; not merely a health probe
+START runtime-contract
+PASS runtime-contract
+PASS actual stock Agent exact image /app UID65534 read-only/no added caps explicit CIDR and 10s refresh
+START exact-production-running-policy
+PASS exact-production-running-policy
+PASS production image exact app and 17 notices; no connector image rebuild or trust override
+PASS exact on-demand signed P011 1.0.0 image, environment, UID/GID, read-only rootfs, caps, no privilege, explicit fixture CIDR, 10s and health
+START exact-release-archive-byte-check
+PASS exact-release-archive-byte-check
+PASS exact public archive SHA256 cd6bd425930a6bc04bd1d974a1e615f57ae1264be1e0e134d495927428520cac size 6604800
+START actual-tenant-discovery-bind
+PASS actual-tenant-discovery-bind
+START refresh-broker-scope
+PASS refresh-broker-scope
+PASS GRID bound device discovery
+PASS GRID exact current values through tenant API
+PASS GRID exact history data through tenant API
+PASS GRID online through tenant API
+PASS PV bound device discovery
+PASS PV exact current values through tenant API
+PASS PV exact history data through tenant API
+PASS PV online through tenant API
+PASS BAT bound device discovery
+PASS BAT exact current values through tenant API
+PASS BAT exact history data through tenant API
+PASS BAT online through tenant API
+PASS GRID offline for non_user
+PASS GRID unchanged current/history for non_user
+PASS PV offline for non_user
+PASS PV unchanged current/history for non_user
+PASS BAT offline for non_user
+PASS BAT unchanged current/history for non_user
+PASS GRID offline for bad_crc
+PASS GRID unchanged current/history for bad_crc
+PASS PV offline for bad_crc
+PASS PV unchanged current/history for bad_crc
+PASS BAT offline for bad_crc
+PASS BAT unchanged current/history for bad_crc
+PASS GRID offline for wrong_serial
+PASS GRID unchanged current/history for wrong_serial
+PASS PV offline for wrong_serial
+PASS PV unchanged current/history for wrong_serial
+PASS BAT offline for wrong_serial
+PASS BAT unchanged current/history for wrong_serial
+PASS GRID exact recovery current values through tenant API
+PASS GRID exact recovery history data through tenant API
+PASS GRID online after recovery through tenant API
+PASS PV exact recovery current values through tenant API
+PASS PV exact recovery history data through tenant API
+PASS PV online after recovery through tenant API
+PASS BAT exact recovery current values through tenant API
+PASS BAT exact recovery history data through tenant API
+PASS BAT online after recovery through tenant API
+PASS GRID unbound device discovery
+PASS PV unbound device discovery
+PASS BAT unbound device discovery
+PASS distinct actual per-device vouchers and foreign tenant read rejected
+PASS no fixture polling after all three unbind and drain
+PASS actual-readback-unbind
+START fixture-audit
+PASS independent encrypted simulator observed all exact query phases; denied authentication and elevated role closed before identity/read; no unapproved or extra request
+PASS fixture-audit
+PASS three synthetic RSCP usages: real tenant discovery/binding, current/history, online/offline/recovery and unbind verified
+PASS P011 OFFICIAL SIGNED DEFAULT PAGES exact production 1.0.0 on-demand and three RSCP synthetic monitor usages; physical hardware NOT tested
+automation-scheduler running healthy
+backend running healthy
+broker-owner running healthy
+encore-api running 
+frontend running 
+mosquitto running 
+notification-aliyunsms running 
+notification-aliyunvoice running 
+notification-core running 
+notification-dingtalk running 
+notification-gateway running 
+notification-manager running 
+notification-smtp running 
+notification-unipush running 
+notification-webhook running 
+notification-wecom running 
+postgres running healthy
+redis running healthy
+thingsvis-server running healthy
+thingsvis-studio running healthy

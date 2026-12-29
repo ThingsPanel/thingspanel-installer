@@ -1,7 +1,8 @@
 """Ordinary offline tests: actual signed v112 baseline and exact reviewed candidate receipts.
 Optional locally available immutable archive checks; never sign/download or publish.
 """
-import copy, os, pathlib, shutil, sys,tempfile,time,unittest
+import copy,hashlib,json,os,pathlib,shutil,sys,tempfile,time,unittest
+from unittest import mock
 import plan_v113_modbus as p
 import stage_v113_modbus_draft as stage
 sys.path.insert(0,str(p.ROOT/'config/native'));import update
@@ -40,6 +41,22 @@ class Tests(unittest.TestCase):
   with self.assertRaises(ValueError):p.validate_stock(lines|{'FAIL_GATE test'})
  def test_stage_fail_closed(self):
   with self.assertRaisesRegex(ValueError,'HOLD'):stage.review('1','arbitrary')
+ def test_predecessor_actual_raw_both(self):
+  raw=self.pre['baseline']['previous_raw_stock_gates'];self.assertEqual(raw['run'],52430215806);self.assertEqual(raw['combined_receipt_sha256'],stage.PREDECESSOR_RAW_RECEIPT)
+  with mock.patch.object(stage,'PREDECESSOR_RAW_RECEIPT',None),self.assertRaisesRegex(ValueError,'HOLD'):stage.review('1','x')
+ def test_synthetic_future_lock_and_root_receipt_gate(self):
+  # Deliberate isolated unit fixture only: no actual draft ID or signing authority claimed.
+  pins={n:{**v,'asset_id':i+11,'state':'uploaded'} for i,(n,v) in enumerate(p.chosen(self.h).items())}
+  l={'schema':'tp819-v113-modbus-final-draft-lock-v1','tag':p.TAG,'catalog_version':p.VERSION,'prelock_sha256':p.PRE_SHA,'prior_raw_combined_receipt_sha256':stage.PREDECESSOR_RAW_RECEIPT,'draft_id':1,'reviewed_draft_initial_target':'1'*40,'candidate_asset_pins':pins}
+  r={'schema':'tp819-v113-modbus-root-draft-review-v1','authorization':'draft-signing-only','tag':p.TAG,'draft_id':1,'reviewed_lock_content_sha256':hashlib.sha256(stage.shared.jbytes(l)).hexdigest(),'prelock_sha256':p.PRE_SHA,'prior_raw_combined_receipt_sha256':stage.PREDECESSOR_RAW_RECEIPT,'candidate_asset_pins':pins,'verified_candidate_assets':pins,'verified_initial_target':'1'*40,'market_receipt_id':None}
+  with tempfile.TemporaryDirectory() as t:
+   lf=pathlib.Path(t)/'fixture-lock.json';rf=pathlib.Path(t)/'fixture-root.json';lf.write_text(json.dumps(l));rf.write_text(json.dumps(r));d=lambda f:hashlib.sha256(f.read_bytes()).hexdigest()
+   with mock.patch.multiple(stage,LOCK=lf,ROOT_RECEIPT=rf,APPROVED_DRAFT='1',APPROVED_LOCK=d(lf),APPROVED_RECEIPT=d(rf)):
+    self.assertEqual(stage.review('1',d(rf)),l)
+    with self.assertRaises(ValueError):stage.review('2',d(rf))
+    with self.assertRaises(ValueError):stage.review('1','unapproved')
+   bad={**r,'authorization':'public-release'};rf.write_text(json.dumps(bad))
+   with mock.patch.multiple(stage,LOCK=lf,ROOT_RECEIPT=rf,APPROVED_DRAFT='1',APPROVED_LOCK=d(lf),APPROVED_RECEIPT=d(rf)),self.assertRaises(ValueError):stage.review('1',d(rf))
  def test_candidate_ids_reject_missing_conflicting(self):
   x={n:{**v,'asset_id':i+1,'state':'uploaded'} for i,(n,v) in enumerate(p.chosen(self.h).items())};remote={n:{'id':v['asset_id'],'digest':'sha256:'+v['sha256'],'size':v['size'],'state':'uploaded'} for n,v in x.items()};stage.candidate_ids(remote,x)
   bad=copy.deepcopy(remote);bad[next(iter(bad))]['id']=9

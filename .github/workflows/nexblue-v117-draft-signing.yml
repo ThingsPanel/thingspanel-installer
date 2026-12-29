@@ -1,0 +1,158 @@
+name: NexBlue-cloud 0.1.0 exact single addition (draft signing only)
+on:
+  workflow_dispatch:
+    inputs:
+      authorized_release_tag:
+        description: 'Explicit maintainer approval: plugin-connectors-v1.0.17'
+        required: true
+        type: string
+      authorized_draft_release_id:
+        description: 'Exact approved draft numeric ID containing only two reviewed NexBlue archives'
+        required: true
+        type: string
+      approved_revision:
+        description: 'Exact independently reviewed installer main SHA'
+        required: true
+        type: string
+      review_receipt:
+        description: 'Exact independent maintainer acceptance receipt SHA256'
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: nexblue-draft-signing
+  cancel-in-progress: false
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ThingsPanel/thingspanel-installer' && inputs.authorized_release_tag == 'plugin-connectors-v1.0.17' && inputs.approved_revision == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    # GitHub requires push access to download the existing unpublished draft.
+    # This job performs only release/asset GETs; no signer secret.
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Verify two exact NexBlue archives and 200 retained inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ inputs.authorized_draft_release_id }}
+          APPROVED: ${{ inputs.approved_revision }}
+          RECEIPT: ${{ inputs.review_receipt }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$DRAFT" = "502383656"
+          python3 -c 'import sys; sys.path.insert(0,"config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
+          python3 tools/stage_nexblue.py prepare --images images --out out --trust-root "$RUNNER_TEMP/root.pem" --revision "$GITHUB_SHA" --review-receipt "$RECEIPT"
+      - name: Verify both raw image imports and exact app bytes without running a device
+        run: python3 tools/check_nexblue_import.py --images images
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nexblue-raw-import-proof
+          path: nexblue-import-proof.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nexblue-reviewed-unsigned
+          path: out/*
+          if-no-files-found: error
+          retention-days: 2
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nexblue-exact-archives-agents
+          path: images/*
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 2
+  sign:
+    needs: prepare
+    if: github.ref == 'refs/heads/main' && github.repository == 'ThingsPanel/thingspanel-installer' && inputs.authorized_release_tag == 'plugin-connectors-v1.0.17' && inputs.approved_revision == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: nexblue-reviewed-unsigned
+          path: out
+      - name: Reverify exact four unsigned catalog envelopes from reviewed lock
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ inputs.authorized_draft_release_id }}
+          APPROVED: ${{ inputs.approved_revision }}
+          RECEIPT: ${{ inputs.review_receipt }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$DRAFT" = "502383656"
+          python3 -c 'import sys; sys.path.insert(0,"config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
+          python3 tools/stage_nexblue.py verify-unsigned --out out --trust-root "$RUNNER_TEMP/root.pem" --revision "$GITHUB_SHA" --review-receipt "$RECEIPT"
+      - name: Existing isolated official signer
+        env:
+          SIGNING_KEY: ${{ secrets.TP_PLUGIN_CATALOG_SIGNING_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ inputs.authorized_draft_release_id }}
+          APPROVED: ${{ inputs.approved_revision }}
+          RECEIPT: ${{ inputs.review_receipt }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SIGNING_KEY" > "$key"
+          unset SIGNING_KEY
+          for file in out/catalog-*.json; do
+            openssl dgst -sha256 -sign "$key" -out "$file.sig" "$file"
+          done
+          python3 tools/stage_nexblue.py verify-signed --out out --trust-root "$RUNNER_TEMP/root.pem" --revision "$GITHUB_SHA" --review-receipt "$RECEIPT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: nexblue-exact-signed
+          path: out/*
+          if-no-files-found: error
+          retention-days: 14
+  stage:
+    needs: sign
+    if: github.ref == 'refs/heads/main' && github.repository == 'ThingsPanel/thingspanel-installer' && inputs.authorized_release_tag == 'plugin-connectors-v1.0.17' && inputs.approved_revision == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: nexblue-exact-archives-agents
+          path: images
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: nexblue-exact-signed
+          path: out
+      - name: Verify and stage only the existing unpublished numeric draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DRAFT: ${{ inputs.authorized_draft_release_id }}
+          APPROVED: ${{ inputs.approved_revision }}
+          RECEIPT: ${{ inputs.review_receipt }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$DRAFT" = "502383656"
+          python3 -c 'import sys; sys.path.insert(0,"config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
+          python3 tools/stage_nexblue.py stage --images images --out out --trust-root "$RUNNER_TEMP/root.pem" --revision "$GITHUB_SHA" --review-receipt "$RECEIPT"

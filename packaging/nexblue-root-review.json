@@ -1,0 +1,13 @@
+{
+  "authorization": "nexblue-only-draft-signing",
+  "candidate_preflight_sha256": "5dd39c162210b7df26be4ff877da48bd754b0626be930eafe5b4645124b55940",
+  "candidate_source": "61c7906cd9604da32d4e8b18fbd48b6341976e91",
+  "draft_id": 502383656,
+  "fixture_acceptance_sha256": "2592bb2b71a767a13c3c4beb20cf8c2c30041078b26ca5150594591ed6aab3b1",
+  "lock_sha256": "6110b2311119343a9e7f01b9f247467c824285e3d148a555a1ab1d1728802a59",
+  "package_stock_result": "success",
+  "package_stock_run": 52520332945,
+  "prior_release": 502306783,
+  "raw_acceptance_sha256": "1aeae268ebeaca34139b2cdfbdcc5277001a61a22118505af6001f431d59f06b",
+  "tag": "plugin-connectors-v1.0.17"
+}

@@ -3,14 +3,12 @@ import json,pathlib,re
 ROOT=pathlib.Path(__file__).resolve().parent
 pins=json.loads((ROOT/'baseline-pins.json').read_text())
 lock=json.loads((ROOT/'expected-lock.json').read_text())
-assert pins['tag']=='plugin-connectors-v1.0.14' and pins['commit']=='984acd73852b80f3bd7b3d4cd9f6c58ad5c6941c'
-carry=json.loads((ROOT/'baseline-transition-v113-v114.json').read_text())
-assert len(carry['previous_assets'])==194 and len(carry['changed_archives'])==2
-assert set(carry['changed_archives'])=={'energy-data-image-linux-amd64.tar','energy-data-image-linux-arm64.tar'}
+assert pins['tag']=='plugin-connectors-v1.0.15' and pins['commit']=='18fa2778ebb1137bb839904a8566fcf566e0d480'
+carry=json.loads((ROOT/'baseline-transition-v114-v115.json').read_text())
+assert len(carry['previous_assets'])==196 and len(carry['changed_archives'])==2
+assert set(carry['changed_archives'])=={'dali2-image-linux-amd64.tar','dali2-image-linux-arm64.tar'}
 assert all(pins['assets'][k]==v for k,v in carry['previous_assets'].items() if k not in carry['changed_archives'])
 assert all(pins['assets'][k]==v for k,v in carry['changed_archives'].items())
-assert set(carry['added_archives'])=={'pleos-cloud-image-linux-amd64.tar','pleos-cloud-image-linux-arm64.tar'}
-assert all(pins['assets'][k]==v for k,v in carry['added_archives'].items())
 assert all(pins['assets'][k]==v for k,v in carry['unchanged_agents'].items())
 assert set(lock)=={'broadlink-local','meross-local','mysensors-mqtt'}
 assert [lock[k]['version'] for k in ('broadlink-local','meross-local','mysensors-mqtt')]==['1.1.0','1.0.0','1.1.0']
@@ -40,6 +38,7 @@ if (ROOT/'baseline'/'release.json').exists():
    cat=plugin_catalog.load_verified(ROOT/'baseline'/name,ROOT/'baseline'/'trust-root.pem')
    assert len(cat['plugins'])==98 and not set(lock)&{entry['id'] for entry in cat['plugins']}
    assert next(entry for entry in cat['plugins'] if entry['id']=='modbus')['version']=='1.0.4'
+   assert next(entry for entry in cat['plugins'] if entry['id']=='dali2')['version']=='1.1.0'
    for entry in cat['plugins']:
     p=pins['assets'][_release_image_name(entry['id'],arch)]
     assert p['sha256']==entry['image_archive_sha256']

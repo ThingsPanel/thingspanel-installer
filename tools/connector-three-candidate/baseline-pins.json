@@ -33,36 +33,36 @@
       "size": 3112960
     },
     "catalog-linux-amd64-containerd.json": {
-      "sha256": "851bfba8040128384fa80d30d2666d2685023656ec5a667f36607054bceb9f8f",
-      "size": 173076
+      "sha256": "a9727db596366bc656aa7ce2c2ffc8bbc684a3328a5b0d0e61146adc5ce306a4",
+      "size": 162585
     },
     "catalog-linux-amd64-containerd.json.sig": {
-      "sha256": "adc528007f2f020d8b9e454a902826cc17fbf84f797f886aa21fd402247ff3d8",
+      "sha256": "3241bc5b5540d2215fc55fa5a54d07f0187bc7ffb65240171a49fea1915d0220",
       "size": 70
     },
     "catalog-linux-amd64.json": {
-      "sha256": "cf6e334b80b43ec4c295e25e230369db60f313f3878a6efe5fb99cb65e9866b1",
-      "size": 173045
+      "sha256": "7b70d5b26886c1714962f0b16158ed47e2e27518646b575cf502fc1131602e41",
+      "size": 162555
     },
     "catalog-linux-amd64.json.sig": {
-      "sha256": "fe412e5e5b1e8e03835d8e93606f9b84f431cee43f7e118e23db5b3701fb2229",
+      "sha256": "bf25139ce3524368664f3c90b53bb8b49f8e40ade017b390d85599076ce530f9",
       "size": 72
     },
     "catalog-linux-arm64-containerd.json": {
-      "sha256": "6e2183b17eb7eb977932240823f6d5fe6fe8f30c9f9802f7457fc2a447232f6e",
-      "size": 173076
+      "sha256": "9cbd5acfffddd5cbb8a65b6627a46c355dda9e02178ce358c9feb7088933f4da",
+      "size": 162585
     },
     "catalog-linux-arm64-containerd.json.sig": {
-      "sha256": "06911485359149da3d94b0712ed43aa60e183ad6bf7623886decf9c2c829c14f",
-      "size": 70
+      "sha256": "3cb6ff2aee1fcdb5aad9fdb03787d8d64d557dd79c5f2fcde7d7b3db360a994e",
+      "size": 72
     },
     "catalog-linux-arm64.json": {
-      "sha256": "95e4889b804df0965c2cba39f01272cf3bfa3e17f940099ef2d7ec4400817ad2",
-      "size": 173045
+      "sha256": "a44dee58340843bb363ed71e3397f6dca5d7fa2659aaa5f08434b60368a6411b",
+      "size": 162555
     },
     "catalog-linux-arm64.json.sig": {
-      "sha256": "a263f8c5d8216fd1ecea0a79068b1e25a48977fcc8583477d70aa7411718b67f",
-      "size": 70
+      "sha256": "f72d73f95d8f4a5df4433139abeee3572ae6e7234c68b432b9d538a07c30dd41",
+      "size": 72
     },
     "cjt188-image-linux-amd64.tar": {
       "sha256": "a08e3262909935239dbe7e56b95eddf7e28ba5a6fcde8d8666d74d7874165967",
@@ -81,12 +81,12 @@
       "size": 3010560
     },
     "dali2-image-linux-amd64.tar": {
-      "sha256": "3603a96770baacaf2e2d7b10b098f0d920343d8b55e212a9649751e23a48f5a0",
-      "size": 3317760
+      "sha256": "1c5edded849c308f974c81e072d7e2e8564a8f829e99b4ed9ccd535c3c703c8e",
+      "size": 3287040
     },
     "dali2-image-linux-arm64.tar": {
-      "sha256": "26ef2d01f7e1be45b699344975c1fe75d81bc591ae2a3912f742a75ba55b70a0",
-      "size": 2990080
+      "sha256": "8b0ea3fd61640aba949e4b8d1a4a0cd5b23ac92ae287d620ab41fb10b5e380b3",
+      "size": 3000320
     },
     "danfoss-tlx-local-image-linux-amd64.tar": {
       "sha256": "54b3398973a5a7b488adce3266235b2e0fa7ae4d948bb51a59898215c2ef7338",
@@ -825,6 +825,6 @@
       "size": 3000320
     }
   },
-  "commit": "984acd73852b80f3bd7b3d4cd9f6c58ad5c6941c",
-  "tag": "plugin-connectors-v1.0.14"
+  "commit": "18fa2778ebb1137bb839904a8566fcf566e0d480",
+  "tag": "plugin-connectors-v1.0.15"
 }

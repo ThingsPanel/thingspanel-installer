@@ -1,6 +1,6 @@
 # Review-only: three approved connectors, immutable archives and unsigned catalog staging
 
-Draft proposal, not a release, production catalog or signing workflow. Adds Broadlink SP3S/RM4 mini telemetry 1.1.0 (NOT IR/RF control), Meross 1.0.0, MySensors 1.1.0 only. All three independently published and exercised on real stock CE 1.4.10 with synthetic fixtures; MySensors upgrade preserved existing binding and history. No physical hardware or ARM runtime. Existing 98 entries in v1.6.10 plugin-connectors-v1.0.14 must remain identical; official release commit 984acd73852b80f3bd7b3d4cd9f6c58ad5c6941c.
+Draft proposal, not a release, production catalog or signing workflow. Adds Broadlink SP3S/RM4 mini telemetry 1.1.0 (NOT IR/RF control), Meross 1.0.0, MySensors 1.1.0 only. All three independently published and exercised on real stock CE 1.4.10 with synthetic fixtures; MySensors upgrade preserved existing binding and history. No physical hardware or ARM runtime. Existing 98 entries in v1.6.11 plugin-connectors-v1.0.15 must remain identical; official release commit 18fa2778ebb1137bb839904a8566fcf566e0d480.
 
 Exact approved GHCR indexes, architecture-specific child manifests, configs and all compressed layers preserved; classic image ID is config, containerd is child manifest. The previous six archive set was independently reconstructed byte-for-byte in CI https://github.com/ThingsPanel/thingspanel-connector-broadlink-local/actions/runs/52404350114 and loaded using isolated Docker classic plus separate containerd. See import-evidence-52404350114.txt from artifact 18095363135; ZIP SHA256 cbc066b40f99ad5b9faf16ef23bcbd2fc442a1ae71e89cac2feaaee144c97043. Both arch metadata imports pass on AMD64; not ARM runtime, not new signed-catalog activation. The previous Broadlink 1.0.0 archive pair is superseded by the exact approved 1.1.0 pair. Meross/MySensors four prior archives and pins stay unchanged. Replacement-only run https://github.com/ThingsPanel/thingspanel-connector-broadlink-local/actions/runs/52416020263 separately reconstructed and imported two new exact archives; see import-evidence-52416020263.txt (artifact 18098364778, SHA256 9975d841ebfc6091c5d5b01b921cfabb5569c84dd68c4b18217dc583748a6a02).
 
@@ -21,7 +21,7 @@ Env scopes are mandatory: exact RFC1918 IPv4 allowlists for Broadlink/Meross (na
 ## Actual maintainer release only
 1. Ensure the latest official baseline remains current; regenerate against the new signature-verified baseline if it has changed, never overwrite newer versions.
 2. Copy/download all 196 original image archives, using existing official asset names (ha/http aliases preserved), to a separate directory. Carry forward both verified Agent binaries. Staging refuses a missing/modified old archive and tests each SHA256 against actual signed catalogs and release metadata; all 196 current retained archives were verified against the signed catalog and release metadata, and new exact current release staging requires all 196 local SHA checks. New six archive verification is independent.
-3. From the intended actual immutable installer commit choose a unique new release tag and version >1.6.10, use an empty staging directory outside the checkout.
+3. From the intended actual immutable installer commit choose a unique new release tag and version >1.6.11, use an empty staging directory outside the checkout.
 
     python3 prepare_catalog.py --installer-commit "$(git rev-parse HEAD)" --version <new-version> --release-tag <new-unique-tag> --published-at "$(date +%s)" --existing-archives /path/to/verified/old-archives --out /path/to/empty/staging
 
@@ -40,3 +40,6 @@ At 11:42 China time, four live default signed catalogs exactly matched v113 (1.6
 
 ## v114 transition (2026-12-29 12:38 CST)
 Four live default signed catalogs now match public v114 (1.6.10/98 connectors); only energy-data and pleos-cloud differ from v113. This review adds exactly the original three candidates without changing those rows. No signing or default activation.
+
+## v115 transition (2026-12-29 15:00 CST)
+Four live default catalogs now match public v115 (1.6.11, 98 connectors). Only DALI-2 1.1.0 archives changed, both exact hashes rechecked. The review preserves all 98 rows and both agents; previous v114 preview is historical. No signing or publication.

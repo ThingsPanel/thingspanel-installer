@@ -1,0 +1,41 @@
+{
+  "plugin_id": "energy-data",
+  "version": "1.0.2",
+  "name": "能源服务时序",
+  "summary": "接入获授权的电价、碳强度及能源预测等时序数据，统一有效区间、时区及计量单位。法国 Tempo 合约配置可将公开确认的日历颜色与运营者自己的六档峰谷费率组合成时序展示，不提供官方电费账单或设备控制。",
+  "category": "device",
+  "repository_url": "https://github.com/ThingsPanel/thingspanel-connector-energy-data",
+  "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-energy-data/blob/0ca36652e03abba00feeaad47a9b26bb0894f307/README.md",
+  "image": "ghcr.io/thingspanel/thingspanel-connector-energy-data@sha256:8e17636414f5ec329cffe3becb5f2f5d565a2de11e0e0f35fb7ad8b7e1efe059",
+  "architectures": [
+    "amd64",
+    "arm64"
+  ],
+  "license": "Apache-2.0",
+  "changelog": "新增法国 Tempo 用户自有六档合约费率及有效区间时序配置，保留原有能源时序和能源预测配置。未确认或过期的颜色及合约区间不生成价格。",
+  "content": {
+    "use_cases": [
+      "统一接入已有授权的电价、碳强度和能源预测数据。",
+      "法国 Tempo 用户合约六档费率与确认日历颜色的时序展示。"
+    ],
+    "prerequisites": [
+      "管理员配置运营者批准的精确 ENERGY_DATA_ALLOWED_CIDRS，禁止 /0 或管理网。",
+      "只使用获授权的数据接口，保持正常 HTTPS；Tempo 用户须自行填写合同六档含税费率与有效期。"
+    ],
+    "setup_steps": [
+      "从正式签名目录安装后，由管理员配置允许的精确 CIDR。",
+      "选择获授权的能源来源配置；Tempo 使用自身合约六档费率及有效期，当前1.4.10通过服务接入 API 保存固定匿名认证凭证。",
+      "按稳定 source_id 发现并绑定设备，查看当前或下一数据区间、有效时段和来源；过期值不用于计费。"
+    ],
+    "faq": [
+      {
+        "question": "Tempo 数值是否为 EDF 官方账单？",
+        "answer": "不是。日历颜色来自独立公开第三方，费率由用户自己填写，结果只用于时序参考。"
+      },
+      {
+        "question": "能否控制设备？",
+        "answer": "不能。本插件提供能源数据时序采集和展示。"
+      }
+    ]
+  }
+}

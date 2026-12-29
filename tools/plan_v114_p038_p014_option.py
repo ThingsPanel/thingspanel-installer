@@ -7,7 +7,7 @@ import plugin_catalog,plugin_bundle,tp819_v104_catalog as v104
 import plan_control_v106_catalog as shared
 import plan_v114_p038_review as append
 from plan_v112_p041 import read_exact
-PACK=append.PACK;OPTION=PACK/'v114-p038-p014-option.HOLD.json';OPTION_SHA='0699320d71174dd288f5424ce1a18a1a986171e96de6e1e62740a9c43c90b0c1'
+PACK=append.PACK;OPTION=PACK/'v114-p038-p014-option.HOLD.json';OPTION_SHA='82d9d94e2b955abf4f8d54f5eb0dfb98ab9bea0455e42df3fb114ad90bd3fc25'
 ID='energy-data';SOURCE='1ea8c56896980056382088bc0b9166c49cafad01';TREE='5b2539eff428e6aabb5939fd7d3084395040551b';INDEX='ghcr.io/thingspanel/thingspanel-connector-energy-data@sha256:8e17636414f5ec329cffe3becb5f2f5d565a2de11e0e0f35fb7ad8b7e1efe059'
 OLD_SOURCE='f0f5a779909a7f6e3ea5e6125416bf285737a1f4';ARCHES=append.ARCHES
 ALLOWED_FIELDS={'version','source_commit','installer_commit','image_id','image_archive_sha256','image_archive_size','display_name','description','platform'}
@@ -38,6 +38,7 @@ def verify_final_package(q,preflight,t,source_template,files):
         path=PACK/f'v114-p014-final-{label}-stock.txt';append.prior.regular(path);require(digest(path)==files[path.name]==r['sha256'],'exact corrected stock acceptance bytes drift');append.validate_stock(path.read_text(),markers+['source ae40590ccac51f7017bc585896910774490b2807'])
     bad=PACK/'v114-p014-raw-failure-attempt1.txt';append.prior.regular(bad);require(raw['preserved_attempt1']['attempt']==1 and digest(bad)==files[bad.name]==raw['preserved_attempt1']['sha256'] and 'FAIL pull-official-images exit=1 (private logs withheld; no later acceptance gates claimed)' in bad.read_text().splitlines(),'prior failed attempt must remain failure')
     m=read_exact(PACK/'v114-p014-market-manifest-HOLD.json',files['v114-p014-market-manifest-HOLD.json']);old=read_exact(PACK/'v114-p014-current-market-proof.json',files['v114-p014-current-market-proof.json']);require(hand['market_manifest_draft_sha256']==files['v114-p014-market-manifest-HOLD.json'] and hand['market_current_proof_sha256']==files['v114-p014-current-market-proof.json'] and m['plugin_id']==old['plugin_id']==ID and m['version']=='1.0.2' and old['version']=='1.0.1' and old['status']=='approved' and m['image']==INDEX and old['image']=='ghcr.io/thingspanel/thingspanel-connector-energy-data@'+hand['previous_approved_index'] and m['license']==old['license']=='Apache-2.0' and hand['cover_sha256']==old['cover_sha256'] and 'status' not in m,'P014 market draft or prior approval drift');require(hand['fee_policy'].startswith('FREE Apache-2.0') and 'no paid or rights-pending modes' in hand['fee_policy'],'P014 free scope drift')
+    final=read_exact(PACK/'v114-p014-market-final-docs-HOLD.json',files['v114-p014-market-final-docs-HOLD.json']);doc=q['market_final_docs'];require(doc['manifest_sha256']==files['v114-p014-market-final-docs-HOLD.json']=='be8b11da1b08143f3e5518dc58a4904f4e326ad4da8068fa9ae0f45d8493049d' and doc['actual_docs_merge']=='0ca36652e03abba00feeaad47a9b26bb0894f307' and final=={**m,'documentation_url':m['repository_url']+'/blob/'+doc['actual_docs_merge']+'/README.md'},'final docs only manifest drift')
     return hand
 
 def verify_replacement_archive(p,images):

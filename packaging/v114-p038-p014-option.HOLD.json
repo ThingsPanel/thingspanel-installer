@@ -10,6 +10,7 @@
       "v114-p014-final-fixture-stock.txt": "5421fcf882d112e9b22920abc5eace90d703ddc5d0503afdf1958042d1fbb550",
       "v114-p014-final-handoff.review-only.json": "0919d5dfb45edf01f70a717b891ac0d1f834471e799176bc77cd227da6163b4c",
       "v114-p014-final-raw-stock.txt": "97934fa5d01fc2a62592e2fea05f1e72acf9973d8e692ced1432b27df69a2d94",
+      "v114-p014-market-final-docs-HOLD.json": "be8b11da1b08143f3e5518dc58a4904f4e326ad4da8068fa9ae0f45d8493049d",
       "v114-p014-market-manifest-HOLD.json": "2739513f50e6f972b5e3ff40e4d4c053cbaf794d440784ce5f2d2cec4f0ae7b2",
       "v114-p014-original-preflight.HOLD.json": "cc8dd793194da742cf73252c96db9c6ad1202490fb190a5e866566d97533cf49",
       "v114-p014-raw-failure-attempt1.txt": "5fba702c59af7f25902309a30c08736e58c43e055fe85920501799e1dea8be7f",
@@ -48,6 +49,11 @@
       "sha256": "0919d5dfb45edf01f70a717b891ac0d1f834471e799176bc77cd227da6163b4c"
     },
     "id": "energy-data",
+    "market_final_docs": {
+      "actual_docs_merge": "0ca36652e03abba00feeaad47a9b26bb0894f307",
+      "manifest_sha256": "be8b11da1b08143f3e5518dc58a4904f4e326ad4da8068fa9ae0f45d8493049d",
+      "scope": "immutable documentation URL only; actual source/archives unchanged, market HOLD"
+    },
     "public_index": "ghcr.io/thingspanel/thingspanel-connector-energy-data@sha256:8e17636414f5ec329cffe3becb5f2f5d565a2de11e0e0f35fb7ad8b7e1efe059",
     "source_commit": "1ea8c56896980056382088bc0b9166c49cafad01",
     "source_tree": "5b2539eff428e6aabb5939fd7d3084395040551b",

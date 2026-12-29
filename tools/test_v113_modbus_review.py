@@ -60,6 +60,21 @@ class Tests(unittest.TestCase):
     with self.assertRaises(ValueError):stage.review('1','unapproved')
    bad={**r,'authorization':'public-release'};rf.write_text(json.dumps(bad))
    with mock.patch.multiple(stage,LOCK=lf,ROOT_RECEIPT=rf,APPROVED_DRAFT='1',APPROVED_LOCK=d(lf),APPROVED_RECEIPT=d(rf)),self.assertRaises(ValueError):stage.review('1',d(rf))
+ def test_private_draft_checks_scoped_away_from_readonly_signer(self):
+  # The sign job's read-only token cannot enumerate private draft releases; no
+  # permission escalation. Sign modes still require all shared verification and
+  # exact unsigned/signed output; prepare/stage continue private draft validation.
+  revision='1'*40;trust=pathlib.Path('root.pem');out=pathlib.Path('out');images=pathlib.Path('images');lock={'exact':'reviewed'}
+  for phase in ('prepare','stage','verify-unsigned','verify-signed'):
+   with self.subTest(phase=phase),mock.patch.object(sys,'argv',['stage',phase,'--trust-root',str(trust),'--out',str(out),'--images',str(images),'--authorized-tag',p.TAG,'--draft','501755422','--revision',revision,'--approved-revision',revision,'--review-receipt',stage.APPROVED_RECEIPT]),mock.patch.multiple(stage,review=mock.DEFAULT,verify_live_candidate=mock.DEFAULT,verify_live_prior=mock.DEFAULT,live_baseline=mock.DEFAULT,old_assets=mock.DEFAULT,exact_draft=mock.DEFAULT,prepare=mock.DEFAULT,stage=mock.DEFAULT) as m,mock.patch.multiple(p,prelock=mock.DEFAULT,baselines=mock.DEFAULT,verify_output=mock.DEFAULT) as pm:
+    m['review'].return_value=lock;pm['prelock'].return_value=(self.pre,self.h);pm['baselines'].return_value=self.bases
+    if phase.startswith('verify-'):m['exact_draft'].side_effect=AssertionError('private draft is not visible to readonly signer')
+    stage.main()
+    m['review'].assert_called_once_with('501755422',stage.APPROVED_RECEIPT);m['verify_live_candidate'].assert_called_once_with(self.h);m['verify_live_prior'].assert_called_once_with(self.pre);m['live_baseline'].assert_called_once_with(self.pre,trust);m['old_assets'].assert_called_once_with(self.pre)
+    if phase.startswith('verify-'):
+     m['exact_draft'].assert_not_called();m['prepare'].assert_not_called();m['stage'].assert_not_called();pm['verify_output'].assert_called_once_with(out,self.bases,self.h,revision,trust if phase=='verify-signed' else None)
+    else:
+     m['exact_draft'].assert_called_once_with('501755422',revision);m[phase].assert_called_once_with(self.pre,self.bases,self.h,lock,'501755422',revision,images,out,trust);pm['verify_output'].assert_not_called()
  def test_candidate_ids_reject_missing_conflicting(self):
   x={n:{**v,'asset_id':i+1,'state':'uploaded'} for i,(n,v) in enumerate(p.chosen(self.h).items())};remote={n:{'id':v['asset_id'],'digest':'sha256:'+v['sha256'],'size':v['size'],'state':'uploaded'} for n,v in x.items()};stage.candidate_ids(remote,x)
   bad=copy.deepcopy(remote);bad[next(iter(bad))]['id']=9

@@ -1,0 +1,109 @@
+{
+  "architectures": {
+    "amd64": {
+      "app_sha256": "f907cb2e8e40d4fc10514597ba2f6eb282414909f1ce4e9636fd086d276a2295",
+      "archive_sha256": "cd6bd425930a6bc04bd1d974a1e615f57ae1264be1e0e134d495927428520cac",
+      "archive_size": 6604800,
+      "child_digest": "sha256:f5978f2054acda927fcc1b5148b558e3fba1192599505b86fffb290b231d6846",
+      "config_digest": "sha256:25d965dd0da7f95fd562dd21a1fb84624847dc744ad0ec5cc49b6683184a2f2b",
+      "licenses": {
+        "LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "LICENSE_SCOPE.md": "sha256:31b35be4e5c3871dc6133f8570f68ace2d22f5061c2d7caf28bbe7e5895d9fbf",
+        "NOTICE": "sha256:3a03496ad91c9f587233401330138c9472a11051e236d22d7656b78413bc253f",
+        "third-party/evcc-reference-MIT.txt": "sha256:c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+        "third-party/github.com_eclipse_paho.mqtt.golang-LICENSE": "sha256:e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "third-party/github.com_eclipse_paho.mqtt.golang-NOTICE.md": "sha256:ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+        "third-party/github.com_gorilla_websocket-LICENSE": "sha256:2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "third-party/go-build-toolchain-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "third-party/go-build-toolchain-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "third-party/go-rscp-v0.2.3-reference-MIT.txt": "sha256:62b9b932cf5effd097de675f6604f05dc1fa57553ad5e25381563c0cd9a922b4",
+        "third-party/go-stdlib-LICENSE.txt": "sha256:911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+        "third-party/go-stdlib-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "third-party/golang.org_x_net-LICENSE": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "third-party/golang.org_x_sync-LICENSE": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "third-party/rijndael256-MIT.txt": "sha256:3223660e4305496a0b1601db6aab498c57d94633ffc9f7e2c53f4f69a1915859",
+        "third-party/thingspanel-sdk/LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "third-party/thingspanel-sdk/LICENSE_SCOPE.md": "sha256:33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+      }
+    },
+    "arm64": {
+      "app_sha256": "d5b06c984125bfa253afcd7507a3569b4d3307d27615d07b2aab95c3ffbb79ac",
+      "archive_sha256": "4fca3a89cabab30be1c83624b9a8d089c2a3d53dc39718a5d6bd346f444f056b",
+      "archive_size": 6860800,
+      "child_digest": "sha256:8da3a13727795da0ae04e1da420788ed0712b79de6bc594430f548b385f909d5",
+      "config_digest": "sha256:f684914890ce8dad0fc3b58370d90b3e305f294b72b7f96fb358d0dabe64035e",
+      "licenses": {
+        "LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "LICENSE_SCOPE.md": "sha256:31b35be4e5c3871dc6133f8570f68ace2d22f5061c2d7caf28bbe7e5895d9fbf",
+        "NOTICE": "sha256:3a03496ad91c9f587233401330138c9472a11051e236d22d7656b78413bc253f",
+        "third-party/evcc-reference-MIT.txt": "sha256:c2c931924d5eb62fc90d393e3567a5f41ae249b71ff491abd4b3999cee09f194",
+        "third-party/github.com_eclipse_paho.mqtt.golang-LICENSE": "sha256:e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "third-party/github.com_eclipse_paho.mqtt.golang-NOTICE.md": "sha256:ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+        "third-party/github.com_gorilla_websocket-LICENSE": "sha256:2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "third-party/go-build-toolchain-LICENSE.txt": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "third-party/go-build-toolchain-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "third-party/go-rscp-v0.2.3-reference-MIT.txt": "sha256:62b9b932cf5effd097de675f6604f05dc1fa57553ad5e25381563c0cd9a922b4",
+        "third-party/go-stdlib-LICENSE.txt": "sha256:911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+        "third-party/go-stdlib-PATENTS.txt": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "third-party/golang.org_x_net-LICENSE": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "third-party/golang.org_x_sync-LICENSE": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "third-party/rijndael256-MIT.txt": "sha256:3223660e4305496a0b1601db6aab498c57d94633ffc9f7e2c53f4f69a1915859",
+        "third-party/thingspanel-sdk/LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "third-party/thingspanel-sdk/LICENSE_SCOPE.md": "sha256:33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd"
+      }
+    }
+  },
+  "archive_handoff_sha256": "c568bd79e93c10a693fb910a008cef1ffeef71bb128f4f66187230686c51bd26",
+  "candidate_verification_sha256": "fff65413c6cf6da54315d26836dc394ebc6d18858dbcfbe2d6132f157b2fce19",
+  "index_digest": "sha256:7221c0042f616b7de673dec44e3e0b44bfa521e033906bbf28017697b8243b9f",
+  "source": "b21aec942fcf79e230434d751dc51767570a8187",
+  "template": {
+    "args": [],
+    "delivery": "on-demand",
+    "description": "E3/DC RSCP local read-only meter",
+    "entrypoint": "/app",
+    "env": [
+      "CONNECTOR_SERVICE_IDENTIFIER=e3dc-rscp-local",
+      "CONNECTOR_INSTANCE_ID=e3dc-rscp-local-1",
+      "THINGSPANEL_BACKEND_URL=http://backend:9999",
+      "TP_MQTT_BROKER=tcp://mosquitto:1883",
+      "SERVICE_SYNC_INTERVAL=10s"
+    ],
+    "env_user": {
+      "RSCP_ALLOWED_CIDRS": {
+        "description": "Operator-approved exact device destination CIDRs, comma separated; /0 forbidden. No management or metadata networks. Required explicit value.",
+        "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+        "required": true,
+        "secret": false
+      }
+    },
+    "health": {
+      "path": "/health",
+      "port": 9001
+    },
+    "id": "e3dc-rscp-local",
+    "identity": {
+      "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+    },
+    "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "image_platform": "linux/arm64",
+    "kind": "service",
+    "platform": {
+      "binding": "none",
+      "http_port": 9001,
+      "network_alias": "e3dc-rscp-local",
+      "service_identifier": "e3dc-rscp-local",
+      "service_plugin": {
+        "config": {
+          "http_address": "{alias}:{http_port}",
+          "sub_topic_prefix": "plugin/e3dc-rscp-local/"
+        },
+        "description": "E3/DC RSCP local read-only meter",
+        "name": "e3dc-rscp-local",
+        "service_type": 2
+      }
+    },
+    "version": "1.0.0"
+  },
+  "template_sha256": "a11756d3c2a8c4fd77a940ecf91298bb8ab70996b7e3fe9210e3c34bcc1ff087"
+}

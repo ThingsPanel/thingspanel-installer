@@ -74,7 +74,7 @@ class Tests(unittest.TestCase):
     def test_actual_v112_signed_default_exact_transform(self):
         extra=p.optional_p011({'p011_prelock_sha256':p.P011_PRELOCK_SHA})
         # Actual official signer bytes, not generated/signed by this test.
-        out=p.ROOT/'plugins/connectors'
+        out=p.ROOT/'tools/testdata/tp819-v112/plugins/connectors'
         p.verify_output(out,self.b,self.h,self.template,'c32e345158782c95eb8b376a9e9e23c24f2bba13',self.trust,extra)
         got={(a,s):p.plugin_catalog.load_verified(out/p.prior.catalog_name(a,s),self.trust) for a in p.ARCHES for s in p.STORES}
         self.assertEqual(len(got),4)

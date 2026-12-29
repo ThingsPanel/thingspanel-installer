@@ -23,6 +23,8 @@ note "PASS deterministic ECHONET archive lock verified"
 cat > "$work/docker.json" <<'JSON'
 {"features":{"containerd-snapshotter":false},"storage-driver":"vfs","iptables":false,"bridge":"none","ip-forward":false,"ip-masq":false}
 JSON
+# The runner owns the private temp directory; log redirection intentionally remains unprivileged.
+# shellcheck disable=SC2024
 sudo dockerd --config-file "$work/docker.json" --data-root "$work/docker-data" --exec-root "$work/docker-exec" --pidfile "$work/dockerd.pid" --host "$sock" > "$work/dockerd.log" 2>&1 &
 for _ in $(seq 1 45);do
  if sudo docker --host "$sock" info >/dev/null 2>&1;then break;fi
@@ -31,6 +33,7 @@ done
 [[ "$(sudo docker --host "$sock" info --format '{{.Driver}}')" == vfs ]]
 note 'PASS isolated classic Docker vfs daemon'
 # Private independent containerd instance; import without unpacking (works across two architectures).
+# shellcheck disable=SC2024
 sudo bash -c 'echo $$ > "$1"; exec containerd --address "$2" --root "$3" --state "$4"' _ "$work/containerd.pid" "$work/containerd.sock" "$work/ctr-root" "$work/ctr-state" > "$work/containerd.log" 2>&1 &
 for _ in $(seq 1 45);do
  if sudo ctr --address "$work/containerd.sock" version >/dev/null 2>&1;then break; fi
@@ -48,10 +51,12 @@ PY
 while read -r id version arch config manifest;do
  archive="$here/archives/$id-image-linux-$arch.tar"
  ref="thingspanel/$id-connector:$version-$arch"
+ # shellcheck disable=SC2024
  sudo docker --host "$sock" load -i "$archive" > "$work/docker-load.log" 2>&1
  actual="$(sudo docker --host "$sock" image inspect "$ref" --format '{{.Id}} {{.Os}}/{{.Architecture}}')"
  [[ "$actual" == "$config linux/$arch" ]]
  note "PASS Docker load $id $arch config=$config"
+ # shellcheck disable=SC2024
  sudo ctr --address "$work/containerd.sock" --namespace "$NS" images import --no-unpack --platform "linux/$arch" "$archive" > "$work/ctr-import.log" 2>&1
  # Exact reference may be normalized docker.io; require one named entry (not index/digest alias).
  target="$(sudo ctr --address "$work/containerd.sock" --namespace "$NS" images list | awk -v ref="docker.io/$ref" -v short="$ref" '$1==ref || $1==short {print $3}')"

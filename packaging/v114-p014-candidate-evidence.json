@@ -1,0 +1,73 @@
+{
+  "architectures": {
+    "amd64": {
+      "app_sha256": "02815dc70e65936ffb0fa6bb084bdf08a777203f91bf501e7937395a557072d4",
+      "child_digest": "sha256:37f3503bdf92d8210bcf27a75926bc7d4c1f0ebe1b6b53f4e78df4f0ae388058",
+      "config_digest": "sha256:499302ca9cdcc801c9ec0c2048f79eba361244a45b7b68c15049c9ce5b88180f",
+      "diff_ids": [
+        "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2",
+        "sha256:110c47e6df49fa1c9b05b3f71464f83d19bab0cfee55b0b61262565cf3250d28",
+        "sha256:314e64e03f74001970ddf66bc5b24aa3ee1dc1f333c86b6263f90a8c29bbe6b5",
+        "sha256:4632e57758f18905da3745d4cef219f3e6551bee7f7a678a62c1b921f679d397",
+        "sha256:6a0cc83ee93f97885ddae0ca5c7303f499d9acc5fbfe5c14f077a760c5ec72cf"
+      ],
+      "entrypoint": [
+        "/app"
+      ],
+      "licenses_sha256": {
+        "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "LICENSE_SCOPE.md": "37bc948cd7a6122882393af0f69a2a85e6877b562f850a2d4cf6231729e0521c",
+        "NOTICE": "0581322c39cd36c807dfcc966c7c280e1937e7eed84649b171e0a64ec096166a",
+        "third-party/Go-stdlib-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "third-party/Go-stdlib-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "third-party/ThingsPanel-SDK-LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "third-party/ThingsPanel-SDK-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d"
+      },
+      "pulled_exact": true,
+      "user": "65534:65534"
+    },
+    "arm64": {
+      "app_sha256": "31ddc515adfda6df12209781e144a4b0d1d74e410e317a9a7f1051d4df3cf924",
+      "child_digest": "sha256:8574402dcbf63c9f7b62328957617868bd4a56bdd25706f3eddb3c69bbfbfe57",
+      "config_digest": "sha256:18ad2ee4b3b18be515ff000d3ffee054c081785a152068c9cfd4b056443536f4",
+      "diff_ids": [
+        "sha256:88b4fba61c4c714a2fc173ddf7e9324a257304696830bf41ad28ecc58c11c95f",
+        "sha256:8835356bafe19192d525dad5d76b13179fe2a2efd20f6630c277ec5a963a8f93",
+        "sha256:c74803712012f1aa1b7af03db599b7cff2553515575a686870bfb006e91411fa",
+        "sha256:c7a7e829a7fd3bc8c9e763bc5cb4fc11d63b337cfe6574bc870c781122bbb9d2",
+        "sha256:db54e9f845f00c9155f8f66c7d266b927dea564a5dd1aeb0276d2b6dd511e164"
+      ],
+      "entrypoint": [
+        "/app"
+      ],
+      "licenses_sha256": {
+        "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "LICENSE_SCOPE.md": "37bc948cd7a6122882393af0f69a2a85e6877b562f850a2d4cf6231729e0521c",
+        "NOTICE": "0581322c39cd36c807dfcc966c7c280e1937e7eed84649b171e0a64ec096166a",
+        "third-party/Go-stdlib-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "third-party/Go-stdlib-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "third-party/ThingsPanel-SDK-LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "third-party/ThingsPanel-SDK-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d"
+      },
+      "pulled_exact": true,
+      "user": "65534:65534"
+    }
+  },
+  "image": "ghcr.io/thingspanel/thingspanel-connector-energy-data@sha256:8e17636414f5ec329cffe3becb5f2f5d565a2de11e0e0f35fb7ad8b7e1efe059",
+  "index_digest": "sha256:8e17636414f5ec329cffe3becb5f2f5d565a2de11e0e0f35fb7ad8b7e1efe059",
+  "source": "1ea8c56896980056382088bc0b9166c49cafad01",
+  "tag": "ghcr.io/thingspanel/thingspanel-connector-energy-data:candidate-1.0.2-1ea8c56896980056382088bc0b9166c49cafad01-52438361618-1",
+  "tree": "5b2539eff428e6aabb5939fd7d3084395040551b",
+  "verification": "actual registry digest, child pull, image config/diffids/app/license bytes; not stock/hardware/market release",
+  "version": "1.0.2"
+}

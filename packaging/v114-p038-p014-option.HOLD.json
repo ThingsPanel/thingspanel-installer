@@ -1,0 +1,81 @@
+{
+  "market": false,
+  "p014": {
+    "archive_preflight_pass": true,
+    "build_run": 52438361618,
+    "evidence_sha256": {
+      "v114-p014-candidate-evidence.json": "4ece70edcc58c1c08d6ad89af7cdd23a5b427ffa2b662fdc3759e7433f97b44f",
+      "v114-p014-catalog-template.review-only.json": "b622318572085f0d658a613226fe97c47b534bc8a3045c0567b270758263bd6a",
+      "v114-p014-current-market-proof.json": "c0cdcb7760d0329f55914c0334dac927767c295be24016dc75e7b9df7e21ec17",
+      "v114-p014-final-fixture-stock.txt": "5421fcf882d112e9b22920abc5eace90d703ddc5d0503afdf1958042d1fbb550",
+      "v114-p014-final-handoff.review-only.json": "0919d5dfb45edf01f70a717b891ac0d1f834471e799176bc77cd227da6163b4c",
+      "v114-p014-final-raw-stock.txt": "97934fa5d01fc2a62592e2fea05f1e72acf9973d8e692ced1432b27df69a2d94",
+      "v114-p014-market-final-docs-HOLD.json": "be8b11da1b08143f3e5518dc58a4904f4e326ad4da8068fa9ae0f45d8493049d",
+      "v114-p014-market-manifest-HOLD.json": "2739513f50e6f972b5e3ff40e4d4c053cbaf794d440784ce5f2d2cec4f0ae7b2",
+      "v114-p014-original-preflight.HOLD.json": "cc8dd793194da742cf73252c96db9c6ad1202490fb190a5e866566d97533cf49",
+      "v114-p014-raw-failure-attempt1.txt": "5fba702c59af7f25902309a30c08736e58c43e055fe85920501799e1dea8be7f",
+      "v114-p014-source-template.exact.json": "56d76ef1b40518862e860294ecc449dab901592ee7e0b9a71f14ae47be81b4c5",
+      "v114-p014-v113-baseline-entry-proof.json": "c5d0bf4c8ddbb79208de1c925be55b6e4c6a4ad7a0737023b93c96ab69ce48c2"
+    },
+    "final_fixture_stock_evidence": {
+      "artifact_id": 18111036134,
+      "artifact_zip_sha256": "bd25f3a1857f1631c572f5a250884c75ed63404ba7b0dea0b407459dcde41e2d",
+      "attempt": 1,
+      "job": 162217761974,
+      "run": 52439199156,
+      "scope": "Actual stock1.4.10 with exact packaged app bytes and test-only CA trust derivative; four prior profiles plus two owner Tempo contracts, binding/current/history/online/recovery/unbind and shared-source rate isolation; no external vendor",
+      "sha256": "5421fcf882d112e9b22920abc5eace90d703ddc5d0503afdf1958042d1fbb550",
+      "status": "SUCCESS"
+    },
+    "final_raw_stock_evidence": {
+      "artifact_id": 18109863730,
+      "artifact_zip_sha256": "6c5c8b4c915cda59149efec1f967475130235548612eebcc8e638414eecfbfc6",
+      "attempt": 2,
+      "job": 162222077330,
+      "preserved_attempt1": {
+        "artifact_id": 18110522568,
+        "attempt": 1,
+        "run": 52439007707,
+        "sha256": "5fba702c59af7f25902309a30c08736e58c43e055fe85920501799e1dea8be7f",
+        "status": "FAIL pre-plugin official pull network-connect, no product evidence"
+      },
+      "run": 52439007707,
+      "scope": "Actual original immutable candidate stock1.4.10 installation, enabled/health, exact original image config and app; no simulator/provider binding; all9 official pinned pulls passed",
+      "sha256": "97934fa5d01fc2a62592e2fea05f1e72acf9973d8e692ced1432b27df69a2d94",
+      "status": "SUCCESS"
+    },
+    "formal_handoff": {
+      "scope": "review-only actual original archive and stock gates; final root draft/signing not authorized",
+      "sha256": "0919d5dfb45edf01f70a717b891ac0d1f834471e799176bc77cd227da6163b4c"
+    },
+    "id": "energy-data",
+    "market_final_docs": {
+      "actual_docs_merge": "0ca36652e03abba00feeaad47a9b26bb0894f307",
+      "manifest_sha256": "be8b11da1b08143f3e5518dc58a4904f4e326ad4da8068fa9ae0f45d8493049d",
+      "scope": "immutable documentation URL only; actual source/archives unchanged, market HOLD"
+    },
+    "public_index": "ghcr.io/thingspanel/thingspanel-connector-energy-data@sha256:8e17636414f5ec329cffe3becb5f2f5d565a2de11e0e0f35fb7ad8b7e1efe059",
+    "source_commit": "1ea8c56896980056382088bc0b9166c49cafad01",
+    "source_tree": "5b2539eff428e6aabb5939fd7d3084395040551b",
+    "task": "P014",
+    "version": "1.0.2"
+  },
+  "p038_prelock_sha256": "a465c3f8396c68118174428c472bb4fa5135f95eb192fb89300afbf7e9e10074",
+  "planned_scope": {
+    "additions": [
+      "pleos-cloud"
+    ],
+    "candidate_image_assets": 4,
+    "new_catalog_signature_assets": 8,
+    "replacement_ids": [
+      "energy-data"
+    ],
+    "resulting_entries": 98,
+    "retained_entries": 96,
+    "retained_image_agent_assets": 194,
+    "total_release_assets": 206
+  },
+  "schema": "tp819-v114-p038-p014-structural-option-HOLD-v1",
+  "signing_authorized": false,
+  "state": "review-only actual predecessor and exact P014 raw/fixture/original archives gates PASS; final independent signing approval absent"
+}

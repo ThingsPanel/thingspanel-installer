@@ -1,0 +1,16 @@
+{
+ "id":"pleos-cloud","version":"0.1.0","kind":"service","delivery":"on-demand",
+ "description":"P038 owner-only Pleos Vehicle Data API monitoring candidate (Europe; private scope; no controls)",
+ "image_id":"sha256:0000000000000000000000000000000000000000000000000000000000000000","image_platform":"linux/amd64","entrypoint":"/app","args":[],
+ "env":["CONNECTOR_SERVICE_IDENTIFIER=pleos-cloud","CONNECTOR_INSTANCE_ID=pleos-cloud-1","THINGSPANEL_BACKEND_URL=http://backend:9999","TP_MQTT_BROKER=tcp://mosquitto:1883","SERVICE_SYNC_INTERVAL=10s"],
+ "env_user":{
+ "PLEOS_OWNER_BRAND":{"required":true,"secret":false,"description":"Own vehicle's European brand","pattern":"hyundai|kia|genesis"},
+ "PLEOS_OWNER_CLIENT_ID_SECRET":{"required":true,"secret":true,"description":"Authorized owner's My Vehicle API client ID"},
+ "PLEOS_OWNER_CLIENT_SECRET":{"required":true,"secret":true,"description":"Authorized owner's My Vehicle API client secret"},
+ "PLEOS_OWNER_VIN_SECRET":{"required":true,"secret":true,"description":"Exact own vehicle VIN","pattern":"[A-HJ-NPR-Z0-9]{17}"},
+ "PLEOS_OWNER_REFERENCE_SECRET":{"required":true,"secret":true,"description":"Operator-generated random 32-byte opaque reference in lowercase hex; not a vendor credential","pattern":"[0-9a-f]{64}"},
+ "PLEOS_OWNER_TENANT_ID":{"required":true,"secret":false,"description":"Exactly one authorized platform tenant ID","pattern":"[A-Za-z0-9_-]{1,128}"},
+ "PLEOS_PRIVATE_PROTOTYPE":{"required":true,"secret":false,"description":"Confirm personal owner self-host and accepted OEM terms; not commercial permission","pattern":"owner-self-hosted"}},
+ "health":{"port":9001,"path":"/health"},"platform":{"binding":"none","service_identifier":"pleos-cloud","network_alias":"pleos-cloud","http_port":9001,"service_plugin":{"name":"Pleos 自有车辆监测","service_type":2,"description":"EU owner-only read-only vehicle data","config":{"sub_topic_prefix":"plugin/pleos-cloud/","http_address":"{alias}:{http_port}"}}},
+ "identity":{"token_env":"TP_PLUGIN_RUNTIME_TOKEN"}
+}

@@ -1,0 +1,13 @@
+{
+  "plugin_id": "energy-data",
+  "version": "1.0.1",
+  "status": "approved",
+  "name": "能源服务时序（只读）",
+  "category": "device",
+  "repository_url": "https://github.com/ThingsPanel/thingspanel-connector-energy-data",
+  "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-energy-data/blob/e9a7c0d748aa061e22e0c2542f620e05bbcb7d65/README.md",
+  "image": "ghcr.io/thingspanel/thingspanel-connector-energy-data@sha256:4a5467b99abac8c6109ad3da276e8bdfa28c7c8afe87981f955c58d0f574dd01",
+  "cover_sha256": "e5cc58b39c34e020f971c0a18c725a58c89a664068925bd7111a26d53f3ae3b1",
+  "cover_url": "/api/market/plugins/energy-data/cover/e5cc58b39c34e020f971c0a18c725a58c89a664068925bd7111a26d53f3ae3b1",
+  "license": "Apache-2.0"
+}

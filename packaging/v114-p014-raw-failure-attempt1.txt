@@ -1,0 +1,23 @@
+P014 real platform acceptance: Linux x86_64 GitHub-hosted Docker Engine, no registry/market publication, synthetic fixtures only
+source ae40590ccac51f7017bc585896910774490b2807
+installer v1.4.10 commit a2c8b50b8caea78b704056494ee2a0445151c03b (frontend 1.4.10; backend/encore/broker 1.4.9)
+START fetch-official-release
+PASS fetch-official-release
+PASS pinned release tag/commit a2c8b50b8caea78b704056494ee2a0445151c03b
+START prepare-isolated-stack
+PASS prepare-isolated-stack
+START native-prepare
+PASS native-prepare
+PASS Compose isolation (loopback only; private DB/Redis/network)
+PASS native Linux private file ownership (broker 1883:1883; root-only notification identities)
+START pull-official-images
+PASS official-image-plan active-services=20 unique-pinned-refs=9 platform=linux/amd64
+START official-pinned-image ref=sha256:eb1409e8804845420f634a74c314ffc6debd580e52c19d4e6ce8cb8d8e7b0281
+PASS official-pinned-image ref=sha256:eb1409e8804845420f634a74c314ffc6debd580e52c19d4e6ce8cb8d8e7b0281
+START official-pinned-image ref=sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+PASS official-pinned-image ref=sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+START official-pinned-image ref=sha256:6c1bfe51a01964eb6b18e5d93548ca998fcbd4533ffc0f9ff7191c4de0b5763f
+PASS official-pinned-image ref=sha256:6c1bfe51a01964eb6b18e5d93548ca998fcbd4533ffc0f9ff7191c4de0b5763f
+START official-pinned-image ref=sha256:b3aee8860fbbd9d1141ae1ddd9af16b572abc2176f102af0f09250e057f9586c
+DIAG official-pinned-image ref=sha256:b3aee8860fbbd9d1141ae1ddd9af16b572abc2176f102af0f09250e057f9586c category=network-connect
+FAIL pull-official-images exit=1 (private logs withheld; no later acceptance gates claimed)

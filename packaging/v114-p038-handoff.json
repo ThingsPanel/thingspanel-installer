@@ -1,0 +1,385 @@
+{
+  "schema": "tp819-candidate-archive-handoff-v1",
+  "status": "Exact candidate and original anonymous archives verified; root release review only, additive baseline pending v113, no signing/upload/default/market",
+  "task": "P038",
+  "id": "pleos-cloud",
+  "version": "0.1.0",
+  "source_commit": "e8c0e8c3b74d0ee69fec4229a46a6761126aaca6",
+  "repository": "ThingsPanel/thingspanel-connector-pleos-cloud",
+  "public_index": "ghcr.io/thingspanel/thingspanel-connector-pleos-cloud@sha256:74c3fd23c066d6dbfe2806e3088f6539eb4b5e2bd52d8b91ab51505c74a5bd00",
+  "source_template": {
+    "id": "pleos-cloud",
+    "version": "0.1.0",
+    "kind": "service",
+    "delivery": "on-demand",
+    "description": "P038 owner-only Pleos Vehicle Data API monitoring candidate (Europe; private scope; no controls)",
+    "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "image_platform": "linux/amd64",
+    "entrypoint": "/app",
+    "args": [],
+    "env": [
+      "CONNECTOR_SERVICE_IDENTIFIER=pleos-cloud",
+      "CONNECTOR_INSTANCE_ID=pleos-cloud-1",
+      "THINGSPANEL_BACKEND_URL=http://backend:9999",
+      "TP_MQTT_BROKER=tcp://mosquitto:1883",
+      "SERVICE_SYNC_INTERVAL=10s"
+    ],
+    "env_user": {
+      "PLEOS_OWNER_BRAND": {
+        "required": true,
+        "secret": false,
+        "description": "Own vehicle's European brand",
+        "pattern": "hyundai|kia|genesis"
+      },
+      "PLEOS_OWNER_CLIENT_ID_SECRET": {
+        "required": true,
+        "secret": true,
+        "description": "Authorized owner's My Vehicle API client ID"
+      },
+      "PLEOS_OWNER_CLIENT_SECRET": {
+        "required": true,
+        "secret": true,
+        "description": "Authorized owner's My Vehicle API client secret"
+      },
+      "PLEOS_OWNER_VIN_SECRET": {
+        "required": true,
+        "secret": true,
+        "description": "Exact own vehicle VIN",
+        "pattern": "[A-HJ-NPR-Z0-9]{17}"
+      },
+      "PLEOS_OWNER_REFERENCE_SECRET": {
+        "required": true,
+        "secret": true,
+        "description": "Operator-generated random 32-byte opaque reference in lowercase hex; not a vendor credential",
+        "pattern": "[0-9a-f]{64}"
+      },
+      "PLEOS_OWNER_TENANT_ID": {
+        "required": true,
+        "secret": false,
+        "description": "Exactly one authorized platform tenant ID",
+        "pattern": "[A-Za-z0-9_-]{1,128}"
+      },
+      "PLEOS_PRIVATE_PROTOTYPE": {
+        "required": true,
+        "secret": false,
+        "description": "Confirm personal owner self-host and accepted OEM terms; not commercial permission",
+        "pattern": "owner-self-hosted"
+      }
+    },
+    "health": {
+      "port": 9001,
+      "path": "/health"
+    },
+    "platform": {
+      "binding": "none",
+      "service_identifier": "pleos-cloud",
+      "network_alias": "pleos-cloud",
+      "http_port": 9001,
+      "service_plugin": {
+        "name": "Pleos 自有车辆监测",
+        "service_type": 2,
+        "description": "EU owner-only read-only vehicle data",
+        "config": {
+          "sub_topic_prefix": "plugin/pleos-cloud/",
+          "http_address": "{alias}:{http_port}"
+        }
+      }
+    },
+    "identity": {
+      "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+    }
+  },
+  "source_template_sha256": "526e1c82a3a0557304546f879774e291941d8ab1dfd0a470b5dfa0adf227e03e",
+  "template": {
+    "id": "pleos-cloud",
+    "version": "0.1.0",
+    "kind": "service",
+    "delivery": "on-demand",
+    "description": "P038 owner-only Pleos Vehicle Data API monitoring candidate (Europe; private scope; no controls)",
+    "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "image_platform": "linux/amd64",
+    "entrypoint": "/app",
+    "args": [],
+    "env": [
+      "CONNECTOR_SERVICE_IDENTIFIER=pleos-cloud",
+      "CONNECTOR_INSTANCE_ID=pleos-cloud-1",
+      "THINGSPANEL_BACKEND_URL=http://backend:9999",
+      "TP_MQTT_BROKER=tcp://mosquitto:1883",
+      "SERVICE_SYNC_INTERVAL=10s"
+    ],
+    "env_user": {
+      "PLEOS_OWNER_BRAND": {
+        "required": true,
+        "secret": false,
+        "description": "Own vehicle's European brand",
+        "pattern": "hyundai|kia|genesis"
+      },
+      "PLEOS_OWNER_CLIENT_ID_SECRET": {
+        "required": true,
+        "secret": true,
+        "description": "Authorized owner's My Vehicle API client ID"
+      },
+      "PLEOS_OWNER_CLIENT_SECRET": {
+        "required": true,
+        "secret": true,
+        "description": "Authorized owner's My Vehicle API client secret"
+      },
+      "PLEOS_OWNER_VIN_SECRET": {
+        "required": true,
+        "secret": true,
+        "description": "Exact own vehicle VIN",
+        "pattern": "[A-HJ-NPR-Z0-9]{17}"
+      },
+      "PLEOS_OWNER_REFERENCE_SECRET": {
+        "required": true,
+        "secret": true,
+        "description": "Operator-generated random 32-byte opaque reference in lowercase hex; not a vendor credential",
+        "pattern": "[0-9a-f]{64}"
+      },
+      "PLEOS_OWNER_TENANT_ID": {
+        "required": true,
+        "secret": false,
+        "description": "Exactly one authorized platform tenant ID",
+        "pattern": "[A-Za-z0-9_-]{1,128}"
+      },
+      "PLEOS_PRIVATE_PROTOTYPE": {
+        "required": true,
+        "secret": false,
+        "description": "Confirm personal owner self-host and accepted OEM terms; not commercial permission",
+        "pattern": "owner-self-hosted"
+      }
+    },
+    "health": {
+      "port": 9001,
+      "path": "/health"
+    },
+    "platform": {
+      "binding": "none",
+      "service_identifier": "pleos-cloud",
+      "network_alias": "pleos-cloud",
+      "http_port": 9001,
+      "service_plugin": {
+        "name": "Pleos 自有车辆监测",
+        "service_type": 2,
+        "description": "EU owner-only read-only vehicle data",
+        "config": {
+          "sub_topic_prefix": "plugin/pleos-cloud/",
+          "http_address": "{alias}:{http_port}"
+        }
+      }
+    },
+    "identity": {
+      "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+    }
+  },
+  "template_sha256": "106c29dd6d3b013c07b464716c1944c04d4031c8a65efd9b2a4d616839976798",
+  "production_template_sha256": "106c29dd6d3b013c07b464716c1944c04d4031c8a65efd9b2a4d616839976798",
+  "images": {
+    "amd64": {
+      "image_id": "sha256:94dc8440ce3ee6cefda1d1799a2012dd9169a7442c50a914d574087142d9cb96",
+      "manifest_id": "sha256:4ac1a30b237628d8a5dd9be653486e8b6520402854a6f15ff6435301d4ec75e2",
+      "image_archive_size": 6707200,
+      "image_archive_sha256": "558db8d9d62b5e9c6b2ab0101ec5cb08615da951f1d616e299e55e3f14e0ca80",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-pleos-cloud:compatibility-test-amd64",
+      "release_asset": "pleos-cloud-image-linux-amd64.tar",
+      "license_file_sha256": {
+        "licenses/third-party/go-stdlib-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/NOTICE": "3f1d593cdb0339a9b3b89a5d8b25955b6fd9ccaa3083d1072bdf4767fa382c78",
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+        "licenses/third-party/golang-org-x-net.PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-org-x-sync.PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-x-crypto-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-crypto-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/third-party/reused-p001/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/reused-p001/NOTICE": "caac94695120d2994daa48a22a52cccf59f6c3f7e6c53b98d07857131c54ab97",
+        "licenses/third-party/reused-p017-NOTICE.txt": "592a7f9d229668703d5371087049b84d2b74b24a1b61336eaf1934abc7a575e8",
+        "licenses/third-party/thingspanel-sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/thingspanel-sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/thingspanel-first-party/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/thingspanel-first-party/LICENSE_SCOPE.md": "514e7c208ccfb59c0df13b6146bef2b6ff55c2c702a07cbafaec81f1160d3b26",
+        "licenses/thingspanel-first-party/NOTICE": "3f1d593cdb0339a9b3b89a5d8b25955b6fd9ccaa3083d1072bdf4767fa382c78"
+      },
+      "app_sha256": "e73d81a284628d41aa5552c8d0e58f427ddcce815563970a4016febab629509e",
+      "diff_ids": [
+        "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2",
+        "sha256:3af021d1cdab9b5adbc577e1ca949efdcddf08ed2da6130a2c15db223132acf8",
+        "sha256:8afc0ac815144fc7cad6a015786f6444dcb9e23a1dbd705d2867cdab23b6517a",
+        "sha256:1413deb0297eb2dd53bf9c9b4a3c72f2e83876273eab0495d13425083141d243",
+        "sha256:323c8568a77cb6567330da56413242c56a9c45a7ca3e1b899bb09606138d426c",
+        "sha256:14c3958eaecff49a589303571e0495375652f2920149183a779dabebdac6c319",
+        "sha256:9312f0d2074492b8142c1a4111e33b786765e8200dcec6ef56c500380db7feb3",
+        "sha256:d0e038fce61407094ee858aa613a9166c77ea6b08f554493ddfc85f83e1fe413"
+      ],
+      "original_layers": [
+        {
+          "digest": "sha256:25f1d6b1951ac8eb3740558fe94cb83d377bdadf95fd9f98b50d2e1b96130471",
+          "size": 3630321
+        },
+        {
+          "digest": "sha256:96fd718af5edc46a5f1ccbb51e2a333c5a8169bf7c134003f66860d91488a3a9",
+          "size": 243135
+        },
+        {
+          "digest": "sha256:5d65eb9c2e1725e7cb3cdd6319f168659a2c1ac3797901f77fb7d6e11ba3f695",
+          "size": 2796747
+        },
+        {
+          "digest": "sha256:7fc866fbbd24795827a4bcda3741577846b4376a64376274c1ca00a2d0bee0a7",
+          "size": 983
+        },
+        {
+          "digest": "sha256:776c27649a8a1857ed0aed6dd55b5b7c8e6ffc36804eab581a5bb63fbb547bb2",
+          "size": 825
+        },
+        {
+          "digest": "sha256:44c0ad17d88f1ffd62fd05ab11d48511e7c52b129f13f5a6804804508ab555b6",
+          "size": 547
+        },
+        {
+          "digest": "sha256:9f5f43f07402bf4eb4605eee2e0322e5cd0687dd5c4017678588987a3f221121",
+          "size": 12686
+        },
+        {
+          "digest": "sha256:1548dad98c361199c9f152d864b0a040ff69bace4afc81ec73cdae9d4688a018",
+          "size": 4759
+        }
+      ],
+      "stock_metadata_and_entry_checks": "PASS classic/containerd; original immutable OCI descriptors/config/compressed layers and diffIDs; no rebuild/import"
+    },
+    "arm64": {
+      "image_id": "sha256:9f89ed1de205d70a336cf56b03ca985f1fb0cda3cbc2992fb9a95bcd6b458a61",
+      "manifest_id": "sha256:f42a07bc01044213536ac69d429728a1c263a336eefa2bab6ef57fa94009127c",
+      "image_archive_size": 6963200,
+      "image_archive_sha256": "a3b315f4ac893717ca5d0004fdd0cb45c94c682bb57a47e499784ae8424d16db",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-pleos-cloud:compatibility-test-arm64",
+      "release_asset": "pleos-cloud-image-linux-arm64.tar",
+      "license_file_sha256": {
+        "licenses/third-party/go-stdlib-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/go-stdlib-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/NOTICE": "3f1d593cdb0339a9b3b89a5d8b25955b6fd9ccaa3083d1072bdf4767fa382c78",
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "ff491efc20fddd287efa3faa1d454c3ac2c259f1c849663ce28b5f8675ca66e2",
+        "licenses/third-party/golang-org-x-net.PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-org-x-sync.PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-x-crypto-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-crypto-PATENTS.txt": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+        "licenses/third-party/reused-p001/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/reused-p001/NOTICE": "caac94695120d2994daa48a22a52cccf59f6c3f7e6c53b98d07857131c54ab97",
+        "licenses/third-party/reused-p017-NOTICE.txt": "592a7f9d229668703d5371087049b84d2b74b24a1b61336eaf1934abc7a575e8",
+        "licenses/third-party/thingspanel-sdk/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/thingspanel-sdk/LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/thingspanel-first-party/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/thingspanel-first-party/LICENSE_SCOPE.md": "514e7c208ccfb59c0df13b6146bef2b6ff55c2c702a07cbafaec81f1160d3b26",
+        "licenses/thingspanel-first-party/NOTICE": "3f1d593cdb0339a9b3b89a5d8b25955b6fd9ccaa3083d1072bdf4767fa382c78"
+      },
+      "app_sha256": "604665243edb9fefebfd6e4c185c26231e6c9149266930dde49216495f2d6fcf",
+      "diff_ids": [
+        "sha256:88b4fba61c4c714a2fc173ddf7e9324a257304696830bf41ad28ecc58c11c95f",
+        "sha256:56f1b446df1cd07d9fb0154273c704b00dc55b4b0e73f68bd39dc52052ea726f",
+        "sha256:5cd56203a7c6e388622dc6f316cc865915e2d5810cfe793f890cf86c5fc661cd",
+        "sha256:55177ad4554bdecf8c416772e0bd1b94fa9b21691051cad518b85e4a76a8f4ba",
+        "sha256:d132fe2202af3726caf2689d93a8b78f8880b98f7aa51c532b34b3e99b290311",
+        "sha256:4b161bd68fa115b5a2896d79577f444ecde0180613c8af67e4d4d8cf1ae206b6",
+        "sha256:2af3de1a3b5394982fc8d8fcabcb0b40ce95451755650f30adbf25eb9222af5a",
+        "sha256:7de56d2e56c658c52e8ead712125cb0086a4f42ae97ef5dd8c0e9a00303dad4b"
+      ],
+      "original_layers": [
+        {
+          "digest": "sha256:3f26bc2dec0b515f1c2818f6e13a8f1da1f88179a008445d4e587233386bff78",
+          "size": 4092319
+        },
+        {
+          "digest": "sha256:dead209036560bf2a4979513a73161c41ee16bb79535525ce400e4cf191ce262",
+          "size": 245792
+        },
+        {
+          "digest": "sha256:8d4efd152ed9de1d1eec89d106d81ac274d2c1d8bd2b2ca4aab983b0535c0e9e",
+          "size": 2584020
+        },
+        {
+          "digest": "sha256:b1ec16dd10e35801ade513619734b4de9002ee1475c8ff91ce4c5a876588e6ce",
+          "size": 983
+        },
+        {
+          "digest": "sha256:1dca76f8d0188d68712e78e86221a2c76ba695ea1163defda1a63339f0ca64bc",
+          "size": 828
+        },
+        {
+          "digest": "sha256:1281e4c6cb74dd6a7dc812c7e4a18c12203b57d078dbc6635f284089b374f9f6",
+          "size": 547
+        },
+        {
+          "digest": "sha256:0dedafe33dbb1659c16dde4c7c86d201c5f47ce5f01ba056f3e7574f6a75493b",
+          "size": 12685
+        },
+        {
+          "digest": "sha256:d653920558d9d0984b728f02839aa59eb2c5e87e137ac50f074d83ac4533061d",
+          "size": 4759
+        }
+      ],
+      "stock_metadata_and_entry_checks": "PASS classic/containerd; original immutable OCI descriptors/config/compressed layers and diffIDs; no rebuild/import"
+    }
+  },
+  "stock_validator_commit": "a2c8b50b8caea78b704056494ee2a0445151c03b",
+  "stock_validator_files": {
+    "build_connector_catalog.py": "4d39038010fb2d4e801af6db9ea444998b5ee1aba641b7dba71081ce17b8eeea",
+    "plugin_bundle.py": "d699d622d128259df560a5a18e9d1710621ad4bddec3d0158e51e0f8d5e29733",
+    "plugin_catalog.py": "136ae3a7dd18d0544317fdcd1388015f82e30bb5894222e1daaf09bf75a33987"
+  },
+  "anonymous_registry_evidence_sha256": "dd0728896e0cd5989aff9726f0df8197ef3334723d1a45c0f3e72c8ce7f007f9",
+  "preflight_sha256": "dd0728896e0cd5989aff9726f0df8197ef3334723d1a45c0f3e72c8ce7f007f9",
+  "current_live_baseline_receipt_sha256": null,
+  "baseline_status": "HOLD; no assumption of active v113 or immutable previous catalog; root must verify live signed baseline before additive release",
+  "rights_and_publication_scope": "Only independent free Apache-2.0 personal owner self-host monitoring; actual owner must accept manufacturer-specific personal terms and verify polling/fees/privacy/retention. No hosted/third-party commercial authorization, actual provider key, real cloud or car. No control, no market or signed official installation release.",
+  "notes": "Original OCI/Docker dual store archives contain 19 notice/license distinct originals plus top NOTICE duplicate. No CA derivative in archives. No rebuild, tag changes or visibility changes.",
+  "build_evidence": {
+    "run": 52432774702,
+    "attempt": 1,
+    "workflow_revision": "e5800f0cd7fff0576402c9573761bc0f25ef6f80",
+    "original_push_success": true,
+    "independent_verifier_initial_failure": "Go LICENSE.txt path incorrect; no rebuild; exact original candidate later passed"
+  },
+  "read_only_verification_evidence": {
+    "run": 52433935165,
+    "attempt": 1,
+    "artifact": 18108530942,
+    "artifact_sha256": "6a67c341cfd48c29dc7f051902816aba2892fef2cc48171999b546b89a19c643",
+    "candidate_evidence_sha256": "5b4cc980bcfa2659b788cb3f8051ff0528c24debc10b08bbe2e2dcbb94930254",
+    "verifier_commit": "e419f7aece1863323ed1eff962c0b9326f8ad746"
+  },
+  "technical_acceptance_evidence": {
+    "run": 52428140622,
+    "attempt": 1,
+    "artifact": 18105519680,
+    "artifact_sha256": "da593261c209029531d097168812c43f5fc710fa896989ba1e77b76506d8d960",
+    "acceptance_sha256": "d7824c6109b684ea4d9b2069a4f926f237b66134edc1dac7047409d29873bfd4",
+    "harness_commit": "b8b34895a72adcebff156f486307f9ca8fa2d8bd",
+    "scope": "Stock1.4.10 Linux AMD64 original Agent, source-derived CA fixture, actual synthetic Kia lifecycle six measurements, owner permissions and revoke; not raw production or physical"
+  },
+  "packaged_stock_raw_evidence": {
+    "run": 52434275912,
+    "attempt": 1,
+    "artifact": 18107363634,
+    "artifact_sha256": "7e0feee448b2abb2fda2fd9ed991a1bf0acaf0076d9ba558333cc575b4b67e6b",
+    "acceptance_sha256": "35360198d4d3c060f13e1e10dcfc4f190c91b5551da8fee61b458dbf287729e5",
+    "harness_commit": "e419f7aece1863323ed1eff962c0b9326f8ad746",
+    "scope": "Exact original AMD64 registry child/config/app; actual stock install/health secrets and zero owner access/upstream; no fixture CA; no bind/readback"
+  },
+  "packaged_stock_acceptance_evidence": {
+    "run": 52434324867,
+    "attempt": 1,
+    "artifact": 18108951007,
+    "artifact_sha256": "88af1128b2ada7e57ef0b2052c843085733e937601dc320019c3251ed9482c23",
+    "acceptance_sha256": "ad48c16af8de96a99cf99801ba47cf6a8a198b2b9194e03863e9bfaa66f86d18",
+    "harness_commit": "e419f7aece1863323ed1eff962c0b9326f8ad746",
+    "scope": "Exact immutable production child-derived CA-only synthetic fixture, identical /app in image and actual runtime; actual full Kia lifecycle 6 measurements/current/history/online, cross-tenant deny, revoke/unbind, no mutation; not real cloud or original raw TLS telemetry"
+  }
+}

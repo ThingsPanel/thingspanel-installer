@@ -1,0 +1,50 @@
+{
+  "args": [],
+  "delivery": "on-demand",
+  "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+  "display_name": "能源服务时序 [energy-data]",
+  "entrypoint": "/app",
+  "env": [
+    "CONNECTOR_SERVICE_IDENTIFIER=energy-data",
+    "CONNECTOR_INSTANCE_ID=energy-data-1",
+    "THINGSPANEL_BACKEND_URL=http://backend:9999",
+    "TP_MQTT_BROKER=tcp://mosquitto:1883",
+    "SERVICE_SYNC_INTERVAL=10s"
+  ],
+  "env_user": {
+    "ENERGY_DATA_ALLOWED_CIDRS": {
+      "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+      "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+      "required": true,
+      "secret": false
+    }
+  },
+  "health": {
+    "path": "/health",
+    "port": 9001
+  },
+  "id": "energy-data",
+  "identity": {
+    "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+  },
+  "image_id": "sha256:18ad2ee4b3b18be515ff000d3ffee054c081785a152068c9cfd4b056443536f4",
+  "image_platform": "linux/arm64",
+  "kind": "service",
+  "platform": {
+    "binding": "none",
+    "http_port": 9001,
+    "network_alias": "energy-data",
+    "service_identifier": "energy-data",
+    "service_plugin": {
+      "config": {
+        "http_address": "{alias}:{http_port}",
+        "sub_topic_prefix": "plugin/energy-data/"
+      },
+      "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+      "name": "能源服务时序 [energy-data]",
+      "service_type": 2
+    }
+  },
+  "source_commit": "1ea8c56896980056382088bc0b9166c49cafad01",
+  "version": "1.0.2"
+}

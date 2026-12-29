@@ -37,3 +37,6 @@ New signed baseline v1.0.12 (release commit c32e345158782c95eb8b376a9e9e23c24f2b
 
 ## V113 baseline supersedes V112
 At 11:42 China time, four live default signed catalogs exactly matched v113 (1.6.9), Modbus 1.0.4, 97 entries. Public release 501755422 asset metadata preserved other 192 image archives and both agents. Two new Modbus archives verified downloaded SHA/size. Existing v112 proof is historical. New preview must preserve Modbus 1.0.4 and every retained row. Reuse six previously verified candidate archives; no signer invocation or publication. A maintainer must use independent v114 (or later) reviewed signer scope/tag and verify current live default again before any signing.
+
+## v114 transition (2026-12-29 12:38 CST)
+Four live default signed catalogs now match public v114 (1.6.10/98 connectors); only energy-data and pleos-cloud differ from v113. This review adds exactly the original three candidates without changing those rows. No signing or default activation.

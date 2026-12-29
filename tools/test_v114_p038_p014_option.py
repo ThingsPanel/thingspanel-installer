@@ -27,9 +27,9 @@ class Tests(unittest.TestCase):
   self.assertNotEqual(p,self.p)
   with self.assertRaises(ValueError):o.image_plan(self.pre,self.h,p)
  def test_preflight_not_final_stock(self):
-  with self.assertRaisesRegex(ValueError,'HOLD exact corrected P014'):o.publication_gate(self.pre,self.x)
-  x=copy.deepcopy(self.x);x['p014'].update(final_raw_stock_evidence='fixture',final_fixture_stock_evidence='fixture',formal_handoff='fixture')
-  with self.assertRaisesRegex(ValueError,'HOLD actual v113'):o.publication_gate(self.pre,x)
+  with self.assertRaisesRegex(ValueError,'HOLD no final'):o.publication_gate(self.pre,self.x)
+  x=copy.deepcopy(self.x);x['p014']['final_raw_stock_evidence']=None
+  with self.assertRaisesRegex(ValueError,'HOLD exact corrected P014'):o.publication_gate(self.pre,x)
  def test_actual_corrected_ARCHIVES_if_supplied(self):
   path=os.environ.get('TP819_P014_ARCHIVE_DIR')
   if not path:self.skipTest('optional independent original archive path')

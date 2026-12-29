@@ -1,0 +1,11 @@
+test_real_hap_m4_and_m6_with_leading_zero_key (test_srp_width.Width.test_real_hap_m4_and_m6_with_leading_zero_key) ... ok
+test_reproduce_old_m4_failure_and_correct_fixed_width (test_srp_width.Width.test_reproduce_old_m4_failure_and_correct_fixed_width) ... ok
+test_encrypted_restart_rename_and_scope (test_secure_state.SecureState.test_encrypted_restart_rename_and_scope) ... ok
+test_insecure_location_rejected (test_secure_state.SecureState.test_insecure_location_rejected) ... ok
+test_actual_discovery_if_environment_supports (test_mdns.LocalMDNS.test_actual_discovery_if_environment_supports) ... ok
+test_exact_packaged_launcher_scope_recreation_and_failure (test_exact_launcher.ExactLauncher.test_exact_packaged_launcher_scope_recreation_and_failure) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 12.114s
+
+OK

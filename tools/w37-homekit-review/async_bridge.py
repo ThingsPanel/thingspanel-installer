@@ -4,7 +4,7 @@ existing response.task facility; never acknowledge without a fresh observation.
 """
 import asyncio,time,json
 from http import HTTPStatus
-from pyhap.hap_handler import HAPServerHandler
+from pair_handler import ScopedPairHandler
 from pyhap.hap_protocol import HAPServerProtocol
 from pyhap.hap_server import HAPServer
 from pyhap.const import HAP_SERVER_STATUS as Status
@@ -40,7 +40,7 @@ class CachedSource:
                     async with lock:acc.apply(await self.refresh(acc.binding))
                 except Exception:acc.online=False
 
-class DeferredHandler(HAPServerHandler):
+class DeferredHandler(ScopedPairHandler):
     def handle_set_characteristics(self):
         if not self.is_encrypted:
             self.send_response(HTTPStatus.UNAUTHORIZED);return

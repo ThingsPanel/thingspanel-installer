@@ -1,0 +1,12 @@
+test_real_hap_m4_and_m6_with_leading_zero_key (test_srp_width.Width.test_real_hap_m4_and_m6_with_leading_zero_key) ... ok
+test_reproduce_old_m4_failure_and_correct_fixed_width (test_srp_width.Width.test_reproduce_old_m4_failure_and_correct_fixed_width) ... ok
+test_allowlist_rejects_mixed_tenants_and_duplicate_ids (test_bridge.Integration.test_allowlist_rejects_mixed_tenants_and_duplicate_ids) ... ok
+test_pair_encrypted_scope_notify_control_restart (test_bridge.Integration.test_pair_encrypted_scope_notify_control_restart) ... ok
+test_encrypted_hap_mtls_broker_and_tls_backend_fixture (test_async_bridge.FullChain.test_encrypted_hap_mtls_broker_and_tls_backend_fixture) ... Executing <Task pending name='Task-37' coro=<FullChain.test_encrypted_hap_mtls_broker_and_tls_backend_fixture() running at /workspace/scratch/252057bd8df6/round8/vendor/homekit-bridge/test_async_bridge.py:13> wait_for=<_GatheringFuture pending cb=[Task.task_wakeup()] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/tasks.py:712> cb=[_run_until_complete_cb() at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:181] created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.747 seconds
+Executing <Task finished name='Task-37' coro=<FullChain.test_encrypted_hap_mtls_broker_and_tls_backend_fixture() done, defined at /workspace/scratch/252057bd8df6/round8/vendor/homekit-bridge/test_async_bridge.py:11> result=None created at /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:100> took 0.370 seconds
+ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 6.422s
+
+OK

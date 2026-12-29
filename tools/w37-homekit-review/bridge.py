@@ -103,8 +103,14 @@ class GuardedDriver(AccessoryDriver):
     """
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+        from async_pair_server import PairServer
+        self.http_server=PairServer(self.http_server._addr_port,self)
+        self.pair_session=None
         self.enrollment_deadline=0
         self.enrollment_consumed=False
+    def setup_srp_verifier(self):
+        from srp_compat import verifier
+        self.srp_verifier=verifier(self.state.pincode)
     def persist(self):
         # Strict owner-only destination, atomic rename, both file and parent
         # fsync before reporting success. Stat checks assume private directory

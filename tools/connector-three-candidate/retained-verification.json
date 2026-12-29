@@ -1,7 +1,7 @@
 {
-  "release": "plugin-connectors-v1.0.11",
-  "commit": "457e09253880f945ea28ed414ee2d7983889eeb1",
-  "verified_at": 1798500141,
+  "release": "plugin-connectors-v1.0.16",
+  "commit": "7b46b34c86c944c19f4fdcc2048d528e638997f1",
+  "verified_at": 1798549246,
   "results": [
     {
       "name": "ble-adv-image-linux-amd64.tar",
@@ -78,14 +78,14 @@
     {
       "name": "dali2-image-linux-amd64.tar",
       "passed": true,
-      "size": 3317760,
-      "sha256": "3603a96770baacaf2e2d7b10b098f0d920343d8b55e212a9649751e23a48f5a0"
+      "size": 3287040,
+      "sha256": "1c5edded849c308f974c81e072d7e2e8564a8f829e99b4ed9ccd535c3c703c8e"
     },
     {
       "name": "dali2-image-linux-arm64.tar",
       "passed": true,
-      "size": 2990080,
-      "sha256": "26ef2d01f7e1be45b699344975c1fe75d81bc591ae2a3912f742a75ba55b70a0"
+      "size": 3000320,
+      "sha256": "8b0ea3fd61640aba949e4b8d1a4a0cd5b23ac92ae287d620ab41fb10b5e380b3"
     },
     {
       "name": "danfoss-tlx-local-image-linux-amd64.tar",
@@ -172,6 +172,18 @@
       "sha256": "18bda2b3b01053ad6fa9e3fc2d1744d606d021857d8eb1b7e44495a51e1f58fb"
     },
     {
+      "name": "e3dc-rscp-local-image-linux-amd64.tar",
+      "passed": true,
+      "size": 6604800,
+      "sha256": "cd6bd425930a6bc04bd1d974a1e615f57ae1264be1e0e134d495927428520cac"
+    },
+    {
+      "name": "e3dc-rscp-local-image-linux-arm64.tar",
+      "passed": true,
+      "size": 6860800,
+      "sha256": "4fca3a89cabab30be1c83624b9a8d089c2a3d53dc39718a5d6bd346f444f056b"
+    },
+    {
       "name": "edimax-local-image-linux-amd64.tar",
       "passed": true,
       "size": 6645760,
@@ -198,14 +210,14 @@
     {
       "name": "energy-data-image-linux-amd64.tar",
       "passed": true,
-      "size": 6830080,
-      "sha256": "56be64dbd775dd328a05a971468737037ecb4009aee1416db660c423fcc9fbbe"
+      "size": 6850560,
+      "sha256": "c08e600ddeb048a5f3a550f07b20575deb98e012f0ad318424d2cb4dbb7f9411"
     },
     {
       "name": "energy-data-image-linux-arm64.tar",
       "passed": true,
-      "size": 7075840,
-      "sha256": "4df6f0096bcd6ad94b895ac6cdb66e0476ee97f00b6740c28ad22bb09107a4c6"
+      "size": 7096320,
+      "sha256": "4ee752431621bba0ae4cbc5d46830fcd2e414770c048bc33e586bbc216296740"
     },
     {
       "name": "enocean-image-linux-amd64.tar",
@@ -594,14 +606,14 @@
     {
       "name": "modbus-image-linux-amd64.tar",
       "passed": true,
-      "size": 22018560,
-      "sha256": "11384f0fefee9d3d82536d56774dd90d37001c04bc02c1109a2975734c00c947"
+      "size": 22050816,
+      "sha256": "12cef946564d5522f623a2fa3204dd44750a4f8d811c1585719f7e8a01aec7bc"
     },
     {
       "name": "modbus-image-linux-arm64.tar",
       "passed": true,
-      "size": 21562368,
-      "sha256": "32e9d65b409ea9cf31547d7bc58ff02f681333ab70fc21d4fa3c9b52329595fd"
+      "size": 21569024,
+      "sha256": "c7aeac8aacaaffab87dff9e2aa6a5a2dfcb6c84d98c55236d998642a7b52b1cb"
     },
     {
       "name": "mtconnect-image-linux-amd64.tar",
@@ -782,6 +794,30 @@
       "passed": true,
       "size": 6942720,
       "sha256": "f447f97e6cc26f5cdd2018655cb5b6e8ae5cc022bf6c5025ec67e4fbe142e02c"
+    },
+    {
+      "name": "pleos-cloud-image-linux-amd64.tar",
+      "passed": true,
+      "size": 6707200,
+      "sha256": "558db8d9d62b5e9c6b2ab0101ec5cb08615da951f1d616e299e55e3f14e0ca80"
+    },
+    {
+      "name": "pleos-cloud-image-linux-arm64.tar",
+      "passed": true,
+      "size": 6963200,
+      "sha256": "a3b315f4ac893717ca5d0004fdd0cb45c94c682bb57a47e499784ae8424d16db"
+    },
+    {
+      "name": "powerwall-local-image-linux-amd64.tar",
+      "passed": true,
+      "size": 6707200,
+      "sha256": "7557e00aa912dd5bdd1a907015ec23b5a0095283295ebd26082fe10daa100787"
+    },
+    {
+      "name": "powerwall-local-image-linux-arm64.tar",
+      "passed": true,
+      "size": 6952960,
+      "sha256": "6d71fac5c59e6fac24a78e96a875160451d6c6d9f57faa4fbff0d0c1ce51097f"
     },
     {
       "name": "profinet-image-linux-amd64.tar",
@@ -1034,6 +1070,18 @@
       "passed": true,
       "size": 3020800,
       "sha256": "55ae655fec77874adcd5c1786418c6bce7a7c5dd0abb07c5653962363f3c196b"
+    },
+    {
+      "name": "tuya-local-image-linux-amd64.tar",
+      "passed": true,
+      "size": 6717440,
+      "sha256": "1eed230e085ac93abc747acf008ab42c63ee464069acb0009b32de964c662892"
+    },
+    {
+      "name": "tuya-local-image-linux-arm64.tar",
+      "passed": true,
+      "size": 6973440,
+      "sha256": "12e5d7dee24ed01f68e5fece2b13cd8b55e628fa7eed70a56264acd4f6043af4"
     },
     {
       "name": "uwb-image-linux-amd64.tar",

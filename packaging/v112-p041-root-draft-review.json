@@ -1,0 +1,62 @@
+{
+  "authorization": "draft-signing-only",
+  "candidate_asset_pins": {
+    "e3dc-rscp-local-image-linux-amd64.tar": {
+      "asset_id": 961979317,
+      "sha256": "cd6bd425930a6bc04bd1d974a1e615f57ae1264be1e0e134d495927428520cac",
+      "size": 6604800,
+      "state": "uploaded"
+    },
+    "e3dc-rscp-local-image-linux-arm64.tar": {
+      "asset_id": 961979752,
+      "sha256": "4fca3a89cabab30be1c83624b9a8d089c2a3d53dc39718a5d6bd346f444f056b",
+      "size": 6860800,
+      "state": "uploaded"
+    },
+    "powerwall-local-image-linux-amd64.tar": {
+      "asset_id": 961978248,
+      "sha256": "7557e00aa912dd5bdd1a907015ec23b5a0095283295ebd26082fe10daa100787",
+      "size": 6707200,
+      "state": "uploaded"
+    },
+    "powerwall-local-image-linux-arm64.tar": {
+      "asset_id": 961978754,
+      "sha256": "6d71fac5c59e6fac24a78e96a875160451d6c6d9f57faa4fbff0d0c1ce51097f",
+      "size": 6952960,
+      "state": "uploaded"
+    }
+  },
+  "draft_id": 501707159,
+  "market_receipt_id": null,
+  "prelock_sha256": "25fd9d0a09ebafb1058e904533b44a84ecbfcec42f41c90890da02efbf8f82d6",
+  "reviewed_lock_content_sha256": "bdf0b474bf8deddd35948754ebb01ac7b0466eea7c9ccd4ae915919f9d69bddf",
+  "schema": "tp819-v112-p041-root-draft-review-v1",
+  "tag": "plugin-connectors-v1.0.12",
+  "verified_candidate_assets": {
+    "e3dc-rscp-local-image-linux-amd64.tar": {
+      "asset_id": 961979317,
+      "sha256": "cd6bd425930a6bc04bd1d974a1e615f57ae1264be1e0e134d495927428520cac",
+      "size": 6604800,
+      "state": "uploaded"
+    },
+    "e3dc-rscp-local-image-linux-arm64.tar": {
+      "asset_id": 961979752,
+      "sha256": "4fca3a89cabab30be1c83624b9a8d089c2a3d53dc39718a5d6bd346f444f056b",
+      "size": 6860800,
+      "state": "uploaded"
+    },
+    "powerwall-local-image-linux-amd64.tar": {
+      "asset_id": 961978248,
+      "sha256": "7557e00aa912dd5bdd1a907015ec23b5a0095283295ebd26082fe10daa100787",
+      "size": 6707200,
+      "state": "uploaded"
+    },
+    "powerwall-local-image-linux-arm64.tar": {
+      "asset_id": 961978754,
+      "sha256": "6d71fac5c59e6fac24a78e96a875160451d6c6d9f57faa4fbff0d0c1ce51097f",
+      "size": 6952960,
+      "state": "uploaded"
+    }
+  },
+  "verified_initial_target": "6187c0f940bdd59ab360cc96c84afc0ffe65f751"
+}

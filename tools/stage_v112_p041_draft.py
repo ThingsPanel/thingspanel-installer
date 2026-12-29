@@ -12,9 +12,9 @@ from build_connector_catalog import require,digest
 LOCK=plan.PACK/'v112-p041-final-draft-lock.json'
 ROOT_RECEIPT=plan.PACK/'v112-p041-root-draft-review.json'
 # Final numeric IDs, exact lock/root receipt pins deliberately absent until separately reviewed.
-APPROVED_DRAFT=None
-APPROVED_LOCK=None
-APPROVED_RECEIPT=None
+APPROVED_DRAFT="501707159"
+APPROVED_LOCK="0228af83c8e5783774523772dc5c9835d6b7de0a615eb095ca912d5b38d02a04"
+APPROVED_RECEIPT="10a52fee9a760a382e378e6cf6c1d5f6e471885c1f9a70a78321c1d0dcdae386"
 BUILD_DIFF={('added','.github/workflows/build-license-candidate.yml'),('added','ci/verify-p041-candidate.py')}
 STOCK_DIFF=BUILD_DIFF|{('modified','.github/workflows/acceptance-v1410.yml'),('modified','ci/v1410/run.sh')}
 def review(draft,approval):

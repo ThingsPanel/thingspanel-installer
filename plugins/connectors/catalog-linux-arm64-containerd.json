@@ -124,10 +124,11 @@
       "identity": {
         "token_env": "MODBUS_THINGSPANEL_TOKEN"
       },
-      "image_archive_sha256": "32e9d65b409ea9cf31547d7bc58ff02f681333ab70fc21d4fa3c9b52329595fd",
-      "image_id": "sha256:4b4d55050102553f90fea3df3fd576292d49b146d223aafca89ddc9459a830a7",
+      "image_archive_sha256": "c7aeac8aacaaffab87dff9e2aa6a5a2dfcb6c84d98c55236d998642a7b52b1cb",
+      "image_archive_size": 21569024,
+      "image_id": "sha256:37c32d875e43312a2b1b70e5ab47667aa4dba6963aacbbb0e4fb14f6b492b182",
       "image_platform": "linux/arm64",
-      "installer_commit": "9de2cc75138ca3dd8476d5fd2dd2967f0c289cc5",
+      "installer_commit": "037dc1d01694783576a6572280736a0bc8cf1de0",
       "kind": "service",
       "platform": {
         "binding": "none",
@@ -144,8 +145,8 @@
           "service_type": 1
         }
       },
-      "source_commit": "bc604b09f31aaeb49a4fe587094c11886f64614b",
-      "version": "1.0.2"
+      "source_commit": "105d44d8ff61e77c9dac24293d8685eef4713d48",
+      "version": "1.0.4"
     },
     {
       "args": [],
@@ -4559,9 +4560,9 @@
       "version": "1.0.0"
     }
   ],
-  "published_at": 1798508211,
-  "release_tag": "plugin-connectors-v1.0.12",
+  "published_at": 1798512051,
+  "release_tag": "plugin-connectors-v1.0.13",
   "schema": "thingspanel.plugin-catalog.v1",
   "target_platform": "linux/arm64",
-  "version": "1.6.8"
+  "version": "1.6.9"
 }

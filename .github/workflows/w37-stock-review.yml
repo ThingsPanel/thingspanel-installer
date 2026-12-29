@@ -63,6 +63,6 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Real separate systemd users and Bonjour (bounded diagnostic)
+      - name: Real separate systemd users and Bonjour (private parent traversal)
         run: |
           sudo env "PATH=$PATH" "GITHUB_ACTIONS=$GITHUB_ACTIONS" "RUNNER_OS=$RUNNER_OS" bash tools/w37-homekit-review/systemd-review/run.sh

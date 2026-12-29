@@ -7,7 +7,7 @@ from test_tp_broker import TLSFixture
 from test_process_runtime import private
 
 def provision():
-    base=Path('/etc/tp-home-bridge');root=Path('/run/tp-home-bridge-ci');root.mkdir(mode=0o700);base.mkdir(mode=0o755)
+    base=Path('/etc/tp-home-bridge');root=Path('/run/tp-home-bridge-ci');root.mkdir(mode=0o700);base.mkdir(mode=0o711);os.chmod(base,0o711) # explicit traverse only; global umask remains 077
     with TLSFixture() as f:
         certificates(root);b={'aid':2,'tenant':'tenant-a','device':'dev-a','name':'Lab switch','kind':'switch','writable':True};cap=secrets.token_hex(32)
         def pin(n):return hashlib.sha256(ssl.PEM_cert_to_DER_cert((root/(n+'.pem')).read_text())).hexdigest()

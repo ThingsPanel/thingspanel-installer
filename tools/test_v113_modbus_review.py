@@ -13,7 +13,7 @@ class Tests(unittest.TestCase):
  @classmethod
  def tearDownClass(cls):cls.temp.cleanup()
  def test_actual_v113_default_exact_transform(self):
-  p.verify_output(p.ROOT/'plugins/connectors',self.bases,self.h,'037dc1d01694783576a6572280736a0bc8cf1de0',self.trust)
+  p.verify_output(p.ROOT/'tools/testdata/tp819-v113/plugins/connectors',self.bases,self.h,'037dc1d01694783576a6572280736a0bc8cf1de0',self.trust)
  def test_exact_signed_public_baseline(self):self.assertEqual(len(self.bases),4);self.assertEqual(len(p.pins(self.pre)),204)
  def test_pure_exact_only_replacement(self):
   x=p.planned(self.bases,self.h,'1'*40,int(time.time()));self.assertEqual(len(x),4)

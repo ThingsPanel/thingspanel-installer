@@ -8,7 +8,7 @@ sys.path.insert(0,str(a.ROOT/'config/native'));import update
 class Tests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
-  cls.pre,cls.h,cls.t=a.prelock();cls.opt,cls.p,cls.pt=o.option();cls.tmp=tempfile.TemporaryDirectory();cls.trust=pathlib.Path(cls.tmp.name)/'root.pem';cls.trust.write_bytes(update.PLUGIN_TRUST_PEM);cls.bases=a.baselines(cls.pre,cls.trust,a.ROOT/'plugins/connectors')
+  cls.pre,cls.h,cls.t=a.prelock();cls.opt,cls.p,cls.pt=o.option();cls.tmp=tempfile.TemporaryDirectory();cls.trust=pathlib.Path(cls.tmp.name)/'root.pem';cls.trust.write_bytes(update.PLUGIN_TRUST_PEM);cls.bases=a.baselines(cls.pre,cls.trust,a.ROOT/'tools/testdata/tp819-v113/plugins/connectors')
  @classmethod
  def tearDownClass(cls):cls.tmp.cleanup()
  def test_actual_final_approval_absent(self):
@@ -19,6 +19,8 @@ class Tests(unittest.TestCase):
   self.assertEqual(hashlib.sha256(stage.shared.jbytes(l)).hexdigest(),'dde862e1b879b4ff2288a5014975cb244d96e64f648fb31521f423f285bd9793')
   with self.assertRaises(ValueError):stage.review('1',stage.APPROVED_RECEIPT)
   with self.assertRaises(ValueError):stage.review(stage.APPROVED_DRAFT,'0'*64)
+ def test_actual_v114_default_exact_transform(self):
+  o.verify_output(a.ROOT/'plugins/connectors',self.bases,self.h,self.t,self.p,self.pt,'984acd73852b80f3bd7b3d4cd9f6c58ad5c6941c',self.trust)
  def test_pure_unsigned_exact_output(self):
   with tempfile.TemporaryDirectory() as d:
    out=pathlib.Path(d)/'out';a.prior.write_unsigned(out,o.planned(self.bases,self.h,self.t,self.p,self.pt,'1'*40,int(time.time())));o.verify_output(out,self.bases,self.h,self.t,self.p,self.pt,'1'*40)

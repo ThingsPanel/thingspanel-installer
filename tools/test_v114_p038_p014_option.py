@@ -6,7 +6,7 @@ sys.path.insert(0,str(a.ROOT/'config/native'));import update
 class Tests(unittest.TestCase):
  @classmethod
  def setUpClass(cls):
-  cls.temp=tempfile.TemporaryDirectory();cls.trust=pathlib.Path(cls.temp.name)/'root.pem';cls.trust.write_bytes(update.PLUGIN_TRUST_PEM);cls.pre,cls.h,cls.t=a.prelock();cls.x,cls.p,cls.pt=o.option();cls.bases=a.baselines(cls.pre,cls.trust,a.ROOT/'plugins/connectors')
+  cls.temp=tempfile.TemporaryDirectory();cls.trust=pathlib.Path(cls.temp.name)/'root.pem';cls.trust.write_bytes(update.PLUGIN_TRUST_PEM);cls.pre,cls.h,cls.t=a.prelock();cls.x,cls.p,cls.pt=o.option();cls.bases=a.baselines(cls.pre,cls.trust,a.ROOT/'tools/testdata/tp819-v113/plugins/connectors')
  @classmethod
  def tearDownClass(cls):cls.temp.cleanup()
  def test_only_P014_and_P038_change(self):

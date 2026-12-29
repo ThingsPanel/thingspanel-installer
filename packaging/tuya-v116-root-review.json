@@ -1,0 +1,11 @@
+{
+  "authorization": "tuya-only-draft-signing",
+  "candidate_preflight_sha256": "a7044e147f07ffba6f58d08530b737217ffe6fdc0961d79f9e825951c0ee8049",
+  "candidate_source": "22c4b38657bfc8d9ef059c115d02aad239cf8798",
+  "draft_id": 502306783,
+  "lock_sha256": "5a0f44d2855199c9ffdc600dcd7f3a70b4c3d2446ad8ecbd7a13b21ed9b176b1",
+  "package_stock_acceptance_sha256": "1aba94c460bc9faa2df4470f65179caab4c039753fd7fe68916d23cdc0bc37bf",
+  "package_stock_result": "success",
+  "package_stock_run": 52516186697,
+  "prior_release": 501889382
+}

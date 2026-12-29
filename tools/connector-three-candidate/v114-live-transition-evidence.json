@@ -1,0 +1,122 @@
+[
+  {
+    "source": "default",
+    "file": "catalog-linux-amd64.json",
+    "version": "1.6.10",
+    "entries": 98,
+    "modbus": "1.0.4",
+    "changed": [
+      "energy-data"
+    ],
+    "missing": [],
+    "new": [
+      "pleos-cloud"
+    ],
+    "sha256": "cf6e334b80b43ec4c295e25e230369db60f313f3878a6efe5fb99cb65e9866b1"
+  },
+  {
+    "source": "default",
+    "file": "catalog-linux-amd64-containerd.json",
+    "version": "1.6.10",
+    "entries": 98,
+    "modbus": "1.0.4",
+    "changed": [
+      "energy-data"
+    ],
+    "missing": [],
+    "new": [
+      "pleos-cloud"
+    ],
+    "sha256": "851bfba8040128384fa80d30d2666d2685023656ec5a667f36607054bceb9f8f"
+  },
+  {
+    "source": "default",
+    "file": "catalog-linux-arm64.json",
+    "version": "1.6.10",
+    "entries": 98,
+    "modbus": "1.0.4",
+    "changed": [
+      "energy-data"
+    ],
+    "missing": [],
+    "new": [
+      "pleos-cloud"
+    ],
+    "sha256": "95e4889b804df0965c2cba39f01272cf3bfa3e17f940099ef2d7ec4400817ad2"
+  },
+  {
+    "source": "default",
+    "file": "catalog-linux-arm64-containerd.json",
+    "version": "1.6.10",
+    "entries": 98,
+    "modbus": "1.0.4",
+    "changed": [
+      "energy-data"
+    ],
+    "missing": [],
+    "new": [
+      "pleos-cloud"
+    ],
+    "sha256": "6e2183b17eb7eb977932240823f6d5fe6fe8f30c9f9802f7457fc2a447232f6e"
+  },
+  {
+    "source": "v114",
+    "file": "catalog-linux-amd64.json",
+    "version": "1.6.10",
+    "entries": 98,
+    "modbus": "1.0.4",
+    "changed": [
+      "energy-data"
+    ],
+    "missing": [],
+    "new": [
+      "pleos-cloud"
+    ],
+    "sha256": "cf6e334b80b43ec4c295e25e230369db60f313f3878a6efe5fb99cb65e9866b1"
+  },
+  {
+    "source": "v114",
+    "file": "catalog-linux-amd64-containerd.json",
+    "version": "1.6.10",
+    "entries": 98,
+    "modbus": "1.0.4",
+    "changed": [
+      "energy-data"
+    ],
+    "missing": [],
+    "new": [
+      "pleos-cloud"
+    ],
+    "sha256": "851bfba8040128384fa80d30d2666d2685023656ec5a667f36607054bceb9f8f"
+  },
+  {
+    "source": "v114",
+    "file": "catalog-linux-arm64.json",
+    "version": "1.6.10",
+    "entries": 98,
+    "modbus": "1.0.4",
+    "changed": [
+      "energy-data"
+    ],
+    "missing": [],
+    "new": [
+      "pleos-cloud"
+    ],
+    "sha256": "95e4889b804df0965c2cba39f01272cf3bfa3e17f940099ef2d7ec4400817ad2"
+  },
+  {
+    "source": "v114",
+    "file": "catalog-linux-arm64-containerd.json",
+    "version": "1.6.10",
+    "entries": 98,
+    "modbus": "1.0.4",
+    "changed": [
+      "energy-data"
+    ],
+    "missing": [],
+    "new": [
+      "pleos-cloud"
+    ],
+    "sha256": "6e2183b17eb7eb977932240823f6d5fe6fe8f30c9f9802f7457fc2a447232f6e"
+  }
+]

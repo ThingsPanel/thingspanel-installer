@@ -34,15 +34,32 @@ def prelock():
     require(review['schema']=='tp819-pre-release-manifest-review-v1' and review['authorization']=='manifest-review-only' and review['manifest_sha256']==MAN_SHA and review['source_commit']==SOURCE and review['plugin_id']==ID and review['version']=='1.0.0' and review['image']==INDEX and review['documentation_url']==m['documentation_url'] and review['cover_sha256']==c['cover_candidate']['sha256'] and review['market_status']=='HOLD' and review['market_receipt_id'] is None,'manifest review scope drift')
     require(set(p['planned_scope'])=={'modbus_replacement','additions','retained_entries','new_entries','resulting_entries','retained_image_agent_assets','new_image_assets','new_catalog_signature_assets','total_release_assets'} and p['planned_scope']=={'modbus_replacement':False,'additions':[ID],'retained_entries':95,'new_entries':1,'resulting_entries':96,'retained_image_agent_assets':192,'new_image_assets':2,'new_catalog_signature_assets':8,'total_release_assets':202},'append-only scope drift')
     return p,h,m,template
+P011_ID='e3dc-rscp-local';P011_REPO='ThingsPanel/thingspanel-connector-e3dc-rscp-local'
+P011_SOURCE='b21aec942fcf79e230434d751dc51767570a8187';P011_TREE='0991b17f0b62ea223090d369ddf4e4bef8108b5c'
+P011_INDEX='ghcr.io/thingspanel/thingspanel-connector-e3dc-rscp-local@sha256:7221c0042f616b7de673dec44e3e0b44bfa521e033906bbf28017697b8243b9f'
 def optional_p011(final_lock):
     requested=final_lock.get('p011_prelock_sha256')
-    require(requested is None or (P011_PRELOCK_SHA is not None and requested==P011_PRELOCK_SHA),'HOLD optional P011 actual packaged-stock/archive/root-review prelock absent')
-    # Future exact P011 lock review supplies the concrete source/entry/CI proof adapter.
-    # Current P041-only code intentionally cannot nominate or append unreviewed P011.
-    require(requested is None,'HOLD optional P011 source-specific proof adapter not reviewed')
-    return None
+    if requested is None:return None
+    require(P011_PRELOCK_SHA is not None and requested==P011_PRELOCK_SHA,'HOLD optional P011 actual packaged-stock/archive/root-review prelock absent')
+    p=read_exact(PACK/'v112-p011-candidate-prelock.json',requested);c=p['candidate']
+    require(p['schema']=='tp819-v112-p011-append-prelock-v1' and p['baseline_release_id']==OLD_ID and c['id']==P011_ID and c['task']=='P011' and c['version']=='1.0.0' and c['repository']==P011_REPO and c['source_commit']==P011_SOURCE and c['source_tree']==P011_TREE and c['public_index']==P011_INDEX and c['free_meter_only'] is True,'wrong P011 narrow scope')
+    h=read_exact(PACK/'v112-p011-handoff.json',c['handoff_sha256']);m=read_exact(PACK/'v112-p011-manifest-HOLD.json',c['manifest_sha256']);t=read_exact(PACK/'v112-p011-source-template.exact.json',c['source_template_sha256'])
+    r=read_exact(PACK/'v112-p011-manifest-review-HOLD.json',c['manifest_review_sha256'])
+    require(h['source_commit']==P011_SOURCE and h['public_index']==P011_INDEX and h['images']==c['images'] and h['template']==t and h['packaged_stock_acceptance_evidence']==c['packaged_stock_acceptance_evidence'],'P011 package/source evidence drift')
+    require(m['plugin_id']==P011_ID and m['version']=='1.0.0' and m['image']==P011_INDEX and m['repository_url']=='https://github.com/'+P011_REPO and m['documentation_url']==m['repository_url']+'/blob/'+P011_SOURCE+'/README.md' and m['license']=='Apache-2.0' and set(m['architectures'])==set(ARCHES) and 'status' not in m,'P011 manifest identity')
+    require(r['schema']=='tp819-pre-release-manifest-review-v1' and r['authorization']=='manifest-review-only' and r['manifest_sha256']==c['manifest_sha256'] and r['plugin_id']==P011_ID and r['source_commit']==P011_SOURCE and r['image']==P011_INDEX and r['market_status']=='HOLD' and r['market_receipt_id'] is None,'P011 root manifest HOLD review missing')
+    stock=c['packaged_stock_acceptance_evidence'];require(stock['scope'] and stock['artifact_sha256'] and stock['production_source_commit']==P011_SOURCE and len(c['live_ci_proofs'])>=3 and c['source_proof_diffs'] and any(x['run']==stock['run'] and x['head_sha']==stock['harness_commit'] and x['artifact_id']==stock['artifact'] and x['artifact_sha256']==stock['artifact_sha256'] for x in c['live_ci_proofs']),'P011 actual packaged/source proof missing')
+    return {'prelock':p,'handoff':h,'template':t}
+def candidates(h,template=None,extra=None):
+    return [(h,template)]+([(extra['handoff'],extra['template'])] if extra is not None else [])
 def pins(p):return {n:{'sha256':v['sha256'],'size':v['size']} for n,v in p['baseline']['all_prior_asset_pins'].items()}
-def chosen(h):return {v['release_asset']:{'sha256':v['image_archive_sha256'],'size':v['image_archive_size']} for v in h['images'].values()}
+def chosen(h,extra=None):
+    out={}
+    for handoff,_ in candidates(h,extra=extra):
+        for v in handoff['images'].values():
+            require(v['release_asset'] not in out,'duplicate candidate archive')
+            out[v['release_asset']]={'sha256':v['image_archive_sha256'],'size':v['image_archive_size']}
+    return out
 def baselines(p,trust,base_dir=ROOT/'plugins/connectors'):
     require(digest(trust)==TRUST,'wrong public trust root');old=pins(p);out={};order=None;expected=set()
     for a in ARCHES:
@@ -61,38 +78,44 @@ def baselines(p,trust,base_dir=ROOT/'plugins/connectors'):
                 identities.append({k:v for k,v in e.items() if k!='image_id'})
             require(classic is None or classic==identities,'classic/containerd base differs beyond image ID');classic=identities;out[a,s]=b
     require(set(old)==expected and len(expected)==200,'prior asset set not exact');return out
-def image_inputs(p,h):
-    old={n:v for n,v in pins(p).items() if n.endswith('.tar') or n.startswith('tp-agent-linux-')};new=chosen(h)
-    require(len(old)==192 and len(new)==2 and not set(old)&set(new),'append asset overlap');return {**old,**new}
-def verify_candidate(h,images):
-    for a,im in h['images'].items():
-        path=images/im['release_asset'];meta=image_metadata(path,a,ID,repo_tag=im['repo_tag'])
-        require(all(meta[k]==im[k] for k in meta),'candidate archive mismatch')
-        v104.verify_candidate_archive(h,a,path)
-        require(shared.app_digest(path)==im['app_sha256'],'candidate executable mismatch')
-def verify_inputs(p,h,images):
-    prior.directory(images);expected=image_inputs(p,h)
-    require({x.name for x in images.iterdir()}==set(expected),'require exact194 image/Agent files')
+def image_inputs(p,h,extra=None):
+    old={n:v for n,v in pins(p).items() if n.endswith('.tar') or n.startswith('tp-agent-linux-')};new=chosen(h,extra)
+    require(len(old)==192 and len(new)==2*(1+(extra is not None)) and not set(old)&set(new),'append asset overlap');return {**old,**new}
+def verify_candidate(h,images,extra=None):
+    for handoff,_ in candidates(h,extra=extra):
+        for a,im in handoff['images'].items():
+            path=images/im['release_asset'];meta=image_metadata(path,a,handoff['id'],repo_tag=im['repo_tag'])
+            require(all(meta[k]==im[k] for k in meta),'candidate archive mismatch')
+            v104.verify_candidate_archive(handoff,a,path)
+            require(shared.app_digest(path)==im['app_sha256'],'candidate executable mismatch')
+def verify_inputs(p,h,images,extra=None):
+    prior.directory(images);expected=image_inputs(p,h,extra)
+    require({x.name for x in images.iterdir()}==set(expected),'require exact reviewed image/Agent files')
     for n,record in expected.items():prior.verify_asset(images/n,record)
-    verify_candidate(h,images)
-def planned(bases,h,template,revision,published):
+    verify_candidate(h,images,extra)
+def planned(bases,h,template,revision,published,extra=None):
     require(prior.hex40(revision),'installer revision pin')
     require(type(published)is int and max(x['published_at'] for x in bases.values())<published<=int(time.time())<min(x['expires_at'] for x in bases.values()),'catalog validity window')
     result={}
     for (a,s),old in bases.items():
-        c=copy.deepcopy(old);e=copy.deepcopy(template);im=h['images'][a]
-        e.update(image_id=im['manifest_id'] if s=='containerd' else im['image_id'],image_platform='linux/'+a,image_archive_sha256=im['image_archive_sha256'],image_archive_size=im['image_archive_size'],source_commit=SOURCE,installer_commit=revision)
-        plugin_catalog.check_entry(e);require(e['id']==ID and e['version']=='1.0.0' and e['env_user']['POWERWALL_GATEWAY_CA_B64']['required'] and e['env_user']['POWERWALL_GATEWAY_CA_B64']['secret'],'required tenant/operator CA contract')
-        c['plugins'].append(e);require(c['plugins'][:95]==old['plugins'] and len(c['plugins'])==len({x['id'] for x in c['plugins']})==96,'append changed prior entries')
+        c=copy.deepcopy(old)
+        for handoff,tmpl in candidates(h,template,extra):
+            e=copy.deepcopy(tmpl);im=handoff['images'][a]
+            e.update(image_id=im['manifest_id'] if s=='containerd' else im['image_id'],image_platform='linux/'+a,image_archive_sha256=im['image_archive_sha256'],image_archive_size=im['image_archive_size'],source_commit=handoff['source_commit'],installer_commit=revision)
+            plugin_catalog.check_entry(e);require(e['id']==handoff['id'] and e['version']=='1.0.0','candidate entry identity')
+            if e['id']==ID:require(e['env_user']['POWERWALL_GATEWAY_CA_B64']['required'] and e['env_user']['POWERWALL_GATEWAY_CA_B64']['secret'],'required operator CA contract')
+            else:require(e['id']==P011_ID and e['env_user']['RSCP_ALLOWED_CIDRS']['required'] and not e['env_user']['RSCP_ALLOWED_CIDRS']['secret'],'P011 operator CIDR contract')
+            c['plugins'].append(e)
+        require(c['plugins'][:95]==old['plugins'] and len(c['plugins'])==len({x['id'] for x in c['plugins']})==96+(extra is not None),'append changed prior entries')
         c.update(version=VERSION,release_tag=TAG,published_at=published,expires_at=min(x['expires_at'] for x in bases.values()))
         plugin_catalog.validate_catalog_bundle(c);result[a,s]=c
     return result
-def verify_output(out,bases,h,template,revision,trust=None):
+def verify_output(out,bases,h,template,revision,trust=None,extra=None):
     prior.directory(out);names={prior.catalog_name(a,s) for a in ARCHES for s in STORES}
     if trust is not None:names|={n+'.sig' for n in list(names)}
     require({x.name for x in out.iterdir()}==names,'wrong catalog/signature output inventory')
     first=out/prior.catalog_name(ARCHES[0],STORES[0]);prior.regular(first);published=shared.strict_json(first)['published_at']
-    expected=planned(bases,h,template,revision,published)
+    expected=planned(bases,h,template,revision,published,extra)
     for (a,s),c in expected.items():
         p=out/prior.catalog_name(a,s);prior.regular(p);require(p.read_bytes()==prior.render(c),'catalog bytes differ')
         if trust is not None:require(plugin_catalog.load_verified(p,trust)==c,'signed catalog mismatch')

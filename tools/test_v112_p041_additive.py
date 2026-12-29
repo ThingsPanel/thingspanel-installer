@@ -39,6 +39,19 @@ class Tests(unittest.TestCase):
     def test_optional_P011_blocked_without_actual_review(self):
         self.assertIsNone(p.optional_p011({}))
         with self.assertRaises(ValueError):p.optional_p011({'p011_prelock_sha256':'a'*64})
+    def test_optional_second_append_shape_without_actual_release(self):
+        # Pure synthetic in-memory composition only, not a P011 review or pin.
+        h=copy.deepcopy(self.h);h['id']=p.P011_ID;h['source_commit']='2'*40
+        t=copy.deepcopy(self.template);t['id']=p.P011_ID;t['env_user']={'RSCP_ALLOWED_CIDRS':{'required':True,'secret':False}}
+        t['platform']['service_identifier']=p.P011_ID;t['platform']['network_alias']=p.P011_ID
+        for a in p.ARCHES:h['images'][a]['release_asset']=p.plugin_bundle._release_image_name(p.P011_ID,a)
+        extra={'handoff':h,'template':t}
+        got=p.planned(self.b,self.h,self.template,'1'*40,int(time.time()),extra)
+        self.assertEqual(len(p.image_inputs(self.pre,self.h,extra)),196)
+        for key,c in got.items():
+            self.assertEqual(c['plugins'][:95],self.b[key]['plugins'])
+            self.assertEqual([e['id'] for e in c['plugins'][95:]],[p.ID,p.P011_ID])
+            self.assertEqual(len(c['plugins']),97)
     def test_private_draft_candidate_ids(self):
         pins={n:{**v,'asset_id':i+1,'state':'uploaded'} for i,(n,v) in enumerate(p.chosen(self.h).items())}
         remote={n:{'id':v['asset_id'],'digest':'sha256:'+v['sha256'],'size':v['size'],'state':'uploaded'} for n,v in pins.items()}

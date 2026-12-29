@@ -20,14 +20,14 @@ STOCK_DIFF=BUILD_DIFF|{('modified','.github/workflows/acceptance-v1410.yml'),('m
 def review(draft,approval):
     require(LOCK.is_file() and ROOT_RECEIPT.is_file() and APPROVED_DRAFT is not None and APPROVED_LOCK is not None and APPROVED_RECEIPT is not None,'HOLD actual draft, final lock and independent root draft-signing authorization absent')
     l=plan.read_exact(LOCK,APPROVED_LOCK);r=plan.read_exact(ROOT_RECEIPT,APPROVED_RECEIPT)
-    plan.optional_p011(l)
-    require(str(l['draft_id'])==draft==APPROVED_DRAFT and approval==APPROVED_RECEIPT and l['prelock_sha256']==plan.PRE_SHA and l['tag']==plan.TAG and l['catalog_version']==plan.VERSION,'wrong exact draft/review scope')
+    extra=plan.optional_p011(l)
+    require(prior.hex40(l['reviewed_draft_initial_target']) and str(l['draft_id'])==draft==APPROVED_DRAFT and approval==APPROVED_RECEIPT and l['prelock_sha256']==plan.PRE_SHA and l['tag']==plan.TAG and l['catalog_version']==plan.VERSION,'wrong exact draft/review scope')
     content=hashlib.sha256(shared.jbytes(l)).hexdigest()
-    require(r['schema']=='tp819-v112-p041-root-draft-review-v1' and r['authorization']=='draft-signing-only' and r['market_receipt_id'] is None and r['reviewed_lock_content_sha256']==content and r['tag']==plan.TAG and str(r['draft_id'])==draft and r['prelock_sha256']==plan.PRE_SHA and r['candidate_asset_pins']==l['candidate_asset_pins'],'root draft review mismatch')
-    p,h,_,_=plan.prelock();expected=plan.chosen(h);pins=l['candidate_asset_pins']
-    require(set(pins)==set(expected) and len({v['asset_id'] for v in pins.values()})==2 and all(type(v['asset_id']) is int and v['asset_id']>0 and v['state']=='uploaded' and {k:v[k] for k in ('sha256','size')}==expected[n] for n,v in pins.items()),'reviewed actual candidate asset IDs mismatch')
-    return l
-def verify_live_source(p):
+    require(r['schema']=='tp819-v112-p041-root-draft-review-v1' and r['authorization']=='draft-signing-only' and r['market_receipt_id'] is None and r['reviewed_lock_content_sha256']==content and r['tag']==plan.TAG and str(r['draft_id'])==draft and r['prelock_sha256']==plan.PRE_SHA and r['candidate_asset_pins']==l['candidate_asset_pins'] and r['verified_initial_target']==l['reviewed_draft_initial_target'] and r['verified_candidate_assets']==l['candidate_asset_pins'],'root draft review mismatch')
+    p,h,_,_=plan.prelock();expected=plan.chosen(h,extra);pins=l['candidate_asset_pins']
+    require(set(pins)==set(expected) and len({v['asset_id'] for v in pins.values()})==len(expected) and all(type(v['asset_id']) is int and v['asset_id']>0 and v['state']=='uploaded' and {k:v[k] for k in ('sha256','size')}==expected[n] for n,v in pins.items()),'reviewed actual candidate asset IDs mismatch')
+    return l,extra
+def verify_live_source(p,extra=None):
     src=staging.gh_json(f'repos/{plan.REPO}/commits/{plan.SOURCE}')
     require(src['sha']==plan.SOURCE and src['commit']['tree']['sha']==plan.TREE,'exact source tree drift')
     proofs=p['candidate']['live_ci_proofs'];require(len(proofs)==3,'three exact source/build/package proofs')
@@ -35,6 +35,14 @@ def verify_live_source(p):
     for head,allow in ((proofs[1]['head_sha'],BUILD_DIFF),(proofs[2]['head_sha'],STOCK_DIFF)):
         c=staging.gh_json(f'repos/{plan.REPO}/compare/{plan.SOURCE}...{head}')
         require(c['status']=='ahead' and c['merge_base_commit']['sha']==plan.SOURCE and {(x['status'],x['filename']) for x in c['files']}==allow,'candidate source ancestry/CI-only diff drift')
+    if extra is not None:
+        c=extra['prelock']['candidate']
+        src=staging.gh_json(f'repos/{plan.P011_REPO}/commits/{plan.P011_SOURCE}')
+        require(src['sha']==plan.P011_SOURCE and src['commit']['tree']['sha']==plan.P011_TREE,'P011 exact source tree drift')
+        for proof in c['live_ci_proofs']:preceding.verify_live_run(plan.P011_REPO,proof)
+        for item in c['source_proof_diffs']:
+            compare=staging.gh_json(f'repos/{plan.P011_REPO}/compare/{item["base"]}...{item["head"]}')
+            require(compare['status'] in ('ahead','identical') and compare['merge_base_commit']['sha']==item['base'] and {(f['status'],f['filename']) for f in compare['files']}=={(f['status'],f['filename']) for f in item['files']},'P011 exact reviewed CI/source diff drift')
 def live_baseline(p,trust):
     # Same official stock Pages client used in preceding release; no fallback.
     with tempfile.TemporaryDirectory(prefix='tp819-v112-live-base-') as tmp:
@@ -58,25 +66,25 @@ def exact_draft(draft,revision):
     return staging.release(draft,plan.TAG,revision,True)
 def candidate_ids(remote,pins):
     require(set(pins)<=set(remote) and all(remote[n]['id']==v['asset_id'] and remote[n]['digest']=='sha256:'+v['sha256'] and remote[n]['size']==v['size'] and remote[n]['state']=='uploaded' for n,v in pins.items()),'candidate asset numeric IDs drift')
-def prepare(p,bases,h,template,l,draft,revision,images,out,trust):
+def prepare(p,bases,h,template,l,draft,revision,images,out,trust,extra=None):
     live_baseline(p,trust);old=old_assets(p);exact_draft(draft,revision)
-    new=staging.matches(staging.asset_inventory(draft),plan.chosen(h),True);candidate_ids(new,l['candidate_asset_pins'])
+    new=staging.matches(staging.asset_inventory(draft),plan.chosen(h,extra),True);candidate_ids(new,l['candidate_asset_pins'])
     prior.safe_output(images);prior.safe_output(out,images);images.mkdir()
-    for n,pin in sorted(plan.image_inputs(p,h).items()):
+    for n,pin in sorted(plan.image_inputs(p,h,extra).items()):
         staging.download(new[n] if n in new else old[n],images/n,pin)
-    plan.verify_inputs(p,h,images)
-    prior.write_unsigned(out,plan.planned(bases,h,template,revision,int(time.time())),images)
-    plan.verify_output(out,bases,h,template,revision)
-    exact_draft(draft,revision);candidate_ids(staging.matches(staging.asset_inventory(draft),plan.chosen(h),True),l['candidate_asset_pins'])
-    print('PASS 192 exact retained binaries plus 2 actual P041 archives; four unsigned catalogs, 95 unchanged entries')
-def stage(p,bases,h,template,l,draft,revision,images,out,trust):
-    old_assets(p);live_baseline(p,trust);plan.verify_inputs(p,h,images);plan.verify_output(out,bases,h,template,revision,trust)
+    plan.verify_inputs(p,h,images,extra)
+    prior.write_unsigned(out,plan.planned(bases,h,template,revision,int(time.time()),extra),images)
+    plan.verify_output(out,bases,h,template,revision,extra=extra)
+    exact_draft(draft,revision);candidate_ids(staging.matches(staging.asset_inventory(draft),plan.chosen(h,extra),True),l['candidate_asset_pins'])
+    print('PASS 192 exact retained binaries plus '+str(len(plan.chosen(h,extra)))+' reviewed candidate archives; four unsigned catalogs, 95 unchanged entries')
+def stage(p,bases,h,template,l,draft,revision,images,out,trust,extra=None):
+    old_assets(p);live_baseline(p,trust);plan.verify_inputs(p,h,images,extra);plan.verify_output(out,bases,h,template,revision,trust,extra)
     assets={}
     for directory in (images,out):
         for path in directory.iterdir():
             prior.regular(path);require(path.name not in assets,'duplicate local output')
             assets[path.name]={'sha256':digest(path),'size':path.stat().st_size,'path':path}
-    require(len(assets)==202,'expected exact 202 additive-only assets')
+    require(len(assets)==202+2*(extra is not None),'expected exact additive-only asset count')
     endpoint=exact_draft(draft,revision)
     already=staging.matches(staging.asset_inventory(draft),assets,False);candidate_ids(already,l['candidate_asset_pins'])
     for n,pin in sorted(assets.items()):
@@ -87,15 +95,15 @@ def stage(p,bases,h,template,l,draft,revision,images,out,trust):
         require(row.get('name')==n,'uploaded asset name mismatch');staging.matches({n:row},{n:pin},True)
     exact_draft(draft,revision)
     candidate_ids(staging.matches(staging.asset_inventory(draft),assets,True),l['candidate_asset_pins'])
-    print('PASS exact unpublished v112 202 assets; P041 append only, no public release or Pages')
+    print('PASS exact unpublished v112 '+str(len(assets))+' assets; reviewed append only, no public release or Pages')
 def main():
     a=argparse.ArgumentParser(description=__doc__)
     a.add_argument('phase',choices=('prepare','verify-unsigned','verify-signed','stage'))
     for key in ('trust-root','out','images'):a.add_argument('--'+key,type=Path,required=key!='images')
     for key in ('authorized-tag','draft','revision','approved-revision','review-receipt'):a.add_argument('--'+key,required=True)
     x=a.parse_args();require(x.authorized_tag==plan.TAG and x.revision==x.approved_revision,'explicit tag/revision required')
-    l=review(x.draft,x.review_receipt);p,h,m,template=plan.prelock();bases=plan.baselines(p,x.trust_root);verify_live_source(p)
-    if x.phase=='prepare':require(x.images is not None,'images required');prepare(p,bases,h,template,l,x.draft,x.revision,x.images,x.out,x.trust_root)
-    elif x.phase=='stage':require(x.images is not None,'images required');stage(p,bases,h,template,l,x.draft,x.revision,x.images,x.out,x.trust_root)
-    else:plan.verify_output(x.out,bases,h,template,x.revision,x.trust_root if x.phase=='verify-signed' else None)
+    l,extra=review(x.draft,x.review_receipt);p,h,m,template=plan.prelock();bases=plan.baselines(p,x.trust_root);verify_live_source(p,extra)
+    if x.phase=='prepare':require(x.images is not None,'images required');prepare(p,bases,h,template,l,x.draft,x.revision,x.images,x.out,x.trust_root,extra)
+    elif x.phase=='stage':require(x.images is not None,'images required');stage(p,bases,h,template,l,x.draft,x.revision,x.images,x.out,x.trust_root,extra)
+    else:plan.verify_output(x.out,bases,h,template,x.revision,x.trust_root if x.phase=='verify-signed' else None,extra)
 if __name__=='__main__':main()

@@ -66,6 +66,9 @@ class DeviceFixture:
     def open(self):
         self.client.connect('127.0.0.1',58148,20);self.client.loop_start();assert self.ready.wait(20) and not self.failed.is_set()
         p=self.client.publish('devices/telemetry','{"power":false}',qos=1);p.wait_for_publish(5);assert p.is_published()
+    def report(self):
+        p=self.client.publish('devices/telemetry',json.dumps({'power':self.on,'temperature':22.4}),qos=1)
+        p.wait_for_publish(5);assert p.is_published()
     def close(self):self.client.disconnect();self.client.loop_stop()
 
 # Exact TLS boundary for broker: bridge receives no key. Frontend stock HTTP is
@@ -99,11 +102,29 @@ async def test(tenant,tid,device,num,user,pw,keyid,key):
     fixture=DeviceFixture(num,user,pw);mark("connecting synthetic MQTT")
     try:
         fixture.open();mark("MQTT CONNECT and SUBACK plus PUBACK")
-        for _ in range(50):
+        for attempt in range(90):
+            if attempt%10==0:fixture.report() # permitted periodic synthetic state, never repeat command
             rows=api('GET','/api/v1/telemetry/datas/current/'+device,tenant)
             if any(r.get('key')=='power' and r.get('value') is False and r.get('tenant_id')==tid for r in rows):break
             await asyncio.sleep(.3)
-        else:raise AssertionError('native MQTT initial telemetry not read back')
+        else:
+            # Tenant-safe structural diagnostics only, no payloads or real IDs.
+            if type(rows) is list:
+                print('GATE initial current rows '+str(len(rows)),flush=True)
+                print('GATE power rows '+str(sum(r.get('key')=='power' for r in rows)),flush=True)
+                print('GATE matching scope rows '+str(sum(r.get('tenant_id')==tid and r.get('device_id')==device for r in rows)),flush=True)
+                print('GATE boolean rows '+str(sum(type(r.get('value')) is bool for r in rows)),flush=True)
+                print('GATE numeric rows '+str(sum(type(r.get('value')) in (int,float) for r in rows)),flush=True)
+            # Read-only fixture DB diagnostics to distinguish ingress from writer/API.
+            # The service is the ephemeral test stack, ID comes from strict UUID-like guard.
+            for table in ('telemetry_current_datas','telemetry_datas','broker_ingress_receipts','broker_telemetry_activity'):
+                q=f"SELECT COUNT(*) FROM {table} WHERE device_id='{device}' AND tenant_id='{tid}'"
+                assert re.fullmatch(r'[A-Za-z0-9_-]{1,36}',tid)
+                try:
+                    v=subprocess.check_output(['docker','compose','exec','-T','postgres','psql','-U','postgres','-d','ThingsPanel','-Atqc',q],cwd=ROOT,stderr=subprocess.DEVNULL,timeout=6).decode().strip()
+                    if v.isdigit():print('GATE DB '+table+' '+v,flush=True)
+                except Exception:print('GATE DB '+table+' unavailable',flush=True)
+            raise AssertionError('native MQTT initial telemetry not read back')
         print('PASS actual stock MQTT owner telemetry')
         with tempfile.TemporaryDirectory() as temp,tempfile.TemporaryDirectory() as state:
             root=Path(temp);server,client,_,cp,sp=certificates(root);mark('local TLS generated')

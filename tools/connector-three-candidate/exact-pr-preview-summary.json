@@ -1,0 +1,44 @@
+{
+  "retained": 190,
+  "bytes": 1083757568,
+  "commit": "89503220a7b1f9b9f2988cfbd07a55804b7c281d",
+  "unsigned_review_only": true,
+  "catalogs": {
+    "catalog-linux-arm64.json": {
+      "sha256": "709afc7a19c884c575d8f0bb5faa4f7ec39aa5cfee1bd69de84195ea2b76fcb4",
+      "count": 98,
+      "additions": [
+        "broadlink-local",
+        "meross-local",
+        "mysensors-mqtt"
+      ]
+    },
+    "catalog-linux-amd64.json": {
+      "sha256": "527547118356903fff55cf8b0be06badec6679bf0fe73c14e7261a7bff0a5c7a",
+      "count": 98,
+      "additions": [
+        "broadlink-local",
+        "meross-local",
+        "mysensors-mqtt"
+      ]
+    },
+    "catalog-linux-amd64-containerd.json": {
+      "sha256": "05f7771bf6238bb15f3a497fef46845aafaeb4c0e07bce007be7bb8bbeaef350",
+      "count": 98,
+      "additions": [
+        "broadlink-local",
+        "meross-local",
+        "mysensors-mqtt"
+      ]
+    },
+    "catalog-linux-arm64-containerd.json": {
+      "sha256": "00ee1f1c6c4f3ec8e56d6795572b6ebda544a2d6927cacd460ae8f59e2a3aae1",
+      "count": 98,
+      "additions": [
+        "broadlink-local",
+        "meross-local",
+        "mysensors-mqtt"
+      ]
+    }
+  }
+}

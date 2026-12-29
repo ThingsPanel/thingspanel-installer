@@ -1,0 +1,119 @@
+{
+  "commit": "23ad15dc729db267fec5dc00bbd26121c82c8c16",
+  "review_only": true,
+  "retained_archive_count": 190,
+  "catalogs": {
+    "catalog-linux-arm64.json": {
+      "sha256": "9496ce3462f9963597d48624b6ecffd70b4ad29e5df72c6c386d51efc91c0d01",
+      "retained": 95,
+      "total": 98,
+      "additions": [
+        {
+          "id": "broadlink-local",
+          "version": "1.1.0",
+          "image_id": "sha256:34b0edb3684ddda98a4e498fdb3cfb11e601931f7f50d8dbb6e48e2bb52a340c",
+          "image_archive_sha256": "1d4702dc58093e7bfab01025206a6b985cd57d182a3a724c10d1f68a0d1c7549",
+          "display_name": "Broadlink SP3S/RM4 mini 温湿度、瞬时功率与开关状态（只读） [broadlink-local]"
+        },
+        {
+          "id": "meross-local",
+          "version": "1.0.0",
+          "image_id": "sha256:d15ea299493fa9a315520e1d1499dfc7238f4aef49f208f2e2f0502a2100c5f9",
+          "image_archive_sha256": "b316fb6922b35c255bd1e74bd1e7a0d8fffea538c3fa0407608bb18819b156f6",
+          "display_name": "Meross 局域网电压、电流与瞬时功率（只读） [meross-local]"
+        },
+        {
+          "id": "mysensors-mqtt",
+          "version": "1.1.0",
+          "image_id": "sha256:6d77423b2dd542730ee47299909f04fb4c3e3c4e7cdbe47ac031b40d36ba2b0a",
+          "image_archive_sha256": "88d89598864d997e9d00cebc814e51073b28565abac2d1efca770b93ff860ff1",
+          "display_name": "MySensors MQTT 遥测（只读） [mysensors-mqtt]"
+        }
+      ]
+    },
+    "catalog-linux-amd64.json": {
+      "sha256": "293d39cef8d412c556ddc9bf3be428e94a006024a0457629d46ec50477c09595",
+      "retained": 95,
+      "total": 98,
+      "additions": [
+        {
+          "id": "broadlink-local",
+          "version": "1.1.0",
+          "image_id": "sha256:96dd7ee64abc36714cb0eec87889511801a63276f490b7f267902c4abb49c7e9",
+          "image_archive_sha256": "a56fc9ad0af821789fbc25b6dd89d61c3a9dacb041fa1426aabd1994b171f3d7",
+          "display_name": "Broadlink SP3S/RM4 mini 温湿度、瞬时功率与开关状态（只读） [broadlink-local]"
+        },
+        {
+          "id": "meross-local",
+          "version": "1.0.0",
+          "image_id": "sha256:af0bec269ee0016f24142392fdc4d0706321e578d8e9ca73c5dc41cd4cba55df",
+          "image_archive_sha256": "894eb68623950ba2ca0278b22698bd41ac3b26ada2c4c6d16026856798e9b465",
+          "display_name": "Meross 局域网电压、电流与瞬时功率（只读） [meross-local]"
+        },
+        {
+          "id": "mysensors-mqtt",
+          "version": "1.1.0",
+          "image_id": "sha256:96281a0d19633cba8205ba314082a754b342f21046febbbf022694cd5e0c8f3d",
+          "image_archive_sha256": "d3f264b3e7b970d80073b0f28beeb09a0aa02d82069ba47ec9e7a904abf6cebd",
+          "display_name": "MySensors MQTT 遥测（只读） [mysensors-mqtt]"
+        }
+      ]
+    },
+    "catalog-linux-amd64-containerd.json": {
+      "sha256": "83cd7b50de0651bf45c6c402979bc3007f1c21362fd823b5a79feaaea689d8f0",
+      "retained": 95,
+      "total": 98,
+      "additions": [
+        {
+          "id": "broadlink-local",
+          "version": "1.1.0",
+          "image_id": "sha256:32ca5f01ab6dad5b5b956d52e73783300b6d3358d3555e15d5935c746592c035",
+          "image_archive_sha256": "a56fc9ad0af821789fbc25b6dd89d61c3a9dacb041fa1426aabd1994b171f3d7",
+          "display_name": "Broadlink SP3S/RM4 mini 温湿度、瞬时功率与开关状态（只读） [broadlink-local]"
+        },
+        {
+          "id": "meross-local",
+          "version": "1.0.0",
+          "image_id": "sha256:b21ea82a1cf6b1efd6c01c038080dae685aca98e7b3f0f112828eff9e3f65a3a",
+          "image_archive_sha256": "894eb68623950ba2ca0278b22698bd41ac3b26ada2c4c6d16026856798e9b465",
+          "display_name": "Meross 局域网电压、电流与瞬时功率（只读） [meross-local]"
+        },
+        {
+          "id": "mysensors-mqtt",
+          "version": "1.1.0",
+          "image_id": "sha256:b1b661573c74d2eddd9790e72a2c0515ed83416dea0f5cb252e296d45fcf25d4",
+          "image_archive_sha256": "d3f264b3e7b970d80073b0f28beeb09a0aa02d82069ba47ec9e7a904abf6cebd",
+          "display_name": "MySensors MQTT 遥测（只读） [mysensors-mqtt]"
+        }
+      ]
+    },
+    "catalog-linux-arm64-containerd.json": {
+      "sha256": "e4a30fc317b634e4696755fd9ab78ced335a246df9254c1eacef05ea5716bd8e",
+      "retained": 95,
+      "total": 98,
+      "additions": [
+        {
+          "id": "broadlink-local",
+          "version": "1.1.0",
+          "image_id": "sha256:e891c45262eb0d981d47cd4f20f1c675369e9a35497f8835de7a48b7292ca57c",
+          "image_archive_sha256": "1d4702dc58093e7bfab01025206a6b985cd57d182a3a724c10d1f68a0d1c7549",
+          "display_name": "Broadlink SP3S/RM4 mini 温湿度、瞬时功率与开关状态（只读） [broadlink-local]"
+        },
+        {
+          "id": "meross-local",
+          "version": "1.0.0",
+          "image_id": "sha256:23ed19da22e5da3a8698db705f44255802fadeb71f3f390182741c939ed8b3bc",
+          "image_archive_sha256": "b316fb6922b35c255bd1e74bd1e7a0d8fffea538c3fa0407608bb18819b156f6",
+          "display_name": "Meross 局域网电压、电流与瞬时功率（只读） [meross-local]"
+        },
+        {
+          "id": "mysensors-mqtt",
+          "version": "1.1.0",
+          "image_id": "sha256:5ce3a00705f50a2183835ca50ff6f9b30e7ca705168724b0485bdc0640b5f017",
+          "image_archive_sha256": "88d89598864d997e9d00cebc814e51073b28565abac2d1efca770b93ff860ff1",
+          "display_name": "MySensors MQTT 遥测（只读） [mysensors-mqtt]"
+        }
+      ]
+    }
+  }
+}

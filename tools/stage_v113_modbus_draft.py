@@ -1,4 +1,4 @@
-"""Modbus-only draft staging REVIEW/HOLD. Actual predecessor gates passed; no authorized numeric draft or final root signing approval yet.
+"""Modbus-only draft staging. Actual predecessor gates and independent root draft-only review passed.
 Never creates a release/tag, overwrites assets, publishes, signs or changes Pages.
 """
 import argparse,hashlib,tempfile,time
@@ -12,8 +12,8 @@ import stage_v111_p059_draft as prior_stage
 import replace_modbus_v103_catalog as prior
 import plan_control_v106_catalog as shared
 LOCK=plan.PACK/'v113-modbus-final-draft-lock.json';ROOT_RECEIPT=plan.PACK/'v113-modbus-root-draft-review.json'
-# Explicitly absent. Must be replaced by independently reviewed actual pins in a later revision.
-APPROVED_DRAFT=None;APPROVED_LOCK=None;APPROVED_RECEIPT=None
+# Exact independent root draft-only scope; no public release authorization.
+APPROVED_DRAFT="501755422";APPROVED_LOCK="b430e1505b8539511007426c16634e22f32a9d4aea33cdf1cda50a335730e8d3";APPROVED_RECEIPT="3643636690bc9fab4fc360868140b9987bd2939f41e0e40fb7350eff25658cb0"
 PREDECESSOR_RAW_RECEIPT="21a579a1355181cdfab2704265232f9884151b19f778f4fc289b33898f407810"
 SOURCE_DIFF={('added',f'ci/tp819-stock-candidate/{p}') for p in ('build_combined_candidate.sh','control_probe.py','prepare_harness.py','prepare_lab_candidate.sh','probe.py','test_control_probe.py','test_verify_archive.py','verify_archive.py')}|{('added','.github/workflows/tp819-managed-combined-candidate.yml')}
 

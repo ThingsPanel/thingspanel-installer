@@ -40,7 +40,10 @@ class Tests(unittest.TestCase):
    with self.subTest(bad=bad),self.assertRaises(ValueError):p.validate_stock(lines-{bad})
   with self.assertRaises(ValueError):p.validate_stock(lines|{'FAIL_GATE test'})
  def test_stage_fail_closed(self):
-  with self.assertRaisesRegex(ValueError,'HOLD'):stage.review('1','arbitrary')
+  with mock.patch.object(stage,'APPROVED_DRAFT',None),self.assertRaisesRegex(ValueError,'HOLD'):stage.review('1','arbitrary')
+  with self.assertRaises(ValueError):stage.review('1','arbitrary')
+ def test_actual_independent_draft_lock(self):
+  l=stage.review('501755422','3643636690bc9fab4fc360868140b9987bd2939f41e0e40fb7350eff25658cb0');self.assertEqual(l['draft_id'],501755422);self.assertEqual({k:v['asset_id'] for k,v in l['candidate_asset_pins'].items()},{'modbus-image-linux-amd64.tar':962223226,'modbus-image-linux-arm64.tar':962227130})
  def test_predecessor_actual_raw_both(self):
   raw=self.pre['baseline']['previous_raw_stock_gates'];self.assertEqual(raw['run'],52430215806);self.assertEqual(raw['combined_receipt_sha256'],stage.PREDECESSOR_RAW_RECEIPT)
   with mock.patch.object(stage,'PREDECESSOR_RAW_RECEIPT',None),self.assertRaisesRegex(ValueError,'HOLD'):stage.review('1','x')

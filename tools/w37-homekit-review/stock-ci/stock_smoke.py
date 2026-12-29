@@ -25,17 +25,25 @@ assert re.fullmatch(r'tp819-ci-[0-9]+-[0-9]+',os.environ['TP819_PROJECT'])
 assert ROOT==Path(os.environ['RUNNER_TEMP'])/os.environ['TP819_PROJECT']/'stack'
 assert os.getenv('TP819_LAB_API_BASE','http://127.0.0.1:58140')=='http://127.0.0.1:58140'
 
+def mark(name):print("GATE "+name,flush=True)
+
 def prepare():
+    mark("login")
     admin,tenant=init();tid=api('GET','/api/v1/user/tenant/id',tenant);assert isinstance(tid,str) and tid
+    mark("tenant identity")
     number='W37-LAB-'+secrets.token_hex(5);user='w37-'+secrets.token_hex(9);pw=secrets.token_hex(24)
     device=api('POST','/api/v1/device',tenant,{'name':'W37 CI synthetic switch','protocol':'MQTT','access_way':'A','device_number':number,'voucher':json.dumps({'username':user,'password':pw})});assert isinstance(device,dict) and device['tenant_id']==tid
+    mark("device created")
     device_id=device['id'];assert re.fullmatch(r'[A-Za-z0-9_-]{8,36}',device_id)
     # Dedicated owner key, never copied to the HAP client; exact fresh key row only.
     name='w37-ci-'+secrets.token_hex(6);api('POST','/api/v1/open/keys',tenant,{'tenant_id':tid,'name':name});rows=api('GET','/api/v1/open/keys',tenant,query={'page':1,'page_size':20})['list'];keys=[r for r in rows if r.get('name')==name and r.get('tenant_id')==tid];assert len(keys)==1 and keys[0]['status']==1
     key=keys[0]['api_key'];assert key
+    mark('owner API key created')
     # Verify platform-provided actual connection topic rather than inventing ACL.
     topics=api('GET','/api/v1/device/connection/topics/'+device_id,tenant);assert topics['available'] is True;it=topics['items'];assert any(x['topic']=='devices/telemetry' and x['direction']=='publish' for x in it);assert any(x['topic']=='devices/command/'+number+'/+' and x['direction']=='subscribe' for x in it)
+    mark('native topic authorization read')
     subprocess.run([sys.executable,'config/native/prepare.py','--sync-scope'],cwd=ROOT,check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+    mark("broker scope synchronized")
     return tenant,tid,device_id,number,user,pw,keys[0]['id'],key
 
 class DeviceFixture:
@@ -88,8 +96,9 @@ class LoopbackStockTLS:
     def __exit__(self,*a):self.server.shutdown();self.server.server_close();self.thread.join()
 
 async def test(tenant,tid,device,num,user,pw,keyid,key):
-    fixture=DeviceFixture(num,user,pw);fixture.open()
+    fixture=DeviceFixture(num,user,pw);mark("connecting synthetic MQTT")
     try:
+        fixture.open();mark("MQTT CONNECT and SUBACK plus PUBACK")
         for _ in range(50):
             rows=api('GET','/api/v1/telemetry/datas/current/'+device,tenant)
             if any(r.get('key')=='power' and r.get('value') is False and r.get('tenant_id')==tid for r in rows):break
@@ -97,15 +106,16 @@ async def test(tenant,tid,device,num,user,pw,keyid,key):
         else:raise AssertionError('native MQTT initial telemetry not read back')
         print('PASS actual stock MQTT owner telemetry')
         with tempfile.TemporaryDirectory() as temp,tempfile.TemporaryDirectory() as state:
-            root=Path(temp);server,client,_,cp,sp=certificates(root)
+            root=Path(temp);server,client,_,cp,sp=certificates(root);mark('local TLS generated')
             with LoopbackStockTLS(root,device) as https:
                 b=Binding(2,tid,device,'CI switch','switch',True);cap=secrets.token_bytes(32);br=ScopedBroker(StockTransport(https.address,key,ca_file=str(root/'ca.pem')),tid,[Scope(b,(Point('power','on'),),(Command('on','set_power','on'),))],cap)
-                srv=TLSBroker(br,server,cp);port=await srv.start();source=CachedSource(TLSBridgeClient(port,client,sp,cap),[b]);await source.refresh(b)
+                srv=TLSBroker(br,server,cp);port=await srv.start();source=CachedSource(TLSBridgeClient(port,client,sp,cap),[b]);await source.refresh(b);mark("actual owner key telemetry via mTLS")
                 with socket.socket() as s:s.bind(('127.0.0.1',0));hap=s.getsockname()[1]
                 d=DeferredDriver(address='127.0.0.1',listen_address='127.0.0.1',port=hap,persist_file=state_path(state),encoder=ScopedEncoder(secrets.token_bytes(32),tid,'w37-ci',[b]),loop=asyncio.get_running_loop());d.safe_mode=True;v=build(d,tid,[b],source);iid=v.accessories[2].iid_manager.get_iid(v.accessories[2].fields['on']);d.aio_stop_event=asyncio.Event();await d.http_server.async_start(d.loop);c=None
                 try:
-                    d.open_fixture_enrollment();rec=await FixtureEnrollment(expected_id=d.state.mac,port=hap).setup(d.state.pincode.decode());c=LightClient(rec,['127.0.0.1'],laboratory=True);p=c.pairing;await p.list_accessories_and_characteristics()
+                    d.open_fixture_enrollment();rec=await FixtureEnrollment(expected_id=d.state.mac,port=hap).setup(d.state.pincode.decode());c=LightClient(rec,['127.0.0.1'],laboratory=True);p=c.pairing;await p.list_accessories_and_characteristics();mark("encrypted HAP pairing and list")
                     assert (await p.get_characteristics([(2,iid)]))[(2,iid)]['value'] is False
+                    mark("HAP initial state read")
                     assert await p.put_characteristics([(2,iid,True)])=={};assert fixture.on and fixture.count==1 and not fixture.failed.is_set()
                     assert (await p.get_characteristics([(2,iid)]))[(2,iid)]['value'] is True
                     print('PASS actual stock API key + durable command + native MQTT ACK + independent observed state + encrypted HAP')
@@ -116,4 +126,11 @@ async def test(tenant,tid,device,num,user,pw,keyid,key):
                     if c:await c.close()
                     d.aio_stop_event.set();d.http_server.async_stop();await srv.stop()
     finally:fixture.close()
-if __name__=='__main__':asyncio.run(test(*prepare()))
+if __name__=='__main__':
+    try:asyncio.run(test(*prepare()))
+    except Exception as exc:
+        import traceback
+        # Only exception class and local code line: never payload, key, device id or traceback text.
+        frames=[x for x in traceback.extract_tb(exc.__traceback__) if Path(x.filename).name in ('stock_smoke.py','lab_api.py','tp_broker.py','tp_telemetry.py','tls_ipc.py','async_bridge.py')]
+        print('DIAG '+type(exc).__name__+' '+','.join(Path(x.filename).name+':'+str(x.lineno) for x in frames),flush=True)
+        raise SystemExit(1)

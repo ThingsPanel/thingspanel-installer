@@ -13,7 +13,12 @@ note(){ printf '%s\n' "$*" | tee -a "$E"; }
 step(){ STAGE="$1"; shift; note "START $STAGE"; "$@" > "$BASE/private/$STAGE.log" 2>&1; note "PASS $STAGE"; }
 finish(){
   rc=$?; set +e
-  if ((rc)); then note "FAIL $STAGE exit=$rc; private logs withheld"; fi
+  if ((rc)); then
+    note "FAIL $STAGE exit=$rc; private logs withheld"
+    if [[ "$STAGE" == W37-stock-bridge ]]; then
+        grep -E "^(GATE [A-Za-z0-9 +_-]+|DIAG [A-Za-z]+ [A-Za-z0-9_.,:]+|PASS actual [A-Za-z0-9 +_-]+)$" "$BASE/private/$STAGE.log" | tee -a "$E" || true
+    fi
+  fi
   if [[ -f "$TP819_LAB_DIR/docker-compose.yml" && -f "$TP819_LAB_DIR/.env" ]]; then
     (cd "$TP819_LAB_DIR" && docker compose ps --format '{{.Service}} {{.State}} {{.Health}}') 2>/dev/null >> "$E"
     (cd "$TP819_LAB_DIR" && docker compose down --volumes --remove-orphans) >/dev/null 2>&1 || true

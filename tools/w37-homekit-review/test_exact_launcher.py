@@ -39,7 +39,12 @@ class ExactLauncher(unittest.IsolatedAsyncioTestCase):
             # Inspect the exact generated sandbox mounts with a synthetic probe,
             # but do not replace the shipped entry in the real launch test.
             probe=cmd[:cmd.index('--')+1]+[sys.executable,'-c',"import os,sys; assert os.getuid()==65534; assert not os.path.exists(sys.argv[1]); assert not os.path.exists(sys.argv[2]); assert not os.path.exists('/workspace/shared'); assert int(next(x.split()[1] for x in open('/proc/self/status') if x.startswith('CapEff:')),16)==0",up,str(root/'server.key')]
-            subprocess.run(probe,check=True,capture_output=True)
+            result=subprocess.run(probe,capture_output=True,text=True)
+            if result.returncode:
+                # Report bounded fixed categories; do not print commands or fixture paths.
+                err=result.stderr.lower()
+                reason=next((tag for tag,needle in [('namespace-policy-denied','operation not permitted'),('permission-denied','permission denied'),('namespace-unavailable','no permissions'),('missing-runtime','no such file'),('assertion-failed','assertionerror')] if needle in err),'other')
+                self.fail('exact launcher probe: '+reason)
             # Missing role file fails before starting; never launch without it.
             absence=dict(bridge,tls_key=str(root/'missing.key'));bad2=private(root/'missing.json',json.dumps(absence));failed=await asyncio.create_subprocess_exec(sys.executable,'launch_review.py','bridge',bad2,stdout=asyncio.subprocess.PIPE,stderr=asyncio.subprocess.PIPE)
             out,err=await failed.communicate();self.assertNotEqual(failed.returncode,0);self.assertNotIn(b'bridge ready',out)

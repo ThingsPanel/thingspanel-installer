@@ -1228,7 +1228,12 @@
     },
     "asset_count": 204,
     "catalog_version": "1.6.9",
-    "default_activation_receipt": null,
+    "default_activation_receipt": {
+      "activation_commit": "89d566ce1d0b311378aef88dd536bbc34f2dd3a4",
+      "deployment": 8920573228,
+      "deployment_status": 26072827827,
+      "sha256": "e13b7f709dc857b65b13b30282bad8325797c7c834f612112ec8d96f19591747"
+    },
     "entries": 97,
     "public_proof_sha256": "320c61ad8f46bd126fb5ffd85d2ebe39b84ec8f5c2f87cbdc439cd23758383a3",
     "raw_default_stock_receipt": null,

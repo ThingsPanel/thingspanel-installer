@@ -1,0 +1,98 @@
+{
+  "activation_commit": "89d566ce1d0b311378aef88dd536bbc34f2dd3a4",
+  "automatic_pages_run": 52438341183,
+  "catalog_source_commit": "037dc1d01694783576a6572280736a0bc8cf1de0",
+  "catalog_version": "1.6.9",
+  "deployment": 8920573228,
+  "deployment_conclusion": "success",
+  "deployment_status": 26072827827,
+  "entries": 97,
+  "modbus_per_arch_store": {
+    "catalog-linux-amd64-containerd.json": {
+      "entrypoint": "/app/tp-plugin-modbus",
+      "id": "modbus",
+      "image_archive_sha256": "12cef946564d5522f623a2fa3204dd44750a4f8d811c1585719f7e8a01aec7bc",
+      "image_archive_size": 22050816,
+      "image_id": "sha256:3002e37423cd894895bc1704c340dd9fb5d217f5d7f571d92d8bd11f9e31d918",
+      "image_platform": "linux/amd64",
+      "installer_commit": "037dc1d01694783576a6572280736a0bc8cf1de0",
+      "source_commit": "105d44d8ff61e77c9dac24293d8685eef4713d48",
+      "version": "1.0.4"
+    },
+    "catalog-linux-amd64.json": {
+      "entrypoint": "/app/tp-plugin-modbus",
+      "id": "modbus",
+      "image_archive_sha256": "12cef946564d5522f623a2fa3204dd44750a4f8d811c1585719f7e8a01aec7bc",
+      "image_archive_size": 22050816,
+      "image_id": "sha256:8dca311079cbb0ac7f51e7aef2f847ff6cfc3f45612f2f5a282dfc99705da5ad",
+      "image_platform": "linux/amd64",
+      "installer_commit": "037dc1d01694783576a6572280736a0bc8cf1de0",
+      "source_commit": "105d44d8ff61e77c9dac24293d8685eef4713d48",
+      "version": "1.0.4"
+    },
+    "catalog-linux-arm64-containerd.json": {
+      "entrypoint": "/app/tp-plugin-modbus",
+      "id": "modbus",
+      "image_archive_sha256": "c7aeac8aacaaffab87dff9e2aa6a5a2dfcb6c84d98c55236d998642a7b52b1cb",
+      "image_archive_size": 21569024,
+      "image_id": "sha256:37c32d875e43312a2b1b70e5ab47667aa4dba6963aacbbb0e4fb14f6b492b182",
+      "image_platform": "linux/arm64",
+      "installer_commit": "037dc1d01694783576a6572280736a0bc8cf1de0",
+      "source_commit": "105d44d8ff61e77c9dac24293d8685eef4713d48",
+      "version": "1.0.4"
+    },
+    "catalog-linux-arm64.json": {
+      "entrypoint": "/app/tp-plugin-modbus",
+      "id": "modbus",
+      "image_archive_sha256": "c7aeac8aacaaffab87dff9e2aa6a5a2dfcb6c84d98c55236d998642a7b52b1cb",
+      "image_archive_size": 21569024,
+      "image_id": "sha256:0f81049bb9e871c01597f16008f0563955fad891d806058a95651b51190ad1d0",
+      "image_platform": "linux/arm64",
+      "installer_commit": "037dc1d01694783576a6572280736a0bc8cf1de0",
+      "source_commit": "105d44d8ff61e77c9dac24293d8685eef4713d48",
+      "version": "1.0.4"
+    }
+  },
+  "official_root_signatures": 4,
+  "only_replacement": "modbus",
+  "prior_entries_unchanged": 96,
+  "prior_image_agent_assets_unchanged": 194,
+  "prior_v112_public_release_unchanged": true,
+  "public_default_exact_live_files": {
+    "catalog-linux-amd64-containerd.json": {
+      "sha256": "14425d57db42f7b30959eede52e48287f64b4ca4c73ffc7f58db84761dcb0ab5",
+      "size": 169930
+    },
+    "catalog-linux-amd64-containerd.json.sig": {
+      "sha256": "4cc5023f33107609afca84162a5754056535ca6b292b162fec32a1134e032804",
+      "size": 71
+    },
+    "catalog-linux-amd64.json": {
+      "sha256": "d37fea801faadf9821c5e1ece01fd5e17dff57f3f9e7294416e00ba1e2cf121d",
+      "size": 169899
+    },
+    "catalog-linux-amd64.json.sig": {
+      "sha256": "73ca5f76b4668a70d93cad7e7b693e9396c283c656302cb7b53e4f1964e2054f",
+      "size": 71
+    },
+    "catalog-linux-arm64-containerd.json": {
+      "sha256": "3c56cfd9f10bd47b225bb24215d85633d9bfaee809173cf4d454d0bb030ecb48",
+      "size": 169930
+    },
+    "catalog-linux-arm64-containerd.json.sig": {
+      "sha256": "560ef1f401e8b6fce9565bbb627c2c598d3741a35e7592fe40c8e4c928e1521f",
+      "size": 72
+    },
+    "catalog-linux-arm64.json": {
+      "sha256": "ad7664724d376339bb377797260ea17d6672a8bda45a413c5d3cc528023416ba",
+      "size": 169899
+    },
+    "catalog-linux-arm64.json.sig": {
+      "sha256": "0da1ae9d404b12a4ae08d1088c94e3755e09c339e0ae3314cc271b48410e00e9",
+      "size": 72
+    }
+  },
+  "raw_default_stock_gate": "not tested in this receipt",
+  "release_id": 501755422,
+  "release_tag": "plugin-connectors-v1.0.13"
+}

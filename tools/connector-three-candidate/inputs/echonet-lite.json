@@ -1,0 +1,15 @@
+{
+  "index": "sha256:8346d3519a68910adf725c74f0029b232ae237212cbfdbaac064726160a63932",
+  "architectures": {
+    "amd64": {
+      "config": "sha256:488d734e647d6b044a1785979b927b34877ae47a916afc943f0bcbd00c6294ca",
+      "manifest": "sha256:d6d0e74024cba8068a9434f666ec0ede3912bcb21d13e6537fec9aa187760d27"
+    },
+    "arm64": {
+      "config": "sha256:fb6a6d7e81be2f858a3e6c6ed1d95f7bca16d4582ee9863cafd8cf263695eaa3",
+      "manifest": "sha256:e8a3eff98edf6706131ca16d2a2b262f496516684bc66d873d56b6f7244d4e46"
+    }
+  },
+  "source_commit": "62c439193a0e7549d1be0f7bc3bd25a015064fa7",
+  "registry_build_ci": 52503642158
+}

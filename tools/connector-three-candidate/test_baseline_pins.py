@@ -10,7 +10,7 @@ assert set(carry['changed_archives'])=={'dali2-image-linux-amd64.tar','dali2-ima
 assert all(pins['assets'][k]==v for k,v in carry['previous_assets'].items() if k not in carry['changed_archives'])
 assert all(pins['assets'][k]==v for k,v in carry['changed_archives'].items())
 assert all(pins['assets'][k]==v for k,v in carry['unchanged_agents'].items())
-assert set(lock)=={'broadlink-local','meross-local','mysensors-mqtt'}
+assert set(lock)=={'broadlink-local','meross-local','mysensors-mqtt','echonet-lite'}
 assert [lock[k]['version'] for k in ('broadlink-local','meross-local','mysensors-mqtt')]==['1.1.0','1.0.0','1.1.0']
 assert sum(k.endswith('-image-linux-amd64.tar') for k in pins['assets'])==98
 assert sum(k.endswith('-image-linux-arm64.tar') for k in pins['assets'])==98
@@ -24,9 +24,9 @@ for name,record in lock.items():
  for arch,m in record['architectures'].items():
   assert m['image_id']==evidence['architectures'][arch]['config']
   assert m['manifest_id']==evidence['architectures'][arch]['manifest']
-  assert m['layers_verified']==5 and m['diff_ids_verified'] is True and len(m['image_archive_sha256'])==64
+  assert (m['layers_verified']==15 if name=='echonet-lite' else m['layers_verified']==5) and m['diff_ids_verified'] is True and len(m['image_archive_sha256'])==64
   assert f'{name}-image-linux-{arch}.tar' not in pins['assets']
-print('PASS 196 exact existing archive asset metadata pins, 3 additions with six architecture pins; no collisions')
+print('PASS 196 exact existing archive asset metadata pins, 4 additions with eight architecture pins; no collisions')
 # Recheck signed baseline files if downloaded using the real existing official tools and actual inventory.
 if (ROOT/'baseline'/'release.json').exists():
  import sys;sys.path.insert(0,str(ROOT.parent))

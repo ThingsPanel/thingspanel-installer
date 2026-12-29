@@ -3,6 +3,7 @@ import hashlib, json, pathlib, tarfile, urllib.request, urllib.parse, gzip, io, 
 from concurrent.futures import ThreadPoolExecutor
 root=pathlib.Path(__file__).resolve().parent
 PINS={
+'echonet-lite':('1.1.1','62c439193a0e7549d1be0f7bc3bd25a015064fa7','inputs/echonet-lite.json'),
 'broadlink-local':('1.1.0','41f54b55367d80935f9fc971d56bf48d098f3e60','inputs/broadlink-local.json'),
 'meross-local':('1.0.0','07e0d432145de1a292464c85021a10b8f20cd7ce','inputs/meross-local.json'),
 'mysensors-mqtt':('1.1.0','c58c9c9c085ddb21fefb886454dd16b9034ff1be','inputs/mysensors-mqtt.json')}

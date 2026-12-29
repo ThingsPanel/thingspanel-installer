@@ -4,7 +4,7 @@ root=pathlib.Path(__file__).resolve().parent
 sys.path.insert(0,str(root.parent))
 import plugin_catalog,build_connector_catalog
 baseline_commit='18fa2778ebb1137bb839904a8566fcf566e0d480'
-labels={'broadlink-local':'Broadlink SP3S/RM4 mini 温湿度、瞬时功率与开关状态（只读）','meross-local':'Meross 局域网电压、电流与瞬时功率（只读）','mysensors-mqtt':'MySensors MQTT 遥测（只读）'}
+labels={'echonet-lite':'ECHONET Lite 智能电表与家庭空调（遥测）','broadlink-local':'Broadlink SP3S/RM4 mini 温湿度、瞬时功率与开关状态（只读）','meross-local':'Meross 局域网电压、电流与瞬时功率（只读）','mysensors-mqtt':'MySensors MQTT 遥测（只读）'}
 def scope(pattern,description):
  return {'required':True,'secret':False,'pattern':pattern,'description':description}
 # Syntactic constraints and user-visible operator policy; connector itself enforces exact private-IP allowlisting.
@@ -15,6 +15,7 @@ prefix=r'[A-Za-z0-9_-]{1,64}(?:/[A-Za-z0-9_-]{1,64}){0,5}'
 number=r'(?:0|[1-9][0-9]?|1[0-9]{2}|2[0-4][0-9]|25[0-4])'
 ch=prefix+'/'+number+'-'+number
 operator_scopes={
+ 'echonet-lite':{},
  'broadlink-local':{'BROADLINK_ALLOWED_IPS':scope(iplist,'Owner-approved exact private IPv4 device list; comma separated; UDP/80. Separate SP3S and RM4 mini 0x51DA access-point vouchers, RM4 must have original temperature/humidity sensor cable. No management/network infrastructure IPs; no IR/RF or switch control in this catalog.')},
  'meross-local':{'MEROSS_ALLOWED_IPS':scope(iplist,'Owner-approved exact private IPv4 device list; comma separated; HTTP/80. No management/network infrastructure IPs.')},
  'mysensors-mqtt':{'MQTT_SOURCE_BROKER':scope(r'(?:tcp|ssl)://[A-Za-z0-9.-]+:(?:[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5])','Operator-approved single dedicated source broker; tcp only on isolated private LAN; ssl with verified certificate for TLS. Do not use platform broker, management endpoints or shared credentials. No URL credentials/query/path.'),
@@ -69,16 +70,17 @@ def run(args):
      expected_env.append('BROADLINK_ENABLE_SWITCH_CONTROL=false')
      assert pin['catalog_commit'] and pin['source_commit'] != pin['catalog_commit']
     assert e['env']==expected_env
+    if name=='echonet-lite': e['env'].append('ECHONET_MANAGED_CONTROL_TEST=false')
     e['env'].append('SERVICE_SYNC_INTERVAL=10s')
     e['platform']['network_alias']=name;e['platform']['service_plugin']['name']=e['display_name']
     assert e['identity']=={'token_env':'TP_PLUGIN_RUNTIME_TOKEN'}
     plugin_catalog.check_entry(e);catalog['plugins'].append(e)
-   assert catalog['plugins'][:98]==old and len({e['id'] for e in catalog['plugins']})==101
+   assert catalog['plugins'][:98]==old and len({e['id'] for e in catalog['plugins']})==102
    assert args.published_at>catalog['published_at'] and args.published_at<catalog['expires_at']
    catalog.update(version=args.version,release_tag=args.release_tag,published_at=args.published_at)
    plugin_catalog.validate_catalog_bundle(catalog)
    (out/filename).write_text(json.dumps(catalog,indent=2,sort_keys=True,ensure_ascii=False)+'\n')
-   print(filename,'UNSIGNED candidate, 98 existing preserved, 3 additions')
+   print(filename,'UNSIGNED candidate, 98 existing preserved, 4 additions')
 if __name__=='__main__':
  p=argparse.ArgumentParser(description=__doc__)
  p.add_argument('--installer-commit',required=True);p.add_argument('--release-tag',required=True);p.add_argument('--version',required=True)

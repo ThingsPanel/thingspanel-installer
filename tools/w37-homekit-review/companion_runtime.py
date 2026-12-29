@@ -65,5 +65,10 @@ async def bridge(path):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('role',choices=ROLES);p.add_argument('config');a=p.parse_args()
-    try:role_check(a.role);asyncio.run((broker if a.role=='broker' else bridge)(a.config))
-    except Exception:print('companion refused or stopped',file=sys.stderr);raise SystemExit(1)
+    stage='role'
+    try:
+        role_check(a.role);stage='runtime';asyncio.run((broker if a.role=='broker' else bridge)(a.config))
+    except Exception as exc:
+        import traceback
+        frames=[f for f in traceback.extract_tb(exc.__traceback__) if Path(f.filename).name in ('companion_runtime.py','review_runtime.py','tp_broker.py','tp_telemetry.py','tls_ipc.py','lan_discovery.py')]
+        print('companion refused '+stage+' '+type(exc).__name__+' '+','.join(Path(f.filename).name+':'+str(f.lineno) for f in frames),file=sys.stderr);raise SystemExit(1)

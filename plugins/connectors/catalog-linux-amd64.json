@@ -4643,11 +4643,117 @@
    },
    "source_commit": "e8c0e8c3b74d0ee69fec4229a46a6761126aaca6",
    "version": "0.1.0"
+  },
+  {
+   "args": [],
+   "delivery": "on-demand",
+   "description": "Tuya owner-authorized local metering socket monitoring",
+   "entrypoint": "/app",
+   "env": [
+    "CONNECTOR_SERVICE_IDENTIFIER=tuya-local",
+    "THINGSPANEL_BACKEND_URL=http://backend:9999",
+    "CONNECTOR_INSTANCE_ID=tuya-local-1",
+    "TP_MQTT_BROKER=tcp://mosquitto:1883",
+    "SERVICE_SYNC_INTERVAL=10s"
+   ],
+   "env_user": {
+    "TUYA_ALLOWED_CIDRS": {
+     "description": "Operator-approved exact authorized private device destination CIDRs, comma separated; /0 forbidden, no management or metadata networks. Required explicit value.",
+     "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+     "required": true,
+     "secret": false
+    },
+    "TUYA_OWNER_DEVICE_ID_SECRET": {
+     "description": "Owner authorized device ID",
+     "required": true,
+     "secret": true
+    },
+    "TUYA_OWNER_FIRMWARE": {
+     "description": "Verified firmware",
+     "required": true,
+     "secret": false
+    },
+    "TUYA_OWNER_HOST": {
+     "description": "Literal authorized private IP",
+     "required": true,
+     "secret": false
+    },
+    "TUYA_OWNER_LOCAL_KEY_SECRET": {
+     "description": "Owner authorized 16-byte local key",
+     "required": true,
+     "secret": true
+    },
+    "TUYA_OWNER_MODE": {
+     "description": "Owner self-hosted and authorized",
+     "pattern": "owner-self-hosted",
+     "required": true,
+     "secret": false
+    },
+    "TUYA_OWNER_MODEL": {
+     "description": "Verified metering socket model",
+     "required": true,
+     "secret": false
+    },
+    "TUYA_OWNER_PRODUCT_ID": {
+     "description": "Verified product ID",
+     "required": true,
+     "secret": false
+    },
+    "TUYA_OWNER_PROFILE": {
+     "description": "Verified DP schema and protocol",
+     "pattern": "metering-socket-20240621-dp1-18-19-20-v35",
+     "required": true,
+     "secret": false
+    },
+    "TUYA_OWNER_REFERENCE_SECRET": {
+     "description": "Random 256-bit non-vendor opaque reference",
+     "pattern": "[0-9a-f]{64}",
+     "required": true,
+     "secret": true
+    },
+    "TUYA_OWNER_TENANT_ID": {
+     "description": "Exactly one authorized tenant",
+     "pattern": "[A-Za-z0-9_-]{1,128}",
+     "required": true,
+     "secret": false
+    }
+   },
+   "health": {
+    "path": "/health",
+    "port": 9001
+   },
+   "id": "tuya-local",
+   "identity": {
+    "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+   },
+   "image_archive_sha256": "1eed230e085ac93abc747acf008ab42c63ee464069acb0009b32de964c662892",
+   "image_archive_size": 6717440,
+   "image_id": "sha256:0b002a6965d19cebe9cf84a993c9d060df3a52da9067ad8892b33336a0c51d76",
+   "image_platform": "linux/amd64",
+   "installer_commit": "7b46b34c86c944c19f4fdcc2048d528e638997f1",
+   "kind": "service",
+   "platform": {
+    "binding": "none",
+    "http_port": 9001,
+    "network_alias": "tuya-local",
+    "service_identifier": "tuya-local",
+    "service_plugin": {
+     "config": {
+      "http_address": "{alias}:{http_port}",
+      "sub_topic_prefix": "plugin/tuya-local/"
+     },
+     "description": "Owner-authorized Tuya local metering socket monitoring",
+     "name": "Tuya \u672c\u5730\u8ba1\u91cf\u63d2\u5ea7",
+     "service_type": 2
+    }
+   },
+   "source_commit": "22c4b38657bfc8d9ef059c115d02aad239cf8798",
+   "version": "0.1.0"
   }
  ],
- "published_at": 1798520683,
- "release_tag": "plugin-connectors-v1.0.15",
+ "published_at": 1798546872,
+ "release_tag": "plugin-connectors-v1.0.16",
  "schema": "thingspanel.plugin-catalog.v1",
  "target_platform": "linux/amd64",
- "version": "1.6.11"
+ "version": "1.6.12"
 }

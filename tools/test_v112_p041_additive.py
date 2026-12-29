@@ -52,6 +52,19 @@ class Tests(unittest.TestCase):
             self.assertEqual(c['plugins'][:95],self.b[key]['plugins'])
             self.assertEqual([e['id'] for e in c['plugins'][95:]],[p.ID,p.P011_ID])
             self.assertEqual(len(c['plugins']),97)
+    def test_actual_reviewed_second_prelock_and_combined_counts(self):
+        extra=p.optional_p011({'p011_prelock_sha256':p.P011_PRELOCK_SHA})
+        self.assertEqual(extra['handoff']['source_commit'],p.P011_SOURCE)
+        self.assertEqual(extra['prelock']['candidate']['original_build_failure']['conclusion'],'failure')
+        inputs=p.image_inputs(self.pre,self.h,extra)
+        self.assertEqual(len(inputs),196)
+        self.assertEqual(len(p.chosen(self.h,extra)),4)
+        got=p.planned(self.b,self.h,self.template,'1'*40,int(time.time()),extra)
+        for key,c in got.items():
+            self.assertEqual(c['plugins'][:95],self.b[key]['plugins'])
+            self.assertEqual([e['id'] for e in c['plugins'][95:]],[p.ID,p.P011_ID])
+            self.assertEqual(len(c['plugins']),97)
+            self.assertEqual(c['plugins'][-1]['source_commit'],p.P011_SOURCE)
     def test_private_draft_candidate_ids(self):
         pins={n:{**v,'asset_id':i+1,'state':'uploaded'} for i,(n,v) in enumerate(p.chosen(self.h).items())}
         remote={n:{'id':v['asset_id'],'digest':'sha256:'+v['sha256'],'size':v['size'],'state':'uploaded'} for n,v in pins.items()}

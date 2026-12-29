@@ -1,4 +1,4 @@
-name: P041 Powerwall 1.0.0 exact append (draft signing only)
+name: P041 Powerwall + P011 E3/DC 1.0.0 exact append (draft signing only)
 on:
   workflow_dispatch:
     inputs:
@@ -7,7 +7,7 @@ on:
         required: true
         type: string
       authorized_draft_release_id:
-        description: 'Exact approved draft numeric ID containing only two reviewed P041 archives'
+        description: 'Exact approved draft numeric ID containing only four reviewed P041/P011 archives'
         required: true
         type: string
       approved_revision:
@@ -38,7 +38,7 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
-      - name: Verify two exact candidate archives and 192 retained inputs
+      - name: Verify four exact candidate archives and 192 retained inputs
         env:
           GH_TOKEN: ${{ github.token }}
           DRAFT: ${{ inputs.authorized_draft_release_id }}

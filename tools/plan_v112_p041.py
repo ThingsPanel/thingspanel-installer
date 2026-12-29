@@ -19,7 +19,7 @@ OLD='plugin-connectors-v1.0.11';OLD_VERSION='1.6.7';OLD_ID=501359794;OLD_TARGET=
 TAG='plugin-connectors-v1.0.12';VERSION='1.6.8'
 ARCHES=prior.ARCHES;STORES=prior.STORES;TRUST=prior.TRUST
 # Optional second addition stays disabled until independently reviewed exact P011 archive+packaged-stock evidence exists.
-P011_PRELOCK_SHA=None
+P011_PRELOCK_SHA='711621f7eadfc0eaa18b78ac14c11b32dd5b63b0dec0633a5d42854102f8b31a'
 def read_exact(path,sha):
     prior.regular(path);require(digest(path)==sha,'reviewed evidence bytes changed');return shared.strict_json(path)
 def prelock():
@@ -47,7 +47,10 @@ def optional_p011(final_lock):
     r=read_exact(PACK/'v112-p011-manifest-review-HOLD.json',c['manifest_review_sha256'])
     require(h['source_commit']==P011_SOURCE and h['public_index']==P011_INDEX and h['images']==c['images'] and h['template']==t and h['packaged_stock_acceptance_evidence']==c['packaged_stock_acceptance_evidence'],'P011 package/source evidence drift')
     require(m['plugin_id']==P011_ID and m['version']=='1.0.0' and m['image']==P011_INDEX and m['repository_url']=='https://github.com/'+P011_REPO and m['documentation_url']==m['repository_url']+'/blob/'+P011_SOURCE+'/README.md' and m['license']=='Apache-2.0' and set(m['architectures'])==set(ARCHES) and 'status' not in m,'P011 manifest identity')
-    require(r['schema']=='tp819-pre-release-manifest-review-v1' and r['authorization']=='manifest-review-only' and r['manifest_sha256']==c['manifest_sha256'] and r['plugin_id']==P011_ID and r['source_commit']==P011_SOURCE and r['image']==P011_INDEX and r['market_status']=='HOLD' and r['market_receipt_id'] is None,'P011 root manifest HOLD review missing')
+    hold=read_exact(PACK/'v112-p011-market-HOLD-evidence.json',c['canonical_HOLD_sha256']);schema=read_exact(PACK/'v112-p011-manifest-schema-receipt.json',c['schema_receipt_sha256'])
+    require(r['schema']=='tp819-pre-release-manifest-review-v1' and r['authorization']=='manifest-review-only' and r['manifest_sha256']==c['manifest_sha256'] and r['plugin_id']==P011_ID and r['source_commit']==P011_SOURCE and r['image']==P011_INDEX and r['documentation_url']==m['documentation_url'] and r['cover_sha256']==c['cover_sha256'] and r['canonical_HOLD_sha256']==c['canonical_HOLD_sha256'] and r['schema_receipt_sha256']==c['schema_receipt_sha256'] and r['market_status']=='HOLD' and r['market_receipt_id'] is None,'P011 root manifest HOLD review missing')
+    require(hold['manifest_sha256']==schema['manifest_sha256']==c['manifest_sha256'] and schema['publisher_version']=='1.5.0' and schema['result']=='PASS' and schema['remote_calls']==0 and hold['platform_evidence']['official_signed_default_stock_gate'] is None and hold['platform_evidence']['packaged_stock_acceptance_sha256']==c['packaged_stock_acceptance_evidence']['acceptance_sha256'],'P011 publisher HOLD/schema proof mismatch')
+    require(c['original_build_failure']['conclusion']=='failure','original verifier failure must remain recorded')
     stock=c['packaged_stock_acceptance_evidence'];require(stock['scope'] and stock['artifact_sha256'] and stock['production_source_commit']==P011_SOURCE and len(c['live_ci_proofs'])>=3 and c['source_proof_diffs'] and any(x['run']==stock['run'] and x['head_sha']==stock['harness_commit'] and x['artifact_id']==stock['artifact'] and x['artifact_sha256']==stock['artifact_sha256'] for x in c['live_ci_proofs']),'P011 actual packaged/source proof missing')
     return {'prelock':p,'handoff':h,'template':t}
 def candidates(h,template=None,extra=None):

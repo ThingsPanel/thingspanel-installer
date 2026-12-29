@@ -21,6 +21,7 @@ def review(draft,approval):
     require(LOCK.is_file() and ROOT_RECEIPT.is_file() and APPROVED_DRAFT is not None and APPROVED_LOCK is not None and APPROVED_RECEIPT is not None,'HOLD actual draft, final lock and independent root draft-signing authorization absent')
     l=plan.read_exact(LOCK,APPROVED_LOCK);r=plan.read_exact(ROOT_RECEIPT,APPROVED_RECEIPT)
     extra=plan.optional_p011(l)
+    require(extra is not None,'combined two-add root scope requires exact P011 prelock; no single-add signer fallback')
     require(prior.hex40(l['reviewed_draft_initial_target']) and str(l['draft_id'])==draft==APPROVED_DRAFT and approval==APPROVED_RECEIPT and l['prelock_sha256']==plan.PRE_SHA and l['tag']==plan.TAG and l['catalog_version']==plan.VERSION,'wrong exact draft/review scope')
     content=hashlib.sha256(shared.jbytes(l)).hexdigest()
     require(r['schema']=='tp819-v112-p041-root-draft-review-v1' and r['authorization']=='draft-signing-only' and r['market_receipt_id'] is None and r['reviewed_lock_content_sha256']==content and r['tag']==plan.TAG and str(r['draft_id'])==draft and r['prelock_sha256']==plan.PRE_SHA and r['candidate_asset_pins']==l['candidate_asset_pins'] and r['verified_initial_target']==l['reviewed_draft_initial_target'] and r['verified_candidate_assets']==l['candidate_asset_pins'],'root draft review mismatch')
@@ -39,7 +40,13 @@ def verify_live_source(p,extra=None):
         c=extra['prelock']['candidate']
         src=staging.gh_json(f'repos/{plan.P011_REPO}/commits/{plan.P011_SOURCE}')
         require(src['sha']==plan.P011_SOURCE and src['commit']['tree']['sha']==plan.P011_TREE,'P011 exact source tree drift')
+        # The original package run failed its verifier; verify and retain the actual failure,
+        # never reinterpret it as success. Subsequent exact-image read-only/export/stock passes are separate.
+        original=c['original_build_failure'];failed=staging.gh_json(f'repos/{plan.P011_REPO}/actions/runs/{original["run"]}')
+        require(failed['head_sha']==original['head_sha'] and failed['run_attempt']==original['attempt'] and failed['status']=='completed' and failed['conclusion']=='failure','original verifier failure proof drift')
         for proof in c['live_ci_proofs']:preceding.verify_live_run(plan.P011_REPO,proof)
+        initial=staging.gh_json(f'repos/{plan.P011_REPO}/commits/{c["live_ci_proofs"][0]["head_sha"]}')
+        require(initial['commit']['tree']['sha']==plan.P011_TREE,'source stock tree differs from exact production tree')
         for item in c['source_proof_diffs']:
             compare=staging.gh_json(f'repos/{plan.P011_REPO}/compare/{item["base"]}...{item["head"]}')
             require(compare['status'] in ('ahead','identical') and compare['merge_base_commit']['sha']==item['base'] and {(f['status'],f['filename']) for f in compare['files']}=={(f['status'],f['filename']) for f in item['files']},'P011 exact reviewed CI/source diff drift')

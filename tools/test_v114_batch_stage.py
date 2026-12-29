@@ -1,5 +1,5 @@
 """Gate-only tests of final batch draft signer, no network or signing."""
-import hashlib,json,pathlib,sys,tempfile,time,unittest
+import hashlib,json,pathlib,sys,tempfile,time,unittest,shutil
 from unittest import mock
 import stage_v114_batch_draft as stage
 import plan_v114_p038_review as a
@@ -20,7 +20,10 @@ class Tests(unittest.TestCase):
   with self.assertRaises(ValueError):stage.review('1',stage.APPROVED_RECEIPT)
   with self.assertRaises(ValueError):stage.review(stage.APPROVED_DRAFT,'0'*64)
  def test_actual_v114_default_exact_transform(self):
-  o.verify_output(a.ROOT/'plugins/connectors',self.bases,self.h,self.t,self.p,self.pt,'984acd73852b80f3bd7b3d4cd9f6c58ad5c6941c',self.trust)
+  with tempfile.TemporaryDirectory() as d:
+   out=pathlib.Path(d)
+   for f in (a.ROOT/'packaging/dali2-v115').glob('catalog-*'):shutil.copy2(f,out/f.name)
+   o.verify_output(out,self.bases,self.h,self.t,self.p,self.pt,'984acd73852b80f3bd7b3d4cd9f6c58ad5c6941c',self.trust)
  def test_pure_unsigned_exact_output(self):
   with tempfile.TemporaryDirectory() as d:
    out=pathlib.Path(d)/'out';a.prior.write_unsigned(out,o.planned(self.bases,self.h,self.t,self.p,self.pt,'1'*40,int(time.time())));o.verify_output(out,self.bases,self.h,self.t,self.p,self.pt,'1'*40)

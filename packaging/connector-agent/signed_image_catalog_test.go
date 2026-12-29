@@ -212,6 +212,13 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 		if catalog.ReleaseTag == batchV114Release {
 			verifyV114SignedBatch(t, root, path, store, catalog.Version, raw)
 		}
+		if catalog.ReleaseTag == daliV115Release {
+			verifyV115DaliReplacement(t, root, path, store, catalog.Version, raw)
+		}
+		compatRelease := catalog.ReleaseTag
+		if compatRelease == daliV115Release {
+			compatRelease = batchV114Release
+		}
 		secrets, err := OpenSecretStore(filepath.Join(t.TempDir(), "secrets.json"))
 		if err != nil {
 			t.Fatal(err)
@@ -226,7 +233,7 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 				t.Fatal("unexpected connector", entry.ID)
 			}
 			var values map[string]string
-			if (catalog.ReleaseTag == tp819Release || catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease || catalog.ReleaseTag == httpPollRelease || catalog.ReleaseTag == batchV110Release || catalog.ReleaseTag == p059V111Release || catalog.ReleaseTag == additiveV112Release || catalog.ReleaseTag == modbusV113Release || catalog.ReleaseTag == batchV114Release) && expected[entry.ID].SourceCommit != "" {
+			if (compatRelease == tp819Release || compatRelease == controlRelease || compatRelease == sessyRelease || compatRelease == shellyRelease || compatRelease == httpPollRelease || compatRelease == batchV110Release || compatRelease == p059V111Release || compatRelease == additiveV112Release || compatRelease == modbusV113Release || compatRelease == batchV114Release) && expected[entry.ID].SourceCommit != "" {
 				// Prior 18 updates do not require TP819 operator settings.
 				pins, pinErr := readTP819Candidates(root)
 				if pinErr != nil {
@@ -238,7 +245,7 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 					}
 					values = map[string]string{}
 					for name, spec := range entry.EnvUser {
-						if (catalog.ReleaseTag == controlRelease || catalog.ReleaseTag == sessyRelease || catalog.ReleaseTag == shellyRelease || catalog.ReleaseTag == httpPollRelease || catalog.ReleaseTag == batchV110Release || catalog.ReleaseTag == p059V111Release || catalog.ReleaseTag == additiveV112Release || catalog.ReleaseTag == modbusV113Release || catalog.ReleaseTag == batchV114Release) &&
+						if (compatRelease == controlRelease || compatRelease == sessyRelease || compatRelease == shellyRelease || compatRelease == httpPollRelease || compatRelease == batchV110Release || compatRelease == p059V111Release || compatRelease == additiveV112Release || compatRelease == modbusV113Release || compatRelease == batchV114Release) &&
 							((entry.ID == "fritz-aha-local" && name == "FRITZ_CONTROL_ASSETS") || (entry.ID == "sonoff-local" && name == "SONOFF_CONTROL_ASSETS")) {
 							if spec.Required || spec.Secret || spec.Default != "{}" {
 								t.Fatalf("unexpected default-deny control policy for %s/%s", entry.ID, name)
@@ -263,14 +270,14 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 					}
 				}
 			}
-			if (catalog.ReleaseTag == additiveV112Release || catalog.ReleaseTag == modbusV113Release || catalog.ReleaseTag == batchV114Release) && isV112Addition(entry.ID) {
+			if (compatRelease == additiveV112Release || compatRelease == modbusV113Release || compatRelease == batchV114Release) && isV112Addition(entry.ID) {
 				values = v112OperatorValues(t, builder, entry)
 				profile, err := builder.Build(entry, entry.ID, 1, values, "test-only-unusable")
 				if err != nil {
 					t.Fatalf("bad v112 entry %s: %v", entry.ID, err)
 				}
 				verifyV112Profile(t, entry, profile)
-			} else if catalog.ReleaseTag == batchV114Release && entry.ID == "pleos-cloud" {
+			} else if compatRelease == batchV114Release && entry.ID == "pleos-cloud" {
 				verifyV114PleosProfile(t, builder, entry)
 			} else {
 				_, err = builder.Build(entry, entry.ID, 1, values, "test-only-unusable")
@@ -600,7 +607,7 @@ func verifyScopedSignedReplacement(t *testing.T, root, path, store, tag, version
 func expectedSignedConnectorIDs(root, tag string) (map[string]reviewedConnector, error) {
 	// The exact signed replacement checks separately prove the allowed source/image deltas.
 	// v112 and its exact scoped v113 successor admit the two reviewed new IDs; held v105 remains excluded.
-	batch := tag == batchV114Release
+	batch := tag == batchV114Release || tag == daliV115Release
 	additive := tag == additiveV112Release || tag == modbusV113Release || batch
 	if tag == controlRelease || tag == sessyRelease || tag == shellyRelease || tag == httpPollRelease || tag == batchV110Release || tag == p059V111Release || additive {
 		tag = tp819Release

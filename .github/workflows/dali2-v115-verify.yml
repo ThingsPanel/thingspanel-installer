@@ -1,0 +1,54 @@
+name: Verify official DALI-2 signed draft with unchanged Agent source
+on:
+  workflow_dispatch:
+    inputs:
+      approved_revision:
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  signed-profiles:
+    if: github.ref == 'refs/heads/main' && github.repository == 'ThingsPanel/thingspanel-installer' && inputs.approved_revision == github.sha
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52453301477
+          name: dali2-v115-exact-signed
+          path: signed
+      - name: Verify unchanged trust root and exact signed single replacement
+        run: |
+          set -euo pipefail
+          python3 -c 'import sys; sys.path.insert(0,"config/native"); import update; sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)' > "$RUNNER_TEMP/root.pem"
+          RECEIPT=$(sha256sum packaging/dali2-v115-root-review.json | cut -d' ' -f1)
+          python3 tools/stage_dali2_v115.py verify-signed --out signed --trust-root "$RUNNER_TEMP/root.pem" --revision 18fa2778ebb1137bb839904a8566fcf566e0d480 --review-receipt "$RECEIPT"
+          cp signed/catalog-* plugins/connectors/
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 1f2f5a96cf5617b468460634e0616d25e8fecafc
+          path: agent-source
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - name: Verify signed catalogs and all 98 profiles with existing Agent checks
+        run: |
+          set -euo pipefail
+          git -C agent-source apply --unidiff-zero "$GITHUB_WORKSPACE/packaging/connector-agent.patch"
+          cp packaging/connector-agent/signed_image*.go agent-source/agent/
+          export TP_TEST_CONNECTORS_ROOT="$GITHUB_WORKSPACE"
+          export TP_TEST_CONNECTORS_TRUST="$RUNNER_TEMP/root.pem"
+          (cd agent-source/agent && go test -timeout 180s ./...)
+          echo 'PASS existing public trust; exact DALI1.1.0; 97 retained entries; unchanged Agent runtime source; native architecture profile checks'

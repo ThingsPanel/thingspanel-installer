@@ -1,0 +1,52 @@
+{
+  "amd64_archive_sha256": "12cef946564d5522f623a2fa3204dd44750a4f8d811c1585719f7e8a01aec7bc",
+  "amd64_image_id": "sha256:8dca311079cbb0ac7f51e7aef2f847ff6cfc3f45612f2f5a282dfc99705da5ad",
+  "catalog_entries": 97,
+  "catalog_sha256": "d37fea801faadf9821c5e1ece01fd5e17dff57f3f9e7294416e00ba1e2cf121d",
+  "catalog_version": "1.6.9",
+  "conclusion": "success",
+  "default_live_independent_proof_sha256": "e13b7f709dc857b65b13b30282bad8325797c7c834f612112ec8d96f19591747",
+  "deployment_id": 8920573228,
+  "deployment_status_id": 26072827827,
+  "event": "push",
+  "head_sha": "7e1faa228c5f1af1868d50b4a67eb6116fbf25be",
+  "jobs": {
+    "fresh": {
+      "acceptance_sha256": "623f5bf5eb2784884bc48971b2878d1163898729f6c06644d689139e6eaf92e1",
+      "artifact_id": 18111172604,
+      "job_id": 162216519144,
+      "outcome": "success",
+      "scope": "actual official default v113 stock preload exact image and binary; four malformed read gates with recovery and seventeen synthetic legacy native control cases including ACK versus independent measurement, deny/no wire and cleanup",
+      "zip_sha256": "7cd4fd8a556392f17e1b96fcc2fa22fe816e294cb1e61b55adc3318e7b0c52fb"
+    },
+    "reapply": {
+      "acceptance_sha256": "2909a802b9fd4ac17b0ff988006c898853e7990946e09972061891cf681cb50b",
+      "artifact_id": 18111160723,
+      "job_id": 162216518786,
+      "outcome": "success",
+      "scope": "actual historical public v112 signed preload then default v113 signed preload; normal unchanged configuration PUT same install with new generation/runtime; RTU/TCP bindings and historical rows retained, malformed read rejection/recovery and representative new RW TCP control with exactly one write and independent measurement; cleanup",
+      "zip_sha256": "9f959d0b5effc8a150b1ddb770824bec7765ba41b890ce90f66cc6aab7d76c21"
+    }
+  },
+  "limitations": [
+    "synthetic only, not physical hardware",
+    "legacy raw command compatibility, not CE point ACL",
+    "managed configuration reapply, not automatic UI upgrade",
+    "new RW binding after reapply, not existing RW migration",
+    "AMD64 platform runtime; ARM64 previous source/build/archive proof separate",
+    "no marketplace claim"
+  ],
+  "plugin_version": "1.0.4",
+  "production_default_commit": "89d566ce1d0b311378aef88dd536bbc34f2dd3a4",
+  "production_pages_run": 52438341183,
+  "public_release_proof_sha256": "320c61ad8f46bd126fb5ffd85d2ebe39b84ec8f5c2f87cbdc439cd23758383a3",
+  "release_id": 501755422,
+  "release_tag": "plugin-connectors-v1.0.13",
+  "repo": "ThingsPanel/modbus-protocol-plugin",
+  "retained_entries": 96,
+  "run_attempt": 1,
+  "run_id": 52438830704,
+  "schema": "tp819-v113-modbus-official-default-stock-receipt-v1",
+  "signature_sha256": "73ca5f76b4668a70d93cad7e7b693e9396c283c656302cb7b53e4f1964e2054f",
+  "source_commit": "105d44d8ff61e77c9dac24293d8685eef4713d48"
+}

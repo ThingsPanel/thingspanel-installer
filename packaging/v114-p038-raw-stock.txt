@@ -1,0 +1,89 @@
+P038 real platform acceptance: Linux x86_64 GitHub-hosted Docker Engine, no registry/market publication, synthetic fixtures only
+source e419f7aece1863323ed1eff962c0b9326f8ad746
+acceptance mode raw
+installer v1.4.10 commit a2c8b50b8caea78b704056494ee2a0445151c03b (frontend 1.4.10; backend/encore/broker 1.4.9)
+START fetch-official-release
+PASS fetch-official-release
+PASS pinned release tag/commit a2c8b50b8caea78b704056494ee2a0445151c03b
+START prepare-isolated-stack
+PASS prepare-isolated-stack
+START native-prepare
+PASS native-prepare
+PASS Compose isolation (loopback only; private DB/Redis/network)
+PASS native Linux private file ownership (broker 1883:1883; root-only notification identities)
+START pull-official-images
+PASS pull-official-images
+START native-bootstrap
+PASS native-bootstrap
+START start-official-stack
+PASS start-official-stack
+START verify-official-platform
+PASS verify-official-platform
+PASS actual platform Web/native APIs, scheduler, notification authentication, backend API v1.4.9
+START official-signed-catalog
+PASS official-signed-catalog
+START official-agent-download
+PASS official-agent-download
+PASS official unmodified linux/amd64 Agent SHA256 baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656 (release plugin-connectors-v1.0.2; architecture-specific binary, no embedded VCS revision)
+PASS exact original registry child ghcr.io/thingspanel/thingspanel-connector-pleos-cloud@sha256:4ac1a30b237628d8a5dd9be653486e8b6520402854a6f15ff6435301d4ec75e2 config sha256:94dc8440ce3ee6cefda1d1799a2012dd9169a7442c50a914d574087142d9cb96 app sha256:e73d81a284628d41aa5552c8d0e58f427ddcce815563970a4016febab629509e
+START tag-raw-original
+PASS tag-raw-original
+PASS raw exact /app bytes match immutable original sha256:e73d81a284628d41aa5552c8d0e58f427ddcce815563970a4016febab629509e
+PASS raw local image sha256:94dc8440ce3ee6cefda1d1799a2012dd9169a7442c50a914d574087142d9cb96 Linux AMD64 rootless and no owner secrets baked
+START build-simulator
+PASS build-simulator
+START generate-fixture-credentials
+PASS generate-fixture-credentials
+START fixture-bridge-endpoints
+PASS fixture-bridge-endpoints
+START start-simulator
+PASS start-simulator
+PASS stock private network preserved; only backend/broker-owner (shared mosquitto namespace) dual-attached to internal fixture bridge; fixture TLS DNS and IPv4 outbound reject
+START verify-stock-after-fixture-network
+PASS verify-stock-after-fixture-network
+START lab-signing-key
+PASS lab-signing-key
+START lab-public-root
+PASS lab-public-root
+START lab-sign-catalog
+PASS lab-sign-catalog
+START lab-verify-catalog
+PASS lab-verify-catalog
+START start-official-agent
+PASS start-official-agent
+START actual-owner-install
+PASS actual-owner-install
+PASS raw original image stock install/health only; no fixture trust, no owner access, no actual provider requests
+automation-scheduler running healthy
+backend running healthy
+broker-owner running healthy
+encore-api running 
+frontend running 
+mosquitto running 
+notification-aliyunsms running 
+notification-aliyunvoice running 
+notification-core running 
+notification-dingtalk running 
+notification-gateway running 
+notification-manager running 
+notification-smtp running 
+notification-unipush running 
+notification-webhook running 
+notification-wecom running 
+postgres running healthy
+redis running healthy
+thingsvis-server running healthy
+thingsvis-studio running healthy
+PASS NET backend identity
+PASS NET backend connected
+PASS NET mosquitto shared-namespace
+PASS NET broker-owner identity
+PASS NET broker-owner connected
+PASS GATE signed catalog secret field contract and opt-out installation refused
+PASS GATE missing secret pending config and zero upstream
+PASS GATE actual enabled install and secret keys only in API
+PASS GATE exact packaged app digest in actual runtime
+PASS GATE actual rootless runtime with secret injection and no pre-access upstream
+PASS GATE actual runtime only on internal bridge and exact local DNS endpoints
+PASS GATE scoped installation database row contains names not secret values
+PASS GATE exact raw packaged image healthy and zero upstream without fixture trust

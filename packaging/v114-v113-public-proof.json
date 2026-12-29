@@ -1,0 +1,77 @@
+{
+  "actual_public_release_metadata_sha256": "7ab54e25bae976506d53d0b15e04ed1fde8601907c70d36aa8e172c91e7c6d2d",
+  "actual_tag_ref": "037dc1d01694783576a6572280736a0bc8cf1de0",
+  "all_asset_pins_match_private": true,
+  "anonymous_public_original_archives": {
+    "modbus-image-linux-amd64.tar": {
+      "sha256": "12cef946564d5522f623a2fa3204dd44750a4f8d811c1585719f7e8a01aec7bc",
+      "size": 22050816
+    },
+    "modbus-image-linux-arm64.tar": {
+      "sha256": "c7aeac8aacaaffab87dff9e2aa6a5a2dfcb6c84d98c55236d998642a7b52b1cb",
+      "size": 21569024
+    }
+  },
+  "anonymous_public_signed_files": {
+    "catalog-linux-amd64-containerd.json": {
+      "sha256": "14425d57db42f7b30959eede52e48287f64b4ca4c73ffc7f58db84761dcb0ab5",
+      "size": 169930
+    },
+    "catalog-linux-amd64-containerd.json.sig": {
+      "sha256": "4cc5023f33107609afca84162a5754056535ca6b292b162fec32a1134e032804",
+      "size": 71
+    },
+    "catalog-linux-amd64.json": {
+      "sha256": "d37fea801faadf9821c5e1ece01fd5e17dff57f3f9e7294416e00ba1e2cf121d",
+      "size": 169899
+    },
+    "catalog-linux-amd64.json.sig": {
+      "sha256": "73ca5f76b4668a70d93cad7e7b693e9396c283c656302cb7b53e4f1964e2054f",
+      "size": 71
+    },
+    "catalog-linux-arm64-containerd.json": {
+      "sha256": "3c56cfd9f10bd47b225bb24215d85633d9bfaee809173cf4d454d0bb030ecb48",
+      "size": 169930
+    },
+    "catalog-linux-arm64-containerd.json.sig": {
+      "sha256": "560ef1f401e8b6fce9565bbb627c2c598d3741a35e7592fe40c8e4c928e1521f",
+      "size": 72
+    },
+    "catalog-linux-arm64.json": {
+      "sha256": "ad7664724d376339bb377797260ea17d6672a8bda45a413c5d3cc528023416ba",
+      "size": 169899
+    },
+    "catalog-linux-arm64.json.sig": {
+      "sha256": "0da1ae9d404b12a4ae08d1088c94e3755e09c339e0ae3314cc271b48410e00e9",
+      "size": 72
+    }
+  },
+  "asset_count": 204,
+  "candidate_asset_ids": [
+    962223226,
+    962227130
+  ],
+  "candidate_id": "modbus",
+  "candidate_merged_main": "b6a7c6414e7343488949538176f46b2fcf072eda",
+  "candidate_source_commit": "105d44d8ff61e77c9dac24293d8685eef4713d48",
+  "candidate_version": "1.0.4",
+  "catalog_version": "1.6.9",
+  "entries": 97,
+  "installer_latest": "v1.4.10",
+  "market": false,
+  "official_root_signatures": 4,
+  "physical_hardware": false,
+  "platform_per_point_acl": false,
+  "prior_signed_default": "v112 unchanged before promotion; no activation performed",
+  "prior_v112_release_unchanged": true,
+  "private_inventory_proof_sha256": "ecccae2622b35bbb1e74c145afbe610d4bb62003d41eb2e2731675eeaae217dc",
+  "public": true,
+  "published_at": "2026-12-29T02:57:46Z",
+  "release_id": 501755422,
+  "retained_archive_agent_bytes": 194,
+  "retained_entries_unchanged": 96,
+  "root_private_review_sha256": "b087925f8213924cc334f69153b0ac7daf3c04e3abe7b421c54caddc55b78afe",
+  "schema": "tp819-v113-public-release-proof-v1",
+  "tag": "plugin-connectors-v1.0.13",
+  "target_commitish": "037dc1d01694783576a6572280736a0bc8cf1de0"
+}

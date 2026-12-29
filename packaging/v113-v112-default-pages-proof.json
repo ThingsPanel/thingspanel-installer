@@ -1,0 +1,146 @@
+{
+  "activation_commit": "cbaa35599f599a16648f22e0e529fbec76264425",
+  "catalog_source_commit": "c32e345158782c95eb8b376a9e9e23c24f2bba13",
+  "catalog_version": "1.6.8",
+  "deployment": 8919565409,
+  "deployment_conclusion": "success",
+  "deployment_status": 26069421572,
+  "entries": 97,
+  "new_on_demand_entries": {
+    "catalog-linux-amd64-containerd.json": [
+      {
+        "delivery": "on-demand",
+        "id": "powerwall-local",
+        "image_archive_sha256": "7557e00aa912dd5bdd1a907015ec23b5a0095283295ebd26082fe10daa100787",
+        "image_archive_size": 6707200,
+        "image_id": "sha256:da58b6f2bc2d5dfe23e82ef46da570a51bf93c9fa26cced04f765eaa5dd8b4e3",
+        "image_platform": "linux/amd64",
+        "installer_commit": "c32e345158782c95eb8b376a9e9e23c24f2bba13",
+        "source_commit": "9dff33be6d744d6ab78c3ec65fb2dd0852f66c47",
+        "version": "1.0.0"
+      },
+      {
+        "delivery": "on-demand",
+        "id": "e3dc-rscp-local",
+        "image_archive_sha256": "cd6bd425930a6bc04bd1d974a1e615f57ae1264be1e0e134d495927428520cac",
+        "image_archive_size": 6604800,
+        "image_id": "sha256:f5978f2054acda927fcc1b5148b558e3fba1192599505b86fffb290b231d6846",
+        "image_platform": "linux/amd64",
+        "installer_commit": "c32e345158782c95eb8b376a9e9e23c24f2bba13",
+        "source_commit": "b21aec942fcf79e230434d751dc51767570a8187",
+        "version": "1.0.0"
+      }
+    ],
+    "catalog-linux-amd64.json": [
+      {
+        "delivery": "on-demand",
+        "id": "powerwall-local",
+        "image_archive_sha256": "7557e00aa912dd5bdd1a907015ec23b5a0095283295ebd26082fe10daa100787",
+        "image_archive_size": 6707200,
+        "image_id": "sha256:84d4fd9abb14518c0d18d63bc1858b587f447d1db6698cd83aecd302e364e0c5",
+        "image_platform": "linux/amd64",
+        "installer_commit": "c32e345158782c95eb8b376a9e9e23c24f2bba13",
+        "source_commit": "9dff33be6d744d6ab78c3ec65fb2dd0852f66c47",
+        "version": "1.0.0"
+      },
+      {
+        "delivery": "on-demand",
+        "id": "e3dc-rscp-local",
+        "image_archive_sha256": "cd6bd425930a6bc04bd1d974a1e615f57ae1264be1e0e134d495927428520cac",
+        "image_archive_size": 6604800,
+        "image_id": "sha256:25d965dd0da7f95fd562dd21a1fb84624847dc744ad0ec5cc49b6683184a2f2b",
+        "image_platform": "linux/amd64",
+        "installer_commit": "c32e345158782c95eb8b376a9e9e23c24f2bba13",
+        "source_commit": "b21aec942fcf79e230434d751dc51767570a8187",
+        "version": "1.0.0"
+      }
+    ],
+    "catalog-linux-arm64-containerd.json": [
+      {
+        "delivery": "on-demand",
+        "id": "powerwall-local",
+        "image_archive_sha256": "6d71fac5c59e6fac24a78e96a875160451d6c6d9f57faa4fbff0d0c1ce51097f",
+        "image_archive_size": 6952960,
+        "image_id": "sha256:30cdf6facb8a36062288a307af9fb8dc7b55895ea8598cbbf9be70a0723c95a3",
+        "image_platform": "linux/arm64",
+        "installer_commit": "c32e345158782c95eb8b376a9e9e23c24f2bba13",
+        "source_commit": "9dff33be6d744d6ab78c3ec65fb2dd0852f66c47",
+        "version": "1.0.0"
+      },
+      {
+        "delivery": "on-demand",
+        "id": "e3dc-rscp-local",
+        "image_archive_sha256": "4fca3a89cabab30be1c83624b9a8d089c2a3d53dc39718a5d6bd346f444f056b",
+        "image_archive_size": 6860800,
+        "image_id": "sha256:8da3a13727795da0ae04e1da420788ed0712b79de6bc594430f548b385f909d5",
+        "image_platform": "linux/arm64",
+        "installer_commit": "c32e345158782c95eb8b376a9e9e23c24f2bba13",
+        "source_commit": "b21aec942fcf79e230434d751dc51767570a8187",
+        "version": "1.0.0"
+      }
+    ],
+    "catalog-linux-arm64.json": [
+      {
+        "delivery": "on-demand",
+        "id": "powerwall-local",
+        "image_archive_sha256": "6d71fac5c59e6fac24a78e96a875160451d6c6d9f57faa4fbff0d0c1ce51097f",
+        "image_archive_size": 6952960,
+        "image_id": "sha256:ec0981ba66b8a2a0e04295d3e7e38845b7bb1a3d418d0417105a4a0c859c65d2",
+        "image_platform": "linux/arm64",
+        "installer_commit": "c32e345158782c95eb8b376a9e9e23c24f2bba13",
+        "source_commit": "9dff33be6d744d6ab78c3ec65fb2dd0852f66c47",
+        "version": "1.0.0"
+      },
+      {
+        "delivery": "on-demand",
+        "id": "e3dc-rscp-local",
+        "image_archive_sha256": "4fca3a89cabab30be1c83624b9a8d089c2a3d53dc39718a5d6bd346f444f056b",
+        "image_archive_size": 6860800,
+        "image_id": "sha256:f684914890ce8dad0fc3b58370d90b3e305f294b72b7f96fb358d0dabe64035e",
+        "image_platform": "linux/arm64",
+        "installer_commit": "c32e345158782c95eb8b376a9e9e23c24f2bba13",
+        "source_commit": "b21aec942fcf79e230434d751dc51767570a8187",
+        "version": "1.0.0"
+      }
+    ]
+  },
+  "official_root_signatures": 4,
+  "prior_entries_unchanged": 95,
+  "prior_v111_public_release_unchanged": true,
+  "public_default_exact_live_files": {
+    "catalog-linux-amd64-containerd.json": {
+      "sha256": "2d1eb70ba96fcd5604a9628d1dadeb49feab060768611a4a02ed20b5b216a9b9",
+      "size": 169892
+    },
+    "catalog-linux-amd64-containerd.json.sig": {
+      "sha256": "5426532a3314d23e9fef5c77869f7473a1a77a58caa7039fc4926929c6e30c0a",
+      "size": 71
+    },
+    "catalog-linux-amd64.json": {
+      "sha256": "b3fb7304b2c8fd2018475865f56d4dd785e23f4c63b170ee674deaf70c9acbbc",
+      "size": 169861
+    },
+    "catalog-linux-amd64.json.sig": {
+      "sha256": "78c4f199d2a940f61be21737cf216bf0f791886788d60a8fe4a8841c70205a39",
+      "size": 70
+    },
+    "catalog-linux-arm64-containerd.json": {
+      "sha256": "bf82ff2edec79995e3160c64956d7cd2d8388a74a13e1868b6540ffcf0fbbe83",
+      "size": 169892
+    },
+    "catalog-linux-arm64-containerd.json.sig": {
+      "sha256": "2af6350cd88ed97b1a19aad71a5a559eb62127463881842d38897852e5b6e8e3",
+      "size": 70
+    },
+    "catalog-linux-arm64.json": {
+      "sha256": "28f29c179864cb650c9f48b56d98ae29e51706660a975102ef5c9a403b92efc7",
+      "size": 169861
+    },
+    "catalog-linux-arm64.json.sig": {
+      "sha256": "f7e60cb3711c38062d1b4432e6b73aa04cd07de8c137ba341e062e0cbb7bbb37",
+      "size": 70
+    }
+  },
+  "release_id": 501707159,
+  "release_tag": "plugin-connectors-v1.0.12"
+}

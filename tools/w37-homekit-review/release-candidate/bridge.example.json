@@ -1,0 +1,7 @@
+{
+  "tenant":"REPLACE_TENANT_ID","bridge_id":"replace-with-owner-bridge-id",
+  "bindings":[{"aid":2,"tenant":"REPLACE_TENANT_ID","device":"REPLACE_DEVICE_ID","name":"测试开关","kind":"switch","writable":true}],
+  "state_directory":"/var/lib/tp-home-bridge","state_key_file":"/etc/tp-home-bridge/bridge/master","capability_file":"/etc/tp-home-bridge/bridge/cap",
+  "server_pin":"REPLACE_SERVER_CERT_SHA256","tls_ca":"/etc/tp-home-bridge/bridge/ca.pem","tls_cert":"/etc/tp-home-bridge/bridge/client.pem","tls_key":"/etc/tp-home-bridge/bridge/client.key",
+  "ipc_port":51876,"hap_port":51877,"enrollment_file":null,"lan_ipv4":"192.168.0.123"
+}

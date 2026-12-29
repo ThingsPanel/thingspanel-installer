@@ -1,0 +1,13 @@
+{
+  "tenant": "REPLACE_TENANT_ID",
+  "scopes": [{"binding": {"aid": 2,"tenant": "REPLACE_TENANT_ID","device": "REPLACE_DEVICE_ID","name":"测试开关","kind":"switch","writable":true},"points":[{"remote_key":"power","field":"on"}],"commands":[{"field":"on","identify":"set_power","argument":"on"}]}],
+  "upstream_origin":"https://thingspanel.example.invalid",
+  "upstream_ca":"/etc/tp-home-bridge/broker/upstream.pem",
+  "upstream_key_file":"/etc/tp-home-bridge/broker/upstream.key",
+  "capability_file":"/etc/tp-home-bridge/broker/cap",
+  "client_pin":"REPLACE_CLIENT_CERT_SHA256",
+  "tls_ca":"/etc/tp-home-bridge/broker/ca.pem",
+  "tls_cert":"/etc/tp-home-bridge/broker/server.pem",
+  "tls_key":"/etc/tp-home-bridge/broker/server.key",
+  "ipc_port":51876
+}

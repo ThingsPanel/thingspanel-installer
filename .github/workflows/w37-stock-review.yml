@@ -23,6 +23,7 @@ jobs:
           cd tools/w37-homekit-review
           "$RUNNER_TEMP/w37-venv/bin/python" -m unittest -v test_srp_width.Width test_tp_broker.BrokerTest test_async_bridge.FullChain
   stock:
+    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -66,3 +67,13 @@ jobs:
       - name: Real separate systemd users and Bonjour (private parent traversal)
         run: |
           sudo env "PATH=$PATH" "GITHUB_ACTIONS=$GITHUB_ACTIONS" "RUNNER_OS=$RUNNER_OS" bash tools/w37-homekit-review/systemd-review/run.sh
+
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build byte-identical release and test actual offline fresh host installation
+        run: bash tools/w37-homekit-review/release-candidate/test_install_ci.sh

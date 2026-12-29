@@ -1,0 +1,41 @@
+{
+  "baseline_version": "1.6.11",
+  "baseline_tag": "plugin-connectors-v1.0.15",
+  "baseline_public_release_id": 501889382,
+  "exact_review_commit": "4ad03c0ca2cf3e4c0b8c35fb8b6af539742d9279",
+  "retained_archives": 196,
+  "retained_bytes": 1124613120,
+  "all_retained_bytes_verified": true,
+  "all_four_public_and_live_signatures_verified": true,
+  "candidates": [
+    {
+      "name": "catalog-linux-amd64-containerd.json",
+      "sha256": "3c616d61ce05eb4a3f085891536d93b05b953381e9e7b66a3fd8ad3362999960",
+      "entries": 101,
+      "dali2": "1.1.0",
+      "modbus": "1.0.4"
+    },
+    {
+      "name": "catalog-linux-amd64.json",
+      "sha256": "1ca24436922b55d8857921ae9310c6d0671f8a613f49f13a07ba4750ed6c9adc",
+      "entries": 101,
+      "dali2": "1.1.0",
+      "modbus": "1.0.4"
+    },
+    {
+      "name": "catalog-linux-arm64-containerd.json",
+      "sha256": "53d58f4bcaf6f3bd40bea317193d4c073fae7e0b58e30abddf110cd8024825e4",
+      "entries": 101,
+      "dali2": "1.1.0",
+      "modbus": "1.0.4"
+    },
+    {
+      "name": "catalog-linux-arm64.json",
+      "sha256": "820e02c290bf1f8436d264361fa115c7dd1cbe39f7f37a7d7ffaafbbe90edc04",
+      "entries": 101,
+      "dali2": "1.1.0",
+      "modbus": "1.0.4"
+    }
+  ],
+  "scope_guard": "PASS: retain exact 98 rows and agent, add only broadlink-local, meross-local, mysensors-mqtt. No signatures or publication."
+}

@@ -1,0 +1,34 @@
+[Unit]
+Description=ThingsPanel Home Bridge separate LAN service (review)
+After=network-online.target tp-home-broker.service
+Requires=tp-home-broker.service
+
+[Service]
+Type=simple
+User=tp-home-bridge
+Group=tp-home-bridge
+WorkingDirectory=/opt/tp-home-bridge
+ExecStart=/opt/tp-home-bridge/venv/bin/python -I /opt/tp-home-bridge/companion_runtime.py bridge /etc/tp-home-bridge/bridge/config.json
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+InaccessiblePaths=/etc/tp-home-bridge/broker
+StateDirectory=tp-home-bridge
+StateDirectoryMode=0700
+UMask=0077
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

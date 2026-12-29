@@ -1,0 +1,32 @@
+[Unit]
+Description=ThingsPanel Home Bridge isolated broker (review)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tp-home-broker
+Group=tp-home-broker
+WorkingDirectory=/opt/tp-home-bridge
+ExecStart=/opt/tp-home-bridge/venv/bin/python -I /opt/tp-home-bridge/companion_runtime.py broker /etc/tp-home-bridge/broker/config.json
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+InaccessiblePaths=/etc/tp-home-bridge/bridge -/var/lib/tp-home-bridge
+UMask=0077
+Restart=no
+
+[Install]
+WantedBy=multi-user.target

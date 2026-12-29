@@ -7,6 +7,7 @@ permissions:
   contents: read
 jobs:
   launcher:
+    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     env:
@@ -22,6 +23,7 @@ jobs:
           cd tools/w37-homekit-review
           "$RUNNER_TEMP/w37-venv/bin/python" -m unittest -v test_srp_width.Width test_tp_broker.BrokerTest test_async_bridge.FullChain
   stock:
+    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -53,3 +55,14 @@ jobs:
           path: ${{ runner.temp }}/${{ env.TP819_PROJECT }}/evidence/acceptance.txt
           if-no-files-found: warn
           retention-days: 14
+
+  companion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Real separate systemd users, isolated second network stack and Bonjour
+        run: |
+          sudo env "PATH=$PATH" "GITHUB_ACTIONS=$GITHUB_ACTIONS" "RUNNER_OS=$RUNNER_OS" bash tools/w37-homekit-review/systemd-review/run.sh

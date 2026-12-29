@@ -80,13 +80,13 @@ jobs:
         run: bash tools/w37-homekit-review/release-candidate/test_install_ci.sh
 
   container:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Test actual separate Linux Docker runtime and veth Bonjour
+      - name: Test actual ARM64 Linux Docker runtime and veth Bonjour
         run: |
           python3 -m venv "$RUNNER_TEMP/w37-container-env"
           "$RUNNER_TEMP/w37-container-env/bin/pip" install -r tools/w37-homekit-review/requirements-test.txt

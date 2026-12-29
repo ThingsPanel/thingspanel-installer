@@ -9,7 +9,9 @@ for p in /etc/tp-home-bridge /var/lib/tp-home-bridge /run/tp-home-bridge-ci; do 
 fixture_pid=''; stage=init
 cleanup(){ rc=$?; set +e; if ((rc)); then echo "FAIL stage=$stage"; for n in w37-broker w37-bridge; do docker logs "$n" 2>&1 | grep -E '^companion refused (role|runtime) [A-Za-z]+ [A-Za-z0-9_.,:]+$' || true; done; fi; docker rm -f w37-broker w37-bridge >/dev/null 2>&1; [[ -z $fixture_pid ]] || kill "$fixture_pid" 2>/dev/null; ip netns del w37-lan-client 2>/dev/null; ip link del w37-veth 2>/dev/null; exit "$rc"; }; trap cleanup EXIT
 stage=build
-docker build -f "$base/container/Dockerfile" -t w37-review:local "$base"
+arch=$(uname -m)
+case "$arch" in x86_64) dockerfile=Dockerfile;; aarch64) dockerfile=Dockerfile.arm64;; *) exit 2;; esac
+docker build -f "$base/container/$dockerfile" -t w37-review:local "$base"
 useradd --system --uid 10001 --user-group --shell /usr/sbin/nologin --no-create-home tp-home-broker
 useradd --system --uid 10002 --user-group --shell /usr/sbin/nologin --no-create-home tp-home-bridge
 install -d -o 10002 -g 10002 -m 0700 /var/lib/tp-home-bridge

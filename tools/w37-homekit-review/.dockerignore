@@ -18,3 +18,5 @@
 !HAP-python-LICENSE.txt
 !container/
 !container/Dockerfile
+!release-candidate/runtime-arm64-cp312.lock
+!container/Dockerfile.arm64

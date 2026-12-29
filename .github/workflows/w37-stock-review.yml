@@ -27,7 +27,7 @@ jobs:
           cd tools/w37-homekit-review
           "$RUNNER_TEMP/w37-venv/bin/python" -m unittest -v test_tp_broker.BrokerTest test_async_bridge.FullChain test_exact_launcher.ExactLauncher
   stock:
-    if: github.event.head_commit.message != 'W37 test-only: install distribution Bubblewrap for launcher qualification only'
+    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:

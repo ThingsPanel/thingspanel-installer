@@ -1,0 +1,41 @@
+{
+  "market": false,
+  "p014": {
+    "archive_preflight_pass": true,
+    "build_run": 52438361618,
+    "evidence_sha256": {
+      "v114-p014-candidate-evidence.json": "4ece70edcc58c1c08d6ad89af7cdd23a5b427ffa2b662fdc3759e7433f97b44f",
+      "v114-p014-catalog-template.review-only.json": "b622318572085f0d658a613226fe97c47b534bc8a3045c0567b270758263bd6a",
+      "v114-p014-original-preflight.HOLD.json": "cc8dd793194da742cf73252c96db9c6ad1202490fb190a5e866566d97533cf49",
+      "v114-p014-source-template.exact.json": "56d76ef1b40518862e860294ecc449dab901592ee7e0b9a71f14ae47be81b4c5",
+      "v114-p014-v113-baseline-entry-proof.json": "c5d0bf4c8ddbb79208de1c925be55b6e4c6a4ad7a0737023b93c96ab69ce48c2"
+    },
+    "final_fixture_stock_evidence": null,
+    "final_raw_stock_evidence": null,
+    "formal_handoff": null,
+    "id": "energy-data",
+    "public_index": "ghcr.io/thingspanel/thingspanel-connector-energy-data@sha256:8e17636414f5ec329cffe3becb5f2f5d565a2de11e0e0f35fb7ad8b7e1efe059",
+    "source_commit": "1ea8c56896980056382088bc0b9166c49cafad01",
+    "source_tree": "5b2539eff428e6aabb5939fd7d3084395040551b",
+    "task": "P014",
+    "version": "1.0.2"
+  },
+  "p038_prelock_sha256": "5d0af8dca2e39787f8dbab94674b6c315f1cd27814f5cfeca6c2bac0ce9720a7",
+  "planned_scope": {
+    "additions": [
+      "pleos-cloud"
+    ],
+    "candidate_image_assets": 4,
+    "new_catalog_signature_assets": 8,
+    "replacement_ids": [
+      "energy-data"
+    ],
+    "resulting_entries": 98,
+    "retained_entries": 96,
+    "retained_image_agent_assets": 194,
+    "total_release_assets": 206
+  },
+  "schema": "tp819-v114-p038-p014-structural-option-HOLD-v1",
+  "signing_authorized": false,
+  "state": "HOLD actual P014 new raw and fixture stock gates plus v113 raw pending; no draft/signing/market"
+}

@@ -48,6 +48,8 @@ async def main(mode,record):
     client=LightClient(rec,[addr]);p=client.pairing
     try:
         ac=await p.list_accessories_and_characteristics();service=next(s for a in ac if a['aid']==2 for s in a['services'] if s['type'].upper()=='00000049-0000-1000-8000-0026BB765291');iid=next(x['iid'] for x in service['characteristics'] if x['type'].upper()=='00000025-0000-1000-8000-0026BB765291')
+        if mode=='revoked':
+            denied=await p.put_characteristics([(2,iid,True)]);assert denied[(2,iid)]['status']!=0;return
         old=mode=='restart';assert (await p.get_characteristics([(2,iid)]))[(2,iid)]['value'] is old
         assert await p.put_characteristics([(2,iid,not old)])=={}
         assert (await p.get_characteristics([(2,iid)]))[(2,iid)]['value'] is (not old)

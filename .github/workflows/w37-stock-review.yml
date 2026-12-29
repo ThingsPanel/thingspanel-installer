@@ -23,7 +23,6 @@ jobs:
           cd tools/w37-homekit-review
           "$RUNNER_TEMP/w37-venv/bin/python" -m unittest -v test_srp_width.Width test_tp_broker.BrokerTest test_async_bridge.FullChain
   stock:
-    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -36,13 +35,13 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/w37-venv"
           "$RUNNER_TEMP/w37-venv/bin/pip" install -r tools/w37-homekit-review/requirements-test.txt paho-mqtt==2.1.0
-      - name: Real disposable stock CE and W37 native MQTT
+      - name: Integrated stock CE and dedicated systemd plus virtual LAN
         run: |
           export TP819_LAB_DIR="$RUNNER_TEMP/$TP819_PROJECT/stack"
           export TP819_EVIDENCE="$RUNNER_TEMP/$TP819_PROJECT/evidence"
           export TP819_PYTHON="$RUNNER_TEMP/w37-venv/bin/python"
           rc=0
-          sudo env "PATH=$PATH" "GITHUB_ACTIONS=$GITHUB_ACTIONS" "RUNNER_OS=$RUNNER_OS" "RUNNER_ARCH=$RUNNER_ARCH" "RUNNER_TEMP=$RUNNER_TEMP" "TP819_PROJECT=$TP819_PROJECT" "TP819_LAB_DIR=$TP819_LAB_DIR" "TP819_EVIDENCE=$TP819_EVIDENCE" "TP819_PYTHON=$TP819_PYTHON" bash tools/w37-homekit-review/stock-ci/run.sh || rc=$?
+          sudo env W37_INTEGRATED=1 "PATH=$PATH" "GITHUB_ACTIONS=$GITHUB_ACTIONS" "RUNNER_OS=$RUNNER_OS" "RUNNER_ARCH=$RUNNER_ARCH" "RUNNER_TEMP=$RUNNER_TEMP" "TP819_PROJECT=$TP819_PROJECT" "TP819_LAB_DIR=$TP819_LAB_DIR" "TP819_EVIDENCE=$TP819_EVIDENCE" "TP819_PYTHON=$TP819_PYTHON" bash tools/w37-homekit-review/stock-ci/run.sh || rc=$?
           if sudo test -f "$TP819_EVIDENCE/acceptance.txt"; then
             sudo chown "$(id -u):$(id -g)" "$(dirname "$TP819_LAB_DIR")" "$TP819_EVIDENCE" "$TP819_EVIDENCE/acceptance.txt"
           fi
@@ -57,6 +56,7 @@ jobs:
           retention-days: 14
 
   companion:
+    if: ${{ false }}
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:

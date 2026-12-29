@@ -43,8 +43,14 @@ step native-bootstrap python3 config/native/prepare.py --bootstrap
 step start-stack docker compose up -d --pull never --wait --wait-timeout 360
 step verify-platform python3 config/native/prepare.py --verify
 step stock-api-version python3 -c 'import urllib.request,json; r=json.load(urllib.request.urlopen("http://127.0.0.1:58140/api/v1/sys_version",timeout=15)); assert r["data"]["version"]=="v1.4.9"'
+if [[ "${W37_INTEGRATED:-}" == 1 ]]; then
+  STAGE=W37-integrated-companion
+  bash "$CI/../systemd-review/run.sh" stock | tee -a "$E"
+else
 step W37-stock-bridge "$TP819_PYTHON" "$CI/stock_smoke.py"
 # Only exact user-visible predetermined PASS lines, never raw logs.
 grep -Fx 'PASS actual stock MQTT owner telemetry' "$BASE/private/W37-stock-bridge.log" >> "$E"
 grep -Fx 'PASS actual stock API key + durable command + native MQTT ACK + independent observed state + encrypted HAP' "$BASE/private/W37-stock-bridge.log" >> "$E"
 grep -Fx 'PASS actual revoked API key cannot execute new command' "$BASE/private/W37-stock-bridge.log" >> "$E"
+
+fi

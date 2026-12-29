@@ -1,6 +1,6 @@
 {
-  "tag": "plugin-connectors-v1.0.12",
-  "commit": "c32e345158782c95eb8b376a9e9e23c24f2bba13",
+  "tag": "plugin-connectors-v1.0.13",
+  "commit": "037dc1d01694783576a6572280736a0bc8cf1de0",
   "assets": {
     "ble-adv-image-linux-amd64.tar": {
       "sha256": "4618243b7fba01a20d047fcacd57985def0995d006e099c7771126dc88811640",
@@ -35,36 +35,36 @@
       "size": 3112960
     },
     "catalog-linux-amd64-containerd.json": {
-      "sha256": "2d1eb70ba96fcd5604a9628d1dadeb49feab060768611a4a02ed20b5b216a9b9",
-      "size": 169892
+      "sha256": "14425d57db42f7b30959eede52e48287f64b4ca4c73ffc7f58db84761dcb0ab5",
+      "size": 169930
     },
     "catalog-linux-amd64-containerd.json.sig": {
-      "sha256": "5426532a3314d23e9fef5c77869f7473a1a77a58caa7039fc4926929c6e30c0a",
+      "sha256": "4cc5023f33107609afca84162a5754056535ca6b292b162fec32a1134e032804",
       "size": 71
     },
     "catalog-linux-amd64.json": {
-      "sha256": "b3fb7304b2c8fd2018475865f56d4dd785e23f4c63b170ee674deaf70c9acbbc",
-      "size": 169861
+      "sha256": "d37fea801faadf9821c5e1ece01fd5e17dff57f3f9e7294416e00ba1e2cf121d",
+      "size": 169899
     },
     "catalog-linux-amd64.json.sig": {
-      "sha256": "78c4f199d2a940f61be21737cf216bf0f791886788d60a8fe4a8841c70205a39",
-      "size": 70
+      "sha256": "73ca5f76b4668a70d93cad7e7b693e9396c283c656302cb7b53e4f1964e2054f",
+      "size": 71
     },
     "catalog-linux-arm64-containerd.json": {
-      "sha256": "bf82ff2edec79995e3160c64956d7cd2d8388a74a13e1868b6540ffcf0fbbe83",
-      "size": 169892
+      "sha256": "3c56cfd9f10bd47b225bb24215d85633d9bfaee809173cf4d454d0bb030ecb48",
+      "size": 169930
     },
     "catalog-linux-arm64-containerd.json.sig": {
-      "sha256": "2af6350cd88ed97b1a19aad71a5a559eb62127463881842d38897852e5b6e8e3",
-      "size": 70
+      "sha256": "560ef1f401e8b6fce9565bbb627c2c598d3741a35e7592fe40c8e4c928e1521f",
+      "size": 72
     },
     "catalog-linux-arm64.json": {
-      "sha256": "28f29c179864cb650c9f48b56d98ae29e51706660a975102ef5c9a403b92efc7",
-      "size": 169861
+      "sha256": "ad7664724d376339bb377797260ea17d6672a8bda45a413c5d3cc528023416ba",
+      "size": 169899
     },
     "catalog-linux-arm64.json.sig": {
-      "sha256": "f7e60cb3711c38062d1b4432e6b73aa04cd07de8c137ba341e062e0cbb7bbb37",
-      "size": 70
+      "sha256": "0da1ae9d404b12a4ae08d1088c94e3755e09c339e0ae3314cc271b48410e00e9",
+      "size": 72
     },
     "cjt188-image-linux-amd64.tar": {
       "sha256": "a08e3262909935239dbe7e56b95eddf7e28ba5a6fcde8d8666d74d7874165967",
@@ -435,12 +435,12 @@
       "size": 3020800
     },
     "modbus-image-linux-amd64.tar": {
-      "sha256": "11384f0fefee9d3d82536d56774dd90d37001c04bc02c1109a2975734c00c947",
-      "size": 22018560
+      "sha256": "12cef946564d5522f623a2fa3204dd44750a4f8d811c1585719f7e8a01aec7bc",
+      "size": 22050816
     },
     "modbus-image-linux-arm64.tar": {
-      "sha256": "32e9d65b409ea9cf31547d7bc58ff02f681333ab70fc21d4fa3c9b52329595fd",
-      "size": 21562368
+      "sha256": "c7aeac8aacaaffab87dff9e2aa6a5a2dfcb6c84d98c55236d998642a7b52b1cb",
+      "size": 21569024
     },
     "mtconnect-image-linux-amd64.tar": {
       "sha256": "6481e11cb79968e8906c428037f6c48c94ebf5604835dbf5b59f5e7c2c689494",

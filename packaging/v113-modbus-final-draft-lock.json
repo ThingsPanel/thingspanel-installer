@@ -1,0 +1,23 @@
+{
+  "candidate_asset_pins": {
+    "modbus-image-linux-amd64.tar": {
+      "asset_id": 962223226,
+      "sha256": "12cef946564d5522f623a2fa3204dd44750a4f8d811c1585719f7e8a01aec7bc",
+      "size": 22050816,
+      "state": "uploaded"
+    },
+    "modbus-image-linux-arm64.tar": {
+      "asset_id": 962227130,
+      "sha256": "c7aeac8aacaaffab87dff9e2aa6a5a2dfcb6c84d98c55236d998642a7b52b1cb",
+      "size": 21569024,
+      "state": "uploaded"
+    }
+  },
+  "catalog_version": "1.6.9",
+  "draft_id": 501755422,
+  "prelock_sha256": "0a6b116711db0449cdcd89bffba235015bfeed708ac5cb8cda4d2ff454f1fefa",
+  "prior_raw_combined_receipt_sha256": "21a579a1355181cdfab2704265232f9884151b19f778f4fc289b33898f407810",
+  "reviewed_draft_initial_target": "cbaa35599f599a16648f22e0e529fbec76264425",
+  "schema": "tp819-v113-modbus-final-draft-lock-v1",
+  "tag": "plugin-connectors-v1.0.13"
+}

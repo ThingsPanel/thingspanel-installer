@@ -1,0 +1,74 @@
+{
+  "schema": "tp819-modbus-combined-stock-handoff-v1",
+  "source_commit": "105d44d8ff61e77c9dac24293d8685eef4713d48",
+  "source_tree": "4b2e868bb93d9724c71a5b05045fdfecf402e062",
+  "merged_main": "b6a7c6414e7343488949538176f46b2fcf072eda",
+  "source_merge_receipt_sha256": "55baf77eaf02db78c40045cc6f1ee88f5cd86c3a4e49e6f0caa28b06b1cc82f1",
+  "candidate_version": "1.0.4",
+  "workflow_head": "844f61da9b4ff1a06b7f3f10590e6c9c901ee43a",
+  "run": "https://github.com/ThingsPanel/modbus-protocol-plugin/actions/runs/52422771540",
+  "run_id": 52422771540,
+  "attempt": 1,
+  "actual_run_receipt_sha256": "fa9a157322bdc953e2c3dabac5e684d5917dcb8f0e2310a4a6d5779467413abf",
+  "actual_artifact_metadata_sha256": "ce3e168eb724b9e97f63dcdff1b73ec619c8927921d7f5a3d517879f348949fe",
+  "independent_archive_verification_sha256": "46cb3f3482378c70f8d444e0857efb0d07578907a42f43d323e182e4ef80d23c",
+  "architectures": {
+    "amd64": {
+      "job": 162162590135,
+      "archive_file": "amd64/modbus-image-linux-amd64.tar",
+      "proof_file": "amd64-acceptance.txt",
+      "acceptance_sha256": "e5358a177fb5e8020a060ee5b1efc9af6a304d2a0e75f29c8bdb8e455eef51ad",
+      "image_id": "sha256:8dca311079cbb0ac7f51e7aef2f847ff6cfc3f45612f2f5a282dfc99705da5ad",
+      "manifest_id": "sha256:3002e37423cd894895bc1704c340dd9fb5d217f5d7f571d92d8bd11f9e31d918",
+      "image_archive_size": 22050816,
+      "image_archive_sha256": "12cef946564d5522f623a2fa3204dd44750a4f8d811c1585719f7e8a01aec7bc",
+      "receipt_sha256": "b633afe5f5b7416269ece12613b0867b30ab2a304fb1cc018d5dd822e266a6b9",
+      "build_source_sha256": "eca4197d3f73fa0ba035fed0c1d2ec8362faeae3ce86d9594d1d12df7e526b5b",
+      "binary_sha256": "b0933cb5f738947baca6b6c260f138eefa905ece2e81d7a0caccfa0c368c6496",
+      "actual_elf_arch": 62,
+      "candidate_artifact": {
+        "id": 18102889083,
+        "sha256": "99f7e8f2eda1a517e374eb6604ed75a802142b6783da98500bf79c667602b17a",
+        "size": 22052981
+      },
+      "proof_artifact": {
+        "id": 18105215109,
+        "sha256": "70bba00ee8ee461660b51430d01ec2926ca939d7ecfff3fa03daf8a0174ed829",
+        "size": 2509
+      }
+    },
+    "arm64": {
+      "job": 162162591067,
+      "archive_file": "arm64/modbus-image-linux-arm64.tar",
+      "proof_file": "arm64-acceptance.txt",
+      "acceptance_sha256": "ac08d0785f61d638a59e9c98dd607a7c021d7a0f6eaad5352a697c886e93d286",
+      "image_id": "sha256:0f81049bb9e871c01597f16008f0563955fad891d806058a95651b51190ad1d0",
+      "manifest_id": "sha256:37c32d875e43312a2b1b70e5ab47667aa4dba6963aacbbb0e4fb14f6b492b182",
+      "image_archive_size": 21569024,
+      "image_archive_sha256": "c7aeac8aacaaffab87dff9e2aa6a5a2dfcb6c84d98c55236d998642a7b52b1cb",
+      "receipt_sha256": "f7e8edac716a37d9e8f92b1f74176659888c15c09ceaa89f55a9729e3c8db7f0",
+      "build_source_sha256": "0975d49af5d01ba6da70c37188ae4cf8506f81aadaf864202b11d67176787b4d",
+      "binary_sha256": "d165fe6a0fb1f55495f1952c44be8a077e1ef97101ae9b813286c2cc216a5a67",
+      "actual_elf_arch": 183,
+      "candidate_artifact": {
+        "id": 18103587575,
+        "sha256": "820002fc668eac184e7340eb27e9583edbf5996edcf556aa5124128747960496",
+        "size": 21571189
+      },
+      "proof_artifact": {
+        "id": 18103602599,
+        "sha256": "a8bcffbf68692263497863c9907fd1031966bb434b9d8841dc37b365d6654141",
+        "size": 316
+      }
+    }
+  },
+  "amd64_stock_17_native_api_cases_pass": true,
+  "ce_point_authorization_proven": false,
+  "raw_formal_default_stock_proven": false,
+  "real_hardware_proven": false,
+  "official_signed": false,
+  "market": false,
+  "predecessor_v112_public_default_raw_gate": "HOLD",
+  "proposed_next_release_tag": "plugin-connectors-v1.0.13",
+  "proposed_catalog_version": "1.6.9"
+}

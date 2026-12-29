@@ -1,0 +1,49 @@
+{
+  "all_asset_pins_match_private": true,
+  "anonymous_metadata_api": "403 rate limit (authenticated standard API independently verified numeric release/tag/assets)",
+  "anonymous_public_files": {
+    "catalog-linux-amd64-containerd.json": {
+      "sha256": "2d1eb70ba96fcd5604a9628d1dadeb49feab060768611a4a02ed20b5b216a9b9",
+      "size": 169892
+    },
+    "catalog-linux-amd64-containerd.json.sig": {
+      "sha256": "5426532a3314d23e9fef5c77869f7473a1a77a58caa7039fc4926929c6e30c0a",
+      "size": 71
+    },
+    "catalog-linux-amd64.json": {
+      "sha256": "b3fb7304b2c8fd2018475865f56d4dd785e23f4c63b170ee674deaf70c9acbbc",
+      "size": 169861
+    },
+    "catalog-linux-amd64.json.sig": {
+      "sha256": "78c4f199d2a940f61be21737cf216bf0f791886788d60a8fe4a8841c70205a39",
+      "size": 70
+    },
+    "catalog-linux-arm64-containerd.json": {
+      "sha256": "bf82ff2edec79995e3160c64956d7cd2d8388a74a13e1868b6540ffcf0fbbe83",
+      "size": 169892
+    },
+    "catalog-linux-arm64-containerd.json.sig": {
+      "sha256": "2af6350cd88ed97b1a19aad71a5a559eb62127463881842d38897852e5b6e8e3",
+      "size": 70
+    },
+    "catalog-linux-arm64.json": {
+      "sha256": "28f29c179864cb650c9f48b56d98ae29e51706660a975102ef5c9a403b92efc7",
+      "size": 169861
+    },
+    "catalog-linux-arm64.json.sig": {
+      "sha256": "f7e60cb3711c38062d1b4432e6b73aa04cd07de8c137ba341e062e0cbb7bbb37",
+      "size": 70
+    }
+  },
+  "asset_count": 204,
+  "installer_latest": "v1.4.10",
+  "new_entries": 2,
+  "official_root_signatures": 4,
+  "prior_entries_unchanged": 95,
+  "prior_signed_default": "v111, untouched by this promotion",
+  "public": true,
+  "published_at": "2026-12-29T01:55:27Z",
+  "release_id": 501707159,
+  "tag": "plugin-connectors-v1.0.12",
+  "target_commitish": "c32e345158782c95eb8b376a9e9e23c24f2bba13"
+}

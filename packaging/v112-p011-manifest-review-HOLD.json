@@ -1,0 +1,16 @@
+{
+  "schema": "tp819-pre-release-manifest-review-v1",
+  "authorization": "manifest-review-only",
+  "manifest_sha256": "499c0962747e46f7c670bb122edfec3072b973b0909757c06b35213f9f647bfb",
+  "plugin_id": "e3dc-rscp-local",
+  "version": "1.0.0",
+  "image": "ghcr.io/thingspanel/thingspanel-connector-e3dc-rscp-local@sha256:7221c0042f616b7de673dec44e3e0b44bfa521e033906bbf28017697b8243b9f",
+  "documentation_url": "https://github.com/ThingsPanel/thingspanel-connector-e3dc-rscp-local/blob/b21aec942fcf79e230434d751dc51767570a8187/README.md",
+  "source_commit": "b21aec942fcf79e230434d751dc51767570a8187",
+  "market_status": "HOLD",
+  "market_receipt_id": null,
+  "cover_sha256": "2ca9d4f63a7d9e15b0ea281208e85ecfea68953d89fce417dc953feb4e62216a",
+  "canonical_HOLD_sha256": "e5d4ce04b334492847fb370951bf679fd561ee75215e55890e6a2315520800ed",
+  "schema_receipt_sha256": "477501e91d0b130e329205595d9573feea06d1ea592b6fff26f941695ccb4598",
+  "scope": "Root expressly approved exact P011 review-only manifest/cover on free-meter terms; actual packaged stock separately verified; no market or signer authority."
+}

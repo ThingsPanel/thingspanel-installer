@@ -1,0 +1,60 @@
+{
+  "status": "HOLD; no actual signed default stock evidence, no submission, approval or cover upload",
+  "task": "P011",
+  "plugin_id": "e3dc-rscp-local",
+  "version": "1.0.0",
+  "manifest": "manifest.1.0.0.public-content-review.json",
+  "manifest_sha256": "499c0962747e46f7c670bb122edfec3072b973b0909757c06b35213f9f647bfb",
+  "manifest_size": 3373,
+  "schema_validation": {
+    "official_current_agent_version": "1.5.0",
+    "official_agent_sha256": "8d7d60dfe2d2a7d7830c8d74e98a58e72c232ab3841c3462ce8b2bb74e7bc7d7",
+    "local_installed_mcp_version": "1.5.0",
+    "receipt_sha256": "477501e91d0b130e329205595d9573feea06d1ea592b6fff26f941695ccb4598",
+    "remote_calls": 0,
+    "result": "PASS local only; no receipt created"
+  },
+  "cover": {
+    "file": "cover.1.0.0.png",
+    "sha256": "2ca9d4f63a7d9e15b0ea281208e85ecfea68953d89fce417dc953feb4e62216a",
+    "format": "PNG",
+    "width": 300,
+    "height": 140,
+    "scope": "original generic E3/DC RSCP monitoring illustration; separate asset, strict submit schema no cover field; authorized separate normal cover workflow only after formal gate"
+  },
+  "public_documentation": {
+    "immutable_source": "b21aec942fcf79e230434d751dc51767570a8187",
+    "url": "https://github.com/ThingsPanel/thingspanel-connector-e3dc-rscp-local/blob/b21aec942fcf79e230434d751dc51767570a8187/README.md",
+    "actual_anonymous_exact_bytes": {
+      "README.md": "509fa873928bffb7530631f6b961619d5da93c261dde4bc61c33b460a5921939"
+    }
+  },
+  "image": {
+    "ref": "ghcr.io/thingspanel/thingspanel-connector-e3dc-rscp-local@sha256:7221c0042f616b7de673dec44e3e0b44bfa521e033906bbf28017697b8243b9f",
+    "anonymous_public_download": true,
+    "anonymous_archive_preflight_sha256": "d06e168f1e9265f1879bf56c01afde1dbc77ac0c896614bd9a357d2df5fab4eb",
+    "package_run": 52420125792,
+    "read_only_verification_run": 52421101768,
+    "anonymous_archive_run": 52422134303
+  },
+  "platform_evidence": {
+    "source_stock_run": 52417986768,
+    "source_stock_acceptance_sha256": "1e8a08a9d4fefda14ca502e3ba9587bfc682be46d2b29ff9560275a71f789cf1",
+    "packaged_stock_run": 52421872604,
+    "packaged_stock_acceptance_sha256": "401b14fd32ae262e8b3f26e8885def4ff5ce4d94386238df050075c5e29cba11",
+    "official_signed_default_stock_gate": null,
+    "physical_hardware": "not tested",
+    "packaged_stock_artifact": 18102563561,
+    "packaged_stock_artifact_sha256": "cc8be7f4e740ae20c624f4940410d8a3072c05f16ffb59156c5ec0cc7dc1deec",
+    "archive_handoff_sha256": "c568bd79e93c10a693fb910a008cef1ffeef71bb128f4f66187230686c51bd26"
+  },
+  "current_dedup": {
+    "public_plugin_catalog_count": 66,
+    "public_exact_plugin_matches": 0,
+    "public_templates_count": 31,
+    "public_snapshot_source": "prior read-only P041 market audit, not fresh authenticated pending-version check",
+    "github_exact_public_repo": "ThingsPanel/thingspanel-connector-e3dc-rscp-local id1515867024",
+    "authenticated_version_lookup": "must recheck with authorized existing identity before later actual submission; no new token/remote action"
+  },
+  "checked_at": "2026-12-29T09:11:35+08:00"
+}

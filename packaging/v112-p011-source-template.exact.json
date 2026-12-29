@@ -1,0 +1,48 @@
+{
+  "id": "e3dc-rscp-local",
+  "version": "1.0.0",
+  "kind": "service",
+  "description": "E3/DC RSCP local read-only meter",
+  "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "image_platform": "linux/arm64",
+  "entrypoint": "/app",
+  "args": [],
+  "env": [
+    "CONNECTOR_SERVICE_IDENTIFIER=e3dc-rscp-local",
+    "CONNECTOR_INSTANCE_ID=e3dc-rscp-local-1",
+    "THINGSPANEL_BACKEND_URL=http://backend:9999",
+    "TP_MQTT_BROKER=tcp://mosquitto:1883",
+    "SERVICE_SYNC_INTERVAL=10s"
+  ],
+  "health": {
+    "port": 9001,
+    "path": "/health"
+  },
+  "platform": {
+    "binding": "none",
+    "service_identifier": "e3dc-rscp-local",
+    "http_port": 9001,
+    "service_plugin": {
+      "name": "e3dc-rscp-local",
+      "service_type": 2,
+      "description": "E3/DC RSCP local read-only meter",
+      "config": {
+        "sub_topic_prefix": "plugin/e3dc-rscp-local/",
+        "http_address": "{alias}:{http_port}"
+      }
+    },
+    "network_alias": "e3dc-rscp-local"
+  },
+  "identity": {
+    "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+  },
+  "env_user": {
+    "RSCP_ALLOWED_CIDRS": {
+      "description": "Operator-approved exact device destination CIDRs, comma separated; /0 forbidden. No management or metadata networks. Required explicit value.",
+      "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+      "required": true,
+      "secret": false
+    }
+  },
+  "delivery": "on-demand"
+}

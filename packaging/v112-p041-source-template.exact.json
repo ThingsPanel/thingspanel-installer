@@ -1,0 +1,55 @@
+{
+  "id": "powerwall-local",
+  "version": "1.0.0",
+  "kind": "service",
+  "description": "适用兼容普通客户接口的旧版 Powerwall 2 / Backup Gateway 2 本地监测",
+  "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "image_platform": "linux/arm64",
+  "entrypoint": "/app",
+  "args": [],
+  "env": [
+    "CONNECTOR_SERVICE_IDENTIFIER=powerwall-local",
+    "CONNECTOR_INSTANCE_ID=powerwall-local-1",
+    "THINGSPANEL_BACKEND_URL=http://backend:9999",
+    "TP_MQTT_BROKER=tcp://mosquitto:1883",
+    "SERVICE_SYNC_INTERVAL=10s"
+  ],
+  "health": {
+    "port": 9001,
+    "path": "/health"
+  },
+  "platform": {
+    "binding": "none",
+    "service_identifier": "powerwall-local",
+    "http_port": 9001,
+    "service_plugin": {
+      "name": "Tesla Powerwall 本地能源监测 [powerwall-local]",
+      "service_type": 2,
+      "description": "适用兼容普通客户接口的旧版 Powerwall 2 / Backup Gateway 2 本地监测",
+      "config": {
+        "sub_topic_prefix": "plugin/powerwall-local/",
+        "http_address": "{alias}:{http_port}"
+      }
+    },
+    "network_alias": "powerwall-local"
+  },
+  "identity": {
+    "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+  },
+  "delivery": "on-demand",
+  "display_name": "Tesla Powerwall 本地能源监测 [powerwall-local]",
+  "env_user": {
+    "POWERWALL_ALLOWED_CIDRS": {
+      "description": "Operator-approved exact Gateway LAN destination CIDRs, comma separated. No /0 or management networks. Required explicit value.",
+      "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+      "required": true,
+      "secret": false
+    },
+    "POWERWALL_GATEWAY_CA_B64": {
+      "description": "Independently verified approved Gateway trust anchor: one DER X.509 certificate in standard single-line base64, no private key, max 8192 chars.",
+      "pattern": "[A-Za-z0-9+/]+={0,2}",
+      "required": true,
+      "secret": true
+    }
+  }
+}

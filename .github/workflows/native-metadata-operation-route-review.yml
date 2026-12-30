@@ -1,0 +1,49 @@
+name: Native metadata operation receipt route (review only)
+on:
+  push:
+    branches: [sam/native-metadata-operation-route]
+    paths:
+      - 'tools/review_metadata_route/**'
+      - '.github/workflows/native-metadata-operation-route-review.yml'
+concurrency:
+  group: native-metadata-route-review-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  native-route:
+    if: github.repository == 'ThingsPanel/thingspanel-installer' && github.event_name == 'push' && github.ref == 'refs/heads/sam/native-metadata-operation-route'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify offline receipt identity checks
+        run: |
+          python3 -c 'import yaml'
+          bash -n tools/review_metadata_route/run.sh
+          bash -n tools/review_metadata_route/official_stock_prefix.sh
+          python3 -B -m unittest discover -s tools/review_metadata_route -p 'test_*.py'
+      - name: Private isolated actual stock receipt route
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          sudo env PATH="$PATH" GITHUB_ACTIONS="$GITHUB_ACTIONS" GITHUB_EVENT_NAME="$GITHUB_EVENT_NAME" GITHUB_REF="$GITHUB_REF" GITHUB_REPOSITORY="$GITHUB_REPOSITORY" GITHUB_RUN_ID="$GITHUB_RUN_ID" GITHUB_RUN_ATTEMPT="$GITHUB_RUN_ATTEMPT" RUNNER_ENVIRONMENT="$RUNNER_ENVIRONMENT" RUNNER_OS="$RUNNER_OS" RUNNER_ARCH="$RUNNER_ARCH" RUNNER_TEMP="$RUNNER_TEMP" TP819_ROUTE_REVIEW=1 bash tools/review_metadata_route/run.sh
+      - name: Prepare only sanitized receipt for readback
+        if: always()
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          d="$RUNNER_TEMP/tp819-ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-route-receipt"
+          if sudo test -f "$d/acceptance.txt"; then
+            sudo chown "$(id -u):$(id -g)" "$d" "$d/acceptance.txt"
+            chmod 700 "$d"; chmod 600 "$d/acceptance.txt"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: native-metadata-operation-route-sanitized-receipt
+          path: ${{ runner.temp }}/tp819-ci-${{ github.run_id }}-${{ github.run_attempt }}-route-receipt/acceptance.txt
+          if-no-files-found: warn
+          retention-days: 3

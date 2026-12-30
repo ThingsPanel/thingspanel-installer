@@ -1,9 +1,9 @@
 {
-  "authorization": null,
+  "authorization": "ocpp-v119-only-draft-signing",
   "candidate_archive_verification_sha256": "6f45572b6f6a1883131b05730538c8fb146925bf24b493d1bc6f0fbc13e9bd54",
   "candidate_source": "5df27f36ff1925394ab67f7bd8db2d1144604028",
-  "draft_id": null,
-  "lock_sha256": null,
+  "draft_id": 503440027,
+  "lock_sha256": "bc246634367548f62f3a2d1285b0f57e8b7f22ae31188e1a31ca033d17d9bbcf",
   "package_stock_result": "success",
   "package_stock_run": 52679587282,
   "prior_release": 502383656,
@@ -11,6 +11,6 @@
   "source_stock_acceptance_sha256": "b56184f5e7efb5e5278171ce0ddd43c36b82353ef57e5bda144d980be958847e",
   "source_stock_run": 52676000840,
   "source_stock_source_commit": "62e3bb65462d29c5c035fc23e3ed4f007dcae930",
-  "status": "HOLD_NO_DRAFT_NO_INDEPENDENT_FINAL_REVIEW",
+  "status": "FINAL_INDEPENDENT_REVIEW",
   "tag": "plugin-connectors-v1.0.19"
 }

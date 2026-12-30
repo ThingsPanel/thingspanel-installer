@@ -517,19 +517,19 @@
   "draft": {
     "candidate_assets": {
       "ocpp-image-linux-amd64.tar": {
-        "asset_id": null,
+        "asset_id": 969482803,
         "sha256": "de455d585c588401f58f0a6f2dea5e27eb8c0dd116f222cd93ff154030a85da6",
         "size": 12042240,
-        "state": null
+        "state": "uploaded"
       },
       "ocpp-image-linux-arm64.tar": {
-        "asset_id": null,
+        "asset_id": 969502346,
         "sha256": "bca9ca0c9e9e3e82382f9f560273786a1fa93afff885bc77b011d75f71f35ea6",
         "size": 11356160,
-        "state": null
+        "state": "uploaded"
       }
     },
-    "id": null,
+    "id": 503440027,
     "initial_target": "710a0a154c8e343cc3391b2717de35194bde909c"
   },
   "engineering_only": true,
@@ -1610,6 +1610,6 @@
     "sha256": "b56184f5e7efb5e5278171ce0ddd43c36b82353ef57e5bda144d980be958847e",
     "source_commit": "62e3bb65462d29c5c035fc23e3ed4f007dcae930"
   },
-  "status": "HOLD_NO_DRAFT_NO_INDEPENDENT_FINAL_REVIEW",
+  "status": "FINAL_REVIEWED_INPUTS",
   "tag": "plugin-connectors-v1.0.19"
 }

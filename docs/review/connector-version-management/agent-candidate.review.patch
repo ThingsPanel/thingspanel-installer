@@ -1,0 +1,2848 @@
+diff --git a/agent/ACCEPTED-GENERATION-RECEIPT-HOLD.md b/agent/ACCEPTED-GENERATION-RECEIPT-HOLD.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..45d49ae8c60017061178ed334a2fc6e6bcce1a6a
+--- /dev/null
++++ b/agent/ACCEPTED-GENERATION-RECEIPT-HOLD.md
+@@ -0,0 +1,20 @@
++# Owner integration gate: authenticated accepted-generation readback
++
++**HOLD. No production resolver exists.** An actual synthetic selected prepare/grant/start fixture verifies the local identity; this is necessary but insufficient to issue historical expired-catalog evidence. Do not authorize historical readback from caller-supplied callbacks, lease metadata, filesystem timestamps, current/last catalog, generation watermark alone, or an existing grant ID.
++
++Current verified storage in Agent candidate 6d999d907b2b36a554ab6b8991ef59c80b808c42:
++
++- `state.go:diskState` stores host ID, max accepted generation, resource/request reservations and preparations. `Store.AcceptGeneration(instance,generation)` stores a watermark before preparation; no tenant, proof or acceptance timestamp.
++- `prepare.go:containerPreparation` stores exact selected proof in `Profile.Selection`, bound by preparation digest, state/request/resource/instance/generation and container ID. It records no tenant or time of signed-generation acceptance.
++- `activate.go:ActivationRecord` stores instance/generation/request/container/grant, lease expiration, start/revoke flags. Grant records no signed proof or acceptance time; renewal changes expiry. Neither first grant nor lease duration can be reconstructed from current lease deadline. The stock Unix bearer identifies the host-level operator transport, not the tenant.
++- `selection_reservation.go:reservationOldIdentity` checks active local durable identity with exact matching preparation and held resource. It is not CE tenant authentication, not acceptance of the target proof, and cannot establish time inside original signed catalog validity. Reservation receipt timestamp is target reservation time, not original generation acceptance.
++- A real accepted-generation resolver must be independently authenticated from CE, not an arbitrary function supplied by UI or caller. Current Agent Go bridge's callback seam is strictly test-only and no route exposes it. Its absence fails closed.
++
++## Minimum contract for owner integration (proposed; not implemented)
++
++1. CE, using its authenticated owner/tenant and actual registered Agent host/instance/service, creates a durable acceptance receipt in its normal trusted operation transaction. Bind immutable receipt/schema ID, tenant ID, host ID, instance ID, service identifier, generation, request key, operation/decision identity, actual selected raw Agent SignedEntryProof (release tag, plugin/version, OCI image ID, architecture/store, archive digest/size, catalog digest, raw signed entry digest) and signed-evidence acceptance time from the trusted server clock. Include deterministic cache canonical entry digest as a *separate* field, exact preparation payload hash and matching accepted lifecycle receipt identity. A CE protocol design must define when preparation outcome is accepted and how to bind receipt to it; do not treat pre-reservation as acceptance.
++2. Use an authenticated host-local retrieval or verifiable CE-signed receipt under an independently trusted identity/key, enforce exact tenant/host/instance/generation/request/operation/receipt scope, freshness/addressed audience and anti-replay. Never trust JSON fields solely because present or any opaque caller-provided receipt ID. Do not persist secrets or identity tokens in this receipt. Specify key rotation and immutable audit retention. Legacy generations without this proof/receipt remain ineligible.
++3. Agent must read exact local generation proof and activation/held-resource identity in existing activation-lock → state-lock order, no Docker access, receiving no mutation authority. Refuse missing/malformed/foreign, stale/superseded, revoked/unresolved, expired lease, mismatch between CE receipt and durable local preparation/activation/request/resource, or different version/arch/store/entry/archive. If runtime identity no longer verifiable or scope revoked, deny. Recheck after external authenticated lookup under same local lock ordering; remote lookup should not be performed while holding local locks. Validate accepted time is inside original signed envelope, not future and cryptographically bound to this receipt. No fallback to today's catalog or a different generation.
++4. Only then supply the independently authenticated exact accepted record to the separate expired-evidence readback path (full signature/archive/cache metadata rechecked). Metadata only. No prepare/install/activate/rollback, no lease renewal, no recreation, no mutation of old identity/config or secret. Fresh new install still requires current signed catalog and the coordinated transition gates; never use this receipt to bypass them.
++
++Actual negative tests use the existing mock transport (no real Docker/socket, no platform or production). They prove the old active exact proof can match the held resource and current activation while no owner/acceptance receipt is present, missing trusted lookup refuses, and denial does not mutate state/secret/engine. They also prove later renew changes lease deadline, not historic acceptance evidence. The two missing authoritative fields cannot be supplied by the current ledger, so no new resolver or production code is added.
+diff --git a/agent/RESERVATION-HOLD.md b/agent/RESERVATION-HOLD.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a6d045049139b20be67634f130b2b6446a44bf9
+--- /dev/null
++++ b/agent/RESERVATION-HOLD.md
+@@ -0,0 +1,16 @@
++# Negotiated Agent migration reservation prerequisite (local HOLD)
++
++Based on exact selected-Prepare candidate e6906b8aa1e7790179b034a518dff5c588338aea. This adds no deployment, catalog history, device or actual migration. The reservation is only a durable short-lived readiness checkpoint; do not treat it as an automatic authorization to revoke/retire a live installation.
++
++## Private authenticated wire
++- POST /v1/reservation-capability with {} returns signed-entry-reservation-v1; absent/404 must deny migration. Existing /v1/catalog-selection remains unchanged.
++- POST /v1/reserve-selected and /v1/recheck-selected-reservation and /v1/cancel-selected-reservation all take exactly: capability=signed-entry-reservation-v1, host_id, instance, service_identifier, operation_id, old_generation, target_generation, request_key (future selected Prepare request key), selection (exact existing SignedEntryProof object). No identity token, configuration, arbitrary URL, requested TTL or secret values. Exact JSON fields, no duplicates/trailing/unknown properties.
++- host_id must match durable registered local host, instance/service match exact signed plugin entry, target must equal old+1. Reserve and check independently verify the current signature and exact whole-catalog/entry proof; historical retired catalogs still not supported. Old generation must be exactly accepted and a matching started/not-revoked/not-stopping/live-lease activation with prepared resource and durable identity receipt. The old fingerprint binds host, instance, generation, request key, container identity, grant identity and original prepare payload; old normal lease renewal does not alter it. This is a ledger assertion, not new Docker observation.
++- Successful reserve returns immutable request, old_identity_sha256, created_unix, expires_unix, cancelled=false. Fixed 120 s lifetime, idempotent same-operation same-proof readback/check only within lifetime, no renewal/extension. A competing operation on one instance while active, changed request, mismatched or stale catalog/generation/identity, reused request key, expired or cancelled operation is denied. Cancellation marks a tombstone only and can release an active reservation even if catalog/old runtime changed. New operation/key required for subsequent attempts. Tombstones are retained (global cap 4096 records, fail closed at capacity, reviewed retention policy is a future task); no garbage collection or automatic reauthorization.
++- The optional selected_reservations index is persisted atomically in the existing private Agent state under the same lock as generation/resource state. No current-generation, activation, lease, resource, identity or site-secret mutation, no image preload or Docker query/start/stop. Existing state without reservations marshals unchanged; an older decoder must refuse new unknown state keys instead of silently discarding tombstones. No automatic binary rollback/state conversion. Local operation holds activation lock then Store lock (existing order), serializes read/check on same instance; this does not atomically fence external catalog refresh/CE execution after the response.
++
++## Remaining HOLD before actual migration
++- Current API confirms exact signed metadata and old durable ledger, NOT archive download/import availability, actual container status or complete staged target config. CE/Agent need separate generation-scoped target configuration and exact package preflight. Current site secrets are shared across generations and MUST NOT be overwritten by preflight; do not copy old identity token. No real package/device access by this candidate.
++- CE persists operation ID, exact signed proof, old/target generation and receipt; narrow host and owner operation authorization remains CE responsibility. Probe negotiated capability explicitly, do not infer compatibility.
++- Recheck immediately before a separately reviewed migration handoff. No old AcceptGeneration/Revoke/Retire/secret operation is gated by this optional reservation API yet; a concurrent legacy action can invalidate readiness. No claim of atomic cross-process transition, commit, rollback or crash-recovery guarantee. Must implement reservation-aware commit/fencing and safely staged secrets/package readiness before any actual mutation; never treat successful recheck as sufficient to revoke old generation.
++- Existing historical signed catalog retention/version-selector remains separate. No old catalog resurrected, no production default changed, no real hardware support asserted.
+diff --git a/agent/RETAINED-EVIDENCE-BRIDGE-HOLD.md b/agent/RETAINED-EVIDENCE-BRIDGE-HOLD.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..231105b98205e6948a54e167ea80f844dfa3f988
+--- /dev/null
++++ b/agent/RETAINED-EVIDENCE-BRIDGE-HOLD.md
+@@ -0,0 +1,13 @@
++# Isolated retained signed evidence interoperability (HOLD)
++
++Prerequisite candidate only: Agent base 90366507bbff1aab5a380eda0deae712f916e817 and Python installer retention base b95df7ed75369e35b40f5a6ce5fe28da31566593. No HTTP endpoint, Service wiring, CE/Agent state, current lease, platform activation/config, Docker operation, download, migration or rollback. Official default and pinned updater bytes are unchanged.
++
++The reader is package-internal and returns evidence only, not a runnable CatalogEntry or archive path. It requires the exact independently approved existing Agent SignedEntryProof (release, architecture, store, plugin ID/version, service, catalog/raw-entry/image/archive hashes and size), trusted private cache directory and externally pinned official stock trust root. Actual Agent parser and trust loader are shared by narrow extraction of unchanged verification policy; the Agent's existing native architecture restriction is preserved. An AMD64 proof must be read by the AMD64 Agent; ARM64 cannot accept it and vice versa.
++
++**Two different entry digests:** Agent proof SHA-256 hashes the exact raw signed JSON object (including its original formatting). Python cache metadata hashes canonical sorted compact ASCII JSON. The bridge independently verifies the original signature and exact raw proof, then canonicalizes only to compare retained Python metadata without altering the signed payload or Agent proof. The canonicalizer covers actual tested JSON primitives, including Unicode/non-ASCII escaping and signed 64-bit integers; floats/exponents or unsupported values fail closed rather than silently approximate Python. Every read validates original catalog bytes, signature, exact entry, variant pin, complete record inventory, original archive size/SHA, and matching deterministic retained record. Private owner/mode/no-follow checks and shared cache flock use the original Python writer contract. No writes or automatic repair. Missing, invalid/collision and expired statuses are separate.
++
++Fresh review uses wall-clock validity, including release publication time. Expired evidence is not returned by fresh review; internally the existing signature verifier is still used to classify authentic expired records after proving their complete exact contents, never as authority for install. Separate accepted-generation readback requires a matching trusted preexisting accepted-generation reference, both exact entry digests/full metadata/proof and acceptance timestamp within signed validity and no future timestamp. There is no production accepted-generation authenticator here. The fixture uses synthetic receipts. Do not connect this callback to untrusted input or activation/prepare/rollback; real scope-authenticated durable generation lookup, independent trusted catalog approval index and cache retention/GC are prerequisites.
++
++Fixture script `agent/testdata/retained_fixture.py PYTHON_SELECTOR_REPO OUTPUT_DIRECTORY` reuses the exact local Python b95df7e retention test helper and already verified public fixture env paths documented in that repo. It produces temporary cache records plus original pinned stock trust PEM and expected exact raw proof/metadata. None of these generated archives or trust records are committed. `TP_TEST_RETAINED_FIXTURE` points Linux test binary to the resulting directory. Actual ten retained records: native AMD64 v117 SunSpec1.0.0 both stores; v118 SunSpec2.0.0 and independent sibling v119 OCPP2.0.0 both platforms and stores. Execute compiled Linux AMD64/ARM64 tests in isolated read-only container without network, Docker socket or external service; native rows verify and foreign-architecture rows explicitly reject. Existing Agent regression tests additionally use independently preserved official v117 catalog fixture. No true platform install/real devices.
++
++Local test evidence retains first failed run (attempted AMD64 validation with ARM64 parser; corrected test expectations, did not relax architecture), and initial full regression with missing official source fixture (corrected mount). No production regression claim.
+diff --git a/agent/SELECTION-HOLD.md b/agent/SELECTION-HOLD.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..1c06e82433ea384226f94db5003529a3f2dee700
+--- /dev/null
++++ b/agent/SELECTION-HOLD.md
+@@ -0,0 +1,18 @@
++# Agent exact signed-entry Prepare negotiation (local HOLD)
++
++Effective official Agent source reproduced from immutable installer base 1f2f5a96cf5617b468460634e0616d25e8fecafc plus the official 7a8cc68 packaging/connector-agent.patch and signed_image*.go overlay, byte-checked against the prior verified Agent source. Installer PR38 draft 0cd61d631d0c368ec395e8bd9a7ac89231c6c67e changes activation confirmation only (activate.go and activation_confirmation_test.go); no existing selection change. CE protective version-drift guard remains separate. This source candidate is not packaged or deployed, does not change signed release/default or require an older Agent to accept new JSON fields.
++
++## Negotiated contract
++- Authenticated private Unix Agent POST /v1/catalog-selection with {}. Returns capability signed-entry-selection-v1 and on-demand public entries plus exact SignedEntryProof: release_tag, catalog_sha256 (entire raw signed bytes), entry_sha256 (raw signed entry bytes), plugin_id, version, image_id, image_archive_sha256, image_archive_size, image_platform, image_store, service_identifier. No operator secrets, no arbitrary release URL. Catalog signature, expiry, bounded input, duplicate IDs and JSON keys, native platform/store and delivery policy verified separately from unchanged legacy catalog decoder.
++- Authenticated POST /v1/prepare-selected with exact capability + existing trusted CE request instance/generation/request_key/profile/values/identity_token/service_identifier and selection object matching every field. Exact case-sensitive fields, no duplicates, trailing or unknown properties, no unrecognized site values or secret fields in values. The existing signed catalog is read and verified once; exact current proof mismatch returns conflict before ProfileBuilder, secret writes, image preload, profile registration or Docker create. If catalog changes after exact verification, the selected entry object is used unchanged rather than rereading latest ID. Existing builder and on-demand archive loader validate actual image/archive. This is not a new image input or direct Docker API.
++- Selected profile includes optional signed_selection field, included in durable profile/payload digest and Docker payload label. Legacy absence marshals identically, existing state schema/wire unchanged. Matching accepted generation/request key/proof required; different or unselected durable record cannot masquerade as selected. Existing selected retry checks identity token and public values against original profile and does not rewrite secrets. Same-generation legacy Prepare is denied once selected proof is present, not a fallback. Per-instance Prepare gate prevents legacy/selected race while allowing unrelated instance concurrency. Existing generation/lease verification and image safety retained.
++- Startup adoption of selected records additionally needs exact proof from current verified catalog and original image/entrypoint/payload. No historical record auto-adoption, no trust weakening; old selected record whose catalog is no longer current cannot be prepared/recovered through this endpoint. The old live activation ledger renewal and stop/retire behavior is unchanged. No claim that Docker host restart restores old service; no new retained-catalog implementation or automatic migration.
++- Status/Grant/Revoke/Retire/config APIs remain original authenticated wire. Old clients may continue old unversioned generation preparation; they cannot downgrade an already selected generation. Legacy path remains current-default only; existing unsupported client must not claim pinned selection.
++
++## Next coordinated CE/installer adaptation
++1. CE probes /v1/catalog-selection on capable Agent before allowing explicit version choice, stores exact SignedEntryProof by intended generation/installation (ID+version alone insufficient), and displays installed vs selectable identity. Old Agent 404/absent capability means selected install unavailable, no fallback to legacy when exact selection is requested. Use strict authenticated wire, exact signed proof echo required.
++2. Before any old identity revoke/retire or site secret mutation, resolve exact selected package and complete configuration, implement explicit trusted selection preflight/reservation with generation-aware commit. This new Prepare proof closes the same-version/latest lookup swap at preparation itself; it is NOT authorization to revoke existing generation before selection is ready. Existing CE currently revokes old identity before Prepare; fix orchestration separately. A failed selected preparation must not auto-retry legacy/version swap.
++3. Installer/Agent owner adds verified retained historical catalog index plus per-generation proof archive and compatible authenticated selection API to select non-default versions explicitly. A trusted pinned catalog/entry identity is required even after refresh, and old profile provenance must be established from original verified evidence, not guessed current metadata. No new install from expired catalog. Keep default v117 and old existing deployments intact until complete transition workflow tested.
++4. Old UI/Resource Center version-selection route and maintenance/explicit rollback readiness separate. Test exact old running generation with changed catalog, Agent restart current proof mismatch, unknown historical profile, failed transition before and after old revoke, actual stopped/revoked identity, exact raw package and synthetic monitoring for new generation. Selected proof is not a cross-process atomic lease or transactional guarantee; existing generation and ownership checks remain required. Physical device not tested.
++
++Tests use ephemeral synthetic catalog signing keys only, never production keys, and entirely synthetic Docker transport. Native Linux unit tests can run in isolated no-network test container with no Docker socket; real Docker lifecycle is a separate opt-in integration test and not part of this candidate.
+diff --git a/agent/accepted_generation_hold_test.go b/agent/accepted_generation_hold_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..670962cdbb23a7f9fe0babf049bbb7c1836fa644
+--- /dev/null
++++ b/agent/accepted_generation_hold_test.go
+@@ -0,0 +1,118 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"encoding/json"
++	"errors"
++	"os"
++	"testing"
++	"time"
++)
++
++// Negative acceptance test: a real selected prepare/grant/start through the
++// existing in-memory fake transport creates durable identity but does not
++// record the tenant or time/provenance of signed-generation acceptance.
++// Never substitute caller assertions or the current catalog for that receipt.
++func TestAcceptedGenerationLedgerWithoutCEReceiptCannotAuthorizeReadback(t *testing.T) {
++	svc, _, _, _, engine, secrets, store, clock, r := reservationFixture(t)
++	var disk diskState
++	var acts activationDisk
++	var oldProof SignedEntryProof
++	err := withLock(svc.activator.path, func() error {
++		var err error
++		acts, err = svc.activator.loadLocked()
++		if err != nil {
++			return err
++		}
++		return withLock(store.path, func() error {
++			disk, err = load(store.path)
++			return err
++		})
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	// Existing owner identity check is necessary and actually succeeds.
++	if _, err = reservationOldIdentity(disk, acts, r, clock.Unix()); err != nil {
++		t.Fatal(err)
++	}
++	a := acts.Instances[r.Instance]
++	prep := disk.Preparations[r.Instance+"\x00"+a.RequestKey]
++	if prep.Profile.Selection == nil || prep.Profile.Selection.Version != "1.0.0" ||
++		prep.Profile.Selection.Version == r.Selection.Version || prep.Profile.Selection.ImageID != prep.Profile.ImageID {
++		t.Fatal("actual old exact proof was not persisted independently of refreshed catalog")
++	}
++	oldProof = *prep.Profile.Selection
++	if prep.PayloadHash != preparationDigest(disk.HostID, prep.request(), prep.Profile) ||
++		a.Generation != disk.MaxGeneration[r.Instance] || a.ContainerID != prep.ContainerID {
++		t.Fatal("synthetic active identity is not exact")
++	}
++	// Pin the current omissions explicitly; if a real receipt is introduced,
++	// this HOLD test must be replaced by a reviewed positive contract.
++	for _, obj := range []any{disk, prep, prep.Profile, a} {
++		raw, err := json.Marshal(obj)
++		if err != nil {
++			t.Fatal(err)
++		}
++		var fields map[string]json.RawMessage
++		if err = json.Unmarshal(raw, &fields); err != nil {
++			t.Fatal(err)
++		}
++		for _, name := range []string{"tenant_id", "tenant", "accepted_at", "accepted_at_unix", "accepted_generation_receipt"} {
++			if _, present := fields[name]; present {
++				t.Fatalf("new field %q needs real authenticated CE receipt review", name)
++			}
++		}
++	}
++	before, _ := os.ReadFile(store.path)
++	beforeActivation, _ := os.ReadFile(svc.activator.path)
++	beforeSecrets, _ := os.ReadFile(secrets.path)
++	ops := engine.count
++	// There is no authenticated production resolver to pass here. The bridge
++	// rejects missing lookup before accessing even a private cache. Identical
++	// durable proof, request/grant references and foreign labels do not mint it.
++	reader := retainedEvidenceReader{}
++	for _, reference := range []string{a.RequestKey, a.GrantID, "foreign-tenant/forged-receipt", ""} {
++		if _, err := reader.readbackAccepted(oldProof, reference, nil); !errors.Is(err, ErrRetainedInvalid) {
++			t.Fatalf("unresolved accepted-generation reference: %v", err)
++		}
++	}
++	after, _ := os.ReadFile(store.path)
++	afterActivation, _ := os.ReadFile(svc.activator.path)
++	afterSecrets, _ := os.ReadFile(secrets.path)
++	if !bytes.Equal(before, after) || !bytes.Equal(beforeActivation, afterActivation) ||
++		!bytes.Equal(beforeSecrets, afterSecrets) || engine.count != ops {
++		t.Fatal("readback refusal mutated old state, secret or runtime")
++	}
++}
++
++// Lease renewals only alter the expiry deadline. It is not the original
++// verified selection/acceptance time; no subtraction of an assumed TTL can
++// recover that time, and file metadata is not authenticated provenance.
++func TestAcceptedGenerationCurrentLeaseDoesNotProveOriginalAcceptance(t *testing.T) {
++	svc, _, _, _, _, _, store, clock, r := reservationFixture(t)
++	old, err := svc.activator.Status(r.Instance)
++	if err != nil {
++		t.Fatal(err)
++	}
++	stateBefore, _ := os.ReadFile(store.path)
++	*clock = clock.Add(time.Minute)
++	renewed, err := svc.activator.Renew(r.Instance, old.Generation, old.RequestKey, old.GrantID, 20*time.Minute)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if renewed.LeaseExpires <= old.LeaseExpires {
++		t.Fatal("synthetic lease renewal did not advance")
++	}
++	renewed.LeaseExpires = old.LeaseExpires
++	if renewed != old {
++		t.Fatal("existing activation receipt altered besides lease expiry")
++	}
++	stateAfter, _ := os.ReadFile(store.path)
++	if !bytes.Equal(stateBefore, stateAfter) {
++		t.Fatal("lease renewal unexpectedly adds acceptance history")
++	}
++
++}
+diff --git a/agent/catalog.go b/agent/catalog.go
+index c916d03c80f4e326a7c1fe46f28919c1daeb59db..17984dc303fda2dd13771b79a358fe37b16fa9a1 100644
+--- a/agent/catalog.go
++++ b/agent/catalog.go
+@@ -156,6 +156,14 @@ func NewCatalogSource(catalogPath, trustRootPath string) (*CatalogSource, error)
+ 	if err != nil {
+ 		return nil, err
+ 	}
++	pub, err := parseCatalogTrust(raw)
++	if err != nil {
++		return nil, err
++	}
++	return &CatalogSource{path: catalogPath, trust: pub, now: time.Now}, nil
++}
++
++func parseCatalogTrust(raw []byte) (*ecdsa.PublicKey, error) {
+ 	block, _ := pem.Decode(raw)
+ 	if block == nil || block.Type != "PUBLIC KEY" {
+ 		return nil, ErrCatalog
+@@ -165,7 +173,7 @@ func NewCatalogSource(catalogPath, trustRootPath string) (*CatalogSource, error)
+ 	if err != nil || !ok || pub.Curve.Params().Name != "P-256" {
+ 		return nil, ErrCatalog
+ 	}
+-	return &CatalogSource{path: catalogPath, trust: pub, now: time.Now}, nil
++	return pub, nil
+ }
+ 
+ func (c *CatalogSource) Entries() ([]CatalogEntry, error) {
+diff --git a/agent/catalog_selection.go b/agent/catalog_selection.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..0f3832238cc1f7c630cdefce98c88838a7e2de69
+--- /dev/null
++++ b/agent/catalog_selection.go
+@@ -0,0 +1,227 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"crypto/ecdsa"
++	"crypto/sha256"
++	"encoding/json"
++	"fmt"
++	"io"
++	"os"
++	"regexp"
++	"time"
++)
++
++const SignedEntrySelectionCapability = "signed-entry-selection-v1"
++
++var selectionTag = regexp.MustCompile("^plugin-connectors-v[0-9]+\\.[0-9]+\\.[0-9]+$")
++
++// SignedEntryProof binds an on-demand entry to the exact verified catalog bytes.
++// It contains no credentials or operator configuration. All fields must match;
++// a version label alone is not an immutable selection.
++type SignedEntryProof struct {
++	CatalogSHA256     string `json:"catalog_sha256"`
++	EntrySHA256       string `json:"entry_sha256"`
++	ReleaseTag        string `json:"release_tag"`
++	PluginID          string `json:"plugin_id"`
++	Version           string `json:"version"`
++	ArchiveSHA256     string `json:"image_archive_sha256"`
++	ArchiveSize       int64  `json:"image_archive_size"`
++	ImageID           string `json:"image_id"`
++	ImagePlatform     string `json:"image_platform"`
++	ImageStore        string `json:"image_store"`
++	ServiceIdentifier string `json:"service_identifier"`
++}
++
++type PublicSelection struct {
++	Entry PublicEntry      `json:"entry"`
++	Proof SignedEntryProof `json:"proof"`
++}
++
++type catalogSelection struct {
++	entry CatalogEntry
++	proof SignedEntryProof
++}
++
++func (p SignedEntryProof) valid() bool {
++	return validHexID(p.CatalogSHA256) && validHexID(p.EntrySHA256) &&
++		len(p.ReleaseTag) <= 128 && selectionTag.MatchString(p.ReleaseTag) &&
++		len(p.PluginID) <= 64 && aliasPattern.MatchString(p.PluginID) &&
++		valid(p.Version) && len(p.Version) <= 64 &&
++		validHexID(p.ArchiveSHA256) && p.ArchiveSize > 0 && p.ArchiveSize <= 512<<20 &&
++		validImageID(p.ImageID) && (p.ImagePlatform == "linux/amd64" || p.ImagePlatform == "linux/arm64") &&
++		(p.ImageStore == "classic" || p.ImageStore == "containerd") &&
++		valid(p.ServiceIdentifier) && len(p.ServiceIdentifier) <= 128
++}
++
++func boundedCatalogFile(path string, max int64) ([]byte, error) {
++	f, err := os.Open(path)
++	if err != nil {
++		return nil, ErrCatalog
++	}
++	defer f.Close()
++	raw, err := io.ReadAll(io.LimitReader(f, max+1))
++	if err != nil || len(raw) == 0 || int64(len(raw)) > max {
++		return nil, ErrCatalog
++	}
++	return raw, nil
++}
++
++// uniqueJSON checks every JSON object key and trailing data, with bounded depth.
++// Used only in the new negotiated protocol; legacy decoders remain unchanged.
++func uniqueJSON(raw []byte) error {
++	d := json.NewDecoder(bytes.NewReader(raw))
++	var value func(int) error
++	value = func(depth int) error {
++		if depth > 64 {
++			return ErrCatalog
++		}
++		t, err := d.Token()
++		if err != nil {
++			return err
++		}
++		switch t {
++		case json.Delim('{'):
++			seen := map[string]bool{}
++			for d.More() {
++				k, err := d.Token()
++				if err != nil {
++					return err
++				}
++				key, ok := k.(string)
++				if !ok || seen[key] {
++					return ErrCatalog
++				}
++				seen[key] = true
++				if err := value(depth + 1); err != nil {
++					return err
++				}
++			}
++			end, err := d.Token()
++			if err != nil || end != json.Delim('}') {
++				return ErrCatalog
++			}
++		case json.Delim('['):
++			for d.More() {
++				if err := value(depth + 1); err != nil {
++					return err
++				}
++			}
++			end, err := d.Token()
++			if err != nil || end != json.Delim(']') {
++				return ErrCatalog
++			}
++		case json.Delim('}'), json.Delim(']'):
++			return ErrCatalog
++		}
++		return nil
++	}
++	if err := value(0); err != nil {
++		return err
++	}
++	if _, err := d.Token(); err != io.EOF {
++		return ErrCatalog
++	}
++	return nil
++}
++
++// Selections uses a single signature-verified raw snapshot, not separate
++// reads of latest metadata and entry. Legacy CatalogSource.Entries remains
++// unchanged. The negotiated path only exposes exact on-demand signed entries.
++func (c *CatalogSource) Selections() ([]catalogSelection, error) {
++	raw, err := boundedCatalogFile(c.path, 1<<20)
++	if err != nil {
++		return nil, err
++	}
++	sig, err := boundedCatalogFile(c.path+".sig", 16<<10)
++	if err != nil {
++		return nil, err
++	}
++	return c.verifySelectionSnapshot(raw, sig, c.now())
++}
++
++// verifySelectionSnapshot shares the existing exact signed-entry parser with the
++// isolated retained-evidence reader; no change to the live selection policy.
++func (c *CatalogSource) verifySelectionSnapshot(raw, sig []byte, now time.Time) ([]catalogSelection, error) {
++	digest := sha256.Sum256(raw)
++	if !ecdsa.VerifyASN1(c.trust, digest[:], sig) || uniqueJSON(raw) != nil {
++		return nil, ErrCatalog
++	}
++	var doc struct {
++		Schema         string            `json:"schema"`
++		ReleaseTag     string            `json:"release_tag"`
++		TargetPlatform string            `json:"target_platform"`
++		ImageStore     string            `json:"image_store"`
++		PublishedAt    int64             `json:"published_at"`
++		ExpiresAt      int64             `json:"expires_at"`
++		Plugins        []json.RawMessage `json:"plugins"`
++	}
++	if json.Unmarshal(raw, &doc) != nil || doc.Schema != catalogSchema || !selectionTag.MatchString(doc.ReleaseTag) ||
++		(doc.TargetPlatform != "linux/amd64" && doc.TargetPlatform != "linux/arm64") ||
++		doc.PublishedAt <= 0 || doc.PublishedAt > now.Unix() || now.Unix() >= doc.ExpiresAt || len(doc.Plugins) == 0 {
++		return nil, ErrCatalog
++	}
++	if doc.ImageStore == "" {
++		doc.ImageStore = "classic"
++	}
++	if doc.ImageStore != "classic" && doc.ImageStore != "containerd" {
++		return nil, ErrCatalog
++	}
++	seen := map[string]bool{}
++	out := []catalogSelection{}
++	for _, rawEntry := range doc.Plugins {
++		var e CatalogEntry
++		if json.Unmarshal(rawEntry, &e) != nil || !valid(e.ID) || seen[e.ID] {
++			return nil, ErrCatalog
++		}
++		seen[e.ID] = true
++		if e.Delivery != "on-demand" {
++			continue
++		}
++		e.releaseTag = doc.ReleaseTag
++		if e.validate() != nil || !e.validDelivery() || e.ImagePlatform != doc.TargetPlatform {
++			return nil, ErrCatalog
++		}
++		p := SignedEntryProof{CatalogSHA256: fmt.Sprintf("%x", digest), EntrySHA256: fmt.Sprintf("%x", sha256.Sum256(rawEntry)),
++			ReleaseTag: doc.ReleaseTag, PluginID: e.ID, Version: e.Version, ArchiveSHA256: e.ArchiveSHA, ArchiveSize: e.ArchiveSize,
++			ImageID: e.ImageID, ImagePlatform: e.ImagePlatform, ImageStore: doc.ImageStore, ServiceIdentifier: e.ServiceIdentifier()}
++		if !p.valid() {
++			return nil, ErrCatalog
++		}
++		out = append(out, catalogSelection{e, p})
++	}
++	return out, nil
++}
++
++func (c *CatalogSource) selectExact(proof SignedEntryProof) (CatalogEntry, error) {
++	if !proof.valid() {
++		return CatalogEntry{}, ErrPreparationPolicy
++	}
++	rows, err := c.Selections()
++	if err != nil {
++		return CatalogEntry{}, err
++	}
++	for _, s := range rows {
++		if s.proof.PluginID == proof.PluginID {
++			if s.proof != proof {
++				return CatalogEntry{}, ErrResourceConflict
++			}
++			return s.entry, nil
++		}
++	}
++	return CatalogEntry{}, ErrPreparationPolicy
++}
++
++// SelectionProofs is used for startup adoption of only already-recorded
++// selected profiles. Failure leaves those records unknown, never trusted.
++func (c *CatalogSource) SelectionProofs() map[string]SignedEntryProof {
++	out := map[string]SignedEntryProof{}
++	if rows, err := c.Selections(); err == nil {
++		for _, row := range rows {
++			out[row.proof.PluginID] = row.proof
++		}
++	}
++	return out
++}
+diff --git a/agent/cmd/tp-agent/main.go b/agent/cmd/tp-agent/main.go
+index 4dac28480156475d19e3a1ea634603c3d18a48c4..b5ba7356a88222277efb8570ca99090ddae08313 100644
+--- a/agent/cmd/tp-agent/main.go
++++ b/agent/cmd/tp-agent/main.go
+@@ -103,6 +103,10 @@ func main() {
+ 		}}
+ 		service.EnableCatalog(source, builder)
+ 		if entries, err := source.Entries(); err == nil {
++			// Legacy records retain the old vouch rule. A selected profile
++			// additionally requires the exact current signed proof. No
++			// historical proof is fabricated from a current version label.
++			selected := source.SelectionProofs()
+ 			vouched := map[string]agent.CatalogEntry{}
+ 			for _, e := range entries {
+ 				vouched[e.ID] = e
+@@ -110,7 +114,14 @@ func main() {
+ 			_ = preparer.AdoptRecorded(func(p agent.PreparationProfile) bool {
+ 				id, _, _ := strings.Cut(p.Name, ".g")
+ 				e, ok := vouched[id]
+-				return ok && e.ImageID == p.ImageID && e.Entrypoint == p.Entrypoint
++				if !ok || e.ImageID != p.ImageID || e.Entrypoint != p.Entrypoint {
++					return false
++				}
++				if p.Selection != nil {
++					proof, found := selected[id]
++					return found && proof == *p.Selection
++				}
++				return true
+ 			})
+ 		} else {
+ 			log.Printf("catalog is not usable yet: %v", err)
+diff --git a/agent/prepare.go b/agent/prepare.go
+index a734ecec4a86e16c390bdb2b4f181a8d2376826a..c1dda348af37cee0f7102bcc69fca51365500bb5 100644
+--- a/agent/prepare.go
++++ b/agent/prepare.go
+@@ -45,6 +45,9 @@ type PreparationProfile struct {
+ 	// NetworkAlias is a stable DNS alias on Network (e.g. tp-plugin-homeassistant), so the address the
+ 	// platform registers survives container replacement across generations. Requires Network.
+ 	NetworkAlias string `json:"network_alias,omitempty"`
++	// Selection is absent on all legacy profiles; the existing payload hash
++	// serialization stays byte-compatible for old records.
++	Selection *SignedEntryProof `json:"signed_selection,omitempty"`
+ }
+ 
+ type PrepareContainerRequest struct {
+@@ -101,6 +104,10 @@ func (p *DockerPreparer) profile(name string) (PreparationProfile, bool) {
+ 	p.profMu.RLock()
+ 	defer p.profMu.RUnlock()
+ 	profile, ok := p.profiles[name]
++	if profile.Selection != nil {
++		proof := *profile.Selection
++		profile.Selection = &proof
++	}
+ 	return profile, ok
+ }
+ 
+@@ -114,6 +121,10 @@ func (p *DockerPreparer) SetProfile(profile PreparationProfile) error {
+ 	if existing, found := p.profiles[profile.Name]; found && !reflect.DeepEqual(existing, profile) {
+ 		return ErrResourceConflict
+ 	}
++	if profile.Selection != nil {
++		proof := *profile.Selection
++		profile.Selection = &proof
++	}
+ 	profile.Args = append([]string{}, profile.Args...)
+ 	p.profiles[profile.Name] = profile
+ 	return nil
+@@ -181,6 +192,10 @@ func newDockerPreparer(store *Store, engine preparationEngine, profiles []Prepar
+ 		if _, duplicate := out.profiles[profile.Name]; duplicate {
+ 			return nil, ErrPreparationPolicy
+ 		}
++		if profile.Selection != nil {
++			proof := *profile.Selection
++			profile.Selection = &proof
++		}
+ 		profile.Args = append([]string{}, profile.Args...)
+ 		out.profiles[profile.Name] = profile
+ 	}
+@@ -188,6 +203,9 @@ func newDockerPreparer(store *Store, engine preparationEngine, profiles []Prepar
+ }
+ 
+ func validPreparationProfile(p PreparationProfile) bool {
++	if p.Selection != nil && (!p.Selection.valid() || p.Selection.ImageID != p.ImageID || !strings.HasPrefix(p.Name, p.Selection.PluginID+".g")) {
++		return false
++	}
+ 	if p.NetworkAlias != "" && (p.Network == "" || !validNetworkAlias(p.NetworkAlias)) {
+ 		return false
+ 	}
+diff --git a/agent/retained_evidence.go b/agent/retained_evidence.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..60a1e90a17d775d44e04638c03c60fd1f6e2510e
+--- /dev/null
++++ b/agent/retained_evidence.go
+@@ -0,0 +1,449 @@
++//go:build linux
++
++package agent
++
++// Isolated readback-only bridge for Python retained evidence cache b95df7e.
++// No Service, Agent runtime, Docker, migration, or credential integration.
++import (
++	"bytes"
++	"crypto/sha256"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"os"
++	"path/filepath"
++	"regexp"
++	"sort"
++	"strconv"
++	"syscall"
++	"time"
++	"unicode/utf16"
++	"unicode/utf8"
++)
++
++const retainedOfficialTrustSHA256 = "2e6b4e5f748a6145ebadf228471da257c578cff498fb0a6ea7b899eed1aeb7f3"
++
++var (
++	ErrRetainedMissing = errors.New("retained evidence missing")
++	ErrRetainedInvalid = errors.New("retained evidence invalid or conflicting")
++	ErrRetainedExpired = errors.New("retained evidence expired; new review denied")
++	retainedVersion    = regexp.MustCompile(`^(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})\.(0|[1-9][0-9]{0,5})$`)
++)
++
++type retainedKey struct {
++	ReleaseTag     string `json:"release_tag"`
++	PluginID       string `json:"plugin_id"`
++	Version        string `json:"version"`
++	TargetPlatform string `json:"target_platform"`
++	ImageStore     string `json:"image_store"`
++	CatalogSHA256  string `json:"catalog_sha256"`
++}
++
++// retainedMetadata is the exact Python record schema. CanonicalEntrySHA256
++// deliberately differs from SignedEntryProof.EntrySHA256 (raw JSON bytes).
++type retainedMetadata struct {
++	Key                  retainedKey `json:"key"`
++	CanonicalEntrySHA256 string      `json:"entry_sha256"`
++	ImageID              string      `json:"image_id"`
++	ArchiveSHA256        string      `json:"image_archive_sha256"`
++	ArchiveSize          int64       `json:"image_archive_size"`
++	PublishedAt          int64       `json:"published_at"`
++	ExpiresAt            int64       `json:"expires_at"`
++}
++
++type retainedEvidence struct {
++	Proof    SignedEntryProof
++	Metadata retainedMetadata
++}
++
++type acceptedRetainedGeneration struct {
++	Reference  string
++	Evidence   retainedEvidence
++	AcceptedAt int64
++}
++
++// This is an internal local-only seam. A future trusted durable accepted
++// generation resolver must authenticate provenance/scope before this call.
++type retainedGenerationLookup func(reference string) (acceptedRetainedGeneration, error)
++
++type retainedEvidenceReader struct {
++	root, trustPath string
++}
++
++func retainedSHA(raw []byte) string {
++	return fmt.Sprintf("%x", sha256.Sum256(raw))
++}
++
++func retainedFile(path string, max int64, private bool) (*os.File, int64, error) {
++	fd, err := syscall.Open(path, syscall.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK|syscall.O_CLOEXEC, 0)
++	if err != nil {
++		if errors.Is(err, syscall.ENOENT) {
++			return nil, 0, ErrRetainedMissing
++		}
++		return nil, 0, ErrRetainedInvalid
++	}
++	f := os.NewFile(uintptr(fd), path)
++	var st syscall.Stat_t
++	if syscall.Fstat(fd, &st) != nil || st.Mode&syscall.S_IFMT != syscall.S_IFREG ||
++		st.Size <= 0 || st.Size > max || (private && (st.Mode&07777 != 0600 ||
++		st.Uid != uint32(os.Getuid()) || st.Nlink != 1)) {
++		f.Close()
++		return nil, 0, ErrRetainedInvalid
++	}
++	return f, st.Size, nil
++}
++
++func retainedBytes(path string, max int64, private bool) ([]byte, error) {
++	f, _, err := retainedFile(path, max, private)
++	if err != nil {
++		return nil, err
++	}
++	defer f.Close()
++	data, err := io.ReadAll(io.LimitReader(f, max+1))
++	if err != nil || len(data) == 0 || int64(len(data)) > max {
++		return nil, ErrRetainedInvalid
++	}
++	return data, nil
++}
++
++func retainedDir(path string) error {
++	var st syscall.Stat_t
++	if err := syscall.Lstat(path, &st); err != nil {
++		if errors.Is(err, syscall.ENOENT) {
++			return ErrRetainedMissing
++		}
++		return ErrRetainedInvalid
++	}
++	if st.Mode&syscall.S_IFMT != syscall.S_IFDIR || st.Mode&07777 != 0700 || st.Uid != uint32(os.Getuid()) {
++		return ErrRetainedInvalid
++	}
++	return nil
++}
++
++func (r retainedEvidenceReader) lock() (*os.File, error) {
++	if !filepath.IsAbs(r.root) || filepath.Clean(r.root) != r.root {
++		return nil, ErrRetainedInvalid
++	}
++	if err := retainedDir(r.root); err != nil {
++		return nil, err
++	}
++	real, err := filepath.EvalSymlinks(r.root)
++	if err != nil || real != r.root {
++		return nil, ErrRetainedInvalid
++	}
++	fd, err := syscall.Open(filepath.Join(r.root, ".lock"), syscall.O_RDONLY|syscall.O_NOFOLLOW|syscall.O_NONBLOCK|syscall.O_CLOEXEC, 0)
++	if err != nil {
++		if errors.Is(err, syscall.ENOENT) {
++			return nil, ErrRetainedMissing
++		}
++		return nil, ErrRetainedInvalid
++	}
++	f := os.NewFile(uintptr(fd), "local-retained-lock")
++	var st syscall.Stat_t
++	if syscall.Fstat(fd, &st) != nil || st.Mode&syscall.S_IFMT != syscall.S_IFREG || st.Mode&07777 != 0600 || st.Uid != uint32(os.Getuid()) || st.Nlink != 1 || syscall.Flock(fd, syscall.LOCK_SH) != nil {
++		f.Close()
++		return nil, ErrRetainedInvalid
++	}
++	return f, nil
++}
++
++// Python json.dumps(sort_keys=True,separators=(',',':'),ensure_ascii=True).
++// Selected signed entries here use only JSON strings, booleans, null, arrays,
++// objects, and integral <=64-bit numbers. Reject floats/exponents rather than
++// approximate Python formatting or silently change the cache's digest.
++func retainedCanonical(raw []byte) ([]byte, error) {
++	if !utf8.Valid(raw) || uniqueJSON(raw) != nil {
++		return nil, ErrRetainedInvalid
++	}
++	d := json.NewDecoder(bytes.NewReader(raw))
++	d.UseNumber()
++	var value any
++	if d.Decode(&value) != nil {
++		return nil, ErrRetainedInvalid
++	}
++	var out bytes.Buffer
++	var str func(string)
++	str = func(s string) {
++		out.WriteByte('"')
++		for _, c := range s {
++			switch c {
++			case '"', '\\':
++				out.WriteByte('\\')
++				out.WriteRune(c)
++			case '\b':
++				out.WriteString(`\b`)
++			case '\f':
++				out.WriteString(`\f`)
++			case '\n':
++				out.WriteString(`\n`)
++			case '\r':
++				out.WriteString(`\r`)
++			case '\t':
++				out.WriteString(`\t`)
++			default:
++				if c < 32 || c >= 127 {
++					if c > 0xffff {
++						a, b := utf16.EncodeRune(c)
++						fmt.Fprintf(&out, `\u%04x\u%04x`, a, b)
++					} else {
++						fmt.Fprintf(&out, `\u%04x`, c)
++					}
++				} else {
++					out.WriteRune(c)
++				}
++			}
++		}
++		out.WriteByte('"')
++	}
++	var emit func(any) error
++	emit = func(v any) error {
++		switch x := v.(type) {
++		case nil:
++			out.WriteString("null")
++		case bool:
++			if x {
++				out.WriteString("true")
++			} else {
++				out.WriteString("false")
++			}
++		case string:
++			str(x)
++		case json.Number:
++			n, err := strconv.ParseInt(string(x), 10, 64)
++			if err != nil {
++				return ErrRetainedInvalid
++			}
++			out.WriteString(strconv.FormatInt(n, 10))
++		case []any:
++			out.WriteByte('[')
++			for i, y := range x {
++				if i > 0 {
++					out.WriteByte(',')
++				}
++				if err := emit(y); err != nil {
++					return err
++				}
++			}
++			out.WriteByte(']')
++		case map[string]any:
++			keys := make([]string, 0, len(x))
++			for k := range x {
++				keys = append(keys, k)
++			}
++			sort.Strings(keys)
++			out.WriteByte('{')
++			for i, k := range keys {
++				if i > 0 {
++					out.WriteByte(',')
++				}
++				str(k)
++				out.WriteByte(':')
++				if err := emit(x[k]); err != nil {
++					return err
++				}
++			}
++			out.WriteByte('}')
++		default:
++			return ErrRetainedInvalid
++		}
++		return nil
++	}
++	if err := emit(value); err != nil {
++		return nil, err
++	}
++	return out.Bytes(), nil
++}
++
++func retainedJSON(value any) ([]byte, error) {
++	raw, err := json.Marshal(value)
++	if err != nil {
++		return nil, ErrRetainedInvalid
++	}
++	return retainedCanonical(raw)
++}
++
++func retainedPaths(root string, p SignedEntryProof) (string, string, error) {
++	if !p.valid() || len(p.ReleaseTag) > len("plugin-connectors-v")+20 || !retainedVersion.MatchString(p.ReleaseTag[len("plugin-connectors-v"):]) || !retainedVersion.MatchString(p.Version) {
++		return "", "", ErrRetainedInvalid
++	}
++	variant, err := retainedJSON([]string{p.ReleaseTag, p.ImagePlatform, p.ImageStore})
++	if err != nil {
++		return "", "", err
++	}
++	tag := retainedSHA(variant)
++	entry, err := retainedJSON([]string{tag, p.PluginID, p.Version})
++	if err != nil {
++		return "", "", err
++	}
++	return filepath.Join(root, "variant-"+tag), filepath.Join(root, "entry-"+tag+"-"+retainedSHA(entry)), nil
++}
++
++func (r retainedEvidenceReader) check(p SignedEntryProof, accepted *acceptedRetainedGeneration, now time.Time) (retainedEvidence, error) {
++	var zero retainedEvidence
++	variant, record, err := retainedPaths(r.root, p)
++	if err != nil {
++		return zero, err
++	}
++	lock, err := r.lock()
++	if err != nil {
++		return zero, err
++	}
++	defer lock.Close()
++	pin, err := retainedBytes(variant, 64, true)
++	if err != nil {
++		return zero, err
++	}
++	if string(pin) != p.CatalogSHA256 {
++		return zero, ErrRetainedInvalid
++	}
++	if err := retainedDir(record); err != nil {
++		return zero, err
++	}
++	list, err := os.ReadDir(record)
++	if err != nil {
++		return zero, ErrRetainedInvalid
++	}
++	expected := map[string]bool{"catalog.json": true, "catalog.json.sig": true, "image.tar": true, "record.json": true}
++	for _, ent := range list {
++		if !expected[ent.Name()] {
++			return zero, ErrRetainedInvalid
++		}
++		delete(expected, ent.Name())
++	}
++	if len(expected) != 0 {
++		return zero, ErrRetainedMissing
++	}
++	read := func(name string, max int64) ([]byte, error) {
++		return retainedBytes(filepath.Join(record, name), max, true)
++	}
++	raw, err := read("catalog.json", 1<<20)
++	if err != nil {
++		return zero, err
++	}
++	sig, err := read("catalog.json.sig", 16<<10)
++	if err != nil {
++		return zero, err
++	}
++	if retainedSHA(raw) != p.CatalogSHA256 {
++		return zero, ErrRetainedInvalid
++	}
++	if !filepath.IsAbs(r.trustPath) || filepath.Clean(r.trustPath) != r.trustPath {
++		return zero, ErrRetainedInvalid
++	}
++	trustPath, err := filepath.EvalSymlinks(r.trustPath)
++	if err != nil || trustPath != r.trustPath {
++		return zero, ErrRetainedInvalid
++	}
++	rel, err := filepath.Rel(r.root, trustPath)
++	if err != nil || rel == "." || !(rel == ".." || len(rel) > 3 && rel[:3] == "../") {
++		return zero, ErrRetainedInvalid
++	}
++	trust, err := retainedBytes(trustPath, 4096, false)
++	if err != nil {
++		return zero, err
++	}
++	if retainedSHA(trust) != retainedOfficialTrustSHA256 {
++		return zero, ErrRetainedInvalid
++	}
++	pub, err := parseCatalogTrust(trust)
++	if err != nil {
++		return zero, ErrRetainedInvalid
++	}
++	source := CatalogSource{trust: pub}
++	var env struct {
++		PublishedAt int64             `json:"published_at"`
++		ExpiresAt   int64             `json:"expires_at"`
++		Plugins     []json.RawMessage `json:"plugins"`
++	}
++	if json.Unmarshal(raw, &env) != nil || env.PublishedAt <= 0 || env.ExpiresAt <= env.PublishedAt {
++		return zero, ErrRetainedInvalid
++	}
++	verifyTime := now
++	if accepted != nil {
++		if accepted.Evidence.Proof != p || accepted.AcceptedAt > now.Unix() || accepted.AcceptedAt < env.PublishedAt || accepted.AcceptedAt >= env.ExpiresAt {
++			return zero, ErrRetainedInvalid
++		}
++		verifyTime = time.Unix(accepted.AcceptedAt, 0)
++	} else if now.Unix() >= env.ExpiresAt {
++		// Verify cryptographic trust and immutable selected entry even on expiry;
++		// never treat a forged expired envelope as a valid expired record.
++		verifyTime = time.Unix(env.PublishedAt, 0)
++	}
++	rows, err := source.verifySelectionSnapshot(raw, sig, verifyTime)
++	if err != nil {
++		return zero, ErrRetainedInvalid
++	}
++	found := false
++	for _, row := range rows {
++		if row.proof.PluginID == p.PluginID {
++			if row.proof != p {
++				return zero, ErrRetainedInvalid
++			}
++			found = true
++			break
++		}
++	}
++	if !found {
++		return zero, ErrRetainedInvalid
++	}
++	var canonicalHash string
++	for _, entry := range env.Plugins {
++		if retainedSHA(entry) == p.EntrySHA256 {
++			canon, err := retainedCanonical(entry)
++			if err != nil {
++				return zero, err
++			}
++			canonicalHash = retainedSHA(canon)
++			break
++		}
++	}
++	if canonicalHash == "" {
++		return zero, ErrRetainedInvalid
++	}
++	m := retainedMetadata{Key: retainedKey{p.ReleaseTag, p.PluginID, p.Version, p.ImagePlatform, p.ImageStore, p.CatalogSHA256}, CanonicalEntrySHA256: canonicalHash,
++		ImageID: p.ImageID, ArchiveSHA256: p.ArchiveSHA256, ArchiveSize: p.ArchiveSize, PublishedAt: env.PublishedAt, ExpiresAt: env.ExpiresAt}
++	meta, err := read("record.json", 16384)
++	if err != nil {
++		return zero, err
++	}
++	want, err := retainedJSON(m)
++	if err != nil || !bytes.Equal(meta, want) {
++		return zero, ErrRetainedInvalid
++	}
++	f, size, err := retainedFile(filepath.Join(record, "image.tar"), p.ArchiveSize, true)
++	if err != nil {
++		return zero, err
++	}
++	defer f.Close()
++	h := sha256.New()
++	n, err := io.Copy(h, io.LimitReader(f, p.ArchiveSize+1))
++	if err != nil || size != p.ArchiveSize || n != p.ArchiveSize || fmt.Sprintf("%x", h.Sum(nil)) != p.ArchiveSHA256 {
++		return zero, ErrRetainedInvalid
++	}
++	result := retainedEvidence{Proof: p, Metadata: m}
++	if accepted != nil {
++		if accepted.Evidence != result {
++			return zero, ErrRetainedInvalid
++		}
++	} else if now.Unix() >= env.ExpiresAt {
++		return zero, ErrRetainedExpired
++	}
++	return result, nil
++}
++
++// Review only (no paths or CatalogEntry exposed to caller). Real clock.
++func (r retainedEvidenceReader) review(p SignedEntryProof) (retainedEvidence, error) {
++	return r.check(p, nil, time.Now())
++}
++
++func (r retainedEvidenceReader) readbackAccepted(p SignedEntryProof, reference string, lookup retainedGenerationLookup) (retainedEvidence, error) {
++	if reference == "" || lookup == nil {
++		return retainedEvidence{}, ErrRetainedInvalid
++	}
++	accepted, err := lookup(reference)
++	if err != nil || accepted.Reference != reference {
++		return retainedEvidence{}, ErrRetainedInvalid
++	}
++	return r.check(p, &accepted, time.Now())
++}
+diff --git a/agent/retained_evidence_test.go b/agent/retained_evidence_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..70f2ce5d2a8f8585d0711eeca809c0e10203b3d8
+--- /dev/null
++++ b/agent/retained_evidence_test.go
+@@ -0,0 +1,238 @@
++//go:build linux
++
++package agent
++
++import (
++	"encoding/json"
++	"errors"
++	"io"
++	"os"
++	"path/filepath"
++	"runtime"
++	"strings"
++	"testing"
++	"time"
++)
++
++type retainedFixtureRow struct {
++	Proof    SignedEntryProof `json:"proof"`
++	Metadata retainedMetadata `json:"metadata"`
++	When     int64            `json:"when"`
++}
++
++func retainedFixtures(t *testing.T) (retainedEvidenceReader, []retainedFixtureRow) {
++	t.Helper()
++	base := os.Getenv("TP_TEST_RETAINED_FIXTURE")
++	if base == "" {
++		t.Skip("provide offline Python b95df7e public signed fixture")
++	}
++	raw, err := os.ReadFile(filepath.Join(base, "expected.json"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	var rows []retainedFixtureRow
++	if json.Unmarshal(raw, &rows) != nil || len(rows) != 10 {
++		t.Fatal("fixture must include ten actual release/variant rows")
++	}
++	return retainedEvidenceReader{root: filepath.Join(base, "cache"), trustPath: filepath.Join(base, "trust.pem")}, rows
++}
++
++func TestRetainedPythonOfficialFixtures(t *testing.T) {
++	r, rows := retainedFixtures(t)
++	for _, row := range rows {
++		t.Run(row.Proof.ReleaseTag+"/"+row.Proof.ImagePlatform+"/"+row.Proof.ImageStore, func(t *testing.T) {
++			if row.Proof.ImagePlatform != "linux/"+runtime.GOARCH {
++				if _, err := r.check(row.Proof, nil, time.Unix(row.When, 0)); !errors.Is(err, ErrRetainedInvalid) {
++					t.Fatalf("foreign architecture admitted: %v", err)
++				}
++				return
++			}
++			got, err := r.check(row.Proof, nil, time.Unix(row.When, 0))
++			if err != nil || got != (retainedEvidence{Proof: row.Proof, Metadata: row.Metadata}) {
++				t.Fatalf("exact Python/Agent proof mismatch: %v", err)
++			}
++			if got.Proof.EntrySHA256 == got.Metadata.CanonicalEntrySHA256 {
++				t.Fatal("raw and canonical digest must not be conflated")
++			}
++			bad := row.Proof
++			bad.EntrySHA256 = got.Metadata.CanonicalEntrySHA256
++			if _, err := r.check(bad, nil, time.Unix(row.When, 0)); !errors.Is(err, ErrRetainedInvalid) {
++				t.Fatalf("canonical substituted for raw proof: %v", err)
++			}
++		})
++	}
++}
++
++func nativeRetainedRow(t *testing.T, rows []retainedFixtureRow) retainedFixtureRow {
++	t.Helper()
++	for _, row := range rows {
++		if row.Proof.ImagePlatform == "linux/"+runtime.GOARCH {
++			return row
++		}
++	}
++	t.Fatal("no native architecture fixture")
++	return retainedFixtureRow{}
++}
++
++func TestRetainedFreshAndAcceptedEvidenceOnly(t *testing.T) {
++	r, rows := retainedFixtures(t)
++	row := nativeRetainedRow(t, rows)
++	p := row.Proof
++	now := time.Unix(row.Metadata.ExpiresAt, 0)
++	if _, err := r.check(p, nil, now); !errors.Is(err, ErrRetainedExpired) {
++		t.Fatalf("expired fresh selection: %v", err)
++	}
++	if _, err := r.check(p, nil, time.Unix(row.Metadata.PublishedAt-1, 0)); !errors.Is(err, ErrRetainedInvalid) {
++		t.Fatalf("not published: %v", err)
++	}
++	got, err := r.check(p, nil, time.Unix(row.When, 0))
++	if err != nil {
++		t.Fatal(err)
++	}
++	accepted := acceptedRetainedGeneration{Reference: "fixture-accepted-7", Evidence: got, AcceptedAt: row.When}
++	if item, err := r.check(p, &accepted, now); err != nil || item != got {
++		t.Fatalf("accepted expired readback evidence: %v", err)
++	}
++	for _, change := range []func(*acceptedRetainedGeneration){
++		func(a *acceptedRetainedGeneration) { a.AcceptedAt = row.Metadata.ExpiresAt },
++		func(a *acceptedRetainedGeneration) {
++			a.Evidence.Metadata.CanonicalEntrySHA256 = strings.Repeat("0", 64)
++		},
++		func(a *acceptedRetainedGeneration) { a.Evidence.Proof.Version = "9.0.0" },
++	} {
++		bad := accepted
++		change(&bad)
++		if _, err := r.check(p, &bad, now); !errors.Is(err, ErrRetainedInvalid) {
++			t.Fatalf("receipt mismatch: %v", err)
++		}
++	}
++	if _, err := r.readbackAccepted(p, "foreign", func(string) (acceptedRetainedGeneration, error) { return accepted, nil }); !errors.Is(err, ErrRetainedInvalid) {
++		t.Fatalf("foreign reference: %v", err)
++	}
++	if _, err := r.readbackAccepted(p, "fixture-accepted-7", nil); !errors.Is(err, ErrRetainedInvalid) {
++		t.Fatalf("missing authenticated resolver: %v", err)
++	}
++}
++
++func copyRetainedFile(t *testing.T, src, dst string) {
++	t.Helper()
++	in, err := os.Open(src)
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer in.Close()
++	out, err := os.OpenFile(dst, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)
++	if err != nil {
++		t.Fatal(err)
++	}
++	_, err = io.Copy(out, in)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err = out.Close(); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestRetainedTamperCollisionMissingAndNoRepair(t *testing.T) {
++	r, rows := retainedFixtures(t)
++	row := nativeRetainedRow(t, rows)
++	p := row.Proof
++	srcVariant, srcRecord, err := retainedPaths(r.root, p)
++	if err != nil {
++		t.Fatal(err)
++	}
++	temp := t.TempDir()
++	private := filepath.Join(temp, "cache")
++	if err = os.Mkdir(private, 0700); err != nil {
++		t.Fatal(err)
++	}
++	local := retainedEvidenceReader{root: private, trustPath: filepath.Join(temp, "trust.pem")}
++	copyRetainedFile(t, r.trustPath, local.trustPath)
++	copyRetainedFile(t, filepath.Join(r.root, ".lock"), filepath.Join(private, ".lock"))
++	variant, record, err := retainedPaths(private, p)
++	if err != nil {
++		t.Fatal(err)
++	}
++	copyRetainedFile(t, srcVariant, variant)
++	if err = os.Mkdir(record, 0700); err != nil {
++		t.Fatal(err)
++	}
++	for _, name := range []string{"catalog.json", "catalog.json.sig", "image.tar", "record.json"} {
++		copyRetainedFile(t, filepath.Join(srcRecord, name), filepath.Join(record, name))
++	}
++	now := time.Unix(row.When, 0)
++	if _, err := local.check(p, nil, now); err != nil {
++		t.Fatal(err)
++	}
++	for _, name := range []string{"catalog.json", "catalog.json.sig", "image.tar", "record.json"} {
++		path := filepath.Join(record, name)
++		raw, err := os.ReadFile(path)
++		if err != nil {
++			t.Fatal(err)
++		}
++		raw[0] ^= 1
++		if err = os.WriteFile(path, raw, 0600); err != nil {
++			t.Fatal(err)
++		}
++		if _, err := local.check(p, nil, now); !errors.Is(err, ErrRetainedInvalid) {
++			t.Fatalf("mutated %s: %v", name, err)
++		}
++		raw[0] ^= 1
++		if err = os.WriteFile(path, raw, 0600); err != nil {
++			t.Fatal(err)
++		}
++	}
++	pin, err := os.ReadFile(variant)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err = os.WriteFile(variant, []byte(strings.Repeat("0", 64)), 0600); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := local.check(p, nil, now); !errors.Is(err, ErrRetainedInvalid) {
++		t.Fatalf("variant collision: %v", err)
++	}
++	if err = os.WriteFile(variant, pin, 0600); err != nil {
++		t.Fatal(err)
++	}
++	other := p
++	other.Version = "9.0.0"
++	if _, err := local.check(other, nil, now); !errors.Is(err, ErrRetainedMissing) {
++		t.Fatalf("missing exact record: %v", err)
++	}
++	other = p
++	other.ImageID = "sha256:" + strings.Repeat("1", 64)
++	if _, err := local.check(other, nil, now); !errors.Is(err, ErrRetainedInvalid) {
++		t.Fatalf("foreign image: %v", err)
++	}
++	path := filepath.Join(record, "image.tar")
++	if err = os.Remove(path); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := local.check(p, nil, now); !errors.Is(err, ErrRetainedMissing) {
++		t.Fatalf("missing archive: %v", err)
++	}
++	if _, err = os.Stat(path); !errors.Is(err, os.ErrNotExist) {
++		t.Fatal("reader repaired missing archive")
++	}
++	if err = os.Symlink(filepath.Join(srcRecord, "image.tar"), path); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := local.check(p, nil, now); !errors.Is(err, ErrRetainedInvalid) {
++		t.Fatalf("symlink archive: %v", err)
++	}
++}
++
++func TestRetainedCanonicalFixtureContract(t *testing.T) {
++	got, err := retainedCanonical([]byte(`{"z":"é😃<>&","a":[-0,17,true,null,"\\\n\u007f"]}`))
++	want := `{"a":[0,17,true,null,"\\\n\u007f"],"z":"\u00e9\ud83d\ude03<>&"}`
++	if err != nil || string(got) != want {
++		t.Fatalf("canonical mismatch: %s %v", got, err)
++	}
++	for _, raw := range []string{`{"x":1.1}`, `{"x":1e2}`, `{"x":1,"x":1}`} {
++		if _, err := retainedCanonical([]byte(raw)); !errors.Is(err, ErrRetainedInvalid) {
++			t.Fatalf("unsupported or duplicate input %s: %v", raw, err)
++		}
++	}
++}
+diff --git a/agent/selection_reservation.go b/agent/selection_reservation.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..cf754b370a51057a74bedd3992e0edcb064fea9d
+--- /dev/null
++++ b/agent/selection_reservation.go
+@@ -0,0 +1,303 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"context"
++	"crypto/sha256"
++	"encoding/json"
++	"fmt"
++	"io"
++	"net/http"
++	"regexp"
++	"time"
++)
++
++// A reservation is only a durable, short-lived readiness receipt. It neither
++// accepts a generation nor grants permission to mutate the old workload.
++const SignedEntryReservationCapability = "signed-entry-reservation-v1"
++const selectedReservationTTL = 120 * time.Second
++const maxSelectedReservations = 4096
++
++var operationPattern = regexp.MustCompile("^[A-Za-z0-9_-]{1,128}$")
++
++type SelectedReservationRequest struct {
++	Capability        string           `json:"capability"`
++	HostID            string           `json:"host_id"`
++	Instance          string           `json:"instance"`
++	ServiceIdentifier string           `json:"service_identifier"`
++	OperationID       string           `json:"operation_id"`
++	OldGeneration     uint64           `json:"old_generation"`
++	TargetGeneration  uint64           `json:"target_generation"`
++	RequestKey        string           `json:"request_key"`
++	Selection         SignedEntryProof `json:"selection"`
++}
++type SelectedReservation struct {
++	Request           SelectedReservationRequest `json:"request"`
++	OldIdentitySHA256 string                     `json:"old_identity_sha256"`
++	CreatedUnix       int64                      `json:"created_unix"`
++	ExpiresUnix       int64                      `json:"expires_unix"`
++	Cancelled         bool                       `json:"cancelled"`
++}
++
++func (r SelectedReservationRequest) valid() bool {
++	return r.Capability == SignedEntryReservationCapability && valid(r.HostID) && len(r.HostID) <= 256 &&
++		r.Selection.valid() && r.Instance == r.Selection.PluginID && r.ServiceIdentifier == r.Selection.ServiceIdentifier &&
++		operationPattern.MatchString(r.OperationID) && operationPattern.MatchString(r.RequestKey) &&
++		r.OldGeneration > 0 && r.TargetGeneration > r.OldGeneration && r.TargetGeneration-r.OldGeneration == 1
++}
++
++// Existing main state is atomically updated with an optional reservation
++// index. Older decoders fail closed rather than silently discarding tombstones.
++func validateSelectedReservations(d diskState) error {
++	if len(d.SelectedReservations) > maxSelectedReservations {
++		return ErrInvalidState
++	}
++	keys := map[string]bool{}
++	for key, v := range d.SelectedReservations {
++		r := v.Request
++		if key != r.OperationID || !r.valid() || r.HostID != d.HostID || d.MaxGeneration[r.Instance] < r.OldGeneration ||
++			!validHexID(v.OldIdentitySHA256) || v.CreatedUnix <= 0 || v.ExpiresUnix <= v.CreatedUnix ||
++			v.ExpiresUnix-v.CreatedUnix != int64(selectedReservationTTL/time.Second) {
++			return ErrInvalidState
++		}
++		k := r.Instance + "\x00" + r.RequestKey
++		if keys[k] {
++			return ErrInvalidState
++		}
++		keys[k] = true
++	}
++	return nil
++}
++
++func decodeReservationRequest(req *http.Request, out *SelectedReservationRequest) error {
++	b, err := io.ReadAll(io.LimitReader(req.Body, 64*1024+1))
++	if err != nil || len(b) == 0 || len(b) > 64*1024 || uniqueJSON(b) != nil {
++		return ErrPreparationPolicy
++	}
++	var raw map[string]json.RawMessage
++	if json.Unmarshal(b, &raw) != nil || raw == nil {
++		return ErrPreparationPolicy
++	}
++	fields := map[string]bool{"capability": true, "host_id": true, "instance": true, "service_identifier": true, "operation_id": true, "old_generation": true, "target_generation": true, "request_key": true, "selection": true}
++	if len(raw) != len(fields) {
++		return ErrPreparationPolicy
++	}
++	for k := range raw {
++		if !fields[k] {
++			return ErrPreparationPolicy
++		}
++	}
++	var proof map[string]json.RawMessage
++	if json.Unmarshal(raw["selection"], &proof) != nil {
++		return ErrPreparationPolicy
++	}
++	proofFields := map[string]bool{"catalog_sha256": true, "entry_sha256": true, "release_tag": true, "plugin_id": true, "version": true, "image_archive_sha256": true, "image_archive_size": true, "image_id": true, "image_platform": true, "image_store": true, "service_identifier": true}
++	if len(proof) != len(proofFields) {
++		return ErrPreparationPolicy
++	}
++	for k := range proof {
++		if !proofFields[k] {
++			return ErrPreparationPolicy
++		}
++	}
++	dec := json.NewDecoder(bytes.NewReader(b))
++	dec.DisallowUnknownFields()
++	if dec.Decode(out) != nil || !out.valid() {
++		return ErrPreparationPolicy
++	}
++	return nil
++}
++
++type reservationResponse struct {
++	apiResponse
++	Capability  string               `json:"capability,omitempty"`
++	Reservation *SelectedReservation `json:"reservation,omitempty"`
++}
++
++func (s *Service) registerReservationRoutes(mux *http.ServeMux) {
++	run := func(w http.ResponseWriter, req *http.Request, fn func(context.Context) (reservationResponse, error)) {
++		if !s.authorized(req) {
++			write(w, http.StatusUnauthorized, apiResponse{Error: "unauthorized"})
++			return
++		}
++		if req.Method != http.MethodPost {
++			write(w, http.StatusMethodNotAllowed, apiResponse{Error: "POST required"})
++			return
++		}
++		ctx, cancel := context.WithTimeout(req.Context(), 60*time.Second)
++		defer cancel()
++		out, err := fn(ctx)
++		if err != nil {
++			write(w, statusFor(err), apiResponse{Error: "selected reservation operation refused"})
++			return
++		}
++		out.OK = true
++		w.Header().Set("Content-Type", "application/json")
++		_ = json.NewEncoder(w).Encode(out)
++	}
++	mux.HandleFunc("/v1/reservation-capability", func(w http.ResponseWriter, r *http.Request) {
++		run(w, r, func(_ context.Context) (reservationResponse, error) {
++			var in struct{}
++			if s.catalog == nil || decodeSelectionRequest(r, &in) != nil {
++				return reservationResponse{}, ErrPreparationPolicy
++			}
++			return reservationResponse{Capability: SignedEntryReservationCapability}, nil
++		})
++	})
++	for path, mode := range map[string]string{"/v1/reserve-selected": "reserve", "/v1/recheck-selected-reservation": "check", "/v1/cancel-selected-reservation": "cancel"} {
++		mode := mode
++		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
++			run(w, r, func(ctx context.Context) (reservationResponse, error) {
++				var in SelectedReservationRequest
++				if decodeReservationRequest(r, &in) != nil {
++					return reservationResponse{}, ErrPreparationPolicy
++				}
++				out, err := s.reservationOperation(ctx, in, mode)
++				if err != nil {
++					return reservationResponse{}, err
++				}
++				return reservationResponse{Capability: SignedEntryReservationCapability, Reservation: &out}, nil
++			})
++		})
++	}
++}
++
++// Validate the old durable identity only: no Docker observations, no start,
++// no revoke, no mutation of accepted generation, secrets or current lease.
++// Normal renewal may advance LeaseExpires but cannot change the identity.
++func reservationOldIdentity(d diskState, a activationDisk, r SelectedReservationRequest, now int64) (string, error) {
++	if d.HostID != r.HostID {
++		return "", ErrResourceConflict
++	}
++	if d.MaxGeneration[r.Instance] != r.OldGeneration {
++		return "", ErrGenerationStale
++	}
++	v := a.Instances[r.Instance]
++	if v == nil || v.Instance != r.Instance || v.Generation != r.OldGeneration || !v.StartIntent || !v.Started || v.Revoked || v.StopIntent ||
++		v.LeaseExpires <= now || !valid(v.GrantID) || !valid(v.RequestKey) || !valid(v.ContainerName) || !validHexID(v.ContainerID) {
++		return "", ErrResourceConflict
++	}
++	old, ok := d.Preparations[r.Instance+"\x00"+v.RequestKey]
++	if !ok || old.State != PreparationPrepared || old.Generation != r.OldGeneration || old.ContainerID != v.ContainerID || old.ContainerName != v.ContainerName ||
++		preparationDigest(d.HostID, old.request(), old.Profile) != old.PayloadHash {
++		return "", ErrResourceConflict
++	}
++	held, ok := d.Resources[preparationResource(d.HostID, r.Instance)]
++	if !ok || held.Instance != r.Instance || held.Generation != r.OldGeneration || held.RequestKey != v.RequestKey || held.PayloadHash != old.PayloadHash ||
++		d.ReconciliationRequired[held.Resource] {
++		return "", ErrResourceConflict
++	}
++	raw, _ := json.Marshal([]any{d.HostID, v.Instance, v.Generation, v.RequestKey, v.ContainerName, v.ContainerID, v.GrantID, old.PayloadHash})
++	return fmt.Sprintf("%x", sha256.Sum256(raw)), nil
++}
++
++func (s *Service) reservationOperation(ctx context.Context, r SelectedReservationRequest, mode string) (SelectedReservation, error) {
++	var out SelectedReservation
++	if s.catalog == nil || !r.valid() || (mode != "reserve" && mode != "check" && mode != "cancel") {
++		return out, ErrPreparationPolicy
++	}
++	unlock, err := s.lockPrepare(ctx, r.Instance)
++	if err != nil {
++		return out, err
++	}
++	defer unlock()
++	// Same order used by activation methods when they consult Store. This
++	// fences *local ledger reads* during the operation, not future CE effects.
++	err = withLock(s.activator.path, func() error {
++		a, err := s.activator.loadLocked()
++		if err != nil {
++			return err
++		}
++		return withLock(s.store.path, func() error {
++			d, err := load(s.store.path)
++			if err != nil {
++				return err
++			}
++			if d.HostID != r.HostID {
++				return ErrResourceConflict
++			}
++			if err = ctx.Err(); err != nil {
++				return err
++			}
++			now := s.activator.now().Unix()
++			existing, has := d.SelectedReservations[r.OperationID]
++			if has && (existing.Request != r || existing.Cancelled || now < existing.CreatedUnix || now >= existing.ExpiresUnix) {
++				return ErrResourceConflict
++			}
++			// Cancellation is only a reservation-ledger mutation. It is allowed
++			// even when the old runtime or the catalog has since changed.
++			if mode == "cancel" {
++				if !has {
++					return ErrResourceConflict
++				}
++				if err := ctx.Err(); err != nil {
++					return err
++				}
++				existing.Cancelled = true
++				d.SelectedReservations[r.OperationID] = existing
++				out = existing
++				return writeState(s.store.path, d)
++			}
++			if mode == "check" && !has {
++				return ErrResourceConflict
++			}
++			// Re-fetch one signature-verified exact entry, never authorize by
++			// version/ID or caller input alone. This does not preload the image.
++			if _, err = s.catalog.selectExact(r.Selection); err != nil {
++				return err
++			}
++			if err = ctx.Err(); err != nil {
++				return err
++			}
++			now = s.activator.now().Unix()
++			if has && (now < existing.CreatedUnix || now >= existing.ExpiresUnix) {
++				return ErrResourceConflict
++			}
++			identity, err := reservationOldIdentity(d, a, r, now)
++			if err != nil {
++				return err
++			}
++			if _, used := d.Requests[r.Instance+"\x00"+r.RequestKey]; used {
++				return ErrResourceConflict
++			}
++			if has {
++				if existing.OldIdentitySHA256 != identity {
++					return ErrResourceConflict
++				}
++				out = existing // idempotent readback, expiry not extended
++				return nil
++			}
++			if len(d.SelectedReservations) >= maxSelectedReservations {
++				return ErrResourceConflict
++			}
++			for _, v := range d.SelectedReservations {
++				if v.Request.Instance == r.Instance {
++					if v.Request.RequestKey == r.RequestKey {
++						return ErrResourceConflict
++					}
++					if !v.Cancelled && now < v.ExpiresUnix {
++						return ErrResourceConflict
++					}
++				}
++			}
++			if now <= 0 || now > int64(^uint64(0)>>1)-int64(selectedReservationTTL/time.Second) {
++				return ErrPreparationPolicy
++			}
++			if err = ctx.Err(); err != nil {
++				return err
++			}
++			out = SelectedReservation{Request: r, OldIdentitySHA256: identity, CreatedUnix: now, ExpiresUnix: now + int64(selectedReservationTTL/time.Second)}
++			if d.SelectedReservations == nil {
++				d.SelectedReservations = map[string]SelectedReservation{}
++			}
++			d.SelectedReservations[r.OperationID] = out
++			return writeState(s.store.path, d)
++		})
++	})
++	if err != nil {
++		return SelectedReservation{}, err
++	}
++	return out, nil
++}
+diff --git a/agent/selection_reservation_test.go b/agent/selection_reservation_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..0ba513614503b006aa6856446b8e24877b73e2ca
+--- /dev/null
++++ b/agent/selection_reservation_test.go
+@@ -0,0 +1,312 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"context"
++	"crypto/ecdsa"
++	"encoding/json"
++	"net/http/httptest"
++	"os"
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++)
++
++func reservationFixture(t *testing.T) (*Service, *CatalogSource, *ecdsa.PrivateKey, map[string]any, *selectionDocker, *SecretStore, *Store, *time.Time, SelectedReservationRequest) {
++	t.Helper()
++	svc, source, key, doc, engine, secrets, store := selectionService(t)
++	clock := time.Now()
++	svc.activator.now = func() time.Time { return clock }
++	// Existing old runtime is an actual synthetic transport start, never real Docker.
++	old := selectionRequest(t, source)
++	if w := selectedWire(t, svc, old); w.Code != 200 {
++		t.Fatalf("prepare old %d: %s", w.Code, w.Body.String())
++	}
++	if _, e := svc.activator.Grant(context.Background(), "sunspec", 1, old.RequestKey, "grant-old", 10*time.Minute); e != nil {
++		t.Fatal(e)
++	}
++	if a, e := svc.activator.Activate(context.Background(), "sunspec", 1, old.RequestKey); e != nil || !a.Started {
++		t.Fatalf("old fake runtime not started: %+v %v", a, e)
++	}
++	// A replacement signed entry becomes selectable; current old keeps running.
++	entry := doc["plugins"].([]any)[0].(map[string]any)
++	entry["version"] = "2.0.0"
++	entry["image_id"] = "sha256:" + strings.Repeat("d", 64)
++	writeSelectionFixture(t, source, key, doc)
++	rows, e := source.Selections()
++	if e != nil || len(rows) != 1 {
++		t.Fatal(e)
++	}
++	host, e := store.HostID()
++	if e != nil {
++		t.Fatal(e)
++	}
++	r := SelectedReservationRequest{Capability: SignedEntryReservationCapability, HostID: host, Instance: "sunspec", ServiceIdentifier: "sunspec", OperationID: "upgrade-op-001", OldGeneration: 1, TargetGeneration: 2, RequestKey: "prepare-new-002", Selection: rows[0].proof}
++	return svc, source, key, doc, engine, secrets, store, &clock, r
++}
++func reserveWire(t *testing.T, svc *Service, path string, r SelectedReservationRequest) *httptest.ResponseRecorder {
++	t.Helper()
++	b, e := json.Marshal(r)
++	if e != nil {
++		t.Fatal(e)
++	}
++	return selectionRPC(svc, path, b, true)
++}
++func decodeReservationReceipt(t *testing.T, w *httptest.ResponseRecorder) SelectedReservation {
++	t.Helper()
++	if w.Code != 200 {
++		t.Fatalf("reservation %d %s", w.Code, w.Body.String())
++	}
++	var out reservationResponse
++	if json.Unmarshal(w.Body.Bytes(), &out) != nil || !out.OK || out.Capability != SignedEntryReservationCapability || out.Reservation == nil {
++		t.Fatal("invalid receipt")
++	}
++	return *out.Reservation
++}
++func TestSelectedReservationOldRuntimeUnchanged(t *testing.T) {
++	svc, source, _, _, engine, secrets, store, clock, r := reservationFixture(t)
++	if w := selectionRPC(svc, "/v1/reservation-capability", []byte("{}"), false); w.Code != 401 {
++		t.Fatal("unauthorized capability")
++	}
++	if w := selectionRPC(svc, "/v1/reservation-capability", []byte("{}"), true); w.Code != 200 || !strings.Contains(w.Body.String(), SignedEntryReservationCapability) {
++		t.Fatal("no capability")
++	}
++	oldDisk, e := load(store.path)
++	if e != nil {
++		t.Fatal(e)
++	}
++	oldActivation, _ := os.ReadFile(svc.activator.path)
++	oldSecrets, _ := os.ReadFile(secrets.path)
++	operations := engine.count
++	receipt := decodeReservationReceipt(t, reserveWire(t, svc, "/v1/reserve-selected", r))
++	if receipt.Request != r || receipt.Cancelled || receipt.ExpiresUnix-receipt.CreatedUnix != 120 {
++		t.Fatal("unexpected exact reservation")
++	}
++	after, e := load(store.path)
++	if e != nil {
++		t.Fatal(e)
++	}
++	if after.SelectedReservations[r.OperationID] != receipt {
++		t.Fatal("not durable")
++	}
++	after.SelectedReservations = nil
++	if !reflect.DeepEqual(after, oldDisk) {
++		t.Fatal("changed old state")
++	}
++	a, _ := os.ReadFile(svc.activator.path)
++	b, _ := os.ReadFile(secrets.path)
++	if !bytes.Equal(a, oldActivation) || !bytes.Equal(b, oldSecrets) || engine.count != operations {
++		t.Fatal("old activation/secret/Docker mutated")
++	}
++	raw, _ := os.ReadFile(store.path)
++	if bytes.Contains(raw, []byte(testSecret)) || bytes.Contains(raw, []byte(identityToken)) {
++		t.Fatal("reservation leaked credentials")
++	}
++	// An exact repeat and exact readback do not rewrite state or refresh TTL.
++	*clock = clock.Add(10 * time.Second)
++	if again := decodeReservationReceipt(t, reserveWire(t, svc, "/v1/reserve-selected", r)); again != receipt {
++		t.Fatal("replay extended or changed reservation")
++	}
++	if again := decodeReservationReceipt(t, reserveWire(t, svc, "/v1/recheck-selected-reservation", r)); again != receipt {
++		t.Fatal("readback changed reservation")
++	}
++	afterRaw, _ := os.ReadFile(store.path)
++	if !bytes.Equal(raw, afterRaw) || engine.count != operations {
++		t.Fatal("idempotent operations mutated state or Docker")
++	}
++	// Open a new service with an empty in-memory profile map; durable record
++	// rechecks without requiring a Docker query or regrant.
++	reOpened, e := Open(store.path)
++	if e != nil {
++		t.Fatal(e)
++	}
++	newPrep, e := newDockerPreparer(reOpened, svc.preparer.engine, nil)
++	if e != nil {
++		t.Fatal(e)
++	}
++	newAct := newActivator(reOpened, newPrep, svc.activator.engine)
++	newAct.now = svc.activator.now
++	next, e := NewService(reOpened, newPrep, newAct, selectionBearer)
++	if e != nil {
++		t.Fatal(e)
++	}
++	next.EnableCatalog(source, svc.builder)
++	if got := decodeReservationReceipt(t, reserveWire(t, next, "/v1/recheck-selected-reservation", r)); got != receipt || engine.count != operations {
++		t.Fatal("restart lost exact reservation")
++	}
++	// Legitimate old lease renewal does not change identity fingerprint.
++	if _, e = svc.activator.Renew("sunspec", 1, "install-1", "grant-old", 10*time.Minute); e != nil {
++		t.Fatal(e)
++	}
++	if got := decodeReservationReceipt(t, reserveWire(t, next, "/v1/recheck-selected-reservation", r)); got != receipt {
++		t.Fatal("normal renewal invalidated identity")
++	}
++}
++func TestSelectedReservationReplaysAndDeniedScope(t *testing.T) {
++	svc, source, key, doc, engine, secrets, store, clock, r := reservationFixture(t)
++	oldState, _ := os.ReadFile(store.path)
++	oldSecret, _ := os.ReadFile(secrets.path)
++	oldActivation, _ := os.ReadFile(svc.activator.path)
++	n := engine.count
++	for _, edit := range []func(*SelectedReservationRequest){
++		func(q *SelectedReservationRequest) { q.HostID = "foreign-host" },
++		func(q *SelectedReservationRequest) { q.Instance = "other" },
++		func(q *SelectedReservationRequest) { q.ServiceIdentifier = "other" },
++		func(q *SelectedReservationRequest) { q.TargetGeneration = 3 },
++		func(q *SelectedReservationRequest) { q.Selection.Version = "wrong" },
++		func(q *SelectedReservationRequest) { q.RequestKey = "install-1" },
++		func(q *SelectedReservationRequest) { q.Selection.CatalogSHA256 = strings.Repeat("e", 64) },
++	} {
++		q := r
++		edit(&q)
++		if w := reserveWire(t, svc, "/v1/reserve-selected", q); w.Code < 400 {
++			t.Fatal("foreign/mismatched reservation accepted")
++		}
++	}
++	good, _ := json.Marshal(r)
++	for _, raw := range [][]byte{bytes.Replace(good, []byte(`"operation_id":`), []byte(`"Operation_ID":`), 1), bytes.Replace(good, []byte(`"catalog_sha256":`), []byte(`"Catalog_SHA256":`), 1), bytes.Replace(good, []byte(`"operation_id":`), []byte(`"operation_id":"duplicate","operation_id":`), 1), append(good, []byte("{}")...)} {
++		if w := selectionRPC(svc, "/v1/reserve-selected", raw, true); w.Code != 400 {
++			t.Fatalf("malformed reservation accepted %d", w.Code)
++		}
++	}
++	a, _ := os.ReadFile(store.path)
++	b, _ := os.ReadFile(secrets.path)
++	c, _ := os.ReadFile(svc.activator.path)
++	if !bytes.Equal(a, oldState) || !bytes.Equal(b, oldSecret) || !bytes.Equal(c, oldActivation) || engine.count != n {
++		t.Fatal("denials mutated old state")
++	}
++	receipt := decodeReservationReceipt(t, reserveWire(t, svc, "/v1/reserve-selected", r))
++	rival := r
++	rival.OperationID = "another-op"
++	rival.RequestKey = "new-key"
++	if w := reserveWire(t, svc, "/v1/reserve-selected", rival); w.Code != 409 {
++		t.Fatal("concurrent conflicting reservation")
++	}
++	q := r
++	q.RequestKey = "different-key"
++	if w := reserveWire(t, svc, "/v1/recheck-selected-reservation", q); w.Code != 409 {
++		t.Fatal("foreign operation accepted")
++	}
++	// Same version and distinct new catalog bytes invalidate recheck.
++	doc["plugins"].([]any)[0].(map[string]any)["image_id"] = "sha256:" + strings.Repeat("f", 64)
++	writeSelectionFixture(t, source, key, doc)
++	if w := reserveWire(t, svc, "/v1/recheck-selected-reservation", r); w.Code != 409 {
++		t.Fatal("stale selected snapshot accepted")
++	}
++	// Cancellation only records a tombstone, even after the catalog changes.
++	cancelled := decodeReservationReceipt(t, reserveWire(t, svc, "/v1/cancel-selected-reservation", r))
++	if !cancelled.Cancelled || cancelled.ExpiresUnix != receipt.ExpiresUnix {
++		t.Fatal("cancel didn't terminate")
++	}
++	if w := reserveWire(t, svc, "/v1/reserve-selected", r); w.Code != 409 {
++		t.Fatal("cancelled operation replay")
++	}
++	rows, e := source.Selections()
++	if e != nil {
++		t.Fatal(e)
++	}
++	rival.Selection = rows[0].proof
++	next := decodeReservationReceipt(t, reserveWire(t, svc, "/v1/reserve-selected", rival))
++	*clock = clock.Add(121 * time.Second)
++	if w := reserveWire(t, svc, "/v1/recheck-selected-reservation", rival); w.Code != 409 {
++		t.Fatal("expired check accepted")
++	}
++	if w := reserveWire(t, svc, "/v1/reserve-selected", rival); w.Code != 409 {
++		t.Fatal("expired reserve replay accepted")
++	}
++	d, e := load(store.path)
++	if e != nil || d.SelectedReservations[rival.OperationID] != next || !d.SelectedReservations[r.OperationID].Cancelled {
++		t.Fatal("tombstones lost")
++	}
++	b, _ = os.ReadFile(secrets.path)
++	c, _ = os.ReadFile(svc.activator.path)
++	if !bytes.Equal(b, oldSecret) || !bytes.Equal(c, oldActivation) || engine.count != n {
++		t.Fatal("reservation workflow touched old state/transport")
++	}
++}
++func TestSelectedReservationOldGenerationMutationInvalidates(t *testing.T) {
++	svc, _, _, _, engine, _, store, _, r := reservationFixture(t)
++	_ = decodeReservationReceipt(t, reserveWire(t, svc, "/v1/reserve-selected", r))
++	n := engine.count
++	// Simulated external generation acceptance is a different operation; the
++	// reservation never performs this. Recheck refuses stale old generation.
++	if err := store.AcceptGeneration("sunspec", 2); err != nil {
++		t.Fatal(err)
++	}
++	if w := reserveWire(t, svc, "/v1/recheck-selected-reservation", r); w.Code != 409 || engine.count != n {
++		t.Fatal("advanced generation readiness accepted")
++	}
++}
++
++func TestSelectedReservationConcurrentExclusiveAndRevokeInvalidates(t *testing.T) {
++	svc, _, _, _, engine, _, store, _, r := reservationFixture(t)
++	n := engine.count
++	other := r
++	other.OperationID = "upgrade-op-002"
++	other.RequestKey = "prepare-new-003"
++	type result struct {
++		code int
++		req  SelectedReservationRequest
++	}
++	done := make(chan result, 2)
++	for _, q := range []SelectedReservationRequest{r, other} {
++		q := q
++		go func() {
++			raw, _ := json.Marshal(q)
++			w := selectionRPC(svc, "/v1/reserve-selected", raw, true)
++			done <- result{w.Code, q}
++		}()
++	}
++	a, b := <-done, <-done
++	if a.code != 200 {
++		a, b = b, a
++	}
++	if a.code != 200 || b.code != 409 || engine.count != n {
++		t.Fatalf("exclusive reservation: codes %d/%d", a.code, b.code)
++	}
++	persisted, e := load(store.path)
++	if e != nil || len(persisted.SelectedReservations) != 1 {
++		t.Fatal("both competing requests persisted")
++	}
++	// Simulate an independent durable revocation (no engine call). A previously
++	// valid readiness receipt is not usable after old activation becomes revoked.
++	if err := withLock(svc.activator.path, func() error {
++		d, e := svc.activator.loadLocked()
++		if e != nil {
++			return e
++		}
++		d.Instances["sunspec"].Revoked = true
++		return svc.activator.saveLocked(d)
++	}); err != nil {
++		t.Fatal(err)
++	}
++	if w := reserveWire(t, svc, "/v1/recheck-selected-reservation", a.req); w.Code != 409 || engine.count != n {
++		t.Fatal("revoked old identity readiness accepted")
++	}
++}
++
++func TestSelectedReservationCorruptRecordFailsClosed(t *testing.T) {
++	svc, _, _, _, _, _, store, _, r := reservationFixture(t)
++	_ = decodeReservationReceipt(t, reserveWire(t, svc, "/v1/reserve-selected", r))
++	if err := withLock(store.path, func() error {
++		d, e := load(store.path)
++		if e != nil {
++			return e
++		}
++		q := d.SelectedReservations[r.OperationID]
++		q.Request.TargetGeneration = 99
++		d.SelectedReservations[r.OperationID] = q
++		return writeState(store.path, d)
++	}); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := Open(store.path); err == nil {
++		t.Fatal("malformed durable reservation accepted")
++	}
++	if w := reserveWire(t, svc, "/v1/recheck-selected-reservation", r); w.Code < 400 {
++		t.Fatal("malformed durable state accepted")
++	}
++}
+diff --git a/agent/service.go b/agent/service.go
+index 5a1b868584a1e796d24ec9fc740ac88a4c633cf1..313778c2ecfce582048acebb7a2cff2fabff0448 100644
+--- a/agent/service.go
++++ b/agent/service.go
+@@ -11,6 +11,7 @@ import (
+ 	"io"
+ 	"net/http"
+ 	"strings"
++	"sync"
+ 	"time"
+ )
+ 
+@@ -19,13 +20,15 @@ import (
+ // instance identity and generation; the Agent never invents either, and never lets a generation that
+ // is not the accepted one change a container.
+ type Service struct {
+-	images    imageJobs
+-	store     *Store
+-	preparer  *DockerPreparer
+-	activator *Activator
+-	token     []byte
+-	catalog   *CatalogSource
+-	builder   ProfileBuilder
++	images           imageJobs
++	store            *Store
++	preparer         *DockerPreparer
++	activator        *Activator
++	token            []byte
++	catalog          *CatalogSource
++	builder          ProfileBuilder
++	prepareGate      sync.Mutex
++	prepareInstances map[string]*prepareInstanceGate
+ }
+ 
+ // EnableCatalog turns on the catalog-driven install path: the Agent verifies the signed catalog itself, builds the
+@@ -116,6 +119,8 @@ func (s *Service) Handler() http.Handler {
+ 			write(w, http.StatusOK, response)
+ 		})
+ 	}
++	s.registerSelectionRoutes(mux)
++	s.registerReservationRoutes(mux)
+ 	return mux
+ }
+ 
+@@ -161,6 +166,15 @@ func (s *Service) acceptGeneration(ctx context.Context, r apiRequest) (apiRespon
+ // prepare and status answer from the activation ledger first for a started generation: asking the
+ // create-only adapter about a container that has run would rewrite its receipt as unknown.
+ func (s *Service) prepare(ctx context.Context, r apiRequest) (apiResponse, error) {
++	release, err := s.lockPrepare(ctx, r.Instance)
++	if err != nil {
++		return apiResponse{}, err
++	}
++	defer release()
++	// A selected generation cannot silently downgrade to the legacy protocol.
++	if err := s.preparer.denyLegacySelected(r.Instance, r.Generation, r.Profile); err != nil {
++		return apiResponse{}, err
++	}
+ 	if s.activator.HasStarted(r.Instance, r.Generation) {
+ 		record, err := s.activator.Status(r.Instance)
+ 		return apiResponse{Activation: &record}, err
+@@ -173,29 +187,41 @@ func (s *Service) prepare(ctx context.Context, r apiRequest) (apiResponse, error
+ 		if err != nil {
+ 			return apiResponse{}, ErrPreparationPolicy
+ 		}
+-		profile, err := s.builder.Build(entry, r.Instance, r.Generation, r.Values, r.IdentityToken)
+-		if err != nil {
+-			return apiResponse{}, err
++		return s.prepareCatalogEntry(ctx, r, entry, nil)
++	}
++	return s.prepareProfile(ctx, r)
++}
++
++// The negotiated caller passes the very same verified entry matched against
++// the requested proof. Never reread the current catalog here.
++func (s *Service) prepareCatalogEntry(ctx context.Context, r apiRequest, entry CatalogEntry, proof *SignedEntryProof) (apiResponse, error) {
++	profile, err := s.builder.Build(entry, r.Instance, r.Generation, r.Values, r.IdentityToken)
++	if err != nil {
++		return apiResponse{}, err
++	}
++	profile.Selection = proof
++	if entry.Delivery == "on-demand" {
++		engine, ok := s.preparer.engine.(*UnixDockerEngine)
++		if !ok {
++			return apiResponse{}, ErrPreparationPolicy
+ 		}
+-		if entry.Delivery == "on-demand" {
+-			engine, ok := s.preparer.engine.(*UnixDockerEngine)
+-			if !ok {
++		if err := s.images.wait(ctx, entry.ArchiveSHA, func(bg context.Context) error {
++			return engine.ensureSignedImage(bg, entry, releaseClient)
++		}); err != nil {
++			if errors.Is(err, ErrPreparationPolicy) {
+ 				return apiResponse{}, ErrPreparationPolicy
+ 			}
+-			if err := s.images.wait(ctx, entry.ArchiveSHA, func(bg context.Context) error {
+-				return engine.ensureSignedImage(bg, entry, releaseClient)
+-			}); err != nil {
+-				if errors.Is(err, ErrPreparationPolicy) {
+-					return apiResponse{}, ErrPreparationPolicy
+-				}
+-				return apiResponse{}, errImagePending
+-			}
+-		}
+-		if err := s.preparer.SetProfile(profile); err != nil {
+-			return apiResponse{}, err
++			return apiResponse{}, errImagePending
+ 		}
+-		r.Profile = profile.Name
+ 	}
++	if err := s.preparer.SetProfile(profile); err != nil {
++		return apiResponse{}, err
++	}
++	r.Profile = profile.Name
++	return s.prepareProfile(ctx, r)
++}
++
++func (s *Service) prepareProfile(ctx context.Context, r apiRequest) (apiResponse, error) {
+ 	observation, err := s.preparer.Prepare(ctx, PrepareContainerRequest{Instance: r.Instance, Generation: r.Generation, RequestKey: r.RequestKey, Profile: r.Profile})
+ 	if err == nil && s.catalog != nil && observation.State == PreparationUnknown && (observation.ErrorCode == "CONTAINER_NOT_OBSERVED_AFTER_INTENT" || observation.ErrorCode == "CONTAINER_RESULT_UNKNOWN") {
+ 		err = errDelayedCreate
+diff --git a/agent/service_selection.go b/agent/service_selection.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..70c9cbaf1b02a0bfce87d8e4b3bc05a6ada78152
+--- /dev/null
++++ b/agent/service_selection.go
+@@ -0,0 +1,342 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"context"
++	"crypto/subtle"
++	"encoding/json"
++	"fmt"
++	"io"
++	"net/http"
++	"strings"
++	"time"
++)
++
++type prepareInstanceGate struct {
++	slot chan struct{}
++	refs int
++}
++
++// Serialize Prepare requests for the same instance across the legacy and
++// selected protocols. Unlike a global download lock, unrelated instances may
++// prepare concurrently. Entries are released after the last caller.
++func (s *Service) lockPrepare(ctx context.Context, instance string) (func(), error) {
++	if ctx == nil || !valid(instance) || len(instance) > 256 {
++		return nil, ErrPreparationPolicy
++	}
++	s.prepareGate.Lock()
++	if s.prepareInstances == nil {
++		s.prepareInstances = map[string]*prepareInstanceGate{}
++	}
++	g := s.prepareInstances[instance]
++	if g == nil {
++		g = &prepareInstanceGate{slot: make(chan struct{}, 1)}
++		s.prepareInstances[instance] = g
++	}
++	g.refs++
++	s.prepareGate.Unlock()
++	drop := func() {
++		s.prepareGate.Lock()
++		g.refs--
++		if g.refs == 0 {
++			delete(s.prepareInstances, instance)
++		}
++		s.prepareGate.Unlock()
++	}
++	select {
++	case g.slot <- struct{}{}:
++		if err := ctx.Err(); err != nil {
++			<-g.slot
++			drop()
++			return nil, err
++		}
++		return func() { <-g.slot; drop() }, nil
++	case <-ctx.Done():
++		drop()
++		return nil, ctx.Err()
++	}
++}
++
++type selectedPrepareRequest struct {
++	Capability        string            `json:"capability"`
++	Instance          string            `json:"instance"`
++	Generation        uint64            `json:"generation"`
++	RequestKey        string            `json:"request_key"`
++	Profile           string            `json:"profile"`
++	Values            map[string]string `json:"values"`
++	IdentityToken     string            `json:"identity_token"`
++	ServiceIdentifier string            `json:"service_identifier"`
++	Selection         SignedEntryProof  `json:"selection"`
++}
++
++type selectionResponse struct {
++	apiResponse
++	Capability string            `json:"capability,omitempty"`
++	Selections []PublicSelection `json:"selections,omitempty"`
++	Selection  *SignedEntryProof `json:"selection,omitempty"`
++}
++
++func decodeSelectionRequest(r *http.Request, out any) error {
++	b, err := io.ReadAll(io.LimitReader(r.Body, 64*1024+1))
++	if err != nil || len(b) == 0 || len(b) > 64*1024 || uniqueJSON(b) != nil {
++		return ErrPreparationPolicy
++	}
++	// JSON must be one object, not null; reject all unknown fields.
++	if b = bytes.TrimSpace(b); len(b) == 0 || b[0] != '{' {
++		return ErrPreparationPolicy
++	}
++	// Go's field matcher is case-insensitive. The selected protocol requires
++	// exact field names, so differently-cased aliases cannot override a proof.
++	if _, ok := out.(*selectedPrepareRequest); ok {
++		var raw map[string]json.RawMessage
++		if json.Unmarshal(b, &raw) != nil {
++			return ErrPreparationPolicy
++		}
++		allowed := map[string]bool{"capability": true, "instance": true, "generation": true, "request_key": true, "profile": true, "values": true, "identity_token": true, "service_identifier": true, "selection": true}
++		for k := range raw {
++			if !allowed[k] {
++				return ErrPreparationPolicy
++			}
++		}
++		var proof map[string]json.RawMessage
++		if json.Unmarshal(raw["selection"], &proof) != nil {
++			return ErrPreparationPolicy
++		}
++		fields := map[string]bool{"catalog_sha256": true, "entry_sha256": true, "release_tag": true, "plugin_id": true, "version": true, "image_archive_sha256": true, "image_archive_size": true, "image_id": true, "image_platform": true, "image_store": true, "service_identifier": true}
++		if len(proof) != len(fields) {
++			return ErrPreparationPolicy
++		}
++		for k := range proof {
++			if !fields[k] {
++				return ErrPreparationPolicy
++			}
++		}
++	}
++	d := json.NewDecoder(bytes.NewReader(b))
++	d.DisallowUnknownFields()
++	if d.Decode(out) != nil {
++		return ErrPreparationPolicy
++	}
++	return nil
++}
++
++func (s *Service) registerSelectionRoutes(mux *http.ServeMux) {
++	handle := func(w http.ResponseWriter, r *http.Request, fn func(context.Context) (selectionResponse, error)) {
++		if !s.authorized(r) {
++			write(w, http.StatusUnauthorized, apiResponse{Error: "unauthorized"})
++			return
++		}
++		if r.Method != http.MethodPost {
++			write(w, http.StatusMethodNotAllowed, apiResponse{Error: "POST required"})
++			return
++		}
++		ctx, cancel := context.WithTimeout(r.Context(), 60*time.Second)
++		defer cancel()
++		resp, err := fn(ctx)
++		if err != nil {
++			// Keep site-specific values/credentials out of errors from the new
++			// protocol; no response claims a selected proof passed on failure.
++			write(w, statusFor(err), apiResponse{Error: "selected catalog operation refused"})
++			return
++		}
++		resp.OK = true
++		w.Header().Set("Content-Type", "application/json")
++		_ = json.NewEncoder(w).Encode(resp)
++	}
++	mux.HandleFunc("/v1/catalog-selection", func(w http.ResponseWriter, r *http.Request) {
++		handle(w, r, func(_ context.Context) (selectionResponse, error) {
++			var in struct{}
++			if decodeSelectionRequest(r, &in) != nil || s.catalog == nil {
++				return selectionResponse{}, ErrPreparationPolicy
++			}
++			rows, err := s.catalog.Selections()
++			if err != nil {
++				return selectionResponse{}, err
++			}
++			out := make([]PublicSelection, 0, len(rows))
++			for _, q := range rows {
++				out = append(out, PublicSelection{q.entry.Public(), q.proof})
++			}
++			return selectionResponse{Capability: SignedEntrySelectionCapability, Selections: out}, nil
++		})
++	})
++	mux.HandleFunc("/v1/prepare-selected", func(w http.ResponseWriter, r *http.Request) {
++		handle(w, r, func(ctx context.Context) (selectionResponse, error) {
++			var in selectedPrepareRequest
++			if decodeSelectionRequest(r, &in) != nil {
++				return selectionResponse{}, ErrPreparationPolicy
++			}
++			out, err := s.prepareSelected(ctx, in)
++			if err != nil {
++				return selectionResponse{}, err
++			}
++			return selectionResponse{apiResponse: out, Capability: SignedEntrySelectionCapability, Selection: &in.Selection}, nil
++		})
++	})
++}
++
++func (p *DockerPreparer) denyLegacySelected(instance string, generation uint64, profileName string) error {
++	if profile, ok := p.profile(profileName); ok && profile.Selection != nil {
++		return ErrResourceConflict
++	}
++	if profile, ok := p.profile(fmt.Sprintf("%s.g%d", instance, generation)); ok && profile.Selection != nil {
++		return ErrResourceConflict
++	}
++	return withLock(p.store.path, func() error {
++		d, err := load(p.store.path)
++		if err != nil {
++			return err
++		}
++		for _, q := range d.Preparations {
++			if q.Instance == instance && q.Generation == generation && q.Profile.Selection != nil {
++				return ErrResourceConflict
++			}
++		}
++		return nil
++	})
++}
++
++// selectedExisting verifies the already accepted generation and the exact
++// original selection/request identity before ProfileBuilder can write secrets.
++// It does not accept a new generation or reserve a container.
++func (p *DockerPreparer) selectedExisting(r selectedPrepareRequest) (*PreparationProfile, error) {
++	var old *PreparationProfile
++	err := withLock(p.store.path, func() error {
++		d, err := load(p.store.path)
++		if err != nil {
++			return err
++		}
++		if err = preparationGeneration(d, r.Instance, r.Generation); err != nil {
++			return err
++		}
++		k := r.Instance + "\x00" + r.RequestKey
++		if record, ok := d.Preparations[k]; ok {
++			if record.Generation != r.Generation || record.Profile.Name != fmt.Sprintf("%s.g%d", r.Instance, r.Generation) || record.Profile.Selection == nil || *record.Profile.Selection != r.Selection ||
++				preparationDigest(d.HostID, record.request(), record.Profile) != record.PayloadHash {
++				return ErrResourceConflict
++			}
++			q := record.Profile
++			old = &q
++		} else {
++			if _, ok := d.Requests[k]; ok {
++				return ErrResourceConflict
++			}
++			if _, ok := d.Resources[preparationResource(d.HostID, r.Instance)]; ok {
++				return ErrResourceConflict
++			}
++		}
++		return nil
++	})
++	if err != nil {
++		return nil, err
++	}
++	name := fmt.Sprintf("%s.g%d", r.Instance, r.Generation)
++	if profile, ok := p.profile(name); ok {
++		if profile.Selection == nil || *profile.Selection != r.Selection {
++			return nil, ErrResourceConflict
++		}
++		if old == nil {
++			old = &profile
++		}
++	}
++	return old, nil
++}
++
++func (s *Service) checkSelectionValues(e CatalogEntry, r selectedPrepareRequest, old *PreparationProfile) error {
++	if s.builder.Secrets == nil || r.IdentityToken == "" || len(r.IdentityToken) > 8192 || strings.ContainsAny(r.IdentityToken, "\x00\r\n") {
++		return ErrPreparationPolicy
++	}
++	for key := range r.Values {
++		spec, ok := e.EnvUser[key]
++		if !ok || spec.Secret {
++			return ErrPreparationPolicy
++		}
++	}
++	oldEnv := map[string]string{}
++	if old != nil {
++		for _, line := range old.Env {
++			k, v, _ := strings.Cut(line, "=")
++			oldEnv[k] = v
++		}
++		token, ok := s.builder.Secrets.Get(r.Instance, fmt.Sprintf("identity/%d", r.Generation))
++		if !ok || subtle.ConstantTimeCompare([]byte(token), []byte(r.IdentityToken)) != 1 {
++			return ErrResourceConflict
++		}
++	}
++	for key, spec := range e.EnvUser {
++		if spec.Secret {
++			_, ok := s.builder.Secrets.Get(r.Instance, "config/"+key)
++			if spec.Required && !ok {
++				return ErrPreparationPolicy
++			}
++			continue
++		}
++		v := r.Values[key]
++		if v == "" {
++			v = spec.Default
++		}
++		if v == "" && spec.Required {
++			return ErrPreparationPolicy
++		}
++		if v != "" && checkUserValue(spec, v) != nil {
++			return ErrPreparationPolicy
++		}
++		if old != nil && oldEnv[key] != v {
++			return ErrResourceConflict
++		}
++	}
++	return nil
++}
++
++func (s *Service) prepareSelected(ctx context.Context, r selectedPrepareRequest) (apiResponse, error) {
++	if s.catalog == nil || r.Capability != SignedEntrySelectionCapability || !r.Selection.valid() ||
++		r.Profile != r.Instance || r.Instance != r.Selection.PluginID || r.ServiceIdentifier != r.Selection.ServiceIdentifier ||
++		!valid(r.RequestKey) || len(r.RequestKey) > 128 || r.Generation == 0 {
++		return apiResponse{}, ErrPreparationPolicy
++	}
++	release, err := s.lockPrepare(ctx, r.Instance)
++	if err != nil {
++		return apiResponse{}, err
++	}
++	defer release()
++	// Match a single signed snapshot before accessing the builder, secret
++	// stores, preload or Docker. Pass that exact entry forward, never reread
++	// latest by ID (which could silently change version or image).
++	entry, err := s.catalog.selectExact(r.Selection)
++	if err != nil {
++		return apiResponse{}, err
++	}
++	old, err := s.preparer.selectedExisting(r)
++	if err != nil {
++		return apiResponse{}, err
++	}
++	if err = s.checkSelectionValues(entry, r, old); err != nil {
++		return apiResponse{}, err
++	}
++	if err = ctx.Err(); err != nil {
++		return apiResponse{}, err
++	}
++	legacy := apiRequest{Instance: r.Instance, Generation: r.Generation, RequestKey: r.RequestKey, Profile: r.Profile, Values: r.Values, IdentityToken: r.IdentityToken, ServiceIdentifier: r.ServiceIdentifier}
++	a, err := s.activator.Status(r.Instance)
++	if err != nil {
++		return apiResponse{}, err
++	}
++	if a.Generation == r.Generation && (a.StartIntent || a.Started) {
++		if old == nil || a.RequestKey != r.RequestKey || a.Revoked || a.StopIntent || a.LeaseExpires <= s.activator.now().Unix() {
++			return apiResponse{}, ErrResourceConflict
++		}
++		return apiResponse{Activation: &a}, nil
++	}
++	if old != nil {
++		// The original record is already tied to the same exact proof;
++		// retry without rewriting secrets or reselecting an entry.
++		if err := s.preparer.SetProfile(*old); err != nil {
++			return apiResponse{}, err
++		}
++		legacy.Profile = old.Name
++		return s.prepareProfile(ctx, legacy)
++	}
++	return s.prepareCatalogEntry(ctx, legacy, entry, &r.Selection)
++}
+diff --git a/agent/service_selection_test.go b/agent/service_selection_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..7f79c4fe315947d8b19a0ddae51f08ab8a4065c4
+--- /dev/null
++++ b/agent/service_selection_test.go
+@@ -0,0 +1,416 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"crypto/ecdsa"
++	"crypto/rand"
++	"crypto/sha256"
++	"encoding/json"
++	"errors"
++	"net/http"
++	"net/http/httptest"
++	"os"
++	"path/filepath"
++	"runtime"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++)
++
++const selectionBearer = "0123456789abcdef0123456789abcdef"
++
++func selectedFixtureCatalog(t *testing.T) (*CatalogSource, *ecdsa.PrivateKey, map[string]any) {
++	t.Helper()
++	path, root, key := signedCatalog(t, time.Now().Add(time.Hour).Unix())
++	var doc map[string]any
++	if json.Unmarshal(catalogJSON(time.Now().Add(time.Hour).Unix()), &doc) != nil {
++		t.Fatal("fixture")
++	}
++	doc["published_at"] = time.Now().Add(-time.Minute).Unix()
++	doc["release_tag"] = "plugin-connectors-v1.0.17"
++	doc["target_platform"] = "linux/" + runtime.GOARCH
++	doc["image_store"] = "classic"
++	e := doc["plugins"].([]any)[0].(map[string]any)
++	e["id"] = "sunspec"
++	e["version"] = "1.0.0"
++	e["entrypoint"] = "/app"
++	e["delivery"] = "on-demand"
++	e["image_archive_size"] = 6
++	e["image_archive_sha256"] = strings.Repeat("b", 64)
++	e["image_platform"] = "linux/" + runtime.GOARCH
++	e["platform"].(map[string]any)["service_identifier"] = "sunspec"
++	source, err := NewCatalogSource(path, root)
++	if err != nil {
++		t.Fatal(err)
++	}
++	writeSelectionFixture(t, source, key, doc)
++	return source, key, doc
++}
++func writeSelectionFixture(t *testing.T, source *CatalogSource, key *ecdsa.PrivateKey, doc map[string]any) {
++	t.Helper()
++	raw, err := json.Marshal(doc)
++	if err != nil {
++		t.Fatal(err)
++	}
++	writeSelectionRaw(t, source, key, raw)
++}
++func writeSelectionRaw(t *testing.T, source *CatalogSource, key *ecdsa.PrivateKey, raw []byte) {
++	t.Helper()
++	digest := sha256.Sum256(raw)
++	sig, err := ecdsa.SignASN1(rand.Reader, key, digest[:])
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err = os.WriteFile(source.path, raw, 0600); err != nil {
++		t.Fatal(err)
++	}
++	if err = os.WriteFile(source.path+".sig", sig, 0600); err != nil {
++		t.Fatal(err)
++	}
++}
++
++type selectionDocker struct {
++	mu            sync.Mutex
++	container     dockerContainer
++	name          string
++	count         int
++	creates       int
++	beforeInspect func()
++}
++
++func (d *selectionDocker) roundTrip(r *http.Request) (*http.Response, error) {
++	d.mu.Lock()
++	defer d.mu.Unlock()
++	d.count++
++	reply := func(code int, obj any) (*http.Response, error) {
++		b, _ := json.Marshal(obj)
++		return imageResponse(code, string(b)), nil
++	}
++	switch {
++	case r.Method == "GET" && strings.Contains(r.URL.Path, "/images/"):
++		if d.beforeInspect != nil {
++			hook := d.beforeInspect
++			d.beforeInspect = nil
++			hook()
++		}
++		return reply(200, dockerImage{ID: "sha256:" + strings.Repeat("a", 64), OS: "linux"})
++	case r.Method == "GET" && strings.Contains(r.URL.Path, "/containers/"):
++		if d.name == "" {
++			return imageResponse(404, ""), nil
++		}
++		return reply(200, d.container)
++	case r.Method == "POST" && strings.HasSuffix(r.URL.Path, "/containers/create"):
++		var in dockerCreateRequest
++		if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
++			return nil, err
++		}
++		d.creates++
++		d.name = r.URL.Query().Get("name")
++		c := dockerContainer{ID: strings.Repeat("c", 64), Name: "/" + d.name, Image: in.Image, Config: in.dockerConfig, HostConfig: in.HostConfig}
++		c.State.Status = "created"
++		c.State.StartedAt = "0001-01-01T00:00:00Z"
++		d.container = c
++		return reply(201, map[string]string{"Id": c.ID})
++	case r.Method == "POST" && strings.HasSuffix(r.URL.Path, "/start"):
++		d.container.State.Status = "running"
++		d.container.State.Running = true
++		return imageResponse(204, ""), nil
++	default:
++		return imageResponse(500, "unexpected synthetic request"), nil
++	}
++}
++func selectionService(t *testing.T) (*Service, *CatalogSource, *ecdsa.PrivateKey, map[string]any, *selectionDocker, *SecretStore, *Store) {
++	t.Helper()
++	source, key, doc := selectedFixtureCatalog(t)
++	store, _ := initialized(t)
++	if err := store.AcceptGeneration("sunspec", 1); err != nil {
++		t.Fatal(err)
++	}
++	secrets, err := OpenSecretStore(filepath.Join(t.TempDir(), "secrets.json"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err = secrets.Put("sunspec", "config/SITE_ACCESS_SECRET", testSecret); err != nil {
++		t.Fatal(err)
++	}
++	d := &selectionDocker{}
++	engine := &UnixDockerEngine{client: &http.Client{Transport: imageTransport(d.roundTrip)}}
++	prep, err := newDockerPreparer(store, engine, nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	act := newActivator(store, prep, engine)
++	svc, err := NewService(store, prep, act, selectionBearer)
++	if err != nil {
++		t.Fatal(err)
++	}
++	svc.EnableCatalog(source, ProfileBuilder{Secrets: secrets, Network: "tp_net", StackEnv: func() (map[string]string, error) {
++		return map[string]string{"TP_PROTOCOL_MQTT_PASSWORD": mqttPass}, nil
++	}})
++	return svc, source, key, doc, d, secrets, store
++}
++func selectionRequest(t *testing.T, source *CatalogSource) selectedPrepareRequest {
++	t.Helper()
++	rows, err := source.Selections()
++	if err != nil || len(rows) != 1 {
++		t.Fatalf("catalog %v %+v", err, rows)
++	}
++	return selectedPrepareRequest{Capability: SignedEntrySelectionCapability, Instance: "sunspec", Generation: 1, RequestKey: "install-1", Profile: "sunspec", Values: map[string]string{"SITE_BASE_URL": "http://site:8123"}, IdentityToken: identityToken, ServiceIdentifier: "sunspec", Selection: rows[0].proof}
++}
++func selectionRPC(svc *Service, path string, body []byte, auth bool) *httptest.ResponseRecorder {
++	r := httptest.NewRequest("POST", path, bytes.NewReader(body))
++	if auth {
++		r.Header.Set("Authorization", "Bearer "+selectionBearer)
++	}
++	w := httptest.NewRecorder()
++	svc.Handler().ServeHTTP(w, r)
++	return w
++}
++func selectedWire(t *testing.T, svc *Service, r selectedPrepareRequest) *httptest.ResponseRecorder {
++	t.Helper()
++	b, _ := json.Marshal(r)
++	return selectionRPC(svc, "/v1/prepare-selected", b, true)
++}
++func TestSelectedCapabilityAndProofRejectsMismatchBeforeAnyMutation(t *testing.T) {
++	svc, source, key, doc, d, secrets, store := selectionService(t)
++	r := selectionRequest(t, source)
++	w := selectionRPC(svc, "/v1/catalog-selection", []byte("{}"), true)
++	if w.Code != 200 || !strings.Contains(w.Body.String(), SignedEntrySelectionCapability) || strings.Contains(w.Body.String(), testSecret) || strings.Contains(w.Body.String(), identityToken) {
++		t.Fatalf("bad capability response %d", w.Code)
++	}
++	if w := selectionRPC(svc, "/v1/catalog-selection", []byte("{}"), false); w.Code != 401 {
++		t.Fatal("unauthorized selector")
++	}
++	before, _ := os.ReadFile(secrets.path)
++	state, _ := os.ReadFile(store.path)
++	for _, change := range []func(*selectedPrepareRequest){
++		func(v *selectedPrepareRequest) { v.Capability = "" },
++		func(v *selectedPrepareRequest) { v.Selection = SignedEntryProof{} },
++		func(v *selectedPrepareRequest) { v.Selection.Version = "2.0.0" },
++		func(v *selectedPrepareRequest) { v.Selection.ImageID = "sha256:" + strings.Repeat("d", 64) },
++		func(v *selectedPrepareRequest) { v.Selection.EntrySHA256 = strings.Repeat("e", 64) },
++		func(v *selectedPrepareRequest) { v.Selection.CatalogSHA256 = strings.Repeat("f", 64) },
++		func(v *selectedPrepareRequest) { v.Selection.ImageStore = "containerd" },
++		func(v *selectedPrepareRequest) { v.ServiceIdentifier = "other" },
++		func(v *selectedPrepareRequest) { v.Generation = 2 },
++		func(v *selectedPrepareRequest) { v.Values = map[string]string{"UNKNOWN": "x"} },
++		func(v *selectedPrepareRequest) { v.Values = map[string]string{"SITE_ACCESS_SECRET": "foreign"} },
++	} {
++		copy := r
++		change(&copy)
++		if w := selectedWire(t, svc, copy); w.Code < 400 {
++			t.Fatal("mismatch accepted")
++		}
++	}
++	validRaw, _ := json.Marshal(r)
++	for _, raw := range [][]byte{bytes.Replace(validRaw, []byte(`"selection":`), []byte(`"Selection":`), 1), bytes.Replace(validRaw, []byte(`"catalog_sha256":`), []byte(`"Catalog_SHA256":`), 1)} {
++		if w := selectionRPC(svc, "/v1/prepare-selected", raw, true); w.Code != 400 {
++			t.Fatal("case alias accepted")
++		}
++	}
++	for _, body := range []string{`{"capability":"a","capability":"b"}`, `{"unknown":1}`, `{} {}`, `null`} {
++		if w := selectionRPC(svc, "/v1/prepare-selected", []byte(body), true); w.Code != 400 {
++			t.Fatalf("malformed accepted %d", w.Code)
++		}
++	}
++	// Same version, changed image/entry -> stale proof denied before any
++	// mutation, even though the displayed version is identical.
++	doc["plugins"].([]any)[0].(map[string]any)["image_id"] = "sha256:" + strings.Repeat("d", 64)
++	writeSelectionFixture(t, source, key, doc)
++	if w := selectedWire(t, svc, r); w.Code != 409 {
++		t.Fatalf("same version refresh not denied %d", w.Code)
++	}
++	after, _ := os.ReadFile(secrets.path)
++	afterState, _ := os.ReadFile(store.path)
++	if !bytes.Equal(before, after) || !bytes.Equal(state, afterState) || d.count != 0 {
++		t.Fatal("rejected proof mutated secret state or Docker")
++	}
++}
++
++func TestSelectedPrepareExactSnapshotPersistsAndRejectsLegacyDowngrade(t *testing.T) {
++	svc, source, key, doc, d, secrets, store := selectionService(t)
++	r := selectionRequest(t, source)
++	// Refresh signed catalog *after* proof check when Docker inspect starts.
++	// Exact previously matched entry is still used, not latest image.
++	d.beforeInspect = func() {
++		doc["plugins"].([]any)[0].(map[string]any)["image_id"] = "sha256:" + strings.Repeat("d", 64)
++		writeSelectionFixture(t, source, key, doc)
++	}
++	w := selectedWire(t, svc, r)
++	if w.Code != 200 {
++		t.Fatalf("prepare %d %s", w.Code, w.Body.String())
++	}
++	if d.creates != 1 || d.container.Image != r.Selection.ImageID {
++		t.Fatal("wrong immutable image created")
++	}
++	disk, err := load(store.path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	record := disk.Preparations["sunspec\x00install-1"]
++	if record.Profile.Selection == nil || *record.Profile.Selection != r.Selection || record.PayloadHash != preparationDigest(disk.HostID, record.request(), record.Profile) {
++		t.Fatal("selection not durably bound")
++	}
++	state, _ := os.ReadFile(store.path)
++	if bytes.Contains(state, []byte(identityToken)) || bytes.Contains(state, []byte(testSecret)) {
++		t.Fatal("secret in record")
++	}
++	before, _ := os.ReadFile(secrets.path)
++	operations := d.count
++	if w := selectedWire(t, svc, r); w.Code != 409 {
++		t.Fatal("stale proof replay accepted after refresh")
++	}
++	newR := selectionRequest(t, source)
++	if w := selectedWire(t, svc, newR); w.Code != 409 {
++		t.Fatal("same generation switched to other proof")
++	}
++	legacy := apiRequest{Instance: r.Instance, Generation: r.Generation, RequestKey: r.RequestKey, Profile: r.Profile, IdentityToken: r.IdentityToken, Values: r.Values}
++	b, _ := json.Marshal(legacy)
++	if w := selectionRPC(svc, "/v1/prepare", b, true); w.Code != 409 {
++		t.Fatal("legacy protocol bypassed selected generation")
++	}
++	after, _ := os.ReadFile(secrets.path)
++	if !bytes.Equal(before, after) || d.count != operations {
++		t.Fatal("rejected replay mutated state")
++	}
++	// Reappearance of exact signed bytes allows safe same-key replay; it
++	// must never re-create or rewrite site/identity secrets.
++	doc["plugins"].([]any)[0].(map[string]any)["image_id"] = r.Selection.ImageID
++	writeSelectionFixture(t, source, key, doc)
++	if w := selectedWire(t, svc, r); w.Code != 200 || d.creates != 1 {
++		t.Fatalf("same proof replay %d %s", w.Code, w.Body.String())
++	}
++	after, _ = os.ReadFile(secrets.path)
++	if !bytes.Equal(before, after) {
++		t.Fatal("replay rewrote secrets")
++	}
++	for _, mutate := range []func(*selectedPrepareRequest){
++		func(v *selectedPrepareRequest) { v.IdentityToken = "different" },
++		func(v *selectedPrepareRequest) { v.Values = map[string]string{"SITE_BASE_URL": "http://different"} },
++		func(v *selectedPrepareRequest) { v.RequestKey = "different-key" },
++	} {
++		copy := r
++		mutate(&copy)
++		if w := selectedWire(t, svc, copy); w.Code != 409 {
++			t.Fatalf("mutated selected replay %d", w.Code)
++		}
++	}
++}
++
++func TestSelectionCatalogStrictAndLegacyWireUnchanged(t *testing.T) {
++	svc, source, key, doc, _, _, _ := selectionService(t)
++	r := selectionRequest(t, source)
++	b, _ := json.Marshal(r)
++	if w := selectionRPC(svc, "/v1/prepare", b, true); w.Code != 400 {
++		t.Fatal("legacy decoder accepted negotiated fields")
++	}
++	if w := selectionRPC(svc, "/v1/catalog", []byte("{}"), true); w.Code != 200 || strings.Contains(w.Body.String(), "catalog_sha256") {
++		t.Fatal("legacy projection changed")
++	}
++	// Signed catalog duplicate IDs / duplicate keys / expired catalog rejected.
++	e := doc["plugins"].([]any)[0]
++	doc["plugins"] = []any{e, e}
++	writeSelectionFixture(t, source, key, doc)
++	if _, err := source.Selections(); !errors.Is(err, ErrCatalog) {
++		t.Fatal("duplicate signed id accepted")
++	}
++	doc["plugins"] = []any{e}
++	raw, _ := json.Marshal(doc)
++	raw = append(append([]byte(`{"release_tag":"plugin-connectors-v1.0.1",`), raw[1:]...), nil...)
++	writeSelectionRaw(t, source, key, raw)
++	if _, err := source.Selections(); !errors.Is(err, ErrCatalog) {
++		t.Fatal("duplicate signed JSON key accepted")
++	}
++	doc["expires_at"] = time.Now().Add(-time.Second).Unix()
++	writeSelectionFixture(t, source, key, doc)
++	if _, err := source.Selections(); !errors.Is(err, ErrCatalog) {
++		t.Fatal("expired proof accepted")
++	}
++}
++
++func TestSelectedAdoptionOnlyExactProofAndLegacySerialization(t *testing.T) {
++	svc, source, key, doc, d, _, store := selectionService(t)
++	r := selectionRequest(t, source)
++	if w := selectedWire(t, svc, r); w.Code != 200 {
++		t.Fatalf("prepare %d", w.Code)
++	}
++	profile, _ := svc.preparer.profile("sunspec.g1")
++	if profile.Selection == nil || *profile.Selection != r.Selection {
++		t.Fatal("selected profile missing")
++	}
++	plain := preparationFixtureProfile()
++	raw, _ := json.Marshal(plain)
++	if bytes.Contains(raw, []byte("signed_selection")) {
++		t.Fatal("legacy payload serialization changed")
++	}
++	restart, err := newDockerPreparer(store, svc.preparer.engine, nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	proofs := source.SelectionProofs()
++	if err = restart.AdoptRecorded(func(p PreparationProfile) bool {
++		return p.Selection != nil && proofs[p.Selection.PluginID] == *p.Selection
++	}); err != nil {
++		t.Fatal(err)
++	}
++	if _, ok := restart.profile(profile.Name); !ok {
++		t.Fatal("matching proof not adopted")
++	}
++	// Same image, new version/catalog proof no longer vouches old record.
++	doc["plugins"].([]any)[0].(map[string]any)["version"] = "2.0.0"
++	writeSelectionFixture(t, source, key, doc)
++	restart, err = newDockerPreparer(store, svc.preparer.engine, nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	proofs = source.SelectionProofs()
++	if err = restart.AdoptRecorded(func(p PreparationProfile) bool {
++		return p.Selection != nil && proofs[p.Selection.PluginID] == *p.Selection
++	}); err != nil {
++		t.Fatal(err)
++	}
++	if _, ok := restart.profile(profile.Name); ok {
++		t.Fatal("different proof adopted same image")
++	}
++	if d.creates != 1 {
++		t.Fatal("restart adopted created new container")
++	}
++}
++
++func TestSelectionActualV117SignedCatalog(t *testing.T) {
++	root := os.Getenv("TP_TEST_CONNECTORS_ROOT")
++	if root == "" {
++		t.Skip("official signed catalog fixture not provided")
++	}
++	trust := os.Getenv("TP_TEST_CONNECTORS_TRUST")
++	for _, suffix := range []string{"", "-containerd"} {
++		path := filepath.Join(root, "plugins/connectors", "catalog-linux-"+runtime.GOARCH+suffix+".json")
++		source, err := NewCatalogSource(path, trust)
++		if err != nil {
++			t.Fatal(err)
++		}
++		rows, err := source.Selections()
++		if err != nil || len(rows) != 97 {
++			t.Fatalf("actual selections %d %v", len(rows), err)
++		}
++		found := map[string]bool{}
++		for _, row := range rows {
++			if row.proof.PluginID == "sunspec" || row.proof.PluginID == "ocpp" {
++				found[row.proof.PluginID] = true
++				if row.proof.Version != "1.0.0" || row.proof.ReleaseTag != "plugin-connectors-v1.0.17" {
++					t.Fatalf("unexpected prior selection %v", row.proof)
++				}
++				entry, err := source.selectExact(row.proof)
++				if err != nil || entry.ImageID != row.proof.ImageID {
++					t.Fatal("exact signed selection mismatch")
++				}
++			}
++		}
++		if len(found) != 2 {
++			t.Fatal("prior shared connectors absent")
++		}
++	}
++}
+diff --git a/agent/state.go b/agent/state.go
+index 9ae735eb1e8b8b9b7c4396dd7661a636a31b825f..219a0ebc5ef11c100b51e72c0f9d58ea0e3cf099 100644
+--- a/agent/state.go
++++ b/agent/state.go
+@@ -52,6 +52,7 @@ type diskState struct {
+ 	Resources              map[string]Reservation          `json:"resources"`
+ 	ReconciliationRequired map[string]bool                 `json:"reconciliation_required"`
+ 	Preparations           map[string]containerPreparation `json:"preparations,omitempty"`
++	SelectedReservations   map[string]SelectedReservation  `json:"selected_reservations,omitempty"`
+ }
+ 
+ type Store struct{ path string }
+@@ -418,6 +419,9 @@ func validateState(d diskState) error {
+ 			return errors.New("invalid reconciliation marker")
+ 		}
+ 	}
++	if err := validateSelectedReservations(d); err != nil {
++		return err
++	}
+ 	return validatePreparations(d)
+ }
+ func writeState(path string, d diskState) error {
+diff --git a/agent/testdata/retained_fixture.py b/agent/testdata/retained_fixture.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..22fa8518ef5eb4d617b62d5e43fb2ff4ce32287a
+--- /dev/null
++++ b/agent/testdata/retained_fixture.py
+@@ -0,0 +1,40 @@
++"""Offline create actual b95df7e Python retention records for Go interop."""
++from pathlib import Path
++from hashlib import sha256
++import dataclasses, json, shutil, sys
++
++sys.path.insert(0,sys.argv[1]+'/tools')
++from test_connector_retained_evidence import RetentionTest
++root=Path(sys.argv[2])
++test=RetentionTest()
++test.setUp()
++allrows=[]
++try:
++    for release,arch,store in [(17,'amd64',s) for s in ('classic','containerd')]+[(r,a,s) for r in (18,19) for a in ('amd64','arm64') for s in ('classic','containerd')]:
++        key,review,retained,now=test.sample(release,arch,store)
++        text=review.catalog_path.read_bytes().decode('utf-8')
++        # Exact raw object slice in source catalog array, excluding inter-entry whitespace.
++        import re
++        match=re.search(r'"plugins"\s*:\s*\[',text)
++        assert match
++        offset=match.end()
++        decoder=json.JSONDecoder()
++        while True:
++            while text[offset] in ' \r\n\t,': offset+=1
++            entry,end=decoder.raw_decode(text,offset)
++            if entry['id']==key.plugin_id:
++                raw=text[offset:end].encode()
++                break
++            offset=end
++        p=dict(catalog_sha256=key.catalog_sha256,entry_sha256=sha256(raw).hexdigest(),release_tag=key.release_tag,
++               plugin_id=key.plugin_id,version=key.version,image_archive_sha256=retained.image_archive_sha256,
++               image_archive_size=retained.image_archive_size,image_id=retained.image_id,image_platform=key.target_platform,
++               image_store=key.image_store, service_identifier=entry['platform'].get('service_identifier') or entry['platform']['protocol_type'])
++        assert p['entry_sha256']!=retained.entry_sha256
++        allrows.append(dict(proof=p,metadata=dataclasses.asdict(retained),when=now))
++    shutil.copytree(test.saved,root/'cache')
++    shutil.copyfile(test.keyfile,root/'trust.pem')
++    (root/'expected.json').write_text(json.dumps(allrows,indent=2))
++    print('Python actual retained records:',len(allrows))
++finally:
++    test.doCleanups()

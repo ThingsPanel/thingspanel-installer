@@ -1,0 +1,411 @@
+diff --git a/agent/ISOLATED-RUNTIME-INVENTORY-HOLD.md b/agent/ISOLATED-RUNTIME-INVENTORY-HOLD.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..df13969ff2ea4853897c4aee1d0148e99372e712
+--- /dev/null
++++ b/agent/ISOLATED-RUNTIME-INVENTORY-HOLD.md
+@@ -0,0 +1,48 @@
++# Isolated runtime inventory observation — review only
++Source-only supplement after first-admission HOLD f97417c.
++No endpoint, host-socket constructor, default HTTP transport, production
++caller, ledger write, reservation, generation acceptance or container
++mutation. Only synthetic explicitly supplied RoundTripper tests exercise
++the helper. No user's Docker socket, containers or credentials inspected.
++
++Docker Engine API reference v1.45
++https://docs.docker.com/reference/api/engine/version/v1.45/ documents
++GET /containers/json list; all=true includes stopped, default only
++running; limit/filters restrict results; list smaller than full inspect.
++Engine version history
++https://docs.docker.com/reference/api/engine/version-history/
++distinguishes inspect endpoint Aliases and DNSNames.
++The reviewed helper sends GET /containers/json?all=1 on explicitly
++injected disposable scope; no filters/limit and no auth/redirect/default
++network. It rejects extra/missing/duplicated/invalid IDs compared to a
++predeclared exact isolated expected-ID set *before* inspecting any ID.
++No foreign extra inspection. Strict body bound and duplicate JSON checks,
++status/shape errors fail closed. Then GET /containers/{id}/json only
++for exact predeclared IDs, followed by second unfiltered list equality
++to detect observable scope drift. Returns only known ID/classification,
++never labels, environment, daemon error bodies or secrets.
++
++Synthetic tests include unknown request-key stopped container bearing
++exact host/instance markers, legacy name, target network DNS alias,
++partial marker, unrelated declared isolated record. Matching owned
++markers are conflicts for admission, NOT cryptographically authenticated
++owner labels. Missing/inconsistent inspect, partial/malformed marker
++ambiguous; truncated/inaccessible/list drift fails incomplete. Exact
++empty declared scope still only means snapshot observation, never
++no-history authorization. Duplicate IDs, missing/extra scope, malformed
++JSON/status errors and inspect errors deny. Native ARM64/emulated AMD64
++targeted unit tests in disposable cached network-none containers; no
++actual production daemon enumeration or hardware.
++
++Next safe prerequisite: verified registered isolated daemon/host epoch
++and authenticated CE never-provisioned instance/identity/operation/tombstone
++binding; independently establish actual complete inspection authority over
++the entire owned runtime scope (not a label filter or caller-invented
++expected list). On real host, include stopped, unresolved, unknown-key
++orphan, legacy names/aliases and ambiguous/unlabelled conflicting workloads;
++deny partial/foreign scope, permission errors, or uncertain history.
++Re-listing can detect observed changes but cannot prevent a transient
++create/remove or independent writer. A later explicit first-only receipt
++requires exclusive operation and trusted host/CE proof, bounded expiry
++and recheck immediately before effect. This helper deliberately cannot
++mint a positive reservation/readback or bypass f97417c negative-only gate.
+diff --git a/agent/isolated_runtime_inventory.go b/agent/isolated_runtime_inventory.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..63dc61939b9c94c2c7146ec0d17c1b8f54168e98
+--- /dev/null
++++ b/agent/isolated_runtime_inventory.go
+@@ -0,0 +1,197 @@
++//go:build linux
++
++package agent
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"io"
++	"net/http"
++	"reflect"
++	"sort"
++	"strconv"
++	"strings"
++)
++
++// Isolated review helper only. No service registration, Unix constructor,
++// default transport or admission authority. ExpectedIDs are a separately
++// supplied complete disposable-daemon scope, not a proof of production
++// host ownership or no prior history. Never call on a shared daemon.
++const inventoryMaxRecords = 128
++
++var ErrInventoryIncomplete = errors.New("isolated runtime inventory incomplete or changed; refuse interpretation")
++
++type isolatedInventoryScope struct {
++	HostID, Instance, Alias string
++	LegacyNames             []string
++	ExpectedIDs             []string
++}
++type isolatedInventoryRecord struct{ ID, Classification string }
++type isolatedInventoryObservation struct {
++	EnumeratedExpectedScope bool
++	Records                 []isolatedInventoryRecord
++}
++type inventoryListRow struct {
++	ID     string `json:"Id"`
++	Names  []string
++	Labels map[string]string
++	State  string
++}
++type inventoryInspectRow struct {
++	ID              string `json:"Id"`
++	Name            string
++	Config          *struct{ Labels map[string]string }
++	State           *struct{ Status string }
++	NetworkSettings *struct {
++		Networks map[string]struct{ Aliases, DNSNames []string }
++	}
++}
++
++func inventoryRead(ctx context.Context, rt http.RoundTripper, path string, out any) error {
++	if ctx == nil || rt == nil {
++		return ErrInventoryIncomplete
++	}
++	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://docker"+dockerPreparationAPI+path, nil)
++	if err != nil {
++		return ErrInventoryIncomplete
++	}
++	// No redirects, no default HTTP client, no cookies, auth, or error body.
++	resp, err := rt.RoundTrip(req)
++	if err != nil || resp == nil || resp.Body == nil {
++		return ErrInventoryIncomplete
++	}
++	defer resp.Body.Close()
++	if resp.StatusCode != http.StatusOK {
++		return ErrInventoryIncomplete
++	}
++	b, err := io.ReadAll(io.LimitReader(resp.Body, 1024*1024+1))
++	if err != nil || len(b) > 1024*1024 || uniqueJSON(b) != nil || json.Unmarshal(b, out) != nil {
++		return ErrInventoryIncomplete
++	}
++	return nil
++}
++func inventoryStateOK(s string) bool {
++	switch s {
++	case "created", "restarting", "running", "removing", "paused", "exited", "dead":
++		return true
++	}
++	return false
++}
++func inventoryList(ctx context.Context, rt http.RoundTripper, expected map[string]bool) (map[string]inventoryListRow, error) {
++	var rows []inventoryListRow
++	// Docker documented list semantics: all=true, no label/name filters,
++	// limit, or running-only view. Exact expected disposable IDs must match
++	// before inspecting anything. Extra records never inspected.
++	if inventoryRead(ctx, rt, "/containers/json?all=1", &rows) != nil || rows == nil || len(rows) != len(expected) || len(rows) > inventoryMaxRecords {
++		return nil, ErrInventoryIncomplete
++	}
++	out := map[string]inventoryListRow{}
++	for _, v := range rows {
++		if !validHexID(v.ID) || !expected[v.ID] || len(v.Names) == 0 || !inventoryStateOK(v.State) {
++			return nil, ErrInventoryIncomplete
++		}
++		if _, seen := out[v.ID]; seen {
++			return nil, ErrInventoryIncomplete
++		}
++		out[v.ID] = v
++	}
++	return out, nil
++}
++func inventorySameLabels(a, b map[string]string) bool {
++	if len(a) != len(b) {
++		return false
++	}
++	for k, v := range a {
++		if w, ok := b[k]; !ok || w != v {
++			return false
++		}
++	}
++	return true
++}
++func inventoryClassify(s isolatedInventoryScope, l inventoryListRow, v inventoryInspectRow) string {
++	if v.ID != l.ID || v.Config == nil || v.State == nil || v.NetworkSettings == nil || v.NetworkSettings.Networks == nil || v.Name == "" || v.State.Status != l.State || !inventorySameLabels(v.Config.Labels, l.Labels) || len(l.Names) != 1 || l.Names[0] != v.Name {
++		return "ambiguous-record"
++	}
++	name := strings.TrimPrefix(v.Name, "/")
++	labels := v.Config.Labels
++	host := labels["io.thingspanel.agent.host"]
++	inst := labels["io.thingspanel.agent.instance"]
++	ownHost, ownInstance := preparationHash(s.HostID), preparationHash(s.Instance)
++	// Exact host/instance markers are a definite local conflict to investigate,
++	// never authenticated ownership: labels can be forged. Unknown operation
++	// keys remain detectable because the instance marker is independent of key.
++	if host == ownHost && inst == ownInstance {
++		genRaw := labels["io.thingspanel.agent.generation"]
++		gen, err := strconv.ParseUint(genRaw, 10, 64)
++		payload := labels["io.thingspanel.agent.payload"]
++		if labels["io.thingspanel.agent.protocol"] != "create-only-v1" || !validHexID(labels["io.thingspanel.agent.operation"]) || err != nil || gen == 0 || strconv.FormatUint(gen, 10) != genRaw || !strings.HasPrefix(payload, "sha256:") || !validHexID(strings.TrimPrefix(payload, "sha256:")) || !validPreparationName(name) {
++			return "ambiguous-marker"
++		}
++		return "matching-owned-markers"
++	}
++	if name == s.Alias || name == s.Instance {
++		return "name-conflict"
++	}
++	for _, n := range s.LegacyNames {
++		if name == n {
++			return "legacy-name-conflict"
++		}
++	}
++	for _, network := range v.NetworkSettings.Networks {
++		for _, alias := range append(append([]string{}, network.Aliases...), network.DNSNames...) {
++			if alias == s.Alias {
++				return "network-alias-conflict"
++			}
++		}
++	}
++	if inst == ownInstance || host == ownHost && !validHexID(inst) || (host != "" || inst != "" || strings.HasPrefix(name, "tp-agent-prepared-")) && (!validHexID(host) || !validHexID(inst)) {
++		return "ambiguous-marker"
++	}
++	return "other-declared-isolated-record"
++}
++
++// Snapshot observation of explicitly known isolated scope. Two matching
++// complete listings fence detectable drift across inspection, not atomic
++// inventory or authoritative historical absence. No affirmative receipt.
++func observeIsolatedRuntimeInventory(ctx context.Context, rt http.RoundTripper, s isolatedInventoryScope) (isolatedInventoryObservation, error) {
++	empty := isolatedInventoryObservation{}
++	if !valid(s.HostID) || len(s.HostID) > 256 || !aliasPattern.MatchString(s.Instance) || !aliasPattern.MatchString(s.Alias) || s.ExpectedIDs == nil || len(s.ExpectedIDs) > inventoryMaxRecords {
++		return empty, ErrInventoryIncomplete
++	}
++	expected := map[string]bool{}
++	for _, id := range s.ExpectedIDs {
++		if !validHexID(id) || expected[id] {
++			return empty, ErrInventoryIncomplete
++		}
++		expected[id] = true
++	}
++	for _, name := range s.LegacyNames {
++		if !aliasPattern.MatchString(name) {
++			return empty, ErrInventoryIncomplete
++		}
++	}
++	listed, err := inventoryList(ctx, rt, expected)
++	if err != nil {
++		return empty, err
++	}
++	ids := append([]string{}, s.ExpectedIDs...)
++	sort.Strings(ids)
++	out := isolatedInventoryObservation{Records: []isolatedInventoryRecord{}}
++	for _, id := range ids {
++		var row inventoryInspectRow
++		if inventoryRead(ctx, rt, "/containers/"+id+"/json", &row) != nil {
++			return empty, ErrInventoryIncomplete
++		}
++		out.Records = append(out.Records, isolatedInventoryRecord{ID: id, Classification: inventoryClassify(s, listed[id], row)})
++	}
++	after, err := inventoryList(ctx, rt, expected)
++	if err != nil || !reflect.DeepEqual(listed, after) {
++		return empty, ErrInventoryIncomplete
++	}
++	if ctx.Err() != nil {
++		return empty, ErrInventoryIncomplete
++	}
++	out.EnumeratedExpectedScope = true
++	return out, nil
++}
+diff --git a/agent/isolated_runtime_inventory_test.go b/agent/isolated_runtime_inventory_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..53054627aa983678bdb6ba4b0b65b3b97a28c557
+--- /dev/null
++++ b/agent/isolated_runtime_inventory_test.go
+@@ -0,0 +1,148 @@
++//go:build linux
++
++package agent
++
++import (
++	"context"
++	"encoding/json"
++	"net/http"
++	"strings"
++	"testing"
++)
++
++type inventoryFixture struct {
++	scope       isolatedInventoryScope
++	rows        []inventoryListRow
++	ins         map[string]inventoryInspectRow
++	calls       []string
++	listCount   int
++	drift       bool
++	extra       bool
++	status      int
++	duplicate   bool
++	malformed   bool
++	inspectFail bool
++}
++
++func inventoryTestFixture() *inventoryFixture {
++	f := &inventoryFixture{scope: isolatedInventoryScope{HostID: "fixture-host", Instance: "sunspec", Alias: "tp-plugin-sunspec", LegacyNames: []string{"legacy-sunspec"}, ExpectedIDs: []string{}}, ins: map[string]inventoryInspectRow{}}
++	add := func(ch, name, state string, labels map[string]string, aliases, dns []string) {
++		id := strings.Repeat(ch, 64)
++		f.scope.ExpectedIDs = append(f.scope.ExpectedIDs, id)
++		v := inventoryInspectRow{ID: id, Name: "/" + name}
++		v.Config = &struct{ Labels map[string]string }{labels}
++		v.State = &struct{ Status string }{state}
++		v.NetworkSettings = &struct {
++			Networks map[string]struct{ Aliases, DNSNames []string }
++		}{map[string]struct{ Aliases, DNSNames []string }{"fixture-net": {aliases, dns}}}
++		f.rows = append(f.rows, inventoryListRow{ID: id, Names: []string{v.Name}, Labels: labels, State: state})
++		f.ins[id] = v
++	}
++	h, i := preparationHash(f.scope.HostID), preparationHash(f.scope.Instance)
++	add("a", preparationName(f.scope.HostID, f.scope.Instance, "unknown-orphan-key"), "exited", map[string]string{"io.thingspanel.agent.host": h, "io.thingspanel.agent.instance": i, "io.thingspanel.agent.operation": preparationHash("unknown-orphan-key"), "io.thingspanel.agent.protocol": "create-only-v1", "io.thingspanel.agent.generation": "7", "io.thingspanel.agent.payload": "sha256:" + strings.Repeat("e", 64)}, nil, nil)
++	add("b", "legacy-sunspec", "running", nil, nil, nil)
++	add("c", "fixture-other", "created", nil, nil, []string{f.scope.Alias})
++	add("d", "tp-agent-prepared-"+strings.Repeat("e", 40), "dead", nil, nil, nil)
++	add("e", "unrelated-disposable", "exited", nil, nil, nil)
++	return f
++}
++func (f *inventoryFixture) roundTrip(r *http.Request) (*http.Response, error) {
++	f.calls = append(f.calls, r.URL.Path+"?"+r.URL.RawQuery)
++	if r.Method != "GET" || r.Header.Get("Authorization") != "" {
++		return imageResponse(500, ""), nil
++	}
++	if r.URL.Path == dockerPreparationAPI+"/containers/json" {
++		if r.URL.RawQuery != "all=1" {
++			return imageResponse(500, ""), nil
++		}
++		f.listCount++
++		if f.status != 0 {
++			return imageResponse(f.status, "never expose this body"), nil
++		}
++		if f.malformed {
++			return imageResponse(200, `[{"Id":"a","Id":"b"}]`), nil
++		}
++		rows := append([]inventoryListRow{}, f.rows...)
++		if f.extra {
++			rows = append(rows, inventoryListRow{ID: strings.Repeat("f", 64), Names: []string{"/foreign"}, State: "running"})
++		}
++		if f.duplicate {
++			rows[1] = rows[0]
++		}
++		if f.drift && f.listCount == 2 {
++			rows[0].State = "running"
++		}
++		b, _ := json.Marshal(rows)
++		return imageResponse(200, string(b)), nil
++	}
++	if strings.HasPrefix(r.URL.Path, dockerPreparationAPI+"/containers/") && strings.HasSuffix(r.URL.Path, "/json") {
++		if r.URL.RawQuery != "" || f.inspectFail {
++			return imageResponse(404, ""), nil
++		}
++		id := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, dockerPreparationAPI+"/containers/"), "/json")
++		v, ok := f.ins[id]
++		if !ok {
++			return imageResponse(404, ""), nil
++		}
++		b, _ := json.Marshal(v)
++		return imageResponse(200, string(b)), nil
++	}
++	return imageResponse(500, "unexpected path"), nil
++}
++func TestIsolatedInventoryUnfilteredScopeAndRecordClasses(t *testing.T) {
++	f := inventoryTestFixture()
++	out, e := observeIsolatedRuntimeInventory(context.Background(), imageTransport(f.roundTrip), f.scope)
++	if e != nil || !out.EnumeratedExpectedScope || len(out.Records) != 5 || len(f.calls) != 7 || f.listCount != 2 {
++		t.Fatalf("isolated inventory shape %+v %v", out, e)
++	}
++	expected := []string{"matching-owned-markers", "legacy-name-conflict", "network-alias-conflict", "ambiguous-marker", "other-declared-isolated-record"}
++	for i, r := range out.Records {
++		if r.Classification != expected[i] {
++			t.Fatalf("classification %d: %s", i, r.Classification)
++		}
++	}
++}
++func TestIsolatedInventoryUnexpectedAndIncompleteNeverInspectForeign(t *testing.T) {
++	for _, set := range []func(*inventoryFixture){
++		func(f *inventoryFixture) { f.extra = true }, func(f *inventoryFixture) { f.rows = f.rows[1:] }, func(f *inventoryFixture) { f.duplicate = true }, func(f *inventoryFixture) { f.malformed = true }, func(f *inventoryFixture) { f.status = 500 },
++	} {
++		f := inventoryTestFixture()
++		set(f)
++		v, e := observeIsolatedRuntimeInventory(context.Background(), imageTransport(f.roundTrip), f.scope)
++		if e == nil || v.EnumeratedExpectedScope || len(v.Records) != 0 || len(f.calls) != 1 {
++			t.Fatal("incomplete/unknown inventory inspected")
++		}
++	}
++	for _, set := range []func(*inventoryFixture){func(f *inventoryFixture) { f.drift = true }, func(f *inventoryFixture) { f.inspectFail = true }} {
++		f := inventoryTestFixture()
++		set(f)
++		v, e := observeIsolatedRuntimeInventory(context.Background(), imageTransport(f.roundTrip), f.scope)
++		if e == nil || v.EnumeratedExpectedScope || len(v.Records) != 0 {
++			t.Fatal("incomplete or drifting inventory accepted")
++		}
++	}
++}
++func TestIsolatedInventoryEmptyAndAmbiguousNeverAuthorize(t *testing.T) {
++	f := inventoryTestFixture()
++	f.scope.ExpectedIDs = []string{}
++	f.rows = nil
++	out, e := observeIsolatedRuntimeInventory(context.Background(), imageTransport(f.roundTrip), f.scope)
++	if e != nil || !out.EnumeratedExpectedScope || len(out.Records) != 0 || f.listCount != 2 {
++		t.Fatal("expected isolated empty snapshot", e)
++	}
++	// The only output describes enumeration; no grant or admission field.
++	f = inventoryTestFixture()
++	id := f.scope.ExpectedIDs[0]
++	v := f.ins[id]
++	v.NetworkSettings = nil
++	f.ins[id] = v
++	out, e = observeIsolatedRuntimeInventory(context.Background(), imageTransport(f.roundTrip), f.scope)
++	if e != nil || out.Records[0].Classification != "ambiguous-record" {
++		t.Fatal("missing inspect data was not ambiguous")
++	}
++	f = inventoryTestFixture()
++	f.scope.ExpectedIDs = nil
++	if _, e = observeIsolatedRuntimeInventory(context.Background(), imageTransport(f.roundTrip), f.scope); e == nil || len(f.calls) != 0 {
++		t.Fatal("missing explicit isolated scope accepted")
++	}
++}

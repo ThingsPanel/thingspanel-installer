@@ -1,0 +1,467 @@
+From 7284397f299a8c003276335e30f921a031ca466e Mon Sep 17 00:00:00 2001
+From: zjhong <zjhong@gmail.com>
+Date: Wed, 30 Dec 2026 17:25:58 +0800
+Subject: [PATCH] Review durable selected Prepare intent without completion or
+ dispatch
+
+---
+ agent/PREPARE-OPERATION-INTENT-HOLD.md      |   9 +
+ agent/prepare_operation_intent_hold.go      | 158 +++++++++++++++
+ agent/prepare_operation_intent_hold_test.go | 206 ++++++++++++++++++++
+ agent/state.go                              |  32 ++-
+ 4 files changed, 397 insertions(+), 8 deletions(-)
+ create mode 100644 agent/PREPARE-OPERATION-INTENT-HOLD.md
+ create mode 100644 agent/prepare_operation_intent_hold.go
+ create mode 100644 agent/prepare_operation_intent_hold_test.go
+
+diff --git a/agent/PREPARE-OPERATION-INTENT-HOLD.md b/agent/PREPARE-OPERATION-INTENT-HOLD.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..248b88deea2e642f7903dba313829e08d237db4f
+--- /dev/null
++++ b/agent/PREPARE-OPERATION-INTENT-HOLD.md
+@@ -0,0 +1,9 @@
++# Prepare operation intent — review-only HOLD
++
++This is an unregistered additive candidate, not a new route, executor, admission gate or completed-effect receipt. Based on Agent review source 22dfff876b3a1a3871091ee0317b50552d8d3a21. The prior effect audit established that legacy preparation and activation lack immutable CE operation-bound completion; this change records **only pre-effect intent** for one selected upgrade Prepare (not first install, removal, activation, broker or any actual effect).
++
++- Uses the existing Store file, private-file checks, process lock and atomic fsync/write/rename/directory fsync. No parallel shadow ledger. Optional new journal state omitted on legacy empty state; legacy decoder behavior retained when journal absent, and older binaries reject new populated unknown field rather than silently deleting history. No production callers register or invoke this candidate. Invalid journal receipt hash, duplicate JSON keys including at parent, explicit null, unknown fields, wrong parent reservation/host, duplicate target generation/request, malformed record, or corrupt state refuse.
++- Append binds exact existing selected reservation (host, instance, service, CE op, old/target generation, request key, signed catalog/entry/archive/size/image/arch/store), exact Prepare phase, expected host-bound preparation digest, opaque identity record ID, authority-context digest, previously recorded old identity digest, deterministic intended container name, and a deterministic SHA256 over the intent record. It requires exact current target watermark, live non-cancelled reservation, no target legacy request history, and no duplicate operation or conflicting target/key. Syntax and local readiness are not authentication or dispatch authority. No secrets, raw identity token, values, or broker access.
++- Duplicate append fails closed even if identical; exact read after reopen requires expected full request and receipt hash, is byte-read-only except existing lock machinery, never dispatches. Unknown receipt/mismatch returns no record. A caller losing the append response must know the expected deterministic receipt digest from exact trusted inputs/old reservation or otherwise stay pending; do not guess or treat absence as receipt. No completed state exists. Historical intent can be read exactly but is never current authorization or accepted history; journal does not establish crash completion, external atomicity, or evidence against malicious local file rewrites.
++- Before wiring: agree with CE on authenticated tenant/host/daemon epoch/op+phase identity, authority context canonicalization, independent broker identity authority and exact verified preparation input digest (no hashing low-entropy secrets); agree on ownership and durable pre-effect phase, fail-closed old-version compatibility, selected dispatch integration under existing locks, same-op external outcome observation, and CE CAS completion. Existing first-install no-history gate remains negative only. This is intentionally restricted to previously reserved selected transitions. Do not use record existence, hash, generation watermark or a reservation as authorization to Prepare.
++- Synthetic tests: prior signature-verified fixture, synthetic owned reservation, no Prepare/activation/broker/socket call from the new tests, exact read after reopen, immutable legacy fields, mismatch host/op/gen/key/proof/payload/identity/authority/phase/hash, duplicate append, target conflict under different op, expired/cancelled reservation, legacy history, corrupt hash, duplicate JSON. Both architectures compiled and ran in the cached ARM64 Alpine container with network none, read-only filesystem, all capabilities dropped, no host socket; ARM64 native, AMD64 executable emulated. Existing FIFO and reservation test (mock transport only) also pass. No actual hardware, stock deployment or release claims.
+diff --git a/agent/prepare_operation_intent_hold.go b/agent/prepare_operation_intent_hold.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..f34a1c718e8c6a02fc5601e2abc1124c6a567da2
+--- /dev/null
++++ b/agent/prepare_operation_intent_hold.go
+@@ -0,0 +1,158 @@
++//go:build linux
++
++package agent
++
++import (
++	"crypto/sha256"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"strconv"
++	"time"
++)
++
++// Review-only, unregistered and intent-only. These bytes do not authorize an
++// effect, attest first installation, or constitute a completed receipt.
++const prepareIntentPhase = "prepare"
++const maxPrepareOperationIntents = 4096
++
++var errPrepareIntentUnknown = errors.New("prepare intent receipt unknown")
++
++type prepareIntentRequest struct {
++	Reservation            SelectedReservationRequest `json:"reservation"`
++	Phase                  string                     `json:"phase"`
++	PreparationSHA256      string                     `json:"preparation_sha256"`
++	IdentityRecordID       string                     `json:"identity_record_id"`
++	AuthorityContextSHA256 string                     `json:"authority_context_sha256"`
++}
++
++type prepareOperationIntent struct {
++	Request           prepareIntentRequest `json:"request"`
++	State             string               `json:"state"`
++	OldIdentitySHA256 string               `json:"old_identity_sha256"`
++	ContainerName     string               `json:"container_name"`
++	ReceiptSHA256     string               `json:"receipt_sha256"`
++}
++
++func (r prepareIntentRequest) valid() bool {
++	return r.Reservation.valid() && r.Phase == prepareIntentPhase &&
++		validImageID(r.PreparationSHA256) && operationPattern.MatchString(r.IdentityRecordID) &&
++		validHexID(r.AuthorityContextSHA256)
++}
++
++func (i prepareOperationIntent) receiptHash() string {
++	i.ReceiptSHA256 = ""
++	raw, _ := json.Marshal(i)
++	return fmt.Sprintf("%x", sha256.Sum256(raw))
++}
++
++func validatePrepareOperationIntents(d diskState) error {
++	if len(d.PrepareOperationIntents) > maxPrepareOperationIntents {
++		return ErrInvalidState
++	}
++	byKey, byGeneration := map[string]bool{}, map[string]bool{}
++	for op, i := range d.PrepareOperationIntents {
++		r := i.Request.Reservation
++		old, found := d.SelectedReservations[op]
++		if !i.Request.valid() || op != r.OperationID || r.HostID != d.HostID ||
++			!found || old.Request != r || i.OldIdentitySHA256 != old.OldIdentitySHA256 ||
++			d.MaxGeneration[r.Instance] < r.TargetGeneration || i.State != "intent-only" ||
++			i.ContainerName != preparationName(r.HostID, r.Instance, r.RequestKey) ||
++			i.ReceiptSHA256 != i.receiptHash() {
++			return ErrInvalidState
++		}
++		key := r.Instance + "\x00" + r.RequestKey
++		generation := r.Instance + "\x00" + strconv.FormatUint(r.TargetGeneration, 10)
++		if byKey[key] || byGeneration[generation] {
++			return ErrInvalidState
++		}
++		byKey[key], byGeneration[generation] = true, true
++	}
++	return nil
++}
++
++// recordPrepareOperationIntent appends one owned selected-transition intent
++// before any Prepare work. It requires a pre-existing exact reservation and
++// accepted target watermark, but neither is effect authority. No first-install
++// inference, legacy backfill, external calls, completion or retry dispatch.
++// The expected preparation digest and opaque identity/authority references
++// require later authenticated CE binding; their syntax is not authentication.
++func (s *Store) recordPrepareOperationIntent(q prepareIntentRequest) (prepareOperationIntent, error) {
++	var out prepareOperationIntent
++	if !q.valid() {
++		return out, ErrPreparationPolicy
++	}
++	r := q.Reservation
++	err := withLock(s.path, func() error {
++		d, err := load(s.path)
++		if err != nil {
++			return err
++		}
++		if d.HostID != r.HostID || d.MaxGeneration[r.Instance] != r.TargetGeneration {
++			return ErrResourceConflict
++		}
++		old, found := d.SelectedReservations[r.OperationID]
++		now := time.Now().Unix()
++		if !found || old.Request != r || old.Cancelled || now < old.CreatedUnix || now >= old.ExpiresUnix {
++			return ErrResourceConflict
++		}
++		if _, duplicate := d.PrepareOperationIntents[r.OperationID]; duplicate {
++			// Lost append reply resolves by exact read; never a new dispatch.
++			return ErrResourceConflict
++		}
++		if len(d.PrepareOperationIntents) >= maxPrepareOperationIntents {
++			return ErrResourceConflict
++		}
++		for _, i := range d.PrepareOperationIntents {
++			p := i.Request.Reservation
++			if p.Instance == r.Instance && (p.RequestKey == r.RequestKey || p.TargetGeneration == r.TargetGeneration) {
++				return ErrResourceConflict
++			}
++		}
++		// Existing target request history disproves pre-effect intent. Do not
++		// attempt to wrap a legacy effect in a newly generated operation ID.
++		for _, request := range d.Requests {
++			if request.Instance == r.Instance && (request.RequestKey == r.RequestKey || request.Generation == r.TargetGeneration) {
++				return ErrResourceConflict
++			}
++		}
++		i := prepareOperationIntent{Request: q, State: "intent-only", OldIdentitySHA256: old.OldIdentitySHA256,
++			ContainerName: preparationName(r.HostID, r.Instance, r.RequestKey)}
++		i.ReceiptSHA256 = i.receiptHash()
++		if d.PrepareOperationIntents == nil {
++			d.PrepareOperationIntents = map[string]prepareOperationIntent{}
++		}
++		d.PrepareOperationIntents[r.OperationID] = i
++		if err = validatePrepareOperationIntents(d); err != nil {
++			return err
++		}
++		if err = writeState(s.path, d); err != nil {
++			return err
++		}
++		out = i
++		return nil
++	})
++	return out, err
++}
++
++// Exact read is historical intent metadata ONLY. It can never imply that
++// Prepare ran or is authorized now, even if reservation/generation moves on.
++func (s *Store) readPrepareOperationIntent(q prepareIntentRequest, receiptSHA256 string) (prepareOperationIntent, error) {
++	var out prepareOperationIntent
++	if !q.valid() || !validHexID(receiptSHA256) {
++		return out, ErrPreparationPolicy
++	}
++	err := withLock(s.path, func() error {
++		d, err := load(s.path)
++		if err != nil {
++			return err
++		}
++		i, found := d.PrepareOperationIntents[q.Reservation.OperationID]
++		if !found || d.HostID != q.Reservation.HostID || i.Request != q || i.ReceiptSHA256 != receiptSHA256 {
++			return errPrepareIntentUnknown
++		}
++		out = i
++		return nil
++	})
++	return out, err
++}
+diff --git a/agent/prepare_operation_intent_hold_test.go b/agent/prepare_operation_intent_hold_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..b045203f14df0c61dc1f3398af49f8d256a557ea
+--- /dev/null
++++ b/agent/prepare_operation_intent_hold_test.go
+@@ -0,0 +1,206 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"errors"
++	"os"
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++)
++
++func prepareIntentFixture(t *testing.T) (*Store, string, prepareIntentRequest) {
++	t.Helper()
++	store, path := initialized(t)
++	source, _, _ := selectedFixtureCatalog(t)
++	rows, err := source.Selections()
++	if err != nil || len(rows) != 1 {
++		t.Fatal("signed synthetic fixture")
++	}
++	host, err := store.HostID()
++	if err != nil {
++		t.Fatal(err)
++	}
++	proof := rows[0].proof
++	r := SelectedReservationRequest{Capability: SignedEntryReservationCapability, HostID: host, Instance: proof.PluginID,
++		ServiceIdentifier: proof.ServiceIdentifier, OperationID: "operation-fixture", OldGeneration: 1, TargetGeneration: 2,
++		RequestKey: "prepare-fixture", Selection: proof}
++	now := time.Now().Unix()
++	// A synthetic owned journal only; no Prepare, activation, engine or
++	// broker is constructed. No claim that the mocked reservation is admission.
++	if err = store.AcceptGeneration(r.Instance, 2); err != nil {
++		t.Fatal(err)
++	}
++	if err = withLock(path, func() error {
++		d, e := load(path)
++		if e != nil {
++			return e
++		}
++		d.SelectedReservations = map[string]SelectedReservation{r.OperationID: {Request: r, OldIdentitySHA256: strings.Repeat("a", 64),
++			CreatedUnix: now, ExpiresUnix: now + 120}}
++		return writeState(path, d)
++	}); err != nil {
++		t.Fatal(err)
++	}
++	return store, path, prepareIntentRequest{Reservation: r, Phase: prepareIntentPhase,
++		PreparationSHA256: "sha256:" + strings.Repeat("b", 64), IdentityRecordID: "identity-fixture",
++		AuthorityContextSHA256: strings.Repeat("c", 64)}
++}
++func TestPrepareIntentDurableExactReadOnly(t *testing.T) {
++	s, path, q := prepareIntentFixture(t)
++	before, err := load(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err = s.readPrepareOperationIntent(q, strings.Repeat("a", 64)); !errors.Is(err, errPrepareIntentUnknown) {
++		t.Fatal("missing receipt accepted", err)
++	}
++	got, err := s.recordPrepareOperationIntent(q)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if got.State != "intent-only" || got.Request != q || got.ReceiptSHA256 != got.receiptHash() || got.ContainerName == "" {
++		t.Fatal("bad intent")
++	}
++	after, err := load(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if after.PrepareOperationIntents[q.Reservation.OperationID] != got {
++		t.Fatal("not durable")
++	}
++	after.PrepareOperationIntents = nil
++	// Compare canonical serialization of all original state fields.
++	rawBefore, _ := os.ReadFile(path)
++	if !reflect.DeepEqual(before, after) {
++		t.Fatal("effect/state changed")
++	}
++	reopened, err := Open(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if read, e := reopened.readPrepareOperationIntent(q, got.ReceiptSHA256); e != nil || read != got {
++		t.Fatal("exact reopen", e)
++	}
++	if _, err = reopened.recordPrepareOperationIntent(q); !errors.Is(err, ErrResourceConflict) {
++		t.Fatal("duplicate append", err)
++	}
++	mutters := []func(*prepareIntentRequest){
++		func(x *prepareIntentRequest) { x.Reservation.OperationID = "wrong-op" },
++		func(x *prepareIntentRequest) { x.Reservation.HostID = "wrong-host" },
++		func(x *prepareIntentRequest) { x.Reservation.RequestKey = "wrong-key" },
++		func(x *prepareIntentRequest) { x.Reservation.OldGeneration++; x.Reservation.TargetGeneration++ },
++		func(x *prepareIntentRequest) { x.Reservation.Selection.Version = "99.0.0" },
++		func(x *prepareIntentRequest) { x.PreparationSHA256 = "sha256:" + strings.Repeat("d", 64) },
++		func(x *prepareIntentRequest) { x.IdentityRecordID = "wrong-identity" },
++		func(x *prepareIntentRequest) { x.AuthorityContextSHA256 = strings.Repeat("d", 64) },
++		func(x *prepareIntentRequest) { x.Phase = "activate" },
++	}
++	for _, mut := range mutters {
++		x := q
++		mut(&x)
++		if r, e := reopened.readPrepareOperationIntent(x, got.ReceiptSHA256); e == nil || r != (prepareOperationIntent{}) {
++			t.Fatal("wrong receipt accepted")
++		}
++		if r, e := reopened.recordPrepareOperationIntent(x); e == nil || r != (prepareOperationIntent{}) {
++			t.Fatal("wrong append accepted")
++		}
++	}
++	if _, err = reopened.readPrepareOperationIntent(q, strings.Repeat("e", 64)); !errors.Is(err, errPrepareIntentUnknown) {
++		t.Fatal("wrong hash accepted", err)
++	}
++	rawAfter, _ := os.ReadFile(path)
++	if !bytes.Equal(rawBefore, rawAfter) {
++		t.Fatal("read/denial rewrote state")
++	}
++}
++func TestPrepareIntentNoLegacyBackfillOrCorruptReceipt(t *testing.T) {
++	s, path, q := prepareIntentFixture(t)
++	r := q.Reservation
++	if _, err := s.Reserve(Request{Instance: r.Instance, Generation: r.TargetGeneration, RequestKey: r.RequestKey, Resource: "fixture-old-request", PayloadHash: "old"}); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.recordPrepareOperationIntent(q); !errors.Is(err, ErrResourceConflict) {
++		t.Fatal("legacy record backfill", err)
++	}
++	s, path, q = prepareIntentFixture(t)
++	got, err := s.recordPrepareOperationIntent(q)
++	if err != nil {
++		t.Fatal(err)
++	}
++	raw, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	corrupt := bytes.Replace(raw, []byte(got.ReceiptSHA256), []byte(strings.Repeat("f", 64)), 1)
++	if err = os.WriteFile(path, corrupt, 0600); err != nil {
++		t.Fatal(err)
++	}
++	if _, err = Open(path); !errors.Is(err, ErrInvalidState) {
++		t.Fatal("corrupt hash accepted", err)
++	}
++	duplicate := bytes.Replace(raw, []byte(`"prepare_operation_intents":`), []byte(`"prepare_operation_intents": {}, "prepare_operation_intents":`), 1)
++	if err = os.WriteFile(path, duplicate, 0600); err != nil {
++		t.Fatal(err)
++	}
++	if _, err = Open(path); !errors.Is(err, ErrInvalidState) {
++		t.Fatal("duplicate field accepted", err)
++	}
++}
++
++func TestPrepareIntentConflictingOperationAndExpiredReservation(t *testing.T) {
++	s, path, q := prepareIntentFixture(t)
++	got, err := s.recordPrepareOperationIntent(q)
++	if err != nil {
++		t.Fatal(err)
++	}
++	other := q
++	other.Reservation.OperationID = "second-operation"
++	other.Reservation.RequestKey = "other-key"
++	err = withLock(path, func() error {
++		d, e := load(path)
++		if e != nil {
++			return e
++		}
++		old := d.SelectedReservations[q.Reservation.OperationID]
++		old.Request = other.Reservation
++		d.SelectedReservations[other.Reservation.OperationID] = old
++		return writeState(path, d)
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err = s.recordPrepareOperationIntent(other); !errors.Is(err, ErrResourceConflict) {
++		t.Fatal("second op same target generation accepted", err)
++	}
++	if read, err := s.readPrepareOperationIntent(q, got.ReceiptSHA256); err != nil || read != got {
++		t.Fatal("original receipt changed", err)
++	}
++	for _, cancel := range []bool{false, true} {
++		s, path, q = prepareIntentFixture(t)
++		err = withLock(path, func() error {
++			d, e := load(path)
++			if e != nil {
++				return e
++			}
++			old := d.SelectedReservations[q.Reservation.OperationID]
++			if cancel {
++				old.Cancelled = true
++			} else {
++				old.CreatedUnix -= 121
++				old.ExpiresUnix -= 121
++			}
++			d.SelectedReservations[q.Reservation.OperationID] = old
++			return writeState(path, d)
++		})
++		if err != nil {
++			t.Fatal(err)
++		}
++		if _, err = s.recordPrepareOperationIntent(q); !errors.Is(err, ErrResourceConflict) {
++			t.Fatal("stale/canceled reservation accepted", err)
++		}
++	}
++}
+diff --git a/agent/state.go b/agent/state.go
+index 219a0ebc5ef11c100b51e72c0f9d58ea0e3cf099..578b6200f6768a8d2b6efd47ab56ef44279e57f2 100644
+--- a/agent/state.go
++++ b/agent/state.go
+@@ -45,14 +45,15 @@ type Request struct {
+ }
+ 
+ type diskState struct {
+-	SchemaVersion          int                             `json:"schema_version"`
+-	HostID                 string                          `json:"host_id"`
+-	MaxGeneration          map[string]uint64               `json:"max_generation"`
+-	Requests               map[string]Reservation          `json:"requests"`
+-	Resources              map[string]Reservation          `json:"resources"`
+-	ReconciliationRequired map[string]bool                 `json:"reconciliation_required"`
+-	Preparations           map[string]containerPreparation `json:"preparations,omitempty"`
+-	SelectedReservations   map[string]SelectedReservation  `json:"selected_reservations,omitempty"`
++	SchemaVersion           int                               `json:"schema_version"`
++	HostID                  string                            `json:"host_id"`
++	MaxGeneration           map[string]uint64                 `json:"max_generation"`
++	Requests                map[string]Reservation            `json:"requests"`
++	Resources               map[string]Reservation            `json:"resources"`
++	ReconciliationRequired  map[string]bool                   `json:"reconciliation_required"`
++	Preparations            map[string]containerPreparation   `json:"preparations,omitempty"`
++	SelectedReservations    map[string]SelectedReservation    `json:"selected_reservations,omitempty"`
++	PrepareOperationIntents map[string]prepareOperationIntent `json:"prepare_operation_intents,omitempty"`
+ }
+ 
+ type Store struct{ path string }
+@@ -374,6 +375,18 @@ func readState(path string, v any) error {
+ 	if e != nil {
+ 		return e
+ 	}
++	// The review-only journal requires unambiguous JSON, including its parent
++	// object. Existing legacy state with no new field keeps the old decoder.
++	var fields map[string]json.RawMessage
++	if json.Unmarshal(b, &fields) == nil {
++		for k := range fields {
++			if strings.EqualFold(k, "prepare_operation_intents") {
++				if k != "prepare_operation_intents" || bytes.Equal(bytes.TrimSpace(fields[k]), []byte("null")) || uniqueJSON(b) != nil {
++					return ErrInvalidState
++				}
++			}
++		}
++	}
+ 	dec := json.NewDecoder(bytes.NewReader(b))
+ 	dec.DisallowUnknownFields()
+ 	if e = dec.Decode(v); e != nil {
+@@ -422,6 +435,9 @@ func validateState(d diskState) error {
+ 	if err := validateSelectedReservations(d); err != nil {
+ 		return err
+ 	}
++	if err := validatePrepareOperationIntents(d); err != nil {
++		return err
++	}
+ 	return validatePreparations(d)
+ }
+ func writeState(path string, d diskState) error {
+-- 
+2.40.0
+

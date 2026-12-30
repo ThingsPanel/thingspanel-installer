@@ -224,3 +224,19 @@ This proves observer wire compatibility, **not** live CE installation,
 authenticated tenant/time receipt, historical readback, atomic transition,
 real hardware or release readiness. Existing production overlay, default
 installer and signed catalogs unchanged.
+
+## Supplement: negative first-admission, scoped inventory, and Prepare intent-only readback (HOLD)
+These four sequential review patches are **not** applied to the production Agent overlay. Root independently applied each patch with index validation to exact prior 784c94bd0706040e65d2feb8fdd29701d9d94b92, verified each resulting tree:
+
+| Patch | SHA256 | Result tree |
+| --- | --- | --- |
+| agent-first-admission-negative.review.patch | a1650824da4f5a03695fcf1fe054c4c4a1048338e13de74d958045ab856a53d0 | e6ffafdd54961b8b02f20cc1c62efeef20b62950 |
+| agent-isolated-inventory.review.patch | 6b9af2a0ecbdd3ecaf816ecf0af3cc3c09e16fa5b4d0288eca07054d90fcac93 | 74525df54061db25f30c818d83907fa55b827dd3 |
+| agent-prepare-intent.review.patch | ab37c886e6f77d8f58879055df958a17a12e4648837500babd72aa13dbdf536e | c791381f135d9496a046c35b7609dbb668ff48b3 |
+| agent-prepare-intent-wire.review.patch | 7324a71e091836ffcb70e661e534ea5ac62fcd7bcf4eb93da3f752486edd78cd | 211de4171e8d84964db93a767dd55fcaf5903eb9 |
+
+Negative first admission rejects known history and fails closed even when the ledger is empty. The isolated inventory observes all declared disposable IDs (including stopped), exact scope before inspect, ambiguity and observed drift; no live socket or positive absence proof. A complete snapshot is not an authority to install.
+
+Prepare intent-only record binds exact prior existing selected upgrade reservation, host/instance/op/target generation, proof/digest and opaque authority/identity references; persists through the existing Store's locked durable write, rejects duplicate or contradictory history. It does not authorize Prepare. Actual existing authenticated local Unix /v1/status opt-in prepare-operation-intent-readback-v1 returns only exact already-stored historical intent, even after supersession; malformed/mismatch/unauthorized denied; legacy unchanged, no execution or completion result. Native ARM64 and emulated AMD64 focused tests passed; prior current-observer tests and private socket handler tested with synthetic owned fixtures. No real hardware or host Docker scope.
+
+Actual selected upgrade requires separately authenticated CE tenant, current operation and independently trusted receipt hash plus host scope and durable exclusion of old workers with a real effect completion/recovery contract. No first install from absence, no inferred old history, no positive runtime installation. Existing official Agent and default catalog remain unchanged. CE review-only PR330 contains independent staged effect gate evidence; do not equate the staged legacy Uninstall transaction with this selected Prepare intent. Actual cross-process matching CE client interop is separate and still pending here.

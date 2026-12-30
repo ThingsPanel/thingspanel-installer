@@ -1,0 +1,62 @@
+{
+  "state": "PUBLIC_DEFAULT_VERIFIED",
+  "release_tag": "plugin-connectors-v1.0.17",
+  "version": "1.6.13",
+  "agent_sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
+  "catalog_sha256": "5adade0b617b27be1d1a10c71c1c07cb7a2a6d842817d20c5b9ba4617e4c4f29",
+  "sig_sha256": "3fde4b9627bbbb583fd39fed51b8cee050fadffbb942f435b18c58e31a00dedd",
+  "retained_entries_sha256": "3ace8941f8484d17dbb92f70096f21f8adadf672bd426f5d2eee6d5168f00ba5",
+  "entry": {
+    "args": [],
+    "delivery": "on-demand",
+    "description": "HTTP active GET polling with optional source freshness and integer status guards; managed control requires compatible owner backend and validated model.",
+    "display_name": "HTTP 主动采集（默认监测） [http-poll]",
+    "entrypoint": "/app",
+    "env": [
+      "CONNECTOR_SERVICE_IDENTIFIER=http-poll",
+      "CONNECTOR_INSTANCE_ID=http-poll-1",
+      "THINGSPANEL_BACKEND_URL=http://backend:9999",
+      "TP_MQTT_BROKER=tcp://mosquitto:1883",
+      "SERVICE_SYNC_INTERVAL=10s"
+    ],
+    "env_user": {
+      "HTTP_POLL_ALLOWED_CIDRS": {
+        "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+        "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+        "required": true,
+        "secret": false
+      }
+    },
+    "health": {
+      "path": "/health",
+      "port": 9001
+    },
+    "id": "http-poll",
+    "identity": {
+      "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+    },
+    "image_archive_sha256": "cccbed293ee18951c57c5be27bce5747aae4c9813eb045020eb1b06949d93e6f",
+    "image_archive_size": 6758400,
+    "image_id": "sha256:2b75c4aa415e31dfc14585462644666034d27091ab042887e60f13d542bf55c7",
+    "image_platform": "linux/amd64",
+    "installer_commit": "3df297cb7c9cbcc77f7117cd515453b4db290000",
+    "kind": "service",
+    "platform": {
+      "binding": "none",
+      "http_port": 9001,
+      "network_alias": "http-poll",
+      "service_identifier": "http-poll",
+      "service_plugin": {
+        "config": {
+          "http_address": "{alias}:{http_port}",
+          "sub_topic_prefix": "plugin/http-poll/"
+        },
+        "description": "HTTP active GET polling with optional source freshness and integer status guards; managed control requires compatible owner backend and validated model.",
+        "name": "HTTP 主动采集（默认监测） [http-poll]",
+        "service_type": 2
+      }
+    },
+    "source_commit": "00de0512b7ab19ca86ff6e1aec228653853c86d9",
+    "version": "1.1.1"
+  }
+}

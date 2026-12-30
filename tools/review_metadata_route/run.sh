@@ -12,13 +12,16 @@ BASE="$RUNNER_TEMP/$TP819_PROJECT"
 export TP819_LAB_DIR="$BASE/lab" TP819_ROUTE_PRIVATE="$BASE/private"
 EVIDENCE="$RUNNER_TEMP/$TP819_PROJECT-route-receipt"
 [[ ! -e "$BASE" && ! -e "$EVIDENCE" ]]
-mkdir -m700 -p "$TP819_LAB_DIR" "$TP819_ROUTE_PRIVATE" "$EVIDENCE"
+mkdir -m700 "$BASE" "$EVIDENCE"
+mkdir -m700 "$TP819_LAB_DIR" "$TP819_ROUTE_PRIVATE"
 E="$EVIDENCE/acceptance.txt"; :>"$E"; STAGE=init
 note(){ printf '%s\n' "$*" | tee -a "$E"; }
-step(){ STAGE="$1";shift;note "START $STAGE";if "$@" > "$BASE/private/$STAGE.log" 2>&1;then note "PASS $STAGE";grep -E '^PASS GATE (actual ordinary owners, inactive metadata-only device and genuine async operation receipt|old stock frontend cannot read exact accepted native operation|patched frontend owner exact receipt, foreign and no bearer denied, device still inactive)$' "$BASE/private/$STAGE.log" >> "$E" || true;else rc=$?;grep -E '^FAIL RECEIPT GATE (endpoint|transport|legacy-owner-api|owner-login|actual-tenant|stock-version|fresh-stock|admin-init|separate-tenants|device-created|device-inactive-no-runtime|actual-operation-accepted|actual-location|old-route-not-native|patched-owner-receipt|patched-foreign-denied|patched-no-bearer-denied|still-inactive|runner|private-state|unexpected)$' "$BASE/private/$STAGE.log" >> "$E" || true;return "$rc";fi; }
+step(){ STAGE="$1";shift;note "START $STAGE";if "$@" > "$BASE/private/$STAGE.log" 2>&1;then note "PASS $STAGE";grep -E '^PASS GATE (actual ordinary owners, inactive metadata-only device and genuine async operation receipt|old stock frontend cannot read exact accepted native operation|patched frontend owner exact receipt, foreign and no bearer denied, device still inactive|registry transient detected, retry exact pins once)$' "$BASE/private/$STAGE.log" >> "$E" || true;else rc=$?;grep -E '^FAIL RECEIPT GATE (endpoint|transport|legacy-owner-api|owner-login|actual-tenant|stock-version|fresh-stock|admin-init|separate-tenants|device-created|device-inactive-no-runtime|actual-operation-accepted|actual-location|old-route-not-native|patched-owner-receipt|patched-foreign-denied|patched-no-bearer-denied|still-inactive|runner|private-state|unexpected|registry-retry-failed|registry-pull-unclassified)$' "$BASE/private/$STAGE.log" >> "$E" || true;return "$rc";fi; }
 finish(){ rc=$?;set +e;((rc==0)) || note "FAIL $STAGE exit=$rc"; if [[ -f "$TP819_LAB_DIR/docker-compose.yml" && -f "$TP819_LAB_DIR/.env" ]];then (cd "$TP819_LAB_DIR";docker compose down --volumes --remove-orphans) > /dev/null 2>&1 || true; fi; if [[ -z "$(docker ps -aq --filter "label=com.docker.compose.project=$TP819_PROJECT")" && -z "$(docker volume ls -q --filter "label=com.docker.compose.project=$TP819_PROJECT")" && -z "$(docker network ls -q --filter "label=com.docker.compose.project=$TP819_PROJECT")" ]]; then note "PASS exact disposable fixture cleanup"; else note "FAIL exact disposable fixture cleanup";rc=1;fi;rm -rf -- "$BASE";exit "$rc"; }
 trap finish EXIT
 note 'Actual stock frontend native operation receipt routing only; no Agent, Modbus, real device, runtime registration or export completion claim'
+# The source resides beside this exact checked-in runner; CI lints it independently.
+# shellcheck disable=SC1091
 source "$CI/official_stock_prefix.sh"
 step genuine-private-receipt python3 "$CI/receipt_probe.py" setup
 step old-stock-route python3 "$CI/receipt_probe.py" old

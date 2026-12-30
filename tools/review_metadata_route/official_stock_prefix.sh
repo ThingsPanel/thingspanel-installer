@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # Exact reusable official stock boot/verification fragment from P079; sourced only after preflight.
 note "installer v1.4.10 commit a2c8b50b8caea78b704056494ee2a0445151c03b (frontend 1.4.10; backend/encore/broker 1.4.9)"
 # codeload gzip bytes can differ across regions; verify the actual immutable Git
@@ -11,7 +12,7 @@ actual=$(git -C "$BASE/private/installer-source" rev-parse 'FETCH_HEAD^{commit}'
 [[ "$actual" == 'a2c8b50b8caea78b704056494ee2a0445151c03b' ]]
 git -C "$BASE/private/installer-source" archive --format=tar "$actual" | tar -xf - -C "$TP819_LAB_DIR"
 note "PASS pinned release tag/commit $actual"
-cd "$TP819_LAB_DIR"
+cd "$TP819_LAB_DIR" || return 1
 step prepare-isolated-stack python3 "$CI/prepare_stack.py" "$PWD"
 step native-prepare python3 config/native/prepare.py
 # Rendered Compose includes credentials, never write it into evidence.
@@ -40,10 +41,31 @@ for p in [*root.glob('notification-*.pem'),root/'internal.key']:
  assert s.st_uid==0 and stat.S_IMODE(s.st_mode)==0o600,p.name
 PYOWN
 note 'PASS native Linux private file ownership (broker 1883:1883; root-only notification identities)'
-step pull-official-images docker compose pull
+# Keep registry output private. One serialized attempt, then at most one
+# retry only for explicitly classified network failures. Never change a pin.
+pull_official_images() {
+    local log="$BASE/private/pinned-registry-pull.log"
+    if timeout 420 docker compose --parallel 1 pull > "$log" 2>&1; then
+        return 0
+    fi
+    if LC_ALL=C grep -Eiq 'TLS handshake timeout|i/o timeout|context deadline exceeded|connection reset by peer|temporary failure in name resolution|unexpected EOF|502 Bad Gateway|503 Service Unavailable|504 Gateway Timeout' "$log"; then
+        printf '%s\n' 'PASS GATE registry transient detected, retry exact pins once'
+        sleep 10
+        if timeout 420 docker compose --parallel 1 pull > "$log" 2>&1; then
+            return 0
+        fi
+        printf '%s\n' 'FAIL RECEIPT GATE registry-retry-failed'
+    else
+        printf '%s\n' 'FAIL RECEIPT GATE registry-pull-unclassified'
+    fi
+    return 1
+}
+step pull-official-images pull_official_images
 step native-bootstrap python3 config/native/prepare.py --bootstrap
 step start-official-stack docker compose up -d --pull never --wait --wait-timeout 360
 step verify-official-platform python3 config/native/prepare.py --verify
+# STAGE is consumed by the calling script EXIT trap.
+# shellcheck disable=SC2034
 STAGE=platform-version
 python3 - <<'PY' > "$BASE/private/platform-version.log" 2>&1
 import json,urllib.request

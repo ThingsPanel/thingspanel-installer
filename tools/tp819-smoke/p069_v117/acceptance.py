@@ -92,18 +92,20 @@ def main():
             # Exact 1.1.1 ListDevices shares stateFor/groupKey and samplesDue
             # with collection. Existing key may return cached error without a
             # wire request, so check both real bound key and fresh discovery key.
-            def denied(voucher=None):
+            def require_denied(label,voucher=None):
                 try:
                     got=discovery(voucher)
                 except RuntimeError as exc:
-                    # lab_api emits only validated HTTP/application errors.
-                    if str(exc).startswith('GET /api/v1/service/access/device/list: '):
-                        return True
-                    raise
-                return isinstance(got,dict) and got.get('list')==[]
-            if not denied():
-                print('FAIL_GATE P069 existing discovery admitted wrong serial',flush=True)
-                raise RuntimeError('existing key discovery admitted wrong serial')
+                    # CE service_access.go:306–308 maps connector refusal
+                    # to 105001; reject DB/auth/transport/other failures.
+                    if not re.fullmatch(r'GET /api/v1/service/access/device/list: (?:returned code 105001|HTTP [0-9]{3}, code 105001)',str(exc)):
+                        print('FAIL_GATE P069 '+label+' discovery not connector error',flush=True)
+                        raise RuntimeError(label+' key did not produce connector refusal') from None
+                    return
+                if not (isinstance(got,dict) and got.get('list')==[]):
+                    print('FAIL_GATE P069 '+label+' discovery admitted wrong serial',flush=True)
+                    raise RuntimeError(label+' key discovery admitted wrong serial')
+            require_denied('existing')
             print('PASS P069 existing wrong serial discovery rejected',flush=True)
             fresh=json.loads(info['voucher'])
             cfg=json.loads(fresh['poll_config'])
@@ -112,14 +114,27 @@ def main():
             fresh['poll_config']=json.dumps(cfg,separators=(',',':'))
             voucher=json.dumps(fresh,separators=(',',':'))
             assert len(voucher.encode())<=999
+            # CE 1.4.9 resolves discovery by exact persisted tenant voucher
+            # before invoking the connector. A distinct unbound access is
+            # required for the fresh group key; do not change original access.
+            plugin=api('GET','/api/v1/service/plugin/info',tenant,query={'service_identifier':'http-poll'})
+            plugin_id=plugin['id'];assert re.fullmatch(r'[0-9a-f-]{36}',plugin_id)
+            probe=api('POST','/api/v1/service/access',tenant,{'name':'TP819-LAB-P069-fresh-discovery','service_plugin_id':plugin_id,'voucher':voucher},headers={'Idempotency-Key':'tp819-lab-p069-v117-fresh-discovery'})
+            probe_id=probe['id'];assert re.fullmatch(r'[0-9a-f-]{36}',probe_id) and probe_id!=info['access_id']
+            def assert_unbound_probe():
+                page=api('GET','/api/v1/device/list',tenant,query={'service_access_id':probe_id,'page':1,'page_size':10})
+                assert page['total']==0 and page.get('list') in ([],None)
+            assert_unbound_probe()
+            print('PASS P069 separate unbound probe access created',flush=True)
             n=phase_count(phase)
-            if not denied(voucher):
-                print('FAIL_GATE P069 fresh discovery admitted wrong serial',flush=True)
-                raise RuntimeError('fresh key discovery admitted wrong serial')
+            require_denied('fresh',voucher)
             if phase_count(phase)<=n:
                 print('FAIL_GATE P069 fresh discovery no wire request',flush=True)
                 raise RuntimeError('fresh key expected contemporaneous fixture request')
             print('PASS P069 wrong serial discovery rejected',flush=True)
+            assert_unbound_probe()
+            api('DELETE','/api/v1/service/access/'+probe_id,tenant)
+            print('PASS P069 separate unbound probe access removed',flush=True)
     phase_set('recovery')
     recovery={'pack_input_power_w':0,'output_pack_power_w':240,'battery_soc_pct':0,'battery_voltage_v':49.25,'battery_pack_count':1}
     wait('P069 recovered zero input nonzero output current/history/online',lambda:phase_count('recovery')>0 and values(recovery) and historical(recovery) and online())

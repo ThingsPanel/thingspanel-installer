@@ -1,4 +1,4 @@
-name: TP819 v117 retained P001 disable and re-enable (test only branch)
+name: TP819 v117 P078 Lektrico monitored reuse (test only branch)
 on:
   workflow_dispatch:
     inputs:
@@ -11,11 +11,11 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: tp819-v117-p001-lifecycle-smoke
+  group: tp819-v117-p078-stock-smoke
   cancel-in-progress: false
 jobs:
   acceptance:
-    if: github.repository == 'ThingsPanel/thingspanel-installer' && github.ref == 'refs/heads/tp819/p001-v117-lifecycle-smoke' && inputs.mode == 'pages'
+    if: github.repository == 'ThingsPanel/thingspanel-installer' && github.ref == 'refs/heads/tp819/p078-v117-stock-smoke' && inputs.mode == 'pages'
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     env:
@@ -29,7 +29,7 @@ jobs:
         with:
           go-version: '1.22.x'
           cache: false
-      - name: Official signed retained P001 lifecycle-only synthetic fixture
+      - name: Official signed retained P078 Lektrico synthetic fixture
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
@@ -41,7 +41,7 @@ jobs:
           git -C "$source" fetch --depth=1 origin 8f596ccdf6421b1e1f2177a3c2556c50c3ac9707
           git -C "$source" checkout -q --detach FETCH_HEAD
           test "$(git -C "$source" rev-parse HEAD)" = 8f596ccdf6421b1e1f2177a3c2556c50c3ac9707
-          python3 tools/tp819-smoke/lifecycle_v117/prepare.py "$source" "$source/run-official-signed.sh"
+          python3 tools/tp819-smoke/p078_v117/prepare.py "$source" "$source/run-official-signed.sh"
           bash -n "$source/run-official-signed.sh"
           export TP819_OFFICIAL_SMOKE_HELPER="$PWD/tools/tp819-smoke/lifecycle_v117/official_v117.py"
           export TP819_LAB_DIR="$RUNNER_TEMP/$TP819_PROJECT/stack"
@@ -57,7 +57,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: P001-v117-lifecycle-${{ github.run_id }}-${{ github.run_attempt }}
+          name: P078-v117-stock-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/tp819-ci-${{ github.run_id }}-${{ github.run_attempt }}/evidence/acceptance.txt
           if-no-files-found: warn
           retention-days: 30

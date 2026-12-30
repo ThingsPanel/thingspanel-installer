@@ -4749,11 +4749,91 @@
    },
    "source_commit": "22c4b38657bfc8d9ef059c115d02aad239cf8798",
    "version": "0.1.0"
+  },
+  {
+   "args": [],
+   "delivery": "on-demand",
+   "description": "Self-hosted authorized personal-owner NexBlue Edge 2 monitoring",
+   "entrypoint": "/app",
+   "env": [
+    "CONNECTOR_SERVICE_IDENTIFIER=nexblue-cloud",
+    "CONNECTOR_INSTANCE_ID=nexblue-cloud-1",
+    "THINGSPANEL_BACKEND_URL=http://backend:9999",
+    "TP_MQTT_BROKER=tcp://mosquitto:1883",
+    "SERVICE_SYNC_INTERVAL=10s"
+   ],
+   "env_user": {
+    "NEXBLUE_OWNER_PASSWORD": {
+     "description": "Own end-user account password, never store in service access voucher.",
+     "required": true,
+     "secret": true
+    },
+    "NEXBLUE_OWNER_REFERENCE_SECRET": {
+     "description": "A fresh random 32-byte opaque reference in lowercase hexadecimal. Distinct from vendor credentials.",
+     "pattern": "[0-9a-f]{64}",
+     "required": true,
+     "secret": true
+    },
+    "NEXBLUE_OWNER_SERIAL_SECRET": {
+     "description": "Exact owned NexBlue Edge 2 serial.",
+     "pattern": "[A-Za-z0-9_-]{1,64}",
+     "required": true,
+     "secret": true
+    },
+    "NEXBLUE_OWNER_TENANT_ID": {
+     "description": "Exactly one authorized platform tenant ID.",
+     "pattern": "[A-Za-z0-9_-]{1,128}",
+     "required": true,
+     "secret": false
+    },
+    "NEXBLUE_OWNER_USERNAME_SECRET": {
+     "description": "Only the personal account holder's own authorized NexBlue end-user username.",
+     "required": true,
+     "secret": true
+    },
+    "NEXBLUE_SELF_USE_CONFIRMED": {
+     "description": "Confirm personal authorized self-host use only; not vendor commercial permission.",
+     "pattern": "true",
+     "required": true,
+     "secret": false
+    }
+   },
+   "health": {
+    "path": "/health",
+    "port": 9001
+   },
+   "id": "nexblue-cloud",
+   "identity": {
+    "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+   },
+   "image_archive_sha256": "53b9a3528172f05bdbe75c79b00a408943715a799c0eb4d9806bd526da94b796",
+   "image_archive_size": 6696960,
+   "image_id": "sha256:b71abf69dbcf41a7223fe7a6b7e33f74464f5e7a7cee408511da1058aea278ab",
+   "image_platform": "linux/amd64",
+   "installer_commit": "00befdbb85dbda98d061d66bd31707da8312c51b",
+   "kind": "service",
+   "platform": {
+    "binding": "none",
+    "http_port": 9001,
+    "network_alias": "nexblue-cloud",
+    "service_identifier": "nexblue-cloud",
+    "service_plugin": {
+     "config": {
+      "http_address": "{alias}:{http_port}",
+      "sub_topic_prefix": "plugin/nexblue-cloud/"
+     },
+     "description": "Authorized owner NexBlue Edge 2 monitoring",
+     "name": "NexBlue Edge 2 \u81ea\u6709\u8bbe\u5907\u76d1\u6d4b",
+     "service_type": 2
+    }
+   },
+   "source_commit": "61c7906cd9604da32d4e8b18fbd48b6341976e91",
+   "version": "0.1.0"
   }
  ],
- "published_at": 1798546872,
- "release_tag": "plugin-connectors-v1.0.16",
+ "published_at": 1798594890,
+ "release_tag": "plugin-connectors-v1.0.17",
  "schema": "thingspanel.plugin-catalog.v1",
  "target_platform": "linux/amd64",
- "version": "1.6.12"
+ "version": "1.6.13"
 }

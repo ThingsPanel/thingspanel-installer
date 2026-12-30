@@ -1,0 +1,104 @@
+"""Hosted Linux only; assert actual tenant API, not fixture-only observations."""
+from lab_api import api,init,read_private
+from math import isclose
+import os,pathlib,re,subprocess,sys,time,urllib.error,json
+root=pathlib.Path.cwd().resolve()
+project=os.environ['TP819_PROJECT']
+assert os.environ.get('GITHUB_ACTIONS')=='true' and os.environ.get('RUNNER_OS')=='Linux' and os.environ.get('RUNNER_ARCH')=='X64' and os.getuid()==0
+assert os.environ.get('RUNNER_ENVIRONMENT')=='github-hosted' and os.environ.get('GITHUB_REPOSITORY')=='ThingsPanel/thingspanel-installer'
+assert re.fullmatch(r'tp819-ci-[0-9]+-[0-9]+',project)
+assert root==pathlib.Path(os.environ['RUNNER_TEMP'])/project/'stack'==pathlib.Path(os.environ['TP819_LAB_DIR'])
+fixture=root.parent/'private'/'p050-fixture'
+helper=os.environ['TP819_OFFICIAL_SMOKE_HELPER']
+sim=project+'-simulator'
+def wait(label,fn,seconds=180):
+    end=time.monotonic()+seconds
+    while time.monotonic()<end:
+        try:
+            if fn():
+                print('PASS '+label,flush=True);return
+        except (RuntimeError,TimeoutError,urllib.error.URLError,subprocess.SubprocessError):pass
+        time.sleep(3)
+    raise RuntimeError('gate timeout '+label)
+def equal(a,b):return type(a) in (int,float) and isclose(a,b,rel_tol=0,abs_tol=1e-8)
+def phase_count(phase):
+    p=subprocess.run(['docker','logs',sim],capture_output=True,text=True,check=True,timeout=15)
+    return sum(l.endswith('P050_PHASE '+phase) for l in (p.stdout+'\n'+p.stderr).splitlines())
+def phase_set(phase):
+    assert phase in ('baseline','required-null','not-installed','http503','recovery')
+    tmp=fixture/'phase.tmp';tmp.write_text(phase+'\n');tmp.chmod(0o444);tmp.replace(fixture/'phase')
+def main():
+    x=json.loads(subprocess.check_output(['docker','inspect',sim],timeout=30))[0]
+    assert x['Name']=='/'+sim and x['State']['Running'] and set(x['NetworkSettings']['Networks'])=={project+'_thingspanel_network'}
+    assert x['NetworkSettings']['Networks'][project+'_thingspanel_network']['IPAddress']=='172.31.219.240'
+    assert x['Config']['User']=='65534:65534' and x['HostConfig']['ReadonlyRootfs']
+    assert x['HostConfig']['PortBindings'] in (None,{})
+    admin,tenant=init()
+    catalog=api('GET','/api/v1/plugin/catalog',admin)
+    e=[x for x in catalog if x['id']=='http-poll'];assert len(e)==1 and e[0]['version']=='1.1.1' and not e[0].get('installation')
+    subprocess.run(['python3',helper,'clean'],check=True)
+    row=api('POST','/api/v1/plugin/installs',admin,{'plugin_id':'http-poll','config':{'HTTP_POLL_ALLOWED_CIDRS':'172.31.219.240/32'}},headers={'Idempotency-Key':'tp819-lab-p050-v117'})
+    iid=row['id'];assert re.fullmatch(r'[0-9a-f-]{36}',iid)
+    def enabled():
+        v=api('GET','/api/v1/plugin/installs/'+iid,admin)
+        return v['state']=='enabled' and v['desired']=='enabled' and v['health']=='ok' and v['version']=='1.1.1'
+    wait('stock install enabled exact 1.1.1',enabled)
+    subprocess.run(['python3',helper,'running'],check=True)
+    subprocess.run([sys.executable,sys.argv[1]],check=True,stdout=subprocess.DEVNULL)
+    subprocess.run([sys.executable,'tools/scope_sync.py','once','--stack-dir',str(root)],check=True,stdout=subprocess.DEVNULL)
+    state=read_private('p001-bound-ids.json');assert set(state)=={'P050'}
+    info=state['P050'];device=info['device_id']
+    base=info['expected'];assert len(base)==4
+    keys=set(base);start=int(time.time())-600
+    def discovery():
+        return api('GET','/api/v1/service/access/device/list',tenant,query={'voucher':info['voucher'],'page':1,'page_size':10})
+    def discovered(bound):
+        return any(r.get('device_number')==info['device_number'] and r.get('is_bind',False)==bound for r in discovery()['list'])
+    def current():
+        rows=api('GET','/api/v1/telemetry/datas/current/'+device,tenant)
+        fields={r['key']:r for r in rows if r.get('device_id')==device and r.get('ts') is not None}
+        return {k:fields[k] for k in keys if k in fields}
+    def values(w):
+        got=current()
+        return set(got)==keys and all(equal(got[k]['value'],v) for k,v in w.items())
+    def history():
+        now=int(time.time())
+        return {k:[q for q in api('GET','/api/v1/telemetry/datas/history',tenant,query={'device_id':device,'key':k,'start_time':start,'end_time':now+2}) if q.get('device_id')==device and q.get('key')==k and q.get('ts') is not None] for k in keys}
+    def historical(w):
+        h=history()
+        return all(any(equal(q['value'],v) for q in h[k]) for k,v in w.items())
+    def online():
+        v=api('GET','/api/v1/device/online/status/'+device,tenant)
+        return v.get('is_online')==1 and v.get('device_status')==1
+    wait('P050 bound discovery',lambda:discovered(True))
+    wait('P050 four current fields',lambda:values(base))
+    wait('P050 four historical fields',lambda:historical(base))
+    wait('P050 online',online)
+    def hist_snapshot():
+        return {k:sorted((str(q['ts']),q['value']) for q in hist) for k,hist in history().items()}
+    for phase,poison in [('required-null',[808,708,308]),('not-installed',[809,709,309,89]),('http503',[])]:
+        phase_set(phase)
+        # wait for periodic plugin polls BEFORE invoking discovery, so discovery cannot fake evidence of collection.
+        wait('private fixture '+phase+' first poll',lambda:phase_count(phase)>=1,90)
+        time.sleep(12);assert values(base)
+        frozen=current();before=hist_snapshot()
+        n=phase_count(phase)
+        wait('private fixture '+phase+' later poll',lambda:phase_count(phase)>n,90)
+        time.sleep(12)
+        assert current()==frozen and hist_snapshot()==before
+        assert not any(equal(v,p) for hist in before.values() for _,v in hist for p in poison)
+        print('PASS P050 '+phase+' polled rejected',flush=True)
+        if phase=='not-installed':
+            n=phase_count(phase)
+            try:
+                got=discovery();assert isinstance(got,dict) and got.get('list')==[]
+            except RuntimeError:pass # backend's discovery contract rejects the bad identity as an API error
+            assert phase_count(phase)>n, 'no contemporaneous fixture request during rejected discovery'
+            print('PASS P050 not-installed discovery rejected',flush=True)
+    phase_set('recovery')
+    recovery={'house_consumption_w':0,'pv_power_w':0,'battery_power_w':240,'soc_percent':0}
+    wait('P050 recovered zero and discharge current/history/online',lambda:phase_count('recovery')>0 and values(recovery) and historical(recovery) and online())
+    api('DELETE','/api/v1/device/'+device,tenant)
+    wait('P050 unbound discovery',lambda:discovered(False),90)
+    print('PASS exact retained signed P050 synthetic stock acceptance',flush=True)
+if __name__=='__main__':main()

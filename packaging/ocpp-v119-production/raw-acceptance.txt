@@ -1,0 +1,91 @@
+OCPP owner-scoped synthetic monitoring test only; no real devices or release
+exact OCPP candidate 5df27f36ff1925394ab67f7bd8db2d1144604028
+START native-package-load
+PASS native-package-load
+installer v1.4.10 commit a2c8b50b8caea78b704056494ee2a0445151c03b (frontend 1.4.10; backend/encore/broker 1.4.9)
+START fetch-official-release
+PASS fetch-official-release
+PASS pinned release tag/commit a2c8b50b8caea78b704056494ee2a0445151c03b
+START prepare-isolated-stack
+PASS prepare-isolated-stack
+START native-prepare
+PASS native-prepare
+PASS Compose isolation (loopback only; private DB/Redis/network)
+PASS native Linux private file ownership (broker 1883:1883; root-only notification identities)
+START pull-official-images
+PASS pull-official-images
+START native-bootstrap
+PASS native-bootstrap
+START start-official-stack
+PASS start-official-stack
+START verify-official-platform
+PASS verify-official-platform
+PASS actual platform Web/native APIs, scheduler, notification authentication, backend API v1.4.9
+START official-signed-catalog
+PASS official-signed-catalog
+START official-agent-download
+PASS official-agent-download
+PASS official unmodified linux/amd64 Agent SHA256 baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656 (release plugin-connectors-v1.0.2; architecture-specific binary, no embedded VCS revision)
+START ensure-official-lab-alpine
+PASS ensure-official-lab-alpine
+START fixture-init
+PASS fixture-init
+START bridge
+PASS bridge
+START lab-signing-key
+PASS lab-signing-key
+START lab-public-root
+PASS lab-public-root
+START lab-sign-catalog
+PASS lab-sign-catalog
+START lab-verify-catalog
+PASS lab-verify-catalog
+START start-official-agent
+PASS start-official-agent
+START actual-install
+PASS actual-install
+START native-package-installed
+PASS native-package-installed
+START exact-peer-network
+PASS exact-peer-network
+START actual-negative
+PASS actual-negative
+START first-frames
+PASS first-frames
+START first-replay
+PASS first-replay
+START actual-bind
+PASS actual-bind
+START refresh-broker-scope
+PASS refresh-broker-scope
+START actual-first-read
+PASS actual-first-read
+START disconnect-station
+PASS disconnect-station
+START actual-offline
+PASS actual-offline
+START equal-replay
+PASS equal-replay
+START actual-replay
+PASS actual-replay
+START stop-equal-replay
+PASS stop-equal-replay
+START fresh-frames
+PASS fresh-frames
+START fresh-replay
+PASS fresh-replay
+START actual-fresh
+PASS actual-fresh
+START actual-cleanup
+PASS actual-cleanup
+PASS fixed synthetic stock OCPP1.6 owner monitoring gates, no hardware/publication
+PASS GATE enabled exact image and scoped secret config
+PASS GATE wrong optout and copied foreign binding no bridge or data
+PASS GATE official discovery and owner bind
+PASS GATE actual current history online and connected cached meter stable
+PASS GATE station offline bridge alive no new old meter
+PASS GATE reconnect equal source timestamp no new meter
+PASS GATE genuinely newer source sample actual current history
+PASS GATE owner revoke quiet candidate peer and normal disable
+PASS native artifact 18210657230 exact AMD64 OCI/config/archive/tag; no candidate rebuild
+PASS GATE native installed rootless package source=63 toolchain=11 total=74 app_sha256=7bda5884044279385b1aea8b81d413c58316ad5537cec2c8d8173a8a9844f3d2 config=sha256:3ded86a0e592d5d898f176ca7edbaf976c9c78186a18a3c687c8732918b200a2

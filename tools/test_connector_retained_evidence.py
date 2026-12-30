@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 import connector_release_selection as selector
 import connector_retained_evidence as cache
-from test_connector_release_selection import up, ROOT
+from test_connector_release_selection import up, V117_FIXTURE
 
 SHA = lambda raw: hashlib.sha256(raw).hexdigest()
 
@@ -32,7 +32,7 @@ class RetentionTest(unittest.TestCase):
 
     def sample(self, release=17, arch='amd64', store='classic'):
         if release == 17:
-            base = ROOT / 'plugins/connectors'
+            base = V117_FIXTURE
             archive = os.environ.get('SUNSPEC_LOCAL_OLD_ARCHIVE')
             plugin = 'sunspec'
             version = '1.0.0'

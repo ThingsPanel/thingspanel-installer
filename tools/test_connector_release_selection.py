@@ -5,6 +5,9 @@ import connector_bundle as bundle
 import connector_release_selection as selector
 import plugin_catalog
 P=pathlib.Path;ROOT=P(__file__).resolve().parents[1]
+# Immutable predecessor snapshot retained in the already tracked v118 review.
+# Never make old-version tests depend on the mutable current default.
+V117_FIXTURE=ROOT/'packaging/sunspec-v118-production'
 spec=importlib.util.spec_from_file_location('selector_stock_updater',ROOT/'config/native/update.py')
 up=importlib.util.module_from_spec(spec);sys.modules[spec.name]=up;spec.loader.exec_module(up)
 SHA=lambda raw:hashlib.sha256(raw).hexdigest()
@@ -12,8 +15,9 @@ class ReleaseTest(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup);self.root=P(self.tmp.name);self.parent=self.root/'review';self.parent.mkdir()
   self.key=self.root/'key.pem';self.key.write_bytes(up.PLUGIN_TRUST_PEM)
-  self.cat_name='catalog-linux-amd64.json';f=ROOT/'plugins/connectors'/self.cat_name
+  self.cat_name='catalog-linux-amd64.json';f=V117_FIXTURE/self.cat_name
   self.cat=f.read_bytes();self.sig=P(str(f)+'.sig').read_bytes();self.calls=[]
+  self.assertEqual(SHA(self.cat),'5adade0b617b27be1d1a10c71c1c07cb7a2a6d842817d20c5b9ba4617e4c4f29')
   self.assets={self.cat_name:self.cat,self.cat_name+'.sig':self.sig}
   self.kw={'target_platform':'linux/amd64','release_tag':'plugin-connectors-v1.0.17','plugin_id':'sunspec','version':'1.0.0','expected_catalog_sha256':SHA(self.cat),'trust_root':self.key,'stage_parent':self.parent,'downloader':self.fetch}
   # Each real catalog expires on its own schedule; historical validity is
@@ -54,8 +58,9 @@ class ReleaseTest(unittest.TestCase):
  def test_actual_containerd_catalog_and_same_archive(self):
   archive=os.environ.get('SUNSPEC_LOCAL_OLD_ARCHIVE')
   if not archive:self.skipTest('provide verified public v117 archive for local integration test')
-  name='catalog-linux-amd64-containerd.json';f=ROOT/'plugins/connectors'/name
+  name='catalog-linux-amd64-containerd.json';f=V117_FIXTURE/name
   raw=f.read_bytes();sig=P(str(f)+'.sig').read_bytes()
+  self.assertEqual(SHA(raw),'244d83c9a9099be382ce95acef1c9a6af29f1b74178102d6bbb46568985225b1')
   self.assets={name:raw,name+'.sig':sig,'sunspec-image-linux-amd64.tar':P(archive).read_bytes()}
   result=self.call(expected_catalog_sha256=SHA(raw),containerd=True)
   self.assertEqual(result.image_store,'containerd')

@@ -1,0 +1,50 @@
+{
+  "activation_commit": "7a8cc68d503186159cf0016970fbe1a91de31cc0",
+  "activation_tree": "a2a2b0b0d337309698531ebd35c4558fe097a1b8",
+  "catalog_entries": 100,
+  "catalog_version": "1.6.13",
+  "deployment_id": 8947666762,
+  "deployment_status_id": 26162787115,
+  "latest_installer": "v1.4.10",
+  "live_files": {
+    "catalog-linux-amd64-containerd.json": {
+      "sha256": "244d83c9a9099be382ce95acef1c9a6af29f1b74178102d6bbb46568985225b1",
+      "size": 168597
+    },
+    "catalog-linux-amd64-containerd.json.sig": {
+      "sha256": "6247366df5b58e7928a8a9f315cb882fb9b9c93aaa6d0e721f0e01ca7c7d3bab",
+      "size": 70
+    },
+    "catalog-linux-amd64.json": {
+      "sha256": "5adade0b617b27be1d1a10c71c1c07cb7a2a6d842817d20c5b9ba4617e4c4f29",
+      "size": 168567
+    },
+    "catalog-linux-amd64.json.sig": {
+      "sha256": "3fde4b9627bbbb583fd39fed51b8cee050fadffbb942f435b18c58e31a00dedd",
+      "size": 71
+    },
+    "catalog-linux-arm64-containerd.json": {
+      "sha256": "8ba681e764e2ffc3145c024bc41f5891dc46c629fbb4d3ccda61e464bfd2e717",
+      "size": 168597
+    },
+    "catalog-linux-arm64-containerd.json.sig": {
+      "sha256": "b2934e2b62772225adfa49611fd85b04e30432d9c15ec496c0b6fdcc93c89327",
+      "size": 71
+    },
+    "catalog-linux-arm64.json": {
+      "sha256": "376e5146d8efcb6acecf8cb8295dc5af9985287fd3338e90adca4bab404fb9f0",
+      "size": 168567
+    },
+    "catalog-linux-arm64.json.sig": {
+      "sha256": "28849b41eac408029d5c7abe4a4d07072bdd04164fbb565948d6ef23bf0ea846",
+      "size": 72
+    }
+  },
+  "official_root_signatures": 4,
+  "only_addition": "nexblue-cloud",
+  "pages_run": 52659792328,
+  "prior_entries_unchanged": 99,
+  "release_id": 502383656,
+  "release_tag": "plugin-connectors-v1.0.17",
+  "status": "automatic_pages_success_public_default_exact"
+}

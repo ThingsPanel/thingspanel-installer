@@ -69,3 +69,54 @@ All above have zero failures on their final described runs; initial fixture/arch
 Do not infer authenticated tenant or original signed-generation acceptance from the current Agent local ledger, current lease timeout, grant ID, selected proof alone, or filesystem timestamp. CE must issue or make retrievable an authenticated immutable accepted receipt: actual tenant/host/instance/service/gen/request/operation identity, original exact signed selection (release/catalog/raw entry/arch/store/plugin/version/image/archive), distinct canonical retention digest, actual acceptance timestamp inside the signed validity interval, and local preparation/activation receipt linkage. Scope/authenticate independently, verify against precise current local state in existing activation → state lock order, reject stale/revoked/foreign/malformed/mismatch, never mint legacy receipt. Expired proof can support readback evidence only for an already accepted matching generation, never new install/prepare/rollback.
 
 Still required: coordinated CE/Agent receipt authentication and release approval pin source, explicit user version selection, generation-bound configuration/identity staging, atomic transition and reconciliation/rollback design, actual platform/installer acceptance on official ThingsPanel, and normal review approval. Existing live signed versions stay unchanged. The draft/review artifact itself is not evidence of a working installation or publishable new version.
+
+## Supplement: exact current selected activation observation (HOLD)
+This is an **additional review-only source patch**, not an Agent wire route
+or new installer feature. The previous consolidated patch is unchanged.
+After reproducing its exact final tree, apply only
+`agent-current-selection-observation.review.patch` SHA-256
+`6939b3534cf44326f35f6578713aa3bdbc0cd52c13ceb65140f564e4d37f438a`.
+Source checkpoint `851db18ee31d9ddd937ac108acd3056f494211cb`, parent
+`3a6dcd51c57ee99f7adfc9656c03b0124f9713e4`; only two internal Agent
+source/test files and one HOLD document. The exact original review
+patch SHA remains `f57834880073849baaf16e20726781306064d8df8711dfe204d75c4e7fb78310`.
+
+Additional disposable source reproduction (after the previous block):
+
+```bash
+test "$(git write-tree)" = 2f47e39e6ec1837b1f0b87b9836172af00d45680
+P="$REVIEW/docs/review/connector-version-management/agent-current-selection-observation.review.patch"
+git apply --check --index "$P"
+git apply --index "$P"
+test "$(git write-tree)" = 9b641bc3607dd292b633ea4ea486ae963d23c0c3
+test "$(git rev-parse "$(git write-tree):agent")" = 2c3c74f8cb05fbbba664859a7ff5e256f3426eba
+git diff --exit-code
+```
+
+The method reads exact current host/instance/generation/request/grant,
+persisted selected proof, prepared payload and container/resource identity
+under existing prepare → activation → state lock ordering. Legacy absence of
+signed proof refuses even when the rest of the ledger is consistent. It
+creates no acceptance timestamp, tenant credential, external route,
+historical receipt or retained readback authority. No Docker access or
+mutation by the observation. Existing stock CE v1.4.9
+`internal/plugininstall/reconcile.go:137–212` performs activate, register,
+health before enabled state; the current save error is ignored. Existing
+status/MaintainedAt cannot authorize historical receipt. Future coordinated
+CE selected-path transaction must bind independently authenticated owner,
+host, operation and exact observation, recheck scope, commit receipt and
+enabled state under checked generation CAS with trusted acceptance time.
+No legacy backfill or fabricated old receipt.
+
+Focused `TestCurrentSelectionObservationOnlyExactPreparedGrant` PASS
+against existing synthetic selected lifecycle transport, refuses wrong
+scope/proof/expiry and in-memory legacy negative; no changes to actual
+ledger, secret or mock-engine operations. Local Linux ARM64 native
+test-log SHA-256
+`9a7640a16566ecaa956b600bbf5d5db2335ece4f32a324b48f27755f20b832af`;
+Linux AMD64 **emulated** executable log SHA-256
+`03e4b7f4fd72268c1b0c9cac4571ee27085ebbac7f2f4cf51c2fbd42d9ec648f`.
+Both executed in cached Alpine3.21 disposable read-only network-none
+container with no host Docker socket mount. These are narrowly focused
+synthetic tests, not native platform, wire endpoint or hardware acceptance.
+No new official CI, installer overlay, default catalog, release or rollout.

@@ -1,0 +1,211 @@
+diff --git a/agent/CURRENT-SELECTION-OBSERVATION-HOLD.md b/agent/CURRENT-SELECTION-OBSERVATION-HOLD.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..6c8a16d2e998a3dcc15fe366677b7965a23489fb
+--- /dev/null
++++ b/agent/CURRENT-SELECTION-OBSERVATION-HOLD.md
+@@ -0,0 +1,44 @@
++# Current exact selection observation (internal boundary only)
++This supplements the existing accepted-generation HOLD. It is not a wire
++route or authenticated CE acceptance receipt. The read-only method checks
++the actual prepared signed proof, exact host/instance/generation/request/
++grant, payload hash, container identity, held resource, current generation,
++started/not revoked/not unresolved and live lease under the established
++prepare lock then activation/state lock order. No Docker reads or actions.
++No tenant, accepted timestamp, caller callback, secret or historical
++generation is inferred. Legacy absence of signed selection refuses even
++if the rest of the local ledger is internally consistent. It does not
++authorize retained readback or installation.
++
++Stock CE v1.4.9 exact 333504939eac3723af937ed5e5171f3ecc3a0dc1
++internal/plugininstall/reconcile.go:137–212 derives requestKey(generation)
++and grant-<generation>, then existing Agent Accept/Prepare/Grant/Activate,
++service registration and health. At line212 it sets enabled/health ok
++and MaintainedAt; Repo.Save error is currently ignored. Existing public
++GET plugin/installs/:id is ordinary platform-admin install status, not
++owner-scoped cryptographic proof; the status or maintained timestamp
++cannot authenticate historical acceptance. Existing wire Agent calls discard
++exact signed selection/container receipt. Even successful stock old
++installation is therefore ineligible retrospectively.
++
++For future selected path only: CE operation transaction must hold its
++independently authenticated tenant/host/instance/generation/request/grant
++and exact selected proof from the reviewed decision, obtain this exact
++current observation via a separately authenticated host-local route after
++successful activation/registration/health, then persist a CAS-bound
++actual accepted receipt and enabled state together (checked commit/error,
++trusted CE acceptance time inside signed validity). Recheck host/local
++identity immediately before accepted write or fail closed; a cross-process
++race still requires CE version/generation transaction and anti-replay,
++not invented atomicity. Only a separately trusted authenticated readback
++resolver of that receipt can bridge expired evidence. This patch adds no
++endpoint or integration, cannot supply tenant/time, and cannot mint an
++accepted receipt. Coordinate CE owner lane before any production wiring.
++
++Focused synthetic test uses existing genuine selected fixture transport
++(no physical hardware or Docker API target), refreshed catalog still old
++exact bound proof, wrong host/request/grant/generation/target and live
++lease expiry denial, and in-memory legacy-profile negative with recomputed
++legacy payload identity (never persisted); state/activation/secret bytes
++and mock engine operation count unchanged. Both Linux arm64 and emulated
++amd64 test executable pass in cached isolated network-none container.
+diff --git a/agent/current_selection_observation.go b/agent/current_selection_observation.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..35a37b71442193ee7b76855870432d4bc5d12713
+--- /dev/null
++++ b/agent/current_selection_observation.go
+@@ -0,0 +1,77 @@
++//go:build linux
++
++package agent
++
++import (
++	"context"
++	"fmt"
++)
++
++// Internal boundary only. A CE caller must supply the exact selection and
++// grant from its trusted in-progress install operation. This observation
++// neither authenticates a tenant nor is an accepted historical receipt.
++type currentSelectionQuery struct {
++	HostID, Instance, RequestKey, GrantID string
++	Generation                            uint64
++	Proof                                 SignedEntryProof
++}
++type currentSelectionObservation struct {
++	HostID, Instance, RequestKey, GrantID, ContainerID, PreparationSHA256, IdentitySHA256 string
++	Generation                                                                            uint64
++	Proof                                                                                 SignedEntryProof
++}
++
++func (q currentSelectionQuery) valid() bool {
++	return valid(q.HostID) && len(q.HostID) <= 256 && valid(q.Instance) && len(q.Instance) <= 128 && valid(q.RequestKey) && len(q.RequestKey) <= 256 && valid(q.GrantID) && len(q.GrantID) <= 256 && q.Generation > 0 && q.Proof.valid() && q.Instance == q.Proof.PluginID
++}
++func observeCurrentSelection(d diskState, a activationDisk, q currentSelectionQuery, now int64) (currentSelectionObservation, error) {
++	empty := currentSelectionObservation{}
++	if !q.valid() || now <= 0 {
++		return empty, ErrPreparationPolicy
++	}
++	identity, err := reservationOldIdentity(d, a, SelectedReservationRequest{HostID: q.HostID, Instance: q.Instance, OldGeneration: q.Generation}, now)
++	if err != nil {
++		return empty, err
++	}
++	v := a.Instances[q.Instance]
++	p := d.Preparations[q.Instance+"\x00"+v.RequestKey]
++	// A legacy profile lacks its exact selected proof. Never infer one from
++	// the live catalog or caller assertions. Exact grant and request binding
++	// prevent a current different operation being mistaken for this one.
++	if v.RequestKey != q.RequestKey || v.GrantID != q.GrantID || p.Profile.Selection == nil || *p.Profile.Selection != q.Proof || p.Profile.ImageID != q.Proof.ImageID || p.Profile.Name != fmt.Sprintf("%s.g%d", q.Proof.PluginID, q.Generation) {
++		return empty, ErrResourceConflict
++	}
++	return currentSelectionObservation{HostID: q.HostID, Instance: q.Instance, RequestKey: q.RequestKey, GrantID: q.GrantID, ContainerID: v.ContainerID, PreparationSHA256: p.PayloadHash, IdentitySHA256: identity, Generation: q.Generation, Proof: q.Proof}, nil
++}
++func (s *Service) observeCurrentSelection(ctx context.Context, q currentSelectionQuery) (currentSelectionObservation, error) {
++	var out currentSelectionObservation
++	if s == nil || s.activator == nil || s.store == nil || !q.valid() {
++		return out, ErrPreparationPolicy
++	}
++	unlock, err := s.lockPrepare(ctx, q.Instance)
++	if err != nil {
++		return out, err
++	}
++	defer unlock()
++	err = withLock(s.activator.path, func() error {
++		a, err := s.activator.loadLocked()
++		if err != nil {
++			return err
++		}
++		return withLock(s.store.path, func() error {
++			d, err := load(s.store.path)
++			if err != nil {
++				return err
++			}
++			if err = ctx.Err(); err != nil {
++				return err
++			}
++			out, err = observeCurrentSelection(d, a, q, s.activator.now().Unix())
++			return err
++		})
++	})
++	if err != nil {
++		return currentSelectionObservation{}, err
++	}
++	return out, nil
++}
+diff --git a/agent/current_selection_observation_test.go b/agent/current_selection_observation_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..751efafea8353d7ff82348ad04788b4d3755dde4
+--- /dev/null
++++ b/agent/current_selection_observation_test.go
+@@ -0,0 +1,72 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"context"
++	"os"
++	"testing"
++	"time"
++)
++
++func TestCurrentSelectionObservationOnlyExactPreparedGrant(t *testing.T) {
++	svc, _, _, _, engine, secrets, store, clock, r := reservationFixture(t)
++	a, err := svc.activator.Status(r.Instance)
++	if err != nil {
++		t.Fatal(err)
++	}
++	d, err := load(store.path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	p := d.Preparations[r.Instance+"\x00"+a.RequestKey]
++	q := currentSelectionQuery{HostID: r.HostID, Instance: r.Instance, Generation: 1, RequestKey: a.RequestKey, GrantID: a.GrantID, Proof: *p.Profile.Selection}
++	before, _ := os.ReadFile(store.path)
++	activation, _ := os.ReadFile(svc.activator.path)
++	secret, _ := os.ReadFile(secrets.path)
++	ops := engine.count
++	got, err := svc.observeCurrentSelection(context.Background(), q)
++	if err != nil || got.Proof != q.Proof || got.PreparationSHA256 != p.PayloadHash || got.ContainerID != a.ContainerID || got.IdentitySHA256 == "" {
++		t.Fatalf("exact observation: %+v %v", got, err)
++	}
++	for _, change := range []func(*currentSelectionQuery){
++		func(q *currentSelectionQuery) { q.HostID = "foreign" }, func(q *currentSelectionQuery) { q.GrantID = "wrong" }, func(q *currentSelectionQuery) { q.RequestKey = "other" }, func(q *currentSelectionQuery) { q.Generation = 2 }, func(q *currentSelectionQuery) { q.Proof = r.Selection },
++	} {
++		bad := q
++		change(&bad)
++		if o, e := svc.observeCurrentSelection(context.Background(), bad); e == nil || o != (currentSelectionObservation{}) {
++			t.Fatal("scope mismatch accepted")
++		}
++	}
++	// Negative test of absent selection in an isolated in-memory copy only.
++	// Recompute the legacy digest so rejection is specifically the missing
++	// selected proof rather than unrelated digest mismatch. Never persist it.
++	acts, err := svc.activator.loadLocked()
++	if err != nil {
++		t.Fatal(err)
++	}
++	p.Profile.Selection = nil
++	p.PayloadHash = preparationDigest(d.HostID, p.request(), p.Profile)
++	d.Preparations[q.Instance+"\x00"+q.RequestKey] = p
++	resource := preparationResource(d.HostID, q.Instance)
++	held := d.Resources[resource]
++	held.PayloadHash = p.PayloadHash
++	d.Resources[resource] = held
++	if _, err := reservationOldIdentity(d, acts, SelectedReservationRequest{HostID: q.HostID, Instance: q.Instance, OldGeneration: q.Generation}, clock.Unix()); err != nil {
++		t.Fatal("legacy identity fixture is not valid", err)
++	}
++	if _, err := observeCurrentSelection(d, acts, q, clock.Unix()); err == nil {
++		t.Fatal("legacy selection invented")
++	}
++	*clock = clock.Add(11 * time.Minute)
++	if _, e := svc.observeCurrentSelection(context.Background(), q); e == nil {
++		t.Fatal("expired lease accepted")
++	}
++	after, _ := os.ReadFile(store.path)
++	aa, _ := os.ReadFile(svc.activator.path)
++	ss, _ := os.ReadFile(secrets.path)
++	if !bytes.Equal(before, after) || !bytes.Equal(activation, aa) || !bytes.Equal(secret, ss) || engine.count != ops {
++		t.Fatal("observation mutated ledger or runtime")
++	}
++}

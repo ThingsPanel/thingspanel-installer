@@ -1,63 +1,61 @@
-name: TP819 P001 official signed release / Pages stock smoke (read-only)
+name: TP819 v117 official P079 NexBlue default raw stock smoke
 on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'Release preactivation; Pages after separate authorized activation'
         required: true
         type: choice
-        options:
-          - release
-          - pages
+        options: [pages]
 permissions:
   contents: read
 concurrency:
-  group: tp819-v104-stock-p001-smoke-${{ inputs.mode }}
+  group: tp819-v117-p079-default-raw
   cancel-in-progress: false
 jobs:
   acceptance:
-    if: github.repository == 'ThingsPanel/thingspanel-installer' && github.ref == 'refs/heads/main'
+    if: github.repository == 'ThingsPanel/thingspanel-installer' && github.ref == 'refs/heads/tp819/v117-p079-default-smoke' && inputs.mode == 'pages'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - task: P079
+            id: nexblue-cloud
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     env:
       TP819_PROJECT: tp819-ci-${{ github.run_id }}-${{ github.run_attempt }}
-      TP819_OFFICIAL_SMOKE_MODE: ${{ inputs.mode }}
+      TP819_RAW_ID: ${{ matrix.id }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
           ref: ${{ github.sha }}
-      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
-        with:
-          go-version: '1.22.x'
-          cache: false
-      - name: Official signed stock P001 exact source fixture
+      - name: Actual default on-demand original package only
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          source="$RUNNER_TEMP/p001-exact"
-          git init -q "$source"
-          git -C "$source" remote add origin https://github.com/ThingsPanel/thingspanel-connector-http-poll.git
-          git -C "$source" fetch --depth=1 origin 3f4a5f419ca369aee60238ba561fdfd55ea7d662
-          git -C "$source" checkout -q --detach FETCH_HEAD
-          test "$(git -C "$source" rev-parse HEAD)" = 3f4a5f419ca369aee60238ba561fdfd55ea7d662
-          python3 tools/tp819-smoke/prepare_harness.py "$source" "$PWD/tools/tp819-smoke/official_bundle.py" "$source/run-official-signed.sh"
-          bash -n "$source/run-official-signed.sh"
-          export TP819_OFFICIAL_SMOKE_HELPER="$PWD/tools/tp819-smoke/official_bundle.py"
-          export TP819_LAB_DIR="$RUNNER_TEMP/$TP819_PROJECT/stack"
-          export TP819_EVIDENCE="$RUNNER_TEMP/$TP819_PROJECT/evidence"
-          cd "$source"
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" && "$GITHUB_ACTIONS" == true && "$RUNNER_OS" == Linux && "$RUNNER_ARCH" == X64 ]]
+          case "$TP819_RAW_ID" in nexblue-cloud) ;; *) exit 1;; esac
+          export TP819_OFFICIAL_SMOKE_HELPER="$PWD/tools/tp819-smoke/official_v117_raw.py"
+          python3 "$TP819_OFFICIAL_SMOKE_HELPER" check-pins
+          base="$RUNNER_TEMP/$TP819_PROJECT"
+          mkdir -p "$base/harness"
+          git init -q "$base/kit-source"
+          prior=e8daa21c685f89d64642932f97a6a435c9ceabf5
+          git -C "$base/kit-source" fetch --depth=1 https://github.com/ThingsPanel/thingspanel-connector-kit.git "$prior"
+          test "$(git -C "$base/kit-source" rev-parse FETCH_HEAD)" = "$prior"
+          git -C "$base/kit-source" archive "$prior" ci/tp819-templates/run.sh ci/tp819-templates/lab_api.py ci/tp819-templates/prepare_stack.py | tar -xf - -C "$base/harness"
+          ci="$base/harness/ci/tp819-templates"
+          printf '%s  %s\n' de8cb4a693c536913d92a332a7acbc079bab0c71268f26bce13160f58f609099 "$ci/lab_api.py" 0e762266d047c3550d9caf09333cd64fa7ff964d2f84d52f82344c9e3b3c9529 "$ci/prepare_stack.py" | sha256sum -c
+          python3 tools/tp819-smoke/prepare_v117_raw.py "$ci/run.sh" "$ci/run-final.sh"
+          bash -n "$ci/run-final.sh"
           rc=0
-          sudo env "PATH=$PATH" "GITHUB_ACTIONS=$GITHUB_ACTIONS" "RUNNER_OS=$RUNNER_OS" "RUNNER_ARCH=$RUNNER_ARCH" "RUNNER_TEMP=$RUNNER_TEMP" "TP819_PROJECT=$TP819_PROJECT" "TP819_LAB_DIR=$TP819_LAB_DIR" "TP819_EVIDENCE=$TP819_EVIDENCE" "TP819_OFFICIAL_SMOKE_MODE=$TP819_OFFICIAL_SMOKE_MODE" "TP819_OFFICIAL_SMOKE_HELPER=$TP819_OFFICIAL_SMOKE_HELPER" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory "GIT_CONFIG_VALUE_0=$PWD" bash run-official-signed.sh || rc=$?
-          if sudo test -f "$TP819_EVIDENCE/acceptance.txt"; then
-            sudo chown "$(id -u):$(id -g)" "$(dirname "$TP819_LAB_DIR")" "$TP819_EVIDENCE" "$TP819_EVIDENCE/acceptance.txt"
-          fi
+          sudo env "PATH=$PATH" "GITHUB_ACTIONS=$GITHUB_ACTIONS" "GITHUB_REPOSITORY=$GITHUB_REPOSITORY" "RUNNER_OS=$RUNNER_OS" "RUNNER_ARCH=$RUNNER_ARCH" "RUNNER_TEMP=$RUNNER_TEMP" "TP819_PROJECT=$TP819_PROJECT" "TP819_RAW_ID=$TP819_RAW_ID" "TP819_LAB_DIR=$base/stack" "TP819_EVIDENCE=$base/evidence" "TP819_NATIVE_HARNESS=$ci" "TP819_OFFICIAL_SMOKE_HELPER=$TP819_OFFICIAL_SMOKE_HELPER" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory "GIT_CONFIG_VALUE_0=$PWD" bash "$ci/run-final.sh" || rc=$?
+          if sudo test -f "$base/evidence/acceptance.txt"; then sudo chown "$(id -u):$(id -g)" "$base" "$base/evidence" "$base/evidence/acceptance.txt"; fi
           exit "$rc"
-      - name: Sanitized official signed smoke evidence
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: P001-official-signed-${{ inputs.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ${{ matrix.task }}-v117-default-raw-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/${{ env.TP819_PROJECT }}/evidence/acceptance.txt
           if-no-files-found: warn
           retention-days: 30

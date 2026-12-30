@@ -28,7 +28,8 @@ for profile_name in ['P050_BATTERY']:
 note 'START actual-p050'
 rc=0
 env PYTHONPATH="$CI" python3 "'''+str(HERE/'acceptance.py')+r'''" "$CI/p050_stock_bind.py" > "$BASE/private/actual-p050.log" 2>&1 || rc=$?
-grep -E '^PASS (stock install enabled exact 1\.1\.1|P050 (bound discovery|four current fields|four historical fields|online|required-null polled rejected|not-installed polled rejected|http503 polled rejected|not-installed discovery rejected|recovered zero and discharge current/history/online|unbound discovery)|exact retained signed P050 synthetic stock acceptance)$' "$BASE/private/actual-p050.log" >> "$E" || true
+grep -E '^PASS (stock install enabled exact 1\.1\.1|P050 (bound discovery|four current fields|four historical fields|online|required-null polled rejected|not-installed polled rejected|http503 polled rejected|existing not-installed discovery rejected|not-installed discovery rejected|recovered zero and discharge current/history/online|unbound discovery)|exact retained signed P050 synthetic stock acceptance)$' "$BASE/private/actual-p050.log" >> "$E" || true
+grep -E '^FAIL_GATE P050 (existing discovery admitted not-installed|fresh discovery admitted not-installed|fresh discovery no wire request)$' "$BASE/private/actual-p050.log" >> "$E" || true
 if ((rc)); then exit "$rc"; fi
 note "PASS actual-p050"
 '''

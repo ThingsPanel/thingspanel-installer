@@ -50,8 +50,8 @@ def main():
     info=state['P050'];device=info['device_id']
     base=info['expected'];assert len(base)==4
     keys=set(base);start=int(time.time())-600
-    def discovery():
-        return api('GET','/api/v1/service/access/device/list',tenant,query={'voucher':info['voucher'],'page':1,'page_size':10})
+    def discovery(voucher=None):
+        return api('GET','/api/v1/service/access/device/list',tenant,query={'voucher':info['voucher'] if voucher is None else voucher,'page':1,'page_size':10})
     def discovered(bound):
         return any(r.get('device_number')==info['device_number'] and r.get('is_bind',False)==bound for r in discovery()['list'])
     def current():
@@ -89,11 +89,36 @@ def main():
         assert not any(equal(v,p) for hist in before.values() for _,v in hist for p in poison)
         print('PASS P050 '+phase+' polled rejected',flush=True)
         if phase=='not-installed':
+            # ListDevices shares groupKey/stateFor/samplesDue with periodic
+            # collection; valid cached rejection need not issue a new GET.
+            def denied(voucher=None):
+                try:
+                    got=discovery(voucher)
+                except RuntimeError as exc:
+                    if str(exc).startswith('GET /api/v1/service/access/device/list: '):
+                        return True
+                    raise
+                return isinstance(got,dict) and got.get('list')==[]
+            if not denied():
+                print('FAIL_GATE P050 existing discovery admitted not-installed',flush=True)
+                raise RuntimeError('existing key discovery admitted not-installed')
+            print('PASS P050 existing not-installed discovery rejected',flush=True)
+            fresh=json.loads(info['voucher'])
+            cfg=json.loads(fresh['poll_config'])
+            assert cfg['static_device_id']=='owner-asset-alias' and cfg['success_path']=='/IsSystemInstalled' and cfg['success_value_integer']==1
+            # A unique unbound alias changes only the poll-cache key, not
+            # endpoint/guard/fields. Never bind this probe.
+            cfg['static_device_id']='owner-asset-probe-alias'
+            fresh['poll_config']=json.dumps(cfg,separators=(',',':'))
+            voucher=json.dumps(fresh,separators=(',',':'))
+            assert len(voucher.encode())<=999
             n=phase_count(phase)
-            try:
-                got=discovery();assert isinstance(got,dict) and got.get('list')==[]
-            except RuntimeError:pass # backend's discovery contract rejects the bad identity as an API error
-            assert phase_count(phase)>n, 'no contemporaneous fixture request during rejected discovery'
+            if not denied(voucher):
+                print('FAIL_GATE P050 fresh discovery admitted not-installed',flush=True)
+                raise RuntimeError('fresh key discovery admitted not-installed')
+            if phase_count(phase)<=n:
+                print('FAIL_GATE P050 fresh discovery no wire request',flush=True)
+                raise RuntimeError('fresh key expected contemporaneous fixture request')
             print('PASS P050 not-installed discovery rejected',flush=True)
     phase_set('recovery')
     recovery={'house_consumption_w':0,'pv_power_w':0,'battery_power_w':240,'soc_percent':0}

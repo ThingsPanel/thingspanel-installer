@@ -1,5 +1,19 @@
 {
-  "acceptance": null,
+  "acceptance": {
+    "app_sha256": "sha256:f2f719e9cd0f31570204c54c416c5b9e86276d65bb662330651d9179eff73c6b",
+    "archive_sha256": "85af2340a768ce0139c1f34a40cfc920070eda6bd34fa7d9e6884bfe01cd845e",
+    "artifact": 18210408517,
+    "attempt": 1,
+    "image_id": "sha256:01d8ea4610b1e2e7a7ce2ff6c1a1af09055dc43c50608eebec09222da4b370fa",
+    "job": 163021268577,
+    "manifest_id": "sha256:1c2c4f1ad6c2fcddaddbd2bcaf3de1e0057a0b113eed724062012a32dd9b1d93",
+    "result": "success",
+    "run": 52676891372,
+    "scope": "exact-original-archive-owner-lifecycle",
+    "sha256": "3a44143b00a1d9267a6f2033026fc47f316f30aa3171074a7065c8cc8ca00a1d",
+    "stock_version": "1.4.10",
+    "test_revision": "93025b318d42c54f0f36b8cbf8616c82a55bed06"
+  },
   "baseline_activation_proof_sha256": "b8e87d93924f5287d22483db5702e08df43bb5bfbd5ea137ee4e39b7ebcc10bd",
   "baseline_catalogs": {
     "catalog-linux-amd64-containerd.json": {
@@ -477,7 +491,24 @@
   },
   "catalog_version": "1.6.14",
   "default_activation": false,
-  "draft": null,
+  "draft": {
+    "candidate_assets": {
+      "sunspec-image-linux-amd64.tar": {
+        "asset_id": 969405093,
+        "sha256": "85af2340a768ce0139c1f34a40cfc920070eda6bd34fa7d9e6884bfe01cd845e",
+        "size": 11571200,
+        "state": "uploaded"
+      },
+      "sunspec-image-linux-arm64.tar": {
+        "asset_id": 969416238,
+        "sha256": "a8d65a3927c09174d50697c2cfadead2359666728dfc98b371d913eb3a2f244a",
+        "size": 11028480,
+        "state": "uploaded"
+      }
+    },
+    "id": 503420894,
+    "initial_target": "7a8cc68d503186159cf0016970fbe1a91de31cc0"
+  },
   "initial_main": "7a8cc68d503186159cf0016970fbe1a91de31cc0",
   "initial_tree": "a2a2b0b0d337309698531ebd35c4558fe097a1b8",
   "make_latest": false,
@@ -1554,6 +1585,6 @@
     "scope": "source-build stock synthetic owner lifecycle; native package config differs; matching exact AMD app only",
     "sha256": "cf1e7b303d5ad3b711dfeed057575e6b0c4dc51052b1a428fd789aa27e27cc9c"
   },
-  "status": "HOLD_NO_DRAFT_NO_EXACT_RAW_STOCK",
+  "status": "FINAL_REVIEWED_INPUTS",
   "tag": "plugin-connectors-v1.0.18"
 }

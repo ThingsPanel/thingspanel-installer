@@ -1,5 +1,6 @@
 """Offline tests on pinned actual v117 and SunSpec inputs; no signing key or remote operation."""
-import copy,os,tempfile,time,unittest
+import copy,os,tempfile,time,unittest,json
+from unittest.mock import patch
 from pathlib import Path
 import plan_sunspec_v118 as p
 import stage_sunspec_v118 as s
@@ -12,8 +13,25 @@ class PlanTest(unittest.TestCase):
   self.addCleanup(self.tmp.cleanup);self.trust=Path(self.tmp.name)/'root.pem';self.trust.write_bytes(update.PLUGIN_TRUST_PEM)
   self.b=p.baselines(self.x,self.trust)
  def test_exact_hold_blocks(self):
-  with self.assertRaisesRegex(ValueError,'HOLD'):
+  held=copy.deepcopy(self.x);held['status']='HOLD_NO_DRAFT_NO_EXACT_RAW_STOCK';held['draft']=None;held['acceptance']=None
+  target=Path(self.tmp.name)/'held.json';target.write_text(json.dumps(held))
+  with patch.object(p,'LOCK',target),self.assertRaisesRegex(ValueError,'HOLD'):
    p.lock()
+ def test_final_lock_or_hold_contract(self):
+  if self.x['status']!='FINAL_REVIEWED_INPUTS':
+   with self.assertRaisesRegex(ValueError,'HOLD'):p.lock()
+   return
+  self.assertEqual(p.lock(),self.x)
+  receipt=p.ROOT/'packaging/sunspec-v118-root-review.json'
+  with patch.dict(os.environ,{'DRAFT':str(self.x['draft']['id'])}):
+   s.review(self.x,s.digest(receipt))
+   with self.assertRaises(ValueError):s.review(self.x,'0'*64)
+  for wrong in ('draft','acceptance'):
+   bad=copy.deepcopy(self.x)
+   if wrong=='draft':bad['draft']['candidate_assets']['sunspec-image-linux-amd64.tar']['sha256']='0'*64
+   else:bad['acceptance']['sha256']='0'*64
+   target=Path(self.tmp.name)/'tampered.json';target.write_text(json.dumps(bad))
+   with patch.object(p,'LOCK',target),self.assertRaises(ValueError):p.lock()
  def test_replace_only(self):
   d=p.planned(self.x,self.b,p.MAIN,max(q['published_at'] for q in self.b.values())+1)
   for n,b in self.b.items():

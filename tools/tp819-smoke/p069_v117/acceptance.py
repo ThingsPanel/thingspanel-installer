@@ -50,8 +50,8 @@ def main():
     info=state['P069'];device=info['device_id']
     base=info['expected'];assert len(base)==5
     keys=set(base);start=int(time.time())-600
-    def discovery():
-        return api('GET','/api/v1/service/access/device/list',tenant,query={'voucher':info['voucher'],'page':1,'page_size':10})
+    def discovery(voucher=None):
+        return api('GET','/api/v1/service/access/device/list',tenant,query={'voucher':info['voucher'] if voucher is None else voucher,'page':1,'page_size':10})
     def discovered(bound):
         return any(r.get('device_number')==info['device_number'] and r.get('is_bind',False)==bound for r in discovery()['list'])
     def current():
@@ -89,11 +89,36 @@ def main():
         assert not any(equal(v,p) for hist in before.values() for _,v in hist for p in poison)
         print('PASS P069 '+phase+' serial polled rejected',flush=True)
         if phase=='wrong':
+            # Exact 1.1.1 ListDevices shares stateFor/groupKey and samplesDue
+            # with collection. Existing key may return cached error without a
+            # wire request, so check both real bound key and fresh discovery key.
+            def denied(voucher=None):
+                try:
+                    got=discovery(voucher)
+                except RuntimeError as exc:
+                    # lab_api emits only validated HTTP/application errors.
+                    if str(exc).startswith('GET /api/v1/service/access/device/list: '):
+                        return True
+                    raise
+                return isinstance(got,dict) and got.get('list')==[]
+            if not denied():
+                print('FAIL_GATE P069 existing discovery admitted wrong serial',flush=True)
+                raise RuntimeError('existing key discovery admitted wrong serial')
+            print('PASS P069 existing wrong serial discovery rejected',flush=True)
+            fresh=json.loads(info['voucher'])
+            cfg=json.loads(fresh['poll_config'])
+            assert cfg['static_device_id']=='owner-asset-alias' and cfg['success_value']=='FAKE-OWNER001'
+            cfg['static_device_id']='owner-asset-probe-alias'
+            fresh['poll_config']=json.dumps(cfg,separators=(',',':'))
+            voucher=json.dumps(fresh,separators=(',',':'))
+            assert len(voucher.encode())<=999
             n=phase_count(phase)
-            try:
-                got=discovery();assert isinstance(got,dict) and got.get('list')==[]
-            except RuntimeError:pass # backend's discovery contract rejects the bad identity as an API error
-            assert phase_count(phase)>n, 'no contemporaneous fixture request during rejected discovery'
+            if not denied(voucher):
+                print('FAIL_GATE P069 fresh discovery admitted wrong serial',flush=True)
+                raise RuntimeError('fresh key discovery admitted wrong serial')
+            if phase_count(phase)<=n:
+                print('FAIL_GATE P069 fresh discovery no wire request',flush=True)
+                raise RuntimeError('fresh key expected contemporaneous fixture request')
             print('PASS P069 wrong serial discovery rejected',flush=True)
     phase_set('recovery')
     recovery={'pack_input_power_w':0,'output_pack_power_w':240,'battery_soc_pct':0,'battery_voltage_v':49.25,'battery_pack_count':1}

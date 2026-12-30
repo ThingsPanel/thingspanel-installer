@@ -1,0 +1,13 @@
+{
+  "authorization": null,
+  "candidate_archive_verification_sha256": "19c0156b872eaf5c25da3d7c142376598cb5c1892fd6b35ce7369f6b1d58e76c",
+  "candidate_source": "a83ebf174b585e13286b8b406effcd0e74cd046c",
+  "draft_id": null,
+  "lock_sha256": null,
+  "package_stock_result": null,
+  "package_stock_run": null,
+  "prior_release": 502383656,
+  "raw_acceptance_sha256": null,
+  "status": "HOLD_NO_AUTHORIZATION",
+  "tag": "plugin-connectors-v1.0.18"
+}

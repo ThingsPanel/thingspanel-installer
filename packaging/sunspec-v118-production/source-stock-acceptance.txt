@@ -1,0 +1,75 @@
+SunSpec synthetic stock service acceptance only; no real devices or publication
+candidate source a83ebf174b585e13286b8b406effcd0e74cd046c tree 892cdb7c903ff9bf6fe93499ea6488be12c9d4d5
+installer v1.4.10 commit a2c8b50b8caea78b704056494ee2a0445151c03b (frontend 1.4.10; backend/encore/broker 1.4.9)
+START fetch-official-release
+PASS fetch-official-release
+PASS pinned release tag/commit a2c8b50b8caea78b704056494ee2a0445151c03b
+START prepare-isolated-stack
+PASS prepare-isolated-stack
+START native-prepare
+PASS native-prepare
+PASS Compose isolation (loopback only; private DB/Redis/network)
+PASS native Linux private file ownership (broker 1883:1883; root-only notification identities)
+START pull-official-images
+PASS pull-official-images
+START native-bootstrap
+PASS native-bootstrap
+START start-official-stack
+PASS start-official-stack
+START verify-official-platform
+PASS verify-official-platform
+PASS actual platform Web/native APIs, scheduler, notification authentication, backend API v1.4.9
+START official-signed-catalog
+PASS official-signed-catalog
+START official-agent-download
+PASS official-agent-download
+PASS official unmodified linux/amd64 Agent SHA256 baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656 (release plugin-connectors-v1.0.2; architecture-specific binary, no embedded VCS revision)
+START build-license-builder
+PASS build-license-builder
+START build-local-image
+PASS build-local-image
+START build-simulator
+PASS build-simulator
+START start-simulator
+PASS start-simulator
+PASS disposable subnet external egress denied, fixture not exposed
+test-only exact candidate local image sha256:b4577fc464c2c1cb205992950fe6d8440c55d7e45b4ace586dd2e6c914d61604
+START lab-signing-key
+PASS lab-signing-key
+START lab-public-root
+PASS lab-public-root
+START lab-sign-catalog
+PASS lab-sign-catalog
+START lab-verify-catalog
+PASS lab-verify-catalog
+START start-official-agent
+PASS start-official-agent
+START actual-owner-install
+PASS actual-owner-install
+START actual-license-closure
+PASS actual-license-closure
+START exact-candidate-peer-network
+PASS exact-candidate-peer-network
+START actual-owner-bind
+PASS actual-owner-bind
+START refresh-broker-scope
+PASS refresh-broker-scope
+START actual-owner-readback
+PASS actual-owner-readback
+PASS fixed synthetic owner stock gates; no hardware or formal release
+PASS GATE missing target pending configuration zero wire
+PASS GATE exact enabled rootless image and zero preaccess wire
+PASS GATE owner voucher form excludes target and secrets
+PASS GATE owner wrong reference and opt out no wire
+PASS GATE foreign wrong authorization has no wire
+PASS GATE foreign copied reference and forged binding no wire or telemetry
+PASS GATE ordinary owner discovery binding and foreign denial
+PASS GATE actual current
+PASS GATE actual history
+PASS GATE actual online
+PASS GATE foreign owner no current or history
+PASS GATE independent FC03 counts and no nonread requests
+PASS GATE unbind and access revoke no subsequent reads
+PASS GATE normal disable and no running candidate
+PASS GATE backend Agent logs do not contain fixture secrets
+PASS GATE actual installed rootless license closure source=53 toolchain=11 total=64 go version go1.26.12 linux/amd64 binary_sha256=f2f719e9cd0f31570204c54c416c5b9e86276d65bb662330651d9179eff73c6b

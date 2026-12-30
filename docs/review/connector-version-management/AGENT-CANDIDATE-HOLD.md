@@ -120,3 +120,58 @@ Both executed in cached Alpine3.21 disposable read-only network-none
 container with no host Docker socket mount. These are narrowly focused
 synthetic tests, not native platform, wire endpoint or hardware acceptance.
 No new official CI, installer overlay, default catalog, release or rollout.
+
+## Supplement: existing authenticated status opt-in (HOLD)
+After the current-observation supplement, apply the separate
+`agent-current-selection-wire.review.patch` SHA-256
+`f8458064e5be79fdf381442a5b18bd4c86d925e234e5a3b781884fee26b169f1`.
+Previous consolidated and observation supplements remain byte-identical.
+Source checkpoint `778428b7e706fbfb77102c6377faa09a40d81470`, parent
+`851db18ee31d9ddd937ac108acd3056f494211cb`; five Agent source/test/doc
+paths only. No production overlay or listener added in this review.
+
+```bash
+test "$(git write-tree)" = 9b641bc3607dd292b633ea4ea486ae963d23c0c3
+P="$REVIEW/docs/review/connector-version-management/agent-current-selection-wire.review.patch"
+git apply --check --index "$P"
+git apply --index "$P"
+test "$(git write-tree)" = 4394b247b4f4bbf842e72d9328faa69262c8f2d9
+test "$(git rev-parse "$(git write-tree):agent")" = dc01e0b56bf57bfa7506318ea3c26d597579e730
+git diff --exit-code
+```
+
+Exact supplementary reproduction PASS (log SHA-256
+`18598d8ae4f9616da87c30d0eeaa40d83ed50d7806e1ed1c578f43b3c829f12b`).
+The candidate adds only opt-in to existing authenticated Unix-socket
+POST /v1/status; stock socket 0600 and host-level constant-time bearer
+unchanged, no public path or listener. Explicit capability
+current-selection-observation-v1 plus exact host/instance/generation/
+request/grant and full signed proof. Success typed response includes
+current exact proof, container and preparation/identity digests only.
+Legacy status retains its ordinary response. Wrong/absent bearer,
+non-POST, duplicate, case aliases, malformed, unknown, strict proof/
+scope mismatch denied. No CE tenant, acceptance time, historical proof,
+lease change or cross-process atomicity. CE remains responsible for
+authenticated tenant/operation and durable CAS receipt plus enabled
+commit, and independent historic lookup. No backfill or inferred legacy
+receipt; this is a synthetic wire compatibility review only.
+
+### Complete local Linux regression on 778428b
+Native ARM64 and **emulated AMD64** test executables ran in disposable
+cached Alpine3.21 read-only, network-none containers, no host Docker
+socket mounted. Actual signed installer v117 catalog fixtures and
+v117/v118/v119 private retained evidence fixtures were mounted read-only.
+Both Agent package suites: 66 top-level PASS, 8 expected real-Docker
+top-level SKIP, zero failures; existing real-Docker child skips remain
+explicit. The cmd/tp-agent test compiled both architectures and
+its real-Docker end-to-end test explicitly skipped for absent socket/
+image/bin. No hardware, actual CE installation, deployment or public CI.
+
+| Evidence | SHA-256 |
+| --- | --- |
+| ARM64 full PASS | 67ae3d3b91a34ebfafabb920ed56e4be676bba64e566baa3544f6828048aefb8 |
+| AMD64 emulated full PASS | 9381db0077c72f9eba7e0291daa43a1bdd9747e8e2eb4d6777cd007a0375b438 |
+| ARM64 cmd expected E2E skip | 7b2baa2bdb3d408eefeabff0ccefd4d8870304829a60a07227834e7d5ee6c49c |
+| AMD64 cmd expected E2E skip | 552ec9614d8e08d10e43b5e38b97aa5abdeda768b6aeb6c8e28b081e537b91d5 |
+| ARM64 focused wire PASS | 82b9f19fc35fb5fbcc259ece41813e6e9fc92fe3246a5d2570cae1d836a78872 |
+| AMD64 emulated focused wire PASS | c3b31da5ccbbad1053b0677e37df93c16fd8f0c8b3ac4890c5e32d947a7e2d54 |

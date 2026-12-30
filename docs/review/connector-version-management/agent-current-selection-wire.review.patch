@@ -1,0 +1,302 @@
+diff --git a/agent/CURRENT-SELECTION-WIRE-HOLD.md b/agent/CURRENT-SELECTION-WIRE-HOLD.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..5609485d141dfd0744a8ee7a39fac8ad2201e17d
+--- /dev/null
++++ b/agent/CURRENT-SELECTION-WIRE-HOLD.md
+@@ -0,0 +1,33 @@
++# Opt-in existing host-local status wire (review only)
++Stock Agent process uses net.Listen("unix", socket) under umask0177
++(socket 0600); Service.Handler already enforces constant-time bearer and
++POST before dispatch. Stock CE UnixAgent dials that Unix socket and reads
++token file each call. This candidate extends only existing /v1/status,
++not a new listener/path/public service. No authentication bypass or
++tenant/time authority; host-level token is not a user/tenant credential.
++Explicit capability current-selection-observation-v1 selects strict
++request fields host_id,instance,request_key,grant_id,generation,proof
++(exact 11 SignedEntryProof keys). No unknown, case alias, duplicate,
++trailing or oversized opt-in body. Existing legacy status returns
++ordinary activation/preparation fields and never observation. The
++bounded status body is restored for the existing legacy decoder when it
++is not an exact opt-in; existing status callers need no changes.
++
++Successful response contains ok, capability and observation, with exact
++host_id,instance,request_key,grant_id,generation,proof,container_id,
++preparation_sha256 (existing sha256: prefix), identity_sha256 (lower-hex).
++No tenant, operation, accepted time, secret, lease regrant or historical
++authority. The exact currently verified durable local selection/grant
++can change after response; not cross-process atomicity. CE must bind
++trusted owner/operation and current observation in independently checked
++generation transaction, trusted acceptance time and later authenticated
++receipt resolver; failure/unavailable/legacy means deny. Do not infer
++historic acceptance from this status, current catalog or current lease.
++
++Tests use existing synthetic prepare/grant/start transport, exact current
++opt-in, ordinary legacy status, wrong/absent bearer, method, malformed,
++case/unknown/duplicate/trailing proof and scope mismatches, verify exact
++response keys and no ledger/secret/mock engine mutation. Local isolated
++native ARM64 and emulated AMD64 Linux test executable pass; no physical
++device, real CE installation, Agent production overlay, deployment,
++historical receipt or release change.
+diff --git a/agent/current_selection_observation.go b/agent/current_selection_observation.go
+index 35a37b71442193ee7b76855870432d4bc5d12713..ac3e360bf23f707e95ba8016ebd1b6434a0e40c1 100644
+--- a/agent/current_selection_observation.go
++++ b/agent/current_selection_observation.go
+@@ -11,14 +11,23 @@ import (
+ // grant from its trusted in-progress install operation. This observation
+ // neither authenticates a tenant nor is an accepted historical receipt.
+ type currentSelectionQuery struct {
+-	HostID, Instance, RequestKey, GrantID string
+-	Generation                            uint64
+-	Proof                                 SignedEntryProof
++	HostID     string           `json:"host_id"`
++	Instance   string           `json:"instance"`
++	RequestKey string           `json:"request_key"`
++	GrantID    string           `json:"grant_id"`
++	Generation uint64           `json:"generation"`
++	Proof      SignedEntryProof `json:"proof"`
+ }
+ type currentSelectionObservation struct {
+-	HostID, Instance, RequestKey, GrantID, ContainerID, PreparationSHA256, IdentitySHA256 string
+-	Generation                                                                            uint64
+-	Proof                                                                                 SignedEntryProof
++	HostID            string           `json:"host_id"`
++	Instance          string           `json:"instance"`
++	RequestKey        string           `json:"request_key"`
++	GrantID           string           `json:"grant_id"`
++	ContainerID       string           `json:"container_id"`
++	PreparationSHA256 string           `json:"preparation_sha256"`
++	IdentitySHA256    string           `json:"identity_sha256"`
++	Generation        uint64           `json:"generation"`
++	Proof             SignedEntryProof `json:"proof"`
+ }
+ 
+ func (q currentSelectionQuery) valid() bool {
+diff --git a/agent/current_selection_wire.go b/agent/current_selection_wire.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..2c14f3a62de91da7f9ee280f41d4f5eef3829036
+--- /dev/null
++++ b/agent/current_selection_wire.go
+@@ -0,0 +1,88 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"io"
++	"net/http"
++	"time"
++)
++
++const CurrentSelectionObservationCapability = "current-selection-observation-v1"
++
++type currentSelectionStatusRequest struct {
++	Capability string `json:"capability"`
++	currentSelectionQuery
++}
++type currentSelectionStatusResponse struct {
++	OK          bool                        `json:"ok"`
++	Capability  string                      `json:"capability"`
++	Observation currentSelectionObservation `json:"observation"`
++}
++
++func exactFields(raw json.RawMessage, fields ...string) bool {
++	var m map[string]json.RawMessage
++	if json.Unmarshal(raw, &m) != nil || len(m) != len(fields) {
++		return false
++	}
++	for _, f := range fields {
++		if _, ok := m[f]; !ok {
++			return false
++		}
++	}
++	return true
++}
++func decodeCurrentSelectionStatus(raw []byte) (currentSelectionStatusRequest, error) {
++	var q currentSelectionStatusRequest
++	if len(raw) == 0 || len(raw) > 64*1024 || uniqueJSON(raw) != nil || !exactFields(raw, "capability", "host_id", "instance", "request_key", "grant_id", "generation", "proof") {
++		return q, ErrPreparationPolicy
++	}
++	var m map[string]json.RawMessage
++	if json.Unmarshal(raw, &m) != nil || !exactFields(m["proof"], "catalog_sha256", "entry_sha256", "release_tag", "plugin_id", "version", "image_archive_sha256", "image_archive_size", "image_id", "image_platform", "image_store", "service_identifier") {
++		return q, ErrPreparationPolicy
++	}
++	d := json.NewDecoder(bytes.NewReader(raw))
++	d.DisallowUnknownFields()
++	if d.Decode(&q) != nil || q.Capability != CurrentSelectionObservationCapability || !q.currentSelectionQuery.valid() {
++		return currentSelectionStatusRequest{}, ErrPreparationPolicy
++	}
++	return q, nil
++}
++
++// The existing /v1/status dispatcher has already authenticated the host-local
++// bearer and POST method. Only explicit capability opts in; no new routes.
++// Legacy status continues through the unchanged legacy decoder. This is
++// current local ledger evidence, never a tenant or historical receipt.
++func (s *Service) tryCurrentSelectionStatus(w http.ResponseWriter, r *http.Request) bool {
++	raw, err := io.ReadAll(io.LimitReader(r.Body, 64*1024+1))
++	if err != nil {
++		write(w, http.StatusBadRequest, apiResponse{Error: "invalid request"})
++		return true
++	}
++	r.Body = io.NopCloser(bytes.NewReader(raw))
++	var fields map[string]json.RawMessage
++	if json.Unmarshal(raw, &fields) != nil {
++		return false
++	}
++	if _, ok := fields["capability"]; !ok {
++		return false
++	}
++	q, err := decodeCurrentSelectionStatus(raw)
++	if err != nil {
++		write(w, http.StatusBadRequest, apiResponse{Error: "current selection observation refused"})
++		return true
++	}
++	ctx, cancel := context.WithTimeout(r.Context(), 60*time.Second)
++	defer cancel()
++	out, err := s.observeCurrentSelection(ctx, q.currentSelectionQuery)
++	if err != nil {
++		write(w, statusFor(err), apiResponse{Error: "current selection observation refused"})
++		return true
++	}
++	w.Header().Set("Content-Type", "application/json")
++	_ = json.NewEncoder(w).Encode(currentSelectionStatusResponse{OK: true, Capability: CurrentSelectionObservationCapability, Observation: out})
++	return true
++}
+diff --git a/agent/current_selection_wire_test.go b/agent/current_selection_wire_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..af07c719aa73cea3e5dbca3f6bfe3cfab1c97507
+--- /dev/null
++++ b/agent/current_selection_wire_test.go
+@@ -0,0 +1,107 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"encoding/json"
++	"net/http/httptest"
++	"os"
++	"strings"
++	"testing"
++)
++
++func TestCurrentSelectionStatusExistingAuthAndCompatibility(t *testing.T) {
++	svc, _, _, _, engine, secrets, store, _, r := reservationFixture(t)
++	a, err := svc.activator.Status(r.Instance)
++	if err != nil {
++		t.Fatal(err)
++	}
++	d, err := load(store.path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	p := d.Preparations[r.Instance+"\x00"+a.RequestKey]
++	query := currentSelectionStatusRequest{Capability: CurrentSelectionObservationCapability, currentSelectionQuery: currentSelectionQuery{HostID: r.HostID, Instance: r.Instance, Generation: 1, RequestKey: a.RequestKey, GrantID: a.GrantID, Proof: *p.Profile.Selection}}
++	b, err := json.Marshal(query)
++	if err != nil {
++		t.Fatal(err)
++	}
++	before, _ := os.ReadFile(store.path)
++	activation, _ := os.ReadFile(svc.activator.path)
++	secret, _ := os.ReadFile(secrets.path)
++	ops := engine.count
++	call := func(method, token string, body []byte) *httptest.ResponseRecorder {
++		req := httptest.NewRequest(method, "/v1/status", bytes.NewReader(body))
++		if token != "" {
++			req.Header.Set("Authorization", "Bearer "+token)
++		}
++		w := httptest.NewRecorder()
++		svc.Handler().ServeHTTP(w, req)
++		return w
++	}
++	legacy := call("POST", selectionBearer, []byte(`{"instance":"sunspec"}`))
++	if legacy.Code != 200 {
++		t.Fatal("legacy status failed")
++	}
++	var old apiResponse
++	if json.Unmarshal(legacy.Body.Bytes(), &old) != nil || !old.OK || old.Activation == nil || *old.Activation != a || strings.Contains(legacy.Body.String(), "observation") {
++		t.Fatal("legacy status response changed")
++	}
++	ok := call("POST", selectionBearer, b)
++	if ok.Code != 200 {
++		t.Fatalf("current status refused %d: %s", ok.Code, ok.Body.String())
++	}
++	var out currentSelectionStatusResponse
++	if json.Unmarshal(ok.Body.Bytes(), &out) != nil || !out.OK || out.Capability != CurrentSelectionObservationCapability || out.Observation.Proof != query.Proof || out.Observation.HostID != query.HostID || out.Observation.Generation != query.Generation || out.Observation.RequestKey != query.RequestKey || out.Observation.GrantID != query.GrantID || out.Observation.ContainerID != a.ContainerID || out.Observation.PreparationSHA256 != p.PayloadHash || !strings.HasPrefix(out.Observation.PreparationSHA256, "sha256:") || !validHexID(out.Observation.IdentitySHA256) {
++		t.Fatal("typed response mismatch")
++	}
++	var top map[string]json.RawMessage
++	if json.Unmarshal(ok.Body.Bytes(), &top) != nil || !exactFields(ok.Body.Bytes(), "ok", "capability", "observation") || !exactFields(top["observation"], "host_id", "instance", "request_key", "grant_id", "generation", "proof", "container_id", "preparation_sha256", "identity_sha256") {
++		t.Fatal("unexpected response fields")
++	}
++	for _, token := range []string{"", "wrong-token"} {
++		w := call("POST", token, b)
++		if w.Code != 401 || strings.Contains(w.Body.String(), "observation") {
++			t.Fatal("invalid bearer accepted")
++		}
++	}
++	if w := call("GET", selectionBearer, b); w.Code != 405 {
++		t.Fatal("non-POST accepted")
++	}
++	raw := string(b)
++	bads := []string{
++		strings.Replace(raw, `"capability":`, `"capability":"other","capability":`, 1),
++		strings.Replace(raw, `"capability":`, `"Capability":`, 1),
++		strings.Replace(raw, `"host_id":`, `"tenant_id":"forged","host_id":`, 1),
++		strings.Replace(raw, `"host_id":`, `"HOST_ID":`, 1),
++		strings.Replace(raw, `"catalog_sha256":`, `"catalog_sha256":"forged","catalog_sha256":`, 1),
++		strings.Replace(raw, `"plugin_id":`, `"Plugin_ID":`, 1),
++		strings.Replace(raw, `"grant_id":`, `"accepted_at":123,"grant_id":`, 1),
++		strings.ReplaceAll(raw, CurrentSelectionObservationCapability, "wrong-capability"),
++		raw + `{}`, raw[:len(raw)-1], `{"capability":"current-selection-observation-v1"}`,
++	}
++	for _, bad := range bads {
++		w := call("POST", selectionBearer, []byte(bad))
++		if w.Code < 400 || strings.Contains(w.Body.String(), `"observation":`) {
++			t.Fatalf("malformed opt-in accepted: %d", w.Code)
++		}
++	}
++	for _, edit := range []func(*currentSelectionStatusRequest){
++		func(q *currentSelectionStatusRequest) { q.HostID = "foreign" }, func(q *currentSelectionStatusRequest) { q.RequestKey = "other" }, func(q *currentSelectionStatusRequest) { q.GrantID = "wrong" }, func(q *currentSelectionStatusRequest) { q.Generation++ }, func(q *currentSelectionStatusRequest) { q.Proof = r.Selection },
++	} {
++		bad := query
++		edit(&bad)
++		raw, _ := json.Marshal(bad)
++		w := call("POST", selectionBearer, raw)
++		if w.Code < 400 || strings.Contains(w.Body.String(), `"observation":`) {
++			t.Fatal("scope mismatch accepted")
++		}
++	}
++	after, _ := os.ReadFile(store.path)
++	aa, _ := os.ReadFile(svc.activator.path)
++	ss, _ := os.ReadFile(secrets.path)
++	if !bytes.Equal(before, after) || !bytes.Equal(activation, aa) || !bytes.Equal(secret, ss) || engine.count != ops {
++		t.Fatal("wire observation mutated ledger/secret/runtime")
++	}
++}
+diff --git a/agent/service.go b/agent/service.go
+index 313778c2ecfce582048acebb7a2cff2fabff0448..8ce06279295d63d301cdcf8a6a64acb4e8529822 100644
+--- a/agent/service.go
++++ b/agent/service.go
+@@ -92,6 +92,7 @@ func (s *Service) Handler() http.Handler {
+ 	}
+ 	for path, handle := range routes {
+ 		handle := handle
++		path := path
+ 		mux.HandleFunc(path, func(w http.ResponseWriter, r *http.Request) {
+ 			if !s.authorized(r) {
+ 				write(w, http.StatusUnauthorized, apiResponse{Error: "unauthorized"})
+@@ -101,6 +102,9 @@ func (s *Service) Handler() http.Handler {
+ 				write(w, http.StatusMethodNotAllowed, apiResponse{Error: "POST required"})
+ 				return
+ 			}
++			if path == "/v1/status" && s.tryCurrentSelectionStatus(w, r) {
++				return
++			}
+ 			var request apiRequest
+ 			decoder := json.NewDecoder(io.LimitReader(r.Body, 64*1024))
+ 			decoder.DisallowUnknownFields()

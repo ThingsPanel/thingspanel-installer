@@ -1,0 +1,465 @@
+From c6d8beb3649e1d009cf44da71dc8dfef80a3dc98 Mon Sep 17 00:00:00 2001
+From: zjhong <zjhong@gmail.com>
+Date: Wed, 30 Dec 2026 17:49:56 +0800
+Subject: [PATCH] Review CE-aligned first birth witness negative gate without
+ admission
+
+---
+ agent/FIRST-BIRTH-WITNESS-HOLD.md      |   9 +
+ agent/first_birth_witness_hold.go      | 219 +++++++++++++++++++++++++
+ agent/first_birth_witness_hold_test.go | 201 +++++++++++++++++++++++
+ 3 files changed, 429 insertions(+)
+ create mode 100644 agent/FIRST-BIRTH-WITNESS-HOLD.md
+ create mode 100644 agent/first_birth_witness_hold.go
+ create mode 100644 agent/first_birth_witness_hold_test.go
+
+diff --git a/agent/FIRST-BIRTH-WITNESS-HOLD.md b/agent/FIRST-BIRTH-WITNESS-HOLD.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..afca82416aa50bf664c4eafbf06fb1356458a1c2
+--- /dev/null
++++ b/agent/FIRST-BIRTH-WITNESS-HOLD.md
+@@ -0,0 +1,9 @@
++# First-install birth witness negative gate — HOLD
++
++Based on Agent 654d33d2d1fff7ead1bb0a57a330191ea1982eba/tree4d59f18968a14104143fc9d149ae103b63446b2a and reuses actual first-admission negative guard f97417c plus prior strict disposable runtime inventory 22dfff8. CE counterpart confirmed exact source 58406c161981aeb1058723f0461c4fb607c72a77/tree04ab914f6f4d662312d23ee7a525ad47303eb514, internal/plugininstall/first_selection_birth_hold.go. No production verifier, migration, endpoint, reservation, Prepare, device/identity or effect.
++
++- Mirrored CE exact firstBirthIntent/verifiedFirstBirthContext/firstBirthRecord JSON field order, canonical Go JSON SHA256 and exact SignedEntryProof SHA. Stable Agent runtime instance remains exact Selection.PluginID and service identifier, not the new CE InstallationID/SelectionID/GateClaim UUIDs. Tenant is actual CE PlatformTenantID empty (global SYS_ADMIN only, no delegation). Registered host/epoch and independently assigned registration/allocation references, exact op/request/proof, authenticated actor context/expiry, exact stored immutable birth hash and current state required. Distinct fresh UUIDs and allocation reference are shape/identity checks, never proof of no history.
++- CE historical readFirstBirth is not a current authority. Proposed internally injected verifier must independently obtain authenticated actual current owner/registered host epoch and immutable birth+tombstone, dormant gen0 installation, pending prior0/target1 selection revision1, selected reserved effect gate epoch1/gen1, exact allocation lineage, gate claim and proof. No real verifier exists; the synthetic fixture is not authority. Wrong/missing/malformed/expired/foreign, tombstoned, stale/different generation, orphaned installation state or host epoch drift refuse. Raw birth JSON alone does not supply the current view.
++- Reuses actual negative firstSelectionAdmission ledger/catalog/profile/secret checks; detects stable service/alias collisions across different plugin IDs in durable preparations/reservations, so a different CE UUID cannot obscure a legacy service. Uses previously established strict scoped inventory result only for rejection, checking scope/expected IDs and known classifications. Any conflicting/ambiguous/missing/unexpected record refuses; an exact empty declared scope with matching CE witness **still returns ErrFirstHistoryUnverified**. No host inventory call by new gate, no caller list or label filter treated as secure host coverage.
++- Before any positive first path: actual owner-authenticated current CE transaction/readback and trusted registration/daemon epoch + allocation lineage/tombstone source; independent complete exclusively authorized host inventory with operation fence (including unknown-key orphans, stable alias/service, old identity/credential, legacy name history), no concurrent writers, fail closed on ambiguity/partial scope or insufficient lineage, recheck at dispatch. Existing first-admission absence is not proof. No new positive record or minting of gen1, no endpoint/production caller. This function never returns nil.
++- Four focused synthetic tests with 19 tuple mismatch subcases. Exact CE structural record rehash, empty actual isolated synthetic inventory still denies, no verifier/unavailable, old generation/tombstone/epoch drift/foreign/wrong proof/UUID collision, actual existing isolated observer legacy-name collision and wrong scope, cross-plugin stable alias/service conflicts, unchanged local state/secrets/zero mock runtime calls. Native ARM64 and emulated AMD64 network-none/read-only cached Alpine isolated container, no actual host socket. No accepted install or historic absence claim.
+diff --git a/agent/first_birth_witness_hold.go b/agent/first_birth_witness_hold.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..541afaaaf86e91c591c920fc40f9a439a796bd54
+--- /dev/null
++++ b/agent/first_birth_witness_hold.go
+@@ -0,0 +1,219 @@
++//go:build linux
++
++package agent
++
++import (
++	"context"
++	"encoding/json"
++	"regexp"
++	"strings"
++	"time"
++)
++
++// Exact CE review-only firstBirthRecord field order/JSON. Not a production
++// wire or trust source. A distinct CE allocation ID is NOT a new Agent
++// runtime identity: existing stable instance remains selected PluginID.
++type firstBirthIntentCE struct {
++	Tenant      string           `json:"tenant"`
++	HostID      string           `json:"host_id"`
++	HostEpoch   string           `json:"host_epoch"`
++	OperationID string           `json:"operation_id"`
++	RequestKey  string           `json:"request_key"`
++	Selection   SignedEntryProof `json:"selection"`
++}
++type firstBirthContextCE struct {
++	Intent                firstBirthIntentCE `json:"intent"`
++	ActorID               string             `json:"actor_id"`
++	ActorTenant           string             `json:"actor_tenant"`
++	AuthVersion           int64              `json:"auth_version"`
++	Authority             string             `json:"authority"`
++	Delegated             bool               `json:"delegated"`
++	NotAfter              time.Time          `json:"not_after"`
++	RegistrationReference string             `json:"registration_reference"`
++	AllocationReference   string             `json:"allocation_reference"`
++}
++type firstBirthRecordCE struct {
++	InstallationID    string              `json:"installation_id"`
++	SelectionID       string              `json:"selection_id"`
++	ProofSHA256       string              `json:"proof_sha256"`
++	GateClaim         string              `json:"gate_claim"`
++	Context           firstBirthContextCE `json:"context"`
++	RecordedUnixMilli int64               `json:"recorded_unix_milli"`
++}
++
++// Locally expected exact identity, independently provisioned registration
++// and allocation references. Merely passing this struct proves nothing.
++type firstBirthExpected struct {
++	Query                                                 firstSelectionQuery
++	HostEpoch, RegistrationReference, AllocationReference string
++	InstallationID, SelectionID, GateClaim, BirthSHA256   string
++}
++
++// Historical CE read alone is insufficient. A future trusted verifier must
++// positively authenticate current owner/registered host epoch, current birth,
++// installation, pending selection and effect gate in one authoritative view.
++// No production implementation exists; never an arbitrary caller JSON.
++type firstBirthVerifiedView struct {
++	Record                                                                                                  firstBirthRecordCE
++	BirthSHA256, BirthState                                                                                 string
++	TombstonedUnixMilli                                                                                     int64
++	InstallationState, SelectionState, GateMode, GateState                                                  string
++	InstallationGeneration, PriorGeneration, TargetGeneration, GateGeneration, GateEpoch, SelectionRevision uint64
++	// Current evidence independently bound to the same immutable record.
++	CurrentHostEpoch, CurrentRegistrationReference, CurrentAllocationReference string
++}
++type firstBirthWitnessVerifier interface {
++	verifyFirstBirthCurrent(context.Context, firstBirthExpected) (firstBirthVerifiedView, error)
++}
++
++var birthUUIDPattern = regexp.MustCompile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
++
++func validBirthUUID(s string) bool {
++	return birthUUIDPattern.MatchString(s) && s != "00000000-0000-0000-0000-000000000000"
++}
++func birthText(s string, max int) bool {
++	return valid(s) && len(s) <= max && !strings.ContainsAny(s, "\r\n")
++}
++func (e firstBirthExpected) valid() bool {
++	return e.Query.valid() && validBirthUUID(e.Query.OperationID) && birthText(e.HostEpoch, 128) &&
++		operationPattern.MatchString(e.RegistrationReference) && operationPattern.MatchString(e.AllocationReference) &&
++		validBirthUUID(e.InstallationID) && validBirthUUID(e.SelectionID) && validBirthUUID(e.GateClaim) && validHexID(e.BirthSHA256) &&
++		e.InstallationID != e.SelectionID && e.InstallationID != e.Query.OperationID && e.SelectionID != e.Query.OperationID &&
++		e.GateClaim != e.InstallationID && e.GateClaim != e.SelectionID && e.GateClaim != e.Query.OperationID
++}
++
++// Nil means ONLY exact structural comparison of independently supplied
++// current readback data, not proof of no-history or admission.
++func validateFirstBirthCurrent(e firstBirthExpected, v firstBirthVerifiedView, now time.Time) error {
++	if !e.valid() || now.IsZero() {
++		return ErrPreparationPolicy
++	}
++	r, c := v.Record, v.Record.Context
++	i := c.Intent
++	q := e.Query
++	recorded := time.UnixMilli(r.RecordedUnixMilli)
++	if i.Tenant != "" || i.HostID != q.HostID || i.HostEpoch != e.HostEpoch || i.OperationID != q.OperationID || i.RequestKey != q.RequestKey || i.Selection != q.Selection ||
++		r.InstallationID != e.InstallationID || r.SelectionID != e.SelectionID || r.GateClaim != e.GateClaim ||
++		r.ProofSHA256 != preparationHash(q.Selection) || r.RecordedUnixMilli <= 0 || recorded.After(now) ||
++		c.Authority != "SYS_ADMIN" || c.Delegated || c.AuthVersion < 0 || !birthText(c.ActorID, 128) ||
++		(c.ActorTenant != "" && !birthText(c.ActorTenant, 128)) || c.NotAfter.IsZero() || !now.Before(c.NotAfter) || !recorded.Before(c.NotAfter) ||
++		c.RegistrationReference != e.RegistrationReference || c.AllocationReference != e.AllocationReference ||
++		v.CurrentHostEpoch != e.HostEpoch || v.CurrentRegistrationReference != e.RegistrationReference || v.CurrentAllocationReference != e.AllocationReference ||
++		v.BirthSHA256 != e.BirthSHA256 || v.BirthState != "reserved" || v.TombstonedUnixMilli != 0 ||
++		v.InstallationState != "selected_reserved" || v.SelectionState != "pending" || v.GateMode != "selected" || v.GateState != "reserved" ||
++		v.InstallationGeneration != 0 || v.PriorGeneration != 0 || v.TargetGeneration != 1 || v.GateGeneration != 1 || v.GateEpoch != 1 || v.SelectionRevision != 1 {
++		return ErrResourceConflict
++	}
++	raw, err := json.Marshal(r)
++	if err != nil || len(raw) > 16384 || preparationHash(r) != e.BirthSHA256 {
++		return ErrResourceConflict
++	}
++	return nil
++}
++
++// Collision-only interpretation of a prior isolated observation. The helper
++// intentionally cannot authenticate the caller's scope or prove historical
++// absence, even if every record is unrelated or there are no records.
++func firstBirthInventoryConflict(scope isolatedInventoryScope, o isolatedInventoryObservation) error {
++	if !o.EnumeratedExpectedScope || o.Records == nil || scope.ExpectedIDs == nil || len(scope.ExpectedIDs) != len(o.Records) || len(o.Records) > inventoryMaxRecords {
++		return ErrInventoryIncomplete
++	}
++	expected := map[string]bool{}
++	for _, id := range scope.ExpectedIDs {
++		if !validHexID(id) || expected[id] {
++			return ErrInventoryIncomplete
++		}
++		expected[id] = true
++	}
++	seen := map[string]bool{}
++	for _, r := range o.Records {
++		if !validHexID(r.ID) || !expected[r.ID] || seen[r.ID] {
++			return ErrInventoryIncomplete
++		}
++		seen[r.ID] = true
++		switch r.Classification {
++		case "other-declared-isolated-record":
++		case "matching-owned-markers", "legacy-name-conflict", "name-conflict", "network-alias-conflict", "ambiguous-marker", "ambiguous-record":
++			return ErrResourceConflict
++		default:
++			return ErrInventoryIncomplete
++		}
++	}
++	return nil
++}
++
++// Stable service collisions may cross PluginID boundaries. Never adopt a
++// prior service under a newly allocated CE installation UUID.
++func firstBirthStableServiceConflict(d diskState, alias, service string) error {
++	for _, r := range d.SelectedReservations {
++		if strings.EqualFold(r.Request.ServiceIdentifier, service) {
++			return ErrResourceConflict
++		}
++	}
++	for _, r := range d.Preparations {
++		p := r.Profile
++		if strings.EqualFold(p.NetworkAlias, alias) || (p.Selection != nil && strings.EqualFold(p.Selection.ServiceIdentifier, service)) {
++			return ErrResourceConflict
++		}
++		for _, entry := range p.Env {
++			k, v, ok := strings.Cut(entry, "=")
++			if ok && k == "TP_PLUGIN_SERVICE_IDENTIFIER" && strings.EqualFold(v, service) {
++				return ErrResourceConflict
++			}
++		}
++	}
++	return nil
++}
++
++// Negative-only staged gate. Real independent CE/host authority provider
++// and complete exclusive host inspection are absent. This function can NEVER
++// return nil. No production caller, route, reservation, secret write or
++// runtime request; the isolated observation is supplied only for rejection.
++func (s *Service) checkFirstBirthWitnessNegative(ctx context.Context, e firstBirthExpected, v firstBirthWitnessVerifier, scope isolatedInventoryScope, o isolatedInventoryObservation) error {
++	if ctx == nil || s == nil || s.store == nil || s.catalog == nil || !e.valid() {
++		return ErrPreparationPolicy
++	}
++	if v == nil {
++		return ErrFirstHistoryUnverified
++	}
++	view, err := v.verifyFirstBirthCurrent(ctx, e)
++	if err != nil {
++		return ErrFirstHistoryUnverified
++	}
++	if err = validateFirstBirthCurrent(e, view, time.Now()); err != nil {
++		return err
++	}
++	// Re-use the actual first admission gate and current signed entry;
++	// even an empty exact ledger gives ErrFirstHistoryUnverified.
++	if err = s.checkFirstSelectionAdmission(ctx, e.Query); err != nil && err != ErrFirstHistoryUnverified {
++		return err
++	}
++	entry, err := s.catalog.selectExact(e.Query.Selection)
++	if err != nil {
++		return err
++	}
++	if err = withLock(s.store.path, func() error {
++		d, e2 := load(s.store.path)
++		if e2 != nil {
++			return e2
++		}
++		if d.HostID != e.Query.HostID {
++			return ErrResourceConflict
++		}
++		return firstBirthStableServiceConflict(d, entry.NetworkAlias(), e.Query.ServiceIdentifier)
++	}); err != nil {
++		return err
++	}
++	if scope.HostID != e.Query.HostID || scope.Instance != e.Query.Instance || scope.Alias != entry.NetworkAlias() {
++		return ErrInventoryIncomplete
++	}
++	if err = firstBirthInventoryConflict(scope, o); err != nil {
++		return err
++	}
++	if err = ctx.Err(); err != nil {
++		return err
++	}
++	// CE UUID + fresh readback + empty declared isolated scope is still
++	// not independently proven complete host absence or admission.
++	return ErrFirstHistoryUnverified
++}
+diff --git a/agent/first_birth_witness_hold_test.go b/agent/first_birth_witness_hold_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..3697719847d1b853eb1d70ce8adcfaaf21da6137
+--- /dev/null
++++ b/agent/first_birth_witness_hold_test.go
+@@ -0,0 +1,201 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"net/http"
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++)
++
++type syntheticBirthVerifier struct {
++	view firstBirthVerifiedView
++	err  error
++}
++
++func (v syntheticBirthVerifier) verifyFirstBirthCurrent(context.Context, firstBirthExpected) (firstBirthVerifiedView, error) {
++	return v.view, v.err
++}
++
++func firstBirthFixture(t *testing.T) (*Service, *selectionDocker, *SecretStore, *Store, firstBirthExpected, firstBirthVerifiedView, isolatedInventoryScope) {
++	t.Helper()
++	source, _, _ := selectedFixtureCatalog(t)
++	rows, err := source.Selections()
++	if err != nil || len(rows) != 1 {
++		t.Fatal("signed fixture")
++	}
++	p := rows[0].proof
++	store, _ := initialized(t)
++	host, err := store.HostID()
++	if err != nil {
++		t.Fatal(err)
++	}
++	ss, err := OpenSecretStore(filepath.Join(t.TempDir(), "secrets.json"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	mock := &selectionDocker{}
++	engine := &UnixDockerEngine{client: &http.Client{Transport: imageTransport(mock.roundTrip)}}
++	prep, err := newDockerPreparer(store, engine, nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	act := newActivator(store, prep, engine)
++	svc, err := NewService(store, prep, act, selectionBearer)
++	if err != nil {
++		t.Fatal(err)
++	}
++	svc.EnableCatalog(source, ProfileBuilder{Secrets: ss, Network: "tp_test"})
++	q := firstSelectionQuery{Capability: FirstSelectionReservationCapability, HostID: host, Instance: p.PluginID, ServiceIdentifier: p.ServiceIdentifier,
++		OperationID: "11111111-1111-1111-1111-111111111111", TargetGeneration: 1, RequestKey: "first-birth-key", Selection: p}
++	e := firstBirthExpected{Query: q, HostEpoch: "fixture-daemon-epoch", RegistrationReference: "fixture-registration", AllocationReference: "fixture-allocation",
++		InstallationID: "22222222-2222-2222-2222-222222222222", SelectionID: "33333333-3333-3333-3333-333333333333", GateClaim: "44444444-4444-4444-4444-444444444444"}
++	i := firstBirthIntentCE{Tenant: "", HostID: host, HostEpoch: e.HostEpoch, OperationID: q.OperationID, RequestKey: q.RequestKey, Selection: p}
++	now := time.Now()
++	b := firstBirthRecordCE{InstallationID: e.InstallationID, SelectionID: e.SelectionID, ProofSHA256: preparationHash(p), GateClaim: e.GateClaim,
++		Context: firstBirthContextCE{Intent: i, ActorID: "fixture-actor", Authority: "SYS_ADMIN", NotAfter: now.Add(time.Minute), RegistrationReference: e.RegistrationReference, AllocationReference: e.AllocationReference}, RecordedUnixMilli: now.Add(-time.Second).UnixMilli()}
++	e.BirthSHA256 = preparationHash(b)
++	v := firstBirthVerifiedView{Record: b, BirthSHA256: e.BirthSHA256, BirthState: "reserved", InstallationState: "selected_reserved", SelectionState: "pending", GateMode: "selected", GateState: "reserved",
++		TargetGeneration: 1, GateGeneration: 1, GateEpoch: 1, SelectionRevision: 1, CurrentHostEpoch: e.HostEpoch, CurrentRegistrationReference: e.RegistrationReference, CurrentAllocationReference: e.AllocationReference}
++	scope := isolatedInventoryScope{HostID: host, Instance: p.PluginID, Alias: rows[0].entry.NetworkAlias(), LegacyNames: []string{"legacy-sunspec"}, ExpectedIDs: []string{}}
++	return svc, mock, ss, store, e, v, scope
++}
++
++func TestFirstBirthWitnessExactStructuralStillNeverAuthorizes(t *testing.T) {
++	svc, mock, ss, store, e, v, scope := firstBirthFixture(t)
++	if err := validateFirstBirthCurrent(e, v, time.Now()); err != nil {
++		t.Fatal("exact synthetic current tuple not structurally matched")
++	}
++	f := inventoryTestFixture()
++	f.scope = scope
++	f.rows = nil
++	obs, err := observeIsolatedRuntimeInventory(context.Background(), imageTransport(f.roundTrip), scope)
++	if err != nil || !obs.EnumeratedExpectedScope || len(obs.Records) != 0 {
++		t.Fatal("fixture empty scope")
++	}
++	before, _ := os.ReadFile(store.path)
++	secret, _ := os.ReadFile(ss.path)
++	check := func(verifier firstBirthWitnessVerifier, want error) {
++		t.Helper()
++		err := svc.checkFirstBirthWitnessNegative(context.Background(), e, verifier, scope, obs)
++		if !errors.Is(err, want) {
++			t.Fatal("negative gate failed", err)
++		}
++		after, _ := os.ReadFile(store.path)
++		s, _ := os.ReadFile(ss.path)
++		if !bytes.Equal(before, after) || !bytes.Equal(secret, s) || mock.count != 0 {
++			t.Fatal("negative gate mutated state")
++		}
++		if _, e2 := os.Stat(svc.activator.path); !os.IsNotExist(e2) {
++			t.Fatal("activation record created")
++		}
++	}
++	check(nil, ErrFirstHistoryUnverified)
++	check(syntheticBirthVerifier{view: v}, ErrFirstHistoryUnverified)
++	check(syntheticBirthVerifier{err: ErrResourceConflict}, ErrFirstHistoryUnverified)
++	if err = store.AcceptGeneration(e.Query.Instance, 1); err != nil {
++		t.Fatal(err)
++	}
++	before, _ = os.ReadFile(store.path)
++	check(syntheticBirthVerifier{view: v}, ErrResourceConflict)
++}
++func TestFirstBirthWitnessRejectsTupleHistoryAndScope(t *testing.T) {
++	type change func(*firstBirthExpected, *firstBirthVerifiedView)
++	cases := map[string]change{
++		"wrong-tenant":       func(_ *firstBirthExpected, v *firstBirthVerifiedView) { v.Record.Context.Intent.Tenant = "foreign" },
++		"wrong-host":         func(_ *firstBirthExpected, v *firstBirthVerifiedView) { v.Record.Context.Intent.HostID = "foreign" },
++		"epoch-drift":        func(_ *firstBirthExpected, v *firstBirthVerifiedView) { v.CurrentHostEpoch = "changed" },
++		"wrong-registration": func(_ *firstBirthExpected, v *firstBirthVerifiedView) { v.CurrentRegistrationReference = "foreign" },
++		"wrong-allocation":   func(_ *firstBirthExpected, v *firstBirthVerifiedView) { v.CurrentAllocationReference = "other" },
++		"wrong-operation": func(_ *firstBirthExpected, v *firstBirthVerifiedView) {
++			v.Record.Context.Intent.OperationID = "55555555-5555-5555-5555-555555555555"
++		},
++		"wrong-proof": func(_ *firstBirthExpected, v *firstBirthVerifiedView) {
++			v.Record.Context.Intent.Selection.Version = "99.0.0"
++		},
++		"wrong-selection-hash": func(_ *firstBirthExpected, v *firstBirthVerifiedView) { v.Record.ProofSHA256 = "wrong" },
++		"tombstone": func(_ *firstBirthExpected, v *firstBirthVerifiedView) {
++			v.BirthState = "tombstoned"
++			v.TombstonedUnixMilli = v.Record.RecordedUnixMilli + 1
++		},
++		"old-installation-generation": func(_ *firstBirthExpected, v *firstBirthVerifiedView) { v.InstallationGeneration = 1 },
++		"prior-generation":            func(_ *firstBirthExpected, v *firstBirthVerifiedView) { v.PriorGeneration = 1 },
++		"target-generation":           func(_ *firstBirthExpected, v *firstBirthVerifiedView) { v.TargetGeneration = 2 },
++		"wrong-gate":                  func(_ *firstBirthExpected, v *firstBirthVerifiedView) { v.GateEpoch = 2 },
++		"stale-selection":             func(_ *firstBirthExpected, v *firstBirthVerifiedView) { v.SelectionRevision = 2 },
++		"orphan-state":                func(_ *firstBirthExpected, v *firstBirthVerifiedView) { v.InstallationState = "" },
++		"delegated":                   func(_ *firstBirthExpected, v *firstBirthVerifiedView) { v.Record.Context.Delegated = true },
++		"expired": func(_ *firstBirthExpected, v *firstBirthVerifiedView) {
++			v.Record.Context.NotAfter = time.Now().Add(-time.Second)
++		},
++		"future-record": func(_ *firstBirthExpected, v *firstBirthVerifiedView) {
++			v.Record.RecordedUnixMilli = time.Now().Add(time.Hour).UnixMilli()
++		},
++		"uuid-collision": func(e *firstBirthExpected, v *firstBirthVerifiedView) {
++			e.InstallationID = e.Query.OperationID
++			v.Record.InstallationID = e.InstallationID
++		},
++	}
++	for name, change := range cases {
++		t.Run(name, func(t *testing.T) {
++			_, _, _, _, e, v, _ := firstBirthFixture(t)
++			change(&e, &v)
++			// Even a rehashed altered record is rejected by exact scope/state.
++			e.BirthSHA256 = preparationHash(v.Record)
++			v.BirthSHA256 = e.BirthSHA256
++			if err := validateFirstBirthCurrent(e, v, time.Now()); err == nil {
++				t.Fatal("conflicting birth tuple accepted")
++			}
++		})
++	}
++}
++func TestFirstBirthWitnessRejectsActualIsolatedConflictAndDrift(t *testing.T) {
++	svc, mock, ss, store, e, v, scope := firstBirthFixture(t)
++	f := inventoryTestFixture()
++	// Use a known synthetic legacy-name collision; the strict existing
++	// observer enumerates/inspects only declared disposable IDs.
++	f.scope.HostID = scope.HostID
++	f.scope.Instance = scope.Instance
++	f.scope.Alias = scope.Alias
++	f.scope.LegacyNames = scope.LegacyNames
++	f.scope.ExpectedIDs = []string{f.scope.ExpectedIDs[1]}
++	f.rows = f.rows[1:2]
++	obs, err := observeIsolatedRuntimeInventory(context.Background(), imageTransport(f.roundTrip), f.scope)
++	if err != nil || len(obs.Records) != 1 || obs.Records[0].Classification != "legacy-name-conflict" {
++		t.Fatal("isolated collision fixture")
++	}
++	before, _ := os.ReadFile(store.path)
++	secret, _ := os.ReadFile(ss.path)
++	if err = svc.checkFirstBirthWitnessNegative(context.Background(), e, syntheticBirthVerifier{view: v}, f.scope, obs); !errors.Is(err, ErrResourceConflict) {
++		t.Fatal("legacy conflict not refused", err)
++	}
++	f.scope.HostID = "wrong-host"
++	if err = svc.checkFirstBirthWitnessNegative(context.Background(), e, syntheticBirthVerifier{view: v}, f.scope, obs); !errors.Is(err, ErrInventoryIncomplete) {
++		t.Fatal("wrong scope not refused", err)
++	}
++	f.scope.HostID = scope.HostID
++	if err = svc.checkFirstBirthWitnessNegative(context.Background(), e, syntheticBirthVerifier{view: v}, f.scope, isolatedInventoryObservation{}); !errors.Is(err, ErrInventoryIncomplete) {
++		t.Fatal("missing inventory not refused", err)
++	}
++	after, _ := os.ReadFile(store.path)
++	s, _ := os.ReadFile(ss.path)
++	if !bytes.Equal(before, after) || !bytes.Equal(secret, s) || mock.count != 0 {
++		t.Fatal("negative gate mutated state")
++	}
++}
++
++func TestFirstBirthWitnessStableServiceCollisionAcrossPluginID(t *testing.T) {
++	d := diskState{Preparations: map[string]containerPreparation{"other": {Instance: "other-plugin", Profile: PreparationProfile{NetworkAlias: "tp-plugin-sunspec"}}}}
++	if err := firstBirthStableServiceConflict(d, "tp-plugin-sunspec", "sunspec"); !errors.Is(err, ErrResourceConflict) {
++		t.Fatal("cross-plugin alias not detected")
++	}
++	d.Preparations["other"] = containerPreparation{Instance: "other-plugin", Profile: PreparationProfile{Env: []string{"TP_PLUGIN_SERVICE_IDENTIFIER=SunSpec"}}}
++	if err := firstBirthStableServiceConflict(d, "tp-plugin-sunspec", "sunspec"); !errors.Is(err, ErrResourceConflict) {
++		t.Fatal("legacy service name collision not detected")
++	}
++}
+-- 
+2.40.0
+

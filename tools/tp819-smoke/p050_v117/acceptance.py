@@ -95,7 +95,10 @@ def main():
                 try:
                     got=discovery(voucher)
                 except RuntimeError as exc:
-                    if str(exc).startswith('GET /api/v1/service/access/device/list: '):
+                    # Exact CE connector-forwarding error; don't treat a
+                    # DB/access-lookup failure, auth failure or unrelated 5xx
+                    # as a valid plugin rejection.
+                    if re.fullmatch(r'GET /api/v1/service/access/device/list: (returned code 105001|HTTP [1-5][0-9]{2}, code 105001)',str(exc)):
                         return True
                     raise
                 return isinstance(got,dict) and got.get('list')==[]
@@ -112,6 +115,26 @@ def main():
             fresh['poll_config']=json.dumps(cfg,separators=(',',':'))
             voucher=json.dumps(fresh,separators=(',',':'))
             assert len(voucher.encode())<=999
+            # CE 1.4.9 obtains tenant-scoped persisted service access by
+            # exact voucher before calling the plugin. The new harmless cache
+            # key must be created normally; an arbitrary voucher is denied by CE.
+            plugin=api('GET','/api/v1/service/plugin/info',tenant,query={'service_identifier':'http-poll'})
+            plugin_id=plugin['id']; assert re.fullmatch(r'[0-9a-f-]{36}',plugin_id)
+            probe=api('POST','/api/v1/service/access',tenant,{
+                'name':'TP819-LAB-P050-unbound-probe','service_plugin_id':plugin_id,'voucher':voucher
+            },headers={'Idempotency-Key':'tp819-lab-p050-v117-unbound-probe'})
+            probe_id=probe['id']; assert re.fullmatch(r'[0-9a-f-]{36}',probe_id) and probe_id!=info['access_id']
+            def no_probe_binding():
+                devices=api('GET','/api/v1/device/list',tenant,query={'service_access_id':probe_id,'page':1,'page_size':10})
+                return isinstance(devices,dict) and devices.get('total')==0 and devices.get('list')==[]
+            def accesses():
+                v=api('GET','/api/v1/service/access/list',tenant,query={'service_plugin_id':plugin_id,'page':1,'page_size':10})
+                assert isinstance(v,dict) and isinstance(v.get('list'),list)
+                return v['list']
+            hits=[a for a in accesses() if a.get('id')==probe_id]
+            assert len(hits)==1 and hits[0].get('service_plugin_id')==plugin_id and hits[0].get('voucher')==voucher
+            assert no_probe_binding()
+            print('PASS P050 persisted unbound probe',flush=True)
             n=phase_count(phase)
             if not denied(voucher):
                 print('FAIL_GATE P050 fresh discovery admitted not-installed',flush=True)
@@ -120,6 +143,10 @@ def main():
                 print('FAIL_GATE P050 fresh discovery no wire request',flush=True)
                 raise RuntimeError('fresh key expected contemporaneous fixture request')
             print('PASS P050 not-installed discovery rejected',flush=True)
+            assert no_probe_binding()
+            api('DELETE','/api/v1/service/access/'+probe_id,tenant)
+            assert not any(a.get('id')==probe_id for a in accesses())
+            print('PASS P050 unbound probe removed',flush=True)
     phase_set('recovery')
     recovery={'house_consumption_w':0,'pv_power_w':0,'battery_power_w':240,'soc_percent':0}
     wait('P050 recovered zero and discharge current/history/online',lambda:phase_count('recovery')>0 and values(recovery) and historical(recovery) and online())

@@ -175,3 +175,52 @@ image/bin. No hardware, actual CE installation, deployment or public CI.
 | AMD64 cmd expected E2E skip | 552ec9614d8e08d10e43b5e38b97aa5abdeda768b6aeb6c8e28b081e537b91d5 |
 | ARM64 focused wire PASS | 82b9f19fc35fb5fbcc259ece41813e6e9fc92fe3246a5d2570cae1d836a78872 |
 | AMD64 emulated focused wire PASS | c3b31da5ccbbad1053b0677e37df93c16fd8f0c8b3ac4890c5e32d947a7e2d54 |
+
+## Supplement: actual cross-process local Unix observer interop (HOLD)
+After applying the previous wire supplement, apply only the additional
+test/doc patch `agent-current-selection-interop.review.patch`, SHA-256
+`c17fc0af8ccc701eeb031d9a35653402c4e43c5cac145b3f19f435599ea3d067`.
+Previous three patches remain byte-identical. Agent test-only checkpoint
+`784c94bd0706040e65d2feb8fdd29701d9d94b92`, parent exact wire checkpoint
+`778428b7e706fbfb77102c6377faa09a40d81470`. No production code change.
+
+```bash
+test "$(git write-tree)" = 4394b247b4f4bbf842e72d9328faa69262c8f2d9
+P="$REVIEW/docs/review/connector-version-management/agent-current-selection-interop.review.patch"
+git apply --check --index "$P"
+git apply --index "$P"
+test "$(git write-tree)" = 5bd8cdac566e4a6cd2e007f45ac3be5101dda2df
+test "$(git rev-parse "$(git write-tree):agent")" = a72aa7aafb16b0f6a64dccc9c978ca5caeae610a
+git diff --exit-code
+```
+
+Actual native ARM64 Linux two distinct test processes in cached Alpine3.21,
+network-none, read-only, temporary private tmpfs, no host Docker socket.
+Agent actual Service.Handler serves two Unix sockets (0600) in a 0700
+directory; selected state verified synthetic prepare/grant/activate, and
+separate genuine legacy prepare/grant/activate lacking persisted selected
+proof. Synthetic random bearer file0600; only local test fixture. Actual
+CE typed Unix observer source 39c338212a851428ff884d7cc607b477b067b578,
+CE test-only source checkpoint b7cd20e1b153db0d4a5acb865a7cf7f87137946e
+(separate CE review lane; no CE source included here). Exact selected
+scope/proof/response equals actual Agent local observation. Wrong bearer
+rejected by Agent; missing token denied by CE client before wire. Wrong
+host/request/grant/generation/proof and genuine legacy without selection
+denied. Original selected observation unchanged after denials. Agent
+compared both instances' state, activation, secret bytes and fake-engine
+operations unchanged. Both processes exited zero; private container and
+temporary sockets removed. No credential or fixture payload in log.
+
+Combined sanitized transcript SHA-256
+`6623b715697dfdc7ced9cbc702382b6787c758d9c3232a4f8cd0b5ca3988f8b6`.
+Exact local Agent ARM64 test binary SHA-256
+`dd6e12bc968deb77d209447f54eda6712aa8b14a172d94a8caeffe2a86ce6824`;
+CE ARM64 test binary SHA-256
+`ef44ee0e87bc11335f67511a49133ab3aa365c05638c74c5d3c1ba76d22ff1a4`.
+These test binaries and payloads are NOT included or uploaded.
+Opt-in fixture skipped by default; actual cross-process reproduction
+requires separately reviewed CE test and disposable Linux container.
+This proves observer wire compatibility, **not** live CE installation,
+authenticated tenant/time receipt, historical readback, atomic transition,
+real hardware or release readiness. Existing production overlay, default
+installer and signed catalogs unchanged.

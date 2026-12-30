@@ -1,0 +1,34 @@
+{
+  "activation_commit": "7a8cc68d503186159cf0016970fbe1a91de31cc0",
+  "all_8_live_catalog_assets_exact": true,
+  "commit": "00befdbb85dbda98d061d66bd31707da8312c51b",
+  "historical_download_evidence": "retained-verification.json",
+  "new_archive_download_verified": {
+    "nexblue-cloud-image-linux-amd64.tar": {
+      "sha256": "53b9a3528172f05bdbe75c79b00a408943715a799c0eb4d9806bd526da94b796",
+      "size": 6696960
+    },
+    "nexblue-cloud-image-linux-arm64.tar": {
+      "sha256": "659988c66ce0fe869f1083880dcb0798832d9afd0907da92245b3fb712bff8cf",
+      "size": 6942720
+    }
+  },
+  "note": "Only the two newly added archive bytes were downloaded for this transition. Prior bytes were verified on v116 and SHA/size metadata is identical. Full next-release staging must reverify every local archive. Not an official signing receipt.",
+  "previous_archive_count": 198,
+  "previous_release_asset_metadata_equal": true,
+  "publication_id": 502383656,
+  "release": "plugin-connectors-v1.0.17",
+  "total_archive_bytes": 1151943680,
+  "total_archive_count": 200,
+  "unchanged_agents": {
+    "tp-agent-linux-amd64": {
+      "sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
+      "size": 10340691
+    },
+    "tp-agent-linux-arm64": {
+      "sha256": "99882cf93a7d7e090ee0d76aa637538bc1a2d9590a690adae927149b63329c64",
+      "size": 9623594
+    }
+  },
+  "verified_at": 1798597274
+}

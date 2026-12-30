@@ -1,0 +1,76 @@
+{
+  "id": "nexblue-cloud",
+  "version": "0.1.0",
+  "kind": "service",
+  "delivery": "on-demand",
+  "description": "Self-hosted authorized personal-owner NexBlue Edge 2 monitoring",
+  "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "image_platform": "linux/amd64",
+  "entrypoint": "/app",
+  "args": [],
+  "env": [
+    "CONNECTOR_SERVICE_IDENTIFIER=nexblue-cloud",
+    "CONNECTOR_INSTANCE_ID=nexblue-cloud-1",
+    "THINGSPANEL_BACKEND_URL=http://backend:9999",
+    "TP_MQTT_BROKER=tcp://mosquitto:1883",
+    "SERVICE_SYNC_INTERVAL=10s"
+  ],
+  "env_user": {
+    "NEXBLUE_OWNER_USERNAME_SECRET": {
+      "required": true,
+      "secret": true,
+      "description": "Only the personal account holder's own authorized NexBlue end-user username."
+    },
+    "NEXBLUE_OWNER_PASSWORD": {
+      "required": true,
+      "secret": true,
+      "description": "Own end-user account password, never store in service access voucher."
+    },
+    "NEXBLUE_OWNER_SERIAL_SECRET": {
+      "required": true,
+      "secret": true,
+      "description": "Exact owned NexBlue Edge 2 serial.",
+      "pattern": "[A-Za-z0-9_-]{1,64}"
+    },
+    "NEXBLUE_OWNER_REFERENCE_SECRET": {
+      "required": true,
+      "secret": true,
+      "description": "A fresh random 32-byte opaque reference in lowercase hexadecimal. Distinct from vendor credentials.",
+      "pattern": "[0-9a-f]{64}"
+    },
+    "NEXBLUE_OWNER_TENANT_ID": {
+      "required": true,
+      "secret": false,
+      "description": "Exactly one authorized platform tenant ID.",
+      "pattern": "[A-Za-z0-9_-]{1,128}"
+    },
+    "NEXBLUE_SELF_USE_CONFIRMED": {
+      "required": true,
+      "secret": false,
+      "description": "Confirm personal authorized self-host use only; not vendor commercial permission.",
+      "pattern": "true"
+    }
+  },
+  "health": {
+    "port": 9001,
+    "path": "/health"
+  },
+  "platform": {
+    "binding": "none",
+    "service_identifier": "nexblue-cloud",
+    "network_alias": "nexblue-cloud",
+    "http_port": 9001,
+    "service_plugin": {
+      "name": "NexBlue Edge 2 自有设备监测",
+      "service_type": 2,
+      "description": "Authorized owner NexBlue Edge 2 monitoring",
+      "config": {
+        "sub_topic_prefix": "plugin/nexblue-cloud/",
+        "http_address": "{alias}:{http_port}"
+      }
+    }
+  },
+  "identity": {
+    "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+  }
+}

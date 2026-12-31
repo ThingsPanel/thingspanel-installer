@@ -1,0 +1,56 @@
+name: Community Docker image inputs
+on:
+  push:
+    branches: [release/docker-ce-1411]
+    paths: ['.github/workflows/ce-images.yml']
+permissions:
+  contents: read
+jobs:
+  images:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: amd64}
+          - {runner: ubuntu-24.04-arm, arch: arm64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ThingsPanel/thingspanel-backend-community
+          ref: 5e32eef1b09996b61dc4f36a3f4671fe1e41dde2
+          path: backend
+          persist-credentials: false
+      - name: Reuse verified community web distribution
+        run: |
+          mkdir web
+          cd web
+          for file in nginx.conf Dockerfile; do
+            curl -fsSL --retry 5 --retry-all-errors "https://raw.githubusercontent.com/ThingsPanel/thingspanel-frontend-community/b08e11d26263c6ba76ce1e6175fefc8572685d0d/$file" -o "$file"
+          done
+          echo '3a85f163bbef7501766d39ef5f0ddcad02cd3e02547b06a9c754f749149ee817  Dockerfile
+          432c9fe5a86b8ca9871cbc41684aa3129707293388979dc178fb252bc3ffca21  nginx.conf' | sha256sum -c
+          seq -w 0 38 | xargs -P 5 -I{} curl -fsSL --retry 5 --retry-all-errors "https://github.com/$GITHUB_REPOSITORY/releases/download/v1.4.11/community.tar.gz.part-{}" -o ../part-{}
+          cat ../part-* > ../web.tar.gz
+          echo '11bdea57f810277071db11049e8aefa66060d9c55b28b5f9acc01d35bea5ab8f  ../web.tar.gz' | sha256sum -c
+          mkdir dist
+          tar xzf ../web.tar.gz -C dist --strip-components=2 community/web
+          test -s dist/index.html
+          docker build -t ce-vue:v1.4.11 .
+      - name: Build community broker
+        run: docker build -t ce-mosquitto:v1.4.11 -f backend/deploy/mosquitto-community/Dockerfile.production backend
+      - name: Save both verified inputs
+        run: |
+          for name in vue mosquitto; do
+            test "$(docker image inspect --format '{{.Architecture}}' ce-$name:v1.4.11)" = '${{ matrix.arch }}'
+            docker save ce-$name:v1.4.11 | gzip -1 > "$name.gz"
+          done
+          sha256sum *.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: inputs-${{ matrix.arch }}
+          path: |
+            vue.gz
+            mosquitto.gz
+          retention-days: 3

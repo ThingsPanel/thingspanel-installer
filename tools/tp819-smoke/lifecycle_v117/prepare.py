@@ -23,9 +23,9 @@ def generate(source,out):
     # Keep stock bootstrap, clean target, rootless fixture startup and signed Agent. No old multi-profile readback, negative CIDR reruns or test control.
     raw=raw[:raw.index('STAGE=actual-install')]
     raw=once(raw,'[[ "$(id -u)" == 0 ]]','[[ "$(id -u)" == 0 ]]\n[[ "${GITHUB_REPOSITORY:-}" == ThingsPanel/thingspanel-installer && "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]')
-    raw=once(raw,"note 'P001 official signed v109 DEFAULT Pages stock synthetic acceptance; control not exercised'","note 'P001 exact signed v117 retained 1.1.1 lifecycle-only synthetic acceptance HOLD; no control'")
+    raw=once(raw,"note 'P001 official signed v109 DEFAULT Pages stock synthetic acceptance; control not exercised'","note 'P001 exact signed v120 retained 1.1.1 lifecycle-only synthetic acceptance HOLD; no control'")
     raw=once(raw,'SIM="$CI/simulator.go"','SIM="'+str(THIS/'simulator.go')+'"')
-    raw=once(raw,'grep -Fx \'PASS stock updater default Pages verified exact v109 signed catalog/signature/Agent; 95 entries, 94 retained, on-demand image absent\'','grep -Fx \'PASS stock updater default Pages verified exact v117 signed catalog/signature/Agent; 100 entries, 99 others, on-demand image absent\'')
+    raw=once(raw,'grep -Fx \'PASS stock updater default Pages verified exact v109 signed catalog/signature/Agent; 95 entries, 94 retained, on-demand image absent\'','grep -Fx \'PASS stock updater default Pages verified exact v120 signed catalog/signature/Agent; 100 entries, 99 others, on-demand image absent\'')
     # Private script logs withheld. Only fixed safe PASS/FAIL stage labels published.
     raw+=r'''STAGE=actual-lifecycle
 note 'START actual-lifecycle'

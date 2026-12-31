@@ -1,11 +1,11 @@
 {
   "state": "PUBLIC_DEFAULT_VERIFIED",
-  "release_tag": "plugin-connectors-v1.0.17",
-  "version": "1.6.13",
+  "release_tag": "plugin-connectors-v1.0.20",
+  "version": "1.6.16",
   "agent_sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
-  "catalog_sha256": "5adade0b617b27be1d1a10c71c1c07cb7a2a6d842817d20c5b9ba4617e4c4f29",
-  "sig_sha256": "3fde4b9627bbbb583fd39fed51b8cee050fadffbb942f435b18c58e31a00dedd",
-  "retained_entries_sha256": "3ace8941f8484d17dbb92f70096f21f8adadf672bd426f5d2eee6d5168f00ba5",
+  "catalog_sha256": "5d18a2cb16ed8c0fbf5de51d8f6dddf6989d15032f543d77d2fa137b6cca04a0",
+  "sig_sha256": "e6a6f9ca3aae4c73c86ec15077c996dcffa02da3c7581801474dd063f198bbcc",
+  "retained_entries_sha256": "e21b04ecf79dfa6d27cc0f48715e9799fec29b34703a3b2a59989d8e557322de",
   "entry": {
     "args": [],
     "delivery": "on-demand",

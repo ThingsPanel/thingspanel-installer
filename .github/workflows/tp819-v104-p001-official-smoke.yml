@@ -1,4 +1,4 @@
-name: TP819 v117 retained P001 P050 synthetic profile (test only branch)
+name: TP819 v120 retained P001 P050 synthetic profile (test only branch)
 on:
   workflow_dispatch:
     inputs:
@@ -57,7 +57,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: P050-v117-stock-${{ github.run_id }}-${{ github.run_attempt }}
+          name: P050-v120-stock-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/tp819-ci-${{ github.run_id }}-${{ github.run_attempt }}/evidence/acceptance.txt
           if-no-files-found: warn
           retention-days: 30

@@ -12,7 +12,7 @@ import urllib.request
 
 HARNESS='8f596ccdf6421b1e1f2177a3c2556c50c3ac9707'
 PACKAGE_SOURCE='00de0512b7ab19ca86ff6e1aec228653853c86d9'
-RELEASE='plugin-connectors-v1.0.17'
+RELEASE='plugin-connectors-v1.0.20'
 IMAGE='sha256:2b75c4aa415e31dfc14585462644666034d27091ab042887e60f13d542bf55c7'
 ARCHIVE_SHA='cccbed293ee18951c57c5be27bce5747aae4c9813eb045020eb1b06949d93e6f'
 ARCHIVE_SIZE=6758400
@@ -39,9 +39,12 @@ def pinned(p):
     # The actual publicly verified signed/default Pages bytes and complete
     # entry must be recorded separately after formal signed activation.
     assert p['state']=='PUBLIC_DEFAULT_VERIFIED'
-    assert p['release_tag']==RELEASE and re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',p['version'])
-    assert p['retained_entries_sha256']=='3ace8941f8484d17dbb92f70096f21f8adadf672bd426f5d2eee6d5168f00ba5'
+    assert p['release_tag']==RELEASE and p['version']=='1.6.16'
+    assert p['retained_entries_sha256']=='e21b04ecf79dfa6d27cc0f48715e9799fec29b34703a3b2a59989d8e557322de'
     assert p['agent_sha256']==AGENT_SHA
+    assert p['catalog_sha256']=='5d18a2cb16ed8c0fbf5de51d8f6dddf6989d15032f543d77d2fa137b6cca04a0'
+    assert p['sig_sha256']=='e6a6f9ca3aae4c73c86ec15077c996dcffa02da3c7581801474dd063f198bbcc'
+    assert canonical(p['entry'])=='21c8a45f7707946e49ed990252d33a82f37f660d9a46b96cd402e4eadbeedc76'
     for k in ('catalog_sha256','sig_sha256','retained_entries_sha256'):
         assert re.fullmatch(r'[a-f0-9]{64}',p[k]) and int(p[k],16)!=0
     entry=p['entry']
@@ -107,7 +110,7 @@ def activate(root,pins):
     assert update.activate_plugin_agent(root,None,managed,False)
     assert update.active_plugin_directory(root)==bundle
     clean()
-    print('PASS stock updater default Pages verified exact v117 signed catalog/signature/Agent; 100 entries, 99 others, on-demand image absent',flush=True)
+    print('PASS stock updater default Pages verified exact v120 signed catalog/signature/Agent; 100 entries, 99 others, on-demand image absent',flush=True)
 
 
 def running(project,pins):

@@ -1,6 +1,6 @@
-# V121 P014 review: HOLD; never dispatch as-is
+# V121 P014 exact signer review: verified package gates
 
-Exact local branch base e355ee1939bd3a2baf25a87d3e238384e3ff32f4. This commit only adds the new v121 signer path, does not touch old v120 evidence/workflow/catalogs. Package CI52907672169 actual success; exact immutable source/tree/index and 2 archive pins in package/lock. No current draft, acceptance summary, receipt or approval. None of these HOLD files authorize a signer call.
+Exact local branch base e355ee1939bd3a2baf25a87d3e238384e3ff32f4. This commit only adds the new v121 signer path, does not touch old v120 evidence/workflow/catalogs. Package CI52907672169 actual success; exact immutable source/tree/index and 2 archive pins in package/lock. Actual four isolated package gates passed; summary SHA 0ced3f1c361cddc62e12b4b6679d3484ebc838435087c18d6d187187800c8b1f. Draft 504965385 currently contains precisely two reviewed original archives. Independent review and exact lock are recorded separately. This is not a published release, activated catalog or Resource Center approval; only the exact normal main workflow dispatch after ordinary review and exact target readback is authorized.
 
 ## Root finalization once four actual package lanes have passed
 

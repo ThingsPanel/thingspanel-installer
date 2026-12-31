@@ -336,14 +336,35 @@
   },
   "catalog_version": "1.6.17",
   "default_activation": false,
-  "draft": null,
+  "draft": {
+    "candidate_assets": {
+      "energy-data-image-linux-amd64.tar": {
+        "asset_id": 976227999,
+        "sha256": "afb539bbf4680bb366bbdd7b352108e5699ba87649c04b8b0cecf580c9f25fce",
+        "size": 6881280
+      },
+      "energy-data-image-linux-arm64.tar": {
+        "asset_id": 976229209,
+        "sha256": "a247faf014dfca6df461c26226773494694a72100e627b84caf64c829df0e0d6",
+        "size": 7127040
+      }
+    },
+    "id": 504965385
+  },
   "evidence": {
     "archive-verification.json": "671b3c4ab64beaecefe1fe199a13ccb3f4c581285c817dbc1033ddda95c4eadd",
+    "d025-stock-acceptance.txt": "9f9e75c487e52e9f6091bb8afa41ac70f8babeabb175dd05fc7654ad5ce781f9",
+    "d035-stock-acceptance.txt": "4b7bd35c9e03a57f79b1a2f19ecafc982952366268af57ce0c0a99ac86d635ec",
+    "final-stock-summary.json": "0ced3f1c361cddc62e12b4b6679d3484ebc838435087c18d6d187187800c8b1f",
     "package-artifacts.json": "4b768896be2ee9292105195e6b57b589fbc04080f6eafe1ec1b99b4dc047391a",
     "package-evidence.json": "006e504183fa135d85988dcca805e320424c33ecadb773708672184c0af78c9b",
-    "package-run.json": "20ddf02d262168b4cb58606c6759452425ef3509189d76bab8d14627984278f4"
+    "package-run.json": "20ddf02d262168b4cb58606c6759452425ef3509189d76bab8d14627984278f4",
+    "raw-stock-acceptance.txt": "9d3864fca413abfe010e0e6102e48149897a26e12081c7c9c8a31abddd916c70",
+    "retained-stock-acceptance.txt": "f85afe2ab83d8d7984d7657e27a56a3563a0bf50c53318786e04510c27c4cf4f"
   },
-  "final_stock": null,
+  "final_stock": {
+    "summary_sha256": "0ced3f1c361cddc62e12b4b6679d3484ebc838435087c18d6d187187800c8b1f"
+  },
   "initial_main": "e355ee1939bd3a2baf25a87d3e238384e3ff32f4",
   "initial_tree": "e082c2d04f4d5fb2cdfe02dc6b8aade63d33e285",
   "make_latest": false,
@@ -1412,6 +1433,6 @@
   "retained_entries": 99,
   "retained_inputs": 200,
   "schema": "tp819-p014-v121-reviewed-single-replacement-v1",
-  "status": "HOLD_PENDING_ACTUAL_STOCK_RECEIPTS_AND_FINAL_ROOT_REVIEW_AND_EXACT_DRAFT_IDS",
+  "status": "FINAL_INDEPENDENT_REVIEW",
   "tag": "plugin-connectors-v1.0.21"
 }

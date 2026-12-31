@@ -1,0 +1,80 @@
+{
+  "all_four_lanes_verified_official_artifact_digest": true,
+  "approved_candidate_inputs": {
+    "candidate_amd64_app_sha256": "e5d5538e528c3c28ff10fb310785b34e22a1fce769695df0aa17b8e1258e1e1a",
+    "candidate_amd64_child": "sha256:65f7d994c767e82becf726b70087ef6d27e5daf8aace3b6ce77ed924f4f04919",
+    "candidate_amd64_config": "sha256:6b657b9120399fd641740b288d02d532cd0e40c75c40ead2869e1e7326786b87",
+    "candidate_index": "sha256:66509dffa314e75823a3eb5fb8c27f5d61c0d9e8ae297f7807e317caafadd53f",
+    "candidate_version": "1.0.4",
+    "source_commit": "4d2fbdcc4ad363a0afea6e5fdf79ad53966362fe",
+    "source_tree": "fd6a05faceff4250bd5b1a748c8e2bbfe4c3d2c2"
+  },
+  "lanes": [
+    {
+      "acceptance_sha256": "9d3864fca413abfe010e0e6102e48149897a26e12081c7c9c8a31abddd916c70",
+      "acceptance_size": 6792,
+      "artifact_id": 18306448254,
+      "artifact_metadata_sha256": "912a4ff7a8282b90c4223d86828b737e8f23e634d5cc1f51a5d3dd171db7b03e",
+      "artifact_zip_sha256": "6839d3d9c85441da5a82bd3dd3a5e03b5f8a47c477159ada0b209df0bf687ad9",
+      "artifact_zip_size": 2464,
+      "attempt": 1,
+      "head_sha": "954bfa22c7467f2e61464ff1e09e395141812c7b",
+      "job_id": 163801460326,
+      "lane": "raw",
+      "run_id": 52908929197,
+      "status": "success",
+      "terminal_job_metadata_sha256": "8d00a2d44574b593b1ed485696dc897f19b02bc71360141b3d6da7e71fee6a25",
+      "terminal_run_metadata_sha256": "d6eb25b8b04182576802eb5b0289c4a435467946dd510edee04be2cb10fd1c1b"
+    },
+    {
+      "acceptance_sha256": "9f9e75c487e52e9f6091bb8afa41ac70f8babeabb175dd05fc7654ad5ce781f9",
+      "acceptance_size": 6711,
+      "artifact_id": 18306916975,
+      "artifact_metadata_sha256": "1acc68ec8a32ea591895c2b10d4812d2d986011ad4abd6e65a443e352d0714be",
+      "artifact_zip_sha256": "b3343cdcb60f7d7e690f6c9844262dfd0b62be2056bda902531553fdb8d0c400",
+      "artifact_zip_size": 2477,
+      "attempt": 1,
+      "head_sha": "179db67d116dad075cdac2422a553192384619e8",
+      "job_id": 163800999344,
+      "lane": "d025",
+      "run_id": 52908798227,
+      "status": "success",
+      "terminal_job_metadata_sha256": "3ef8dbd0547073bea8ca07a80d509db05406c5921d6a1f119b57909fb3f60e7c",
+      "terminal_run_metadata_sha256": "f7ef8dc96f0cb24878b6effea087b988bdcd7eff1b12423628aba66f345caa16"
+    },
+    {
+      "acceptance_sha256": "4b7bd35c9e03a57f79b1a2f19ecafc982952366268af57ce0c0a99ac86d635ec",
+      "acceptance_size": 7348,
+      "artifact_id": 18305519265,
+      "artifact_metadata_sha256": "c05521e77c1eb86ee7f0825c4db9a24900ad7d8af68a7e3633eec65b26f39f81",
+      "artifact_zip_sha256": "f7b14645398b2c0c2e993929351491a083102a23339da747171d8ad97f9f5fa6",
+      "artifact_zip_size": 2687,
+      "attempt": 1,
+      "head_sha": "a534a3da8ed8a440c215bc878cfa468910092cf6",
+      "job_id": 163799870289,
+      "lane": "d035",
+      "run_id": 52908460619,
+      "status": "success",
+      "terminal_job_metadata_sha256": "df18d25892d8e5c029c886d0593f325457620a00e303926b50a965b2ff16f549",
+      "terminal_run_metadata_sha256": "e7ffb575d449e617e470f5a94cd635df11b9bafd9313fbd8d04ebd3dec098759"
+    },
+    {
+      "acceptance_sha256": "f85afe2ab83d8d7984d7657e27a56a3563a0bf50c53318786e04510c27c4cf4f",
+      "acceptance_size": 9197,
+      "artifact_id": 18306674926,
+      "artifact_metadata_sha256": "912a4ff7a8282b90c4223d86828b737e8f23e634d5cc1f51a5d3dd171db7b03e",
+      "artifact_zip_sha256": "1bb58573ce94633caff5b208fab871e52b6aba3531a54a807ddc529c847fc45b",
+      "artifact_zip_size": 3051,
+      "attempt": 1,
+      "head_sha": "954bfa22c7467f2e61464ff1e09e395141812c7b",
+      "job_id": 163801460731,
+      "lane": "retained",
+      "run_id": 52908929197,
+      "status": "success",
+      "terminal_job_metadata_sha256": "8d00a2d44574b593b1ed485696dc897f19b02bc71360141b3d6da7e71fee6a25",
+      "terminal_run_metadata_sha256": "d6eb25b8b04182576802eb5b0289c4a435467946dd510edee04be2cb10fd1c1b"
+    }
+  ],
+  "schema": "tp819-p014-v121-exact-package-stock-gates-v1",
+  "scope": "Actual original package raw stock install plus three isolated synthetic fixture stock lanes on ThingsPanel v1.4.10; no real vendor, physical hardware, sign, publish or default activation. Candidate version is proposed marketplace version, distinct from private lab labels."
+}

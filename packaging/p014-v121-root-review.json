@@ -1,13 +1,13 @@
 {
-  "authorization": null,
+  "authorization": "p014-v121-only-draft-signing",
   "candidate_archive_verification_sha256": "671b3c4ab64beaecefe1fe199a13ccb3f4c581285c817dbc1033ddda95c4eadd",
   "candidate_source": "4d2fbdcc4ad363a0afea6e5fdf79ad53966362fe",
-  "draft_id": null,
-  "final_stock_result": null,
-  "final_stock_summary_sha256": null,
-  "lock_sha256": null,
+  "draft_id": 504965385,
+  "final_stock_result": "success",
+  "final_stock_summary_sha256": "0ced3f1c361cddc62e12b4b6679d3484ebc838435087c18d6d187187800c8b1f",
+  "lock_sha256": "5255265cb8e3ab606a98efed0cc5830dc7b7351f477c9f792a985c6b58b2d44c",
   "package_build_run": 52907672169,
   "prior_release": 504841408,
-  "status": "HOLD_PENDING_FINAL_REVIEW",
+  "status": "FINAL_INDEPENDENT_REVIEW",
   "tag": "plugin-connectors-v1.0.21"
 }

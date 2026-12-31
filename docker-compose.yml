@@ -36,7 +36,7 @@ services:
     volumes:
     - postgres_data:/var/lib/postgresql/data
     ports:
-    - ${TP_PORT_POSTGRES:-5555}:5432
+    - 127.0.0.1:${TP_PORT_POSTGRES:-5555}:5432
     environment:
     - TZ=Asia/Shanghai
     - LC_ALL=C.UTF-8
@@ -80,7 +80,7 @@ services:
     volumes:
     - redis_data:/data
     ports:
-    - ${TP_PORT_REDIS:-6379}:6379
+    - 127.0.0.1:${TP_PORT_REDIS:-6379}:6379
     environment:
     - TZ=Asia/Shanghai
     healthcheck:

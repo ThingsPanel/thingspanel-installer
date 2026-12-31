@@ -1,0 +1,63 @@
+name: Anonymous fresh installation from the public registry
+on:
+  push:
+    branches: [release/docker-ce-1411]
+    paths: ['.github/workflows/ce-live.yml']
+permissions:
+  contents: read
+jobs:
+  images:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: amd64}
+          - {runner: ubuntu-24.04-arm, arch: arm64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - name: Run the public installer in an isolated fresh directory
+        timeout-minutes: 25
+        shell: bash
+        env:
+          RAW_BASE: https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/ebd2f5fc6ee3f3fcdd0b36f849515c19e253007d
+          INSTALL_DIR: /opt/thingspanel
+        run: |
+          set -eo pipefail
+          unset INSTALL_DIR
+          curl -fsSL --retry 5 --retry-all-errors https://install.thingspanel.io/install.sh | RAW_BASE="$RAW_BASE" sh
+          INSTALL_DIR=/opt/thingspanel
+          cd "$INSTALL_DIR"
+          sudo docker compose ps --format '{{.Service}} {{.State}} {{.Health}}'
+          curl -fsS http://127.0.0.1:8080/ -o /tmp/home
+          grep -qi '<html' /tmp/home
+          curl -fsS http://127.0.0.1:8080/api/v1/tenant/setup-state | jq -e 'keys'
+          curl -fsS http://127.0.0.1:8080/api/v1/sys_version | jq -e 'keys'
+          test "$(sudo docker compose exec -T backend ./ThingsPanel-Go --version)" = v1.4.11
+          python3 - <<'PY'
+          import json,secrets,urllib.request
+          def call(path,payload=None):
+              req=urllib.request.Request('http://127.0.0.1:8080/api/v1/tenant/'+path,
+                   data=json.dumps(payload).encode() if payload else None,headers={'Content-Type':'application/json'})
+              with urllib.request.urlopen(req,timeout=20) as res:
+                  return json.load(res).get('data') or {}
+          assert call('setup-state')['has_admin'] is False
+          pw='Tp9!'+secrets.token_hex(7)
+          result=call('super-admin/init',dict(email='smoke-'+secrets.token_hex(5)+'@example.com',password=pw,confirm_password=pw))
+          assert result.get('token')
+          assert call('setup-state')['has_admin'] is True
+          print('First administrator initialized successfully on this disposable runner')
+          PY
+      - name: Show only service status and known failure categories
+        if: failure()
+        run: |
+          cd "$RUNNER_TEMP/thingspanel" || exit 0
+          test -f docker-compose.yml || exit 0
+          sudo docker compose ps -a --format '{{.Service}} {{.State}} {{.Health}} {{.ExitCode}}'
+          for svc in backend mosquitto encore-api notification-core frontend; do
+            echo "$svc"
+            sudo docker compose logs --tail 80 "$svc" 2>&1 | grep -Eio 'permission denied|connection refused|no such file or directory|does not exist|password authentication failed|invalid configuration|missing [a-zA-Z_]+|unknown service|failed to [a-zA-Z ]{1,30}|panic|fatal|invalid [a-zA-Z_]+|error loading [a-zA-Z_]+' | sort | uniq -c || true
+          done
+          for path in / /api/v1/sys_version /api/v1/tenant/setup-state /automation-core/v1/health /api/v2/notification-groups /api/v2/devices /api/v2/device-access-templates /api/v2/device-groups /api/v2/device-group-tree; do
+            curl -s --max-time 4 -o /dev/null -w "$path %{http_code}\n" "http://127.0.0.1:8080$path" || true
+          done

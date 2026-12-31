@@ -32,6 +32,29 @@ def device_rows(access_id,tenant):
     assert row['total']>=0 and len(row['list'])==min(row['total'],10)
     return row['total'],row['list']
 
+def tenant_identity(tenant):
+    # Exact stock legacy tenant IDs are eight hex digits, while the user
+    # ID is a UUID. Use the authenticated server endpoints, not JWT parsing.
+    tid=api('GET','/api/v1/user/tenant/id',tenant)
+    detail=api('GET','/api/v1/user/detail',tenant)
+    assert isinstance(tid,str) and re.fullmatch(r'[0-9a-f]{8}',tid)
+    assert isinstance(detail,dict) and detail.get('tenant_id')==tid
+    assert detail.get('authority')=='TENANT_ADMIN' and detail.get('status')=='N'
+    assert detail.get('email')=='tp819-lab-tenant@example.invalid'
+    uid=detail.get('id')
+    assert isinstance(uid,str) and re.fullmatch(r'[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}',uid)
+    return tid,uid
+
+def verify_persisted_probe(rows,tid,plugin_id,owner_id,owner_voucher,probe_id,probe_voucher):
+    assert owner_id!=probe_id and owner_voucher!=probe_voucher
+    owner=[a for a in rows if a.get('id')==owner_id]
+    hits=[a for a in rows if a.get('id')==probe_id]
+    # Require both exact vouchers and plugin IDs to belong to the
+    # authenticated owner tenant, rather than trusting format or equality alone.
+    for found,voucher in ((owner,owner_voucher),(hits,probe_voucher)):
+        assert len(found)==1 and found[0].get('voucher')==voucher
+        assert found[0].get('service_plugin_id')==plugin_id and found[0].get('tenant_id')==tid
+
 def phase_set(phase):
     assert phase in ('baseline','required-null','not-installed','http503','recovery')
     tmp=fixture/'phase.tmp';tmp.write_text(phase+'\n');tmp.chmod(0o444);tmp.replace(fixture/'phase')
@@ -42,6 +65,7 @@ def main():
     assert x['Config']['User']=='65534:65534' and x['HostConfig']['ReadonlyRootfs']
     assert x['HostConfig']['PortBindings'] in (None,{})
     admin,tenant=init()
+    owner_identity=tenant_identity(tenant)
     catalog=api('GET','/api/v1/plugin/catalog',admin)
     e=[x for x in catalog if x['id']=='http-poll'];assert len(e)==1 and e[0]['version']=='1.1.1' and not e[0].get('installation')
     subprocess.run(['python3',helper,'clean'],check=True)
@@ -144,15 +168,8 @@ def main():
                 v=api('GET','/api/v1/service/access/list',tenant,query={'service_plugin_id':plugin_id,'page':1,'page_size':10})
                 assert isinstance(v,dict) and isinstance(v.get('list'),list)
                 return v['list']
-            rows=accesses()
-            hits=[a for a in rows if a.get('id')==probe_id]
-            owner=[a for a in rows if a.get('id')==info['access_id']]
-            assert len(owner)==1 and owner[0].get('voucher')==info['voucher']
-            assert len(hits)==1 and hits[0].get('service_plugin_id')==plugin_id and hits[0].get('voucher')==voucher
-            # Both vouchers must be returned by the same authenticated tenant
-            # query and belong to the exact same tenant.
-            assert re.fullmatch(r'[0-9a-f-]{36}',owner[0].get('tenant_id',''))
-            assert hits[0].get('tenant_id')==owner[0]['tenant_id']
+            assert tenant_identity(tenant)==owner_identity
+            verify_persisted_probe(accesses(),owner_identity[0],plugin_id,info['access_id'],info['voucher'],probe_id,voucher)
             print('PASS P050 persisted probe voucher verified',flush=True)
             assert no_probe_binding()
             print('PASS P050 persisted unbound probe',flush=True)
@@ -168,7 +185,9 @@ def main():
             api('DELETE','/api/v1/service/access/'+probe_id,tenant)
             remaining=accesses()
             assert not any(a.get('id')==probe_id for a in remaining)
-            assert any(a.get('id')==info['access_id'] and a.get('voucher')==info['voucher'] for a in remaining)
+            assert tenant_identity(tenant)==owner_identity
+            owners=[a for a in remaining if a.get('id')==info['access_id']]
+            assert len(owners)==1 and owners[0].get('voucher')==info['voucher'] and owners[0].get('service_plugin_id')==plugin_id and owners[0].get('tenant_id')==owner_identity[0]
             total,bound_rows=device_rows(info['access_id'],tenant)
             assert total==1 and bound_rows[0].get('id')==device
             print('PASS P050 unbound probe removed',flush=True)

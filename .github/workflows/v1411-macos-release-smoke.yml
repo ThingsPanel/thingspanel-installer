@@ -1,0 +1,109 @@
+name: v1.4.11 public macOS release smoke (isolated)
+on:
+  push:
+    branches: [qa/v1411-macos-release-smoke-20261231]
+    paths: [.github/workflows/v1411-macos-release-smoke.yml]
+permissions:
+  contents: read
+jobs:
+  fresh-install:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Verify architecture and start exact release
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -sm)" = "Darwin arm64"
+          test ! -e "$HOME/tp-ce-1411"
+          df -h .
+          base=https://github.com/ThingsPanel/thingspanel-installer/releases/download/v1.4.11
+          curl -fsSL "$base/install.bash" -o "$RUNNER_TEMP/tp-install.bash"
+          echo "805b48f8329e8c8c472174fb0ab410fabf62732ca330c082547f4acaeef7b982  $RUNNER_TEMP/tp-install.bash" | shasum -a 256 -c -
+          # Use the exact published installer, a real terminal for Homebrew, and no deployment credentials.
+          /usr/bin/script -q /dev/null /bin/bash "$RUNNER_TEMP/tp-install.bash" </dev/null > "$RUNNER_TEMP/tp-install.out" 2>&1 &
+          echo $! > "$RUNNER_TEMP/tp-installer.pid"
+          for ((i=0;i<420;i++)); do
+            if grep -q 'community ready' "$RUNNER_TEMP/tp-install.out"; then
+              echo "PASS: official release startup completed"; break
+            fi
+            if ! kill -0 "$(cat "$RUNNER_TEMP/tp-installer.pid")" 2>/dev/null; then
+              echo "::error::Official installer exited before readiness"
+              tail -50 "$RUNNER_TEMP/tp-install.out"
+              exit 1
+            fi
+            sleep 5
+          done
+          grep -q 'community ready' "$RUNNER_TEMP/tp-install.out"
+          test "$(shasum -a 256 "$HOME/tp-ce-1411/community.tar.gz" | cut -d' ' -f1)" = "11bdea57f810277071db11049e8aefa66060d9c55b28b5f9acc01d35bea5ab8f"
+      - name: Verify web entry, first admin, authenticated reads, and isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error, secrets, pathlib, re, time
+          base="http://127.0.0.1:54817"
+          def call(path, body=None, token=None):
+              headers={"Content-Type":"application/json"}
+              if token: headers.update({"Authorization":"Bearer "+token,"x-token":token})
+              req=urllib.request.Request(base+path,data=None if body is None else json.dumps(body).encode(),headers=headers)
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as r: return r.status,r.read(),r.headers.get("Content-Type","")
+              except urllib.error.HTTPError as e: return e.code,e.read(),e.headers.get("Content-Type","")
+          def jcall(path,body=None,token=None):
+              status,raw,typ=call(path,body,token)
+              try: data=json.loads(raw)
+              except Exception: raise AssertionError(f"{path}: HTTP {status}, not JSON")
+              return status,data
+          def ok(path,body=None,token=None):
+              status,data=jcall(path,body,token)
+              assert status==200 and data.get("code")==200,(path,status,data.get("code"))
+              print("PASS",path)
+              return data.get("data")
+          s,html,typ=call("/")
+          assert s==200 and b"<html" in html.lower(),("web entry",s,typ)
+          scripts=re.findall(rb'(?:src|href)="([^"]+\.(?:js|css))"',html)
+          assert scripts, "no web assets in home page"
+          for raw in scripts[:8]:
+              path=raw.decode()
+              if path.startswith("./"):path="/"+path[2:]
+              if path.startswith("/"):
+                  s,b,t=call(path); assert s==200 and b and "text/html" not in t,(path,s,t)
+          print("PASS: web entry and assets")
+          candidates=["/api/v1","/proxy-default"]
+          prefix=None
+          for p in candidates:
+              try:
+                  state=ok(p+"/tenant/setup-state"); prefix=p; break
+              except AssertionError as exc: print("setup probe",str(exc))
+          assert prefix,"no supported setup route"
+          status,data=jcall(prefix+"/user/detail")
+          assert status in (401,403) or data.get("code") not in (200,"200",None),("unauthenticated user detail unexpectedly allowed",status,data.get("code"))
+          print("PASS: unauthenticated user detail denied")
+          email="release-smoke@example.invalid"
+          password="tp"+secrets.token_hex(14)+"9!"
+          pathlib.Path.home().joinpath("tp-ce-1411","qa-smoke-login.json").write_text(json.dumps({"email":email,"password":password,"prefix":prefix}))
+          auth=ok(prefix+"/tenant/super-admin/init",{"email":email,"password":password,"confirm_password":password})
+          token=auth["token"]
+          assert isinstance(token,str) and token
+          ok(prefix+"/user/detail",token=token)
+          ok(prefix+"/tenant/setup-state",token=token)
+          status,data=jcall(prefix+"/tenant/super-admin/init",{"email":"duplicate@example.invalid","password":password,"confirm_password":password})
+          assert status!=200 or data.get("code")!=200, "second initial admin unexpectedly created"
+          print("PASS: duplicate first-admin init rejected")
+          login=ok(prefix+"/login",{"email":email,"password":password,"salt":None})
+          token=login["token"]
+          ok(prefix+"/device/list",token=token)
+          ok(prefix+"/device/template?page=1&page_size=10",token=token)
+          ok(prefix+"/user/detail",token=token)
+          print("PASS: explicit login, device list, templates, session")
+          PY
+      - name: Show basic service and archive evidence
+        if: always()
+        shell: bash
+        run: |
+          echo "Host $(uname -sm)"
+          if test -f "$HOME/tp-ce-1411/community.tar.gz"; then shasum -a 256 "$HOME/tp-ce-1411/community.tar.gz"; fi
+          if test -f "$HOME/tp-ce-1411/data/community/community/assembly.json"; then cat "$HOME/tp-ce-1411/data/community/community/assembly.json"; fi
+          # Do not print service logs or local profile credentials; this is a disposable runner.
+          if test -f "$RUNNER_TEMP/tp-install.out"; then grep -E 'community ready|下载校验 39/39|新装初始化就绪|校验通过' "$RUNNER_TEMP/tp-install.out" | tail -10 || true; fi

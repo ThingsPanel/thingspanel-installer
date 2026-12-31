@@ -28,7 +28,7 @@ for profile_name in ['P069_BATTERY']:
 note 'START actual-p069'
 rc=0
 env PYTHONPATH="$CI" python3 "'''+str(HERE/'acceptance.py')+r'''" "$CI/p069_stock_bind.py" > "$BASE/private/actual-p069.log" 2>&1 || rc=$?
-grep -E '^PASS (stock install enabled exact 1\.1\.1|P069 (bound discovery|five current fields independent directions|five historical fields|online|wrong serial polled rejected|existing wrong serial discovery rejected|separate unbound probe access created|wrong serial discovery rejected|separate unbound probe access removed|missing serial polled rejected|recovered zero input nonzero output current/history/online|unbound discovery)|exact retained signed P069 synthetic stock acceptance)$' "$BASE/private/actual-p069.log" >> "$E" || true
+grep -E '^PASS (stock install enabled exact 1\.1\.1|P069 (bound discovery|five current fields independent directions|five historical fields|online|wrong serial polled rejected|existing wrong serial discovery rejected|probe service registry validated|probe create response validated|probe persisted exact tenant voucher|separate unbound probe access created|wrong serial discovery rejected|separate unbound probe access removed|missing serial polled rejected|503 polled rejected|recovered zero input nonzero output current/history/online|unbound discovery)|exact retained signed P069 synthetic stock acceptance)$' "$BASE/private/actual-p069.log" >> "$E" || true
 grep -E '^FAIL_GATE P069 (existing discovery admitted wrong serial|existing discovery not connector error|fresh discovery admitted wrong serial|fresh discovery not connector error|fresh discovery no wire request)$' "$BASE/private/actual-p069.log" >> "$E" || true
 if ((rc)); then exit "$rc"; fi
 note "PASS actual-p069"

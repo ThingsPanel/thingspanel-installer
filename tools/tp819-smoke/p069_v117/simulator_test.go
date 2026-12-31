@@ -12,7 +12,7 @@ import (
 
 func TestSyntheticWireContract(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "phase")
-	h := reportFrom(file)
+	h := reportFrom(file, "P069_PHASE ")
 	for _, phase := range []string{"baseline", "wrong", "missing", "recovery"} {
 		if e := os.WriteFile(file, []byte(phase), 0600); e != nil {
 			t.Fatal(e)
@@ -46,6 +46,14 @@ func TestSyntheticWireContract(t *testing.T) {
 				t.Fatal(phase)
 			}
 		}
+	}
+	if err := os.WriteFile(file, []byte("unavailable"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	w503 := httptest.NewRecorder()
+	h(w503, httptest.NewRequest("GET", "/properties/report", nil))
+	if w503.Code != 503 {
+		t.Fatal("expected true 503", w503.Code)
 	}
 	for _, r := range []*http.Request{
 		httptest.NewRequest("POST", "/properties/report", nil),

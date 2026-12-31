@@ -21,11 +21,11 @@ def wait(label,fn,seconds=180):
         time.sleep(3)
     raise RuntimeError('gate timeout '+label)
 def equal(a,b):return type(a) in (int,float) and isclose(a,b,rel_tol=0,abs_tol=1e-8)
-def phase_count(phase):
+def phase_count(phase,probe=False):
     p=subprocess.run(['docker','logs',sim],capture_output=True,text=True,check=True,timeout=15)
-    return sum(l.endswith('P069_PHASE '+phase) for l in (p.stdout+'\n'+p.stderr).splitlines())
+    return sum(l.endswith(('P069_PROBE_PHASE ' if probe else 'P069_PHASE ')+phase) for l in (p.stdout+'\n'+p.stderr).splitlines())
 def phase_set(phase):
-    assert phase in ('baseline','wrong','missing','recovery')
+    assert phase in ('baseline','wrong','missing','unavailable','recovery')
     tmp=fixture/'phase.tmp';tmp.write_text(phase+'\n');tmp.chmod(0o444);tmp.replace(fixture/'phase')
 def main():
     x=json.loads(subprocess.check_output(['docker','inspect',sim],timeout=30))[0]
@@ -76,7 +76,7 @@ def main():
     wait('P069 online',online)
     def hist_snapshot():
         return {k:sorted((str(q['ts']),q['value']) for q in hist) for k,hist in history().items()}
-    for phase,poison in [('wrong',[808,708,88,50.88,8]),('missing',[809,709,89,50.89,9])]:
+    for phase,poison in [('wrong',[808,708,88,50.88,8]),('missing',[809,709,89,50.89,9]),('unavailable',[])]:
         phase_set(phase)
         # wait for periodic plugin polls BEFORE invoking discovery, so discovery cannot fake evidence of collection.
         wait('private fixture '+phase+' first poll',lambda:phase_count(phase)>=1,90)
@@ -87,7 +87,7 @@ def main():
         time.sleep(12)
         assert current()==frozen and hist_snapshot()==before
         assert not any(equal(v,p) for hist in before.values() for _,v in hist for p in poison)
-        print('PASS P069 '+phase+' serial polled rejected',flush=True)
+        print('PASS P069 '+('503 polled rejected' if phase=='unavailable' else phase+' serial polled rejected'),flush=True)
         if phase=='wrong':
             # Exact 1.1.1 ListDevices shares stateFor/groupKey and samplesDue
             # with collection. Existing key may return cached error without a
@@ -111,6 +111,8 @@ def main():
             cfg=json.loads(fresh['poll_config'])
             assert cfg['static_device_id']=='owner-asset-alias' and cfg['success_value']=='FAKE-OWNER001'
             cfg['static_device_id']='owner-asset-probe-alias'
+            assert cfg['endpoint']=='http://172.31.219.240:8080/properties/report'
+            cfg['endpoint']='http://172.31.219.240:8081/properties/report'
             fresh['poll_config']=json.dumps(cfg,separators=(',',':'))
             voucher=json.dumps(fresh,separators=(',',':'))
             assert len(voucher.encode())<=999
@@ -119,21 +121,43 @@ def main():
             # required for the fresh group key; do not change original access.
             plugin=api('GET','/api/v1/service/plugin/info',tenant,query={'service_identifier':'http-poll'})
             plugin_id=plugin['id'];assert re.fullmatch(r'[0-9a-f-]{36}',plugin_id)
+            print('PASS P069 probe service registry validated',flush=True)
             probe=api('POST','/api/v1/service/access',tenant,{'name':'TP819-LAB-P069-fresh-discovery','service_plugin_id':plugin_id,'voucher':voucher},headers={'Idempotency-Key':'tp819-lab-p069-v117-fresh-discovery'})
             probe_id=probe['id'];assert re.fullmatch(r'[0-9a-f-]{36}',probe_id) and probe_id!=info['access_id']
+            print('PASS P069 probe create response validated',flush=True)
+            def registered_probe():
+                page=api('GET','/api/v1/service/access/list',tenant,query={'service_plugin_id':plugin_id,'page':1,'page_size':10})
+                assert isinstance(page,dict) and isinstance(page.get('list'),list)
+                original=[r for r in page['list'] if r.get('id')==info['access_id']]
+                assert len(original)==1 and original[0].get('voucher')==info['voucher'] and original[0].get('service_plugin_id')==plugin_id
+                owner_tenant=original[0].get('tenant_id')
+                assert isinstance(owner_tenant,str) and owner_tenant
+                rows=[r for r in page['list'] if r.get('id')==probe_id]
+                if rows: assert len(rows)==1 and rows[0].get('voucher')==voucher and rows[0].get('service_plugin_id')==plugin_id and rows[0].get('tenant_id')==owner_tenant
+                return bool(rows)
+            assert registered_probe()
+            print('PASS P069 probe persisted exact tenant voucher',flush=True)
+            # CE /device/list is an unrelated unbound gateway array, never
+            # use it for service_access_id. /device is the tenant paged route.
+            def page_for_access(access_id):
+                return api('GET','/api/v1/device',tenant,query={'service_access_id':access_id,'page':1,'page_size':10})
             def assert_unbound_probe():
-                page=api('GET','/api/v1/device/list',tenant,query={'service_access_id':probe_id,'page':1,'page_size':10})
-                assert page['total']==0 and page.get('list') in ([],None)
+                positive=page_for_access(info['access_id'])
+                assert positive['total']==1 and len(positive['list'])==1 and positive['list'][0]['id']==device
+                page=page_for_access(probe_id)
+                assert page['total']==0 and 'list' in page and page['list'] in ([],None)
             assert_unbound_probe()
             print('PASS P069 separate unbound probe access created',flush=True)
-            n=phase_count(phase)
+            n=phase_count(phase,probe=True)
+            assert n==0, 'unbound probe already received traffic'
             require_denied('fresh',voucher)
-            if phase_count(phase)<=n:
+            if phase_count(phase,probe=True)<=n:
                 print('FAIL_GATE P069 fresh discovery no wire request',flush=True)
                 raise RuntimeError('fresh key expected contemporaneous fixture request')
             print('PASS P069 wrong serial discovery rejected',flush=True)
             assert_unbound_probe()
             api('DELETE','/api/v1/service/access/'+probe_id,tenant)
+            assert not registered_probe()
             print('PASS P069 separate unbound probe access removed',flush=True)
     phase_set('recovery')
     recovery={'pack_input_power_w':0,'output_pack_power_w':240,'battery_soc_pct':0,'battery_voltage_v':49.25,'battery_pack_count':1}

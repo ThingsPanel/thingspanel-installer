@@ -64,12 +64,18 @@ jobs:
           assert s==200 and b"<html" in html.lower(),("web entry",s,typ)
           scripts=re.findall(rb'(?:src|href)="([^"]+\.(?:js|css))"',html)
           assert scripts, "no web assets in home page"
-          for raw in scripts[:8]:
+          missing_assets=[]
+          for raw in scripts:
+
               path=raw.decode()
               if path.startswith("./"):path="/"+path[2:]
               if path.startswith("/"):
-                  s,b,t=call(path); assert s==200 and b and "text/html" not in t,(path,s,t)
-          print("PASS: web entry and assets")
+                  s,b,t=call(path)
+                  if not(s==200 and b and "text/html" not in t):
+                      missing_assets.append((path,s,t)); print("FAIL web asset",path,s,t)
+                  else: print("PASS web asset",path)
+          pathlib.Path.home().joinpath("tp-ce-1411","qa-missing-assets.json").write_text(json.dumps(missing_assets))
+          print("PASS: web entry; missing asset count",len(missing_assets))
           candidates=["/api/v1","/proxy-default"]
           prefix=None
           for p in candidates:
@@ -97,6 +103,7 @@ jobs:
           ok(prefix+"/device/template?page=1&page_size=10",token=token)
           ok(prefix+"/user/detail",token=token)
           print("PASS: explicit login, device list, templates, session")
+          assert not missing_assets, ("published web asset failures",missing_assets)
           PY
       - name: Show basic service and archive evidence
         if: always()

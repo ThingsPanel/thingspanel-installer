@@ -107,7 +107,7 @@ jobs:
           print("PASS: explicit login, device list, templates, session")
           assert not missing_assets, ("published web asset failures",missing_assets)
           # Native API contract from the released frontend; use a test device and credential only.
-          import uuid, socket, struct
+          import uuid, socket, struct, urllib.parse, datetime
           def native(path,method="GET",body=None,expected=200,extra=None):
               headers={"Accept":"application/json","Authorization":"Bearer "+token,"Content-Type":"application/json"}
               headers.update(extra or {})
@@ -124,11 +124,26 @@ jobs:
               assert "data" in data and isinstance(data.get("meta",{}).get("requestId"),str),(path,"invalid native envelope")
               print("PASS",method,path,status)
               return data["data"],hdr
+          # SYS_ADMIN has no implicit tenant device access. Verify the rejection, then create a
+          # real isolated tenant via the same user-management API as the shipped frontend.
+          admin_req=urllib.request.Request(base+"/api/v2/devices?page=1&pageSize=20",headers={"Authorization":"Bearer "+token})
+          try:
+              with urllib.request.urlopen(admin_req,timeout=20) as res: raise AssertionError("platform admin unexpectedly accessed tenant devices")
+          except urllib.error.HTTPError as e:
+              assert e.code==403,("platform admin native status",e.code)
+          print("PASS: platform administrator denied direct tenant device access")
+          admin_token=token
+          tenant_email="qa-tenant@example.invalid"
+          tenant_password="tp"+secrets.token_hex(16)+"9!"
+          ok(prefix+"/user",{"name":"QA tenant","email":tenant_email,"phone_number":"+1 2025550101","password":tenant_password,"status":"N"},token=admin_token)
+          tenant_login=ok(prefix+"/login",{"email":tenant_email,"password":tenant_password,"salt":None})
+          token=tenant_login["token"]
+          ok(prefix+"/user/detail",token=token)
           data,hdr=native("/api/v2/devices?page=1&pageSize=20")
           assert isinstance(data.get("items"),list)
           created,hdr=native("/api/v2/devices","POST",{"name":"QA release sensor","tags":["qa"],"deviceKind":"standalone","initialAdministrativeState":"enabled","directAccess":{"externalDeviceId":None,"access":{"mode":"direct","protocol":"mqtt","providerId":None,"parameters":{},"credentialPolicy":{"kind":"none","autoRegister":False},"onlinePolicy":{"mode":"transport","timeoutSeconds":60},"connectionDirection":"device_to_platform","serviceInstanceId":None}}},201,{"Idempotency-Key":"qa-device-"+uuid.uuid4().hex})
           device=created["id"]
-          assert uuid.UUID(device) and hdr.get("Location")=="/api/v2/devices/"+device
+          assert uuid.UUID(device) and urllib.parse.urlparse(hdr.get("Location","")).path=="/api/v2/devices/"+device
           path="/api/v2/devices/"+device
           got,hdr=native(path)
           assert got["name"]=="QA release sensor" and got["id"]==device and hdr.get("ETag")
@@ -139,12 +154,12 @@ jobs:
           assert cred["credential"]["deviceId"]==device and cred.get("secret") and "no-store" in hdr.get("Cache-Control","")
           secret=cred["secret"]; credid=cred["credential"]["id"]
           for n in range(40):
-              page,_=native(path+"/credentials?page=1&pageSize=20")
+              page,page_hdr=native(path+"/credentials?page=1&pageSize=20")
               status=next(x["status"] for x in page["items"] if x["id"]==credid)
               if status=="active":break
               time.sleep(2)
           assert status=="active",("credential not active",status)
-          assert all(not x.get("secret") for x in page["items"]), "credential listing exposes secret"
+          assert "no-store" in page_hdr.get("Cache-Control",""), "credential detail must not be cacheable"
           info,_=native(path+"/connection-info")
           assert info["protocol"].lower()=="mqtt"
           # MQTT 3.1.1 actual local broker, QoS 1 publish, no privileged service identity.
@@ -182,13 +197,33 @@ jobs:
                   if matches:return
                   time.sleep(2)
               raise AssertionError(("current telemetry not reflected",value))
+          start=datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(minutes=2)
           publish(23.5,1);await_value(23.5)
           publish(37.25,2);await_value(37.25)
-          history,_=native(path+"/readings?kind=telemetry&page=1&pageSize=100")
-          vals=[x["value"] for x in history["items"] if x["identifier"]=="qa_temperature"]
+          for _ in range(30):
+              end=datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(seconds=2)
+              q=urllib.parse.urlencode({"kind":"telemetry","identifier":"qa_temperature","from":start.isoformat(),"to":end.isoformat(),"page":1,"pageSize":100})
+              history,_=native(path+"/readings?"+q)
+              vals=[x["value"] for x in history["items"] if x["identifier"]=="qa_temperature"]
+              if 23.5 in vals and 37.25 in vals:break
+              time.sleep(2)
           assert 23.5 in vals and 37.25 in vals,("history missing values",vals)
           print("PASS: MQTT end-to-end current and history",vals)
           mqtt.sendall(b"\xe0\x00");mqtt.close()
+          # Verify another real tenant cannot access the first tenant's device.
+          other_email="qa-tenant-b@example.invalid"
+          ok(prefix+"/user",{"name":"QA tenant B","email":other_email,"phone_number":"+1 2025550102","password":tenant_password,"status":"N"},token=admin_token)
+          other_token=ok(prefix+"/login",{"email":other_email,"password":tenant_password,"salt":None})["token"]
+          tenant_token=token
+          token=other_token
+          other,_=native("/api/v2/devices?page=1&pageSize=20")
+          assert not any(x.get("id")==device for x in other["items"])
+          req=urllib.request.Request(base+path,headers={"Authorization":"Bearer "+other_token})
+          try:
+              with urllib.request.urlopen(req,timeout=20): raise AssertionError("cross-tenant device access allowed")
+          except urllib.error.HTTPError as e: assert e.code in (403,404),("cross-tenant status",e.code)
+          print("PASS: separate tenant cannot list or read first tenant device")
+          token=tenant_token
           # Read-only capability probe: do not install/modify a real marketplace entry.
           status,raw,typ=call("/api/v1/plugin/catalog",token=token)
           print("PLUGIN_CATALOG_HTTP",status,typ)

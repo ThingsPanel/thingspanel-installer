@@ -1,0 +1,374 @@
+{
+  "architectures": {
+    "amd64": {
+      "agent_sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
+      "app_sha256": "e5d5538e528c3c28ff10fb310785b34e22a1fce769695df0aa17b8e1258e1e1a",
+      "archive_sha256": "afb539bbf4680bb366bbdd7b352108e5699ba87649c04b8b0cecf580c9f25fce",
+      "archive_size": 6881280,
+      "config_image_id": "sha256:6b657b9120399fd641740b288d02d532cd0e40c75c40ead2869e1e7326786b87",
+      "license_file_sha256": {
+        "licenses/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/LICENSE_SCOPE.md": "37bc948cd7a6122882393af0f69a2a85e6877b562f850a2d4cf6231729e0521c",
+        "licenses/NOTICE": "0581322c39cd36c807dfcc966c7c280e1937e7eed84649b171e0a64ec096166a",
+        "licenses/third-party/Go-stdlib-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/Go-stdlib-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/ThingsPanel-SDK-LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/ThingsPanel-SDK-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d"
+      },
+      "manifest_image_id": "sha256:65f7d994c767e82becf726b70087ef6d27e5daf8aace3b6ce77ed924f4f04919"
+    },
+    "arm64": {
+      "agent_sha256": "99882cf93a7d7e090ee0d76aa637538bc1a2d9590a690adae927149b63329c64",
+      "app_sha256": "4cfbab5559fb05f02b144dd6fa5dc1fcb624b8ad86718175736ef2faac13ef18",
+      "archive_sha256": "a247faf014dfca6df461c26226773494694a72100e627b84caf64c829df0e0d6",
+      "archive_size": 7127040,
+      "config_image_id": "sha256:89bebbf6cbc889db696e2046c70f83ee1500a73d5b8f6f9526524ced85dca4ac",
+      "license_file_sha256": {
+        "licenses/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/LICENSE_SCOPE.md": "37bc948cd7a6122882393af0f69a2a85e6877b562f850a2d4cf6231729e0521c",
+        "licenses/NOTICE": "0581322c39cd36c807dfcc966c7c280e1937e7eed84649b171e0a64ec096166a",
+        "licenses/third-party/Go-stdlib-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/Go-stdlib-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/ThingsPanel-SDK-LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/ThingsPanel-SDK-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d"
+      },
+      "manifest_image_id": "sha256:394c34f4b74034402f0dfb7ae7816e496825dfbd25c3e9787761732d585139d7"
+    }
+  },
+  "candidate_index": "sha256:66509dffa314e75823a3eb5fb8c27f5d61c0d9e8ae297f7807e317caafadd53f",
+  "catalog_entries": 100,
+  "catalog_version": "1.6.17",
+  "default_pages_commit": "53d0ee8c12299f06d19cd7a1336b921de108d1fa",
+  "draft_release_id": 504965385,
+  "installer_main_commit_at_freeze": "53d0ee8c12299f06d19cd7a1336b921de108d1fa",
+  "planned_draft_archive_ids": {
+    "amd64": 976227999,
+    "arm64": 976229209
+  },
+  "public_agent_asset_ids": {
+    "amd64": 976297353,
+    "arm64": 976297543
+  },
+  "public_catalog_asset_ids": {
+    "catalog-linux-amd64-containerd.json": 976258649,
+    "catalog-linux-amd64-containerd.json.sig": 976258703,
+    "catalog-linux-amd64.json": 976258824,
+    "catalog-linux-amd64.json.sig": 976258894,
+    "catalog-linux-arm64-containerd.json": 976258947,
+    "catalog-linux-arm64-containerd.json.sig": 976259032,
+    "catalog-linux-arm64.json": 976259074,
+    "catalog-linux-arm64.json.sig": 976259155
+  },
+  "public_live_files_sha256": {
+    "catalog-linux-amd64-containerd.json": "78f6a571777328eb7f93ce66bbd31b214ef19a4cf868902b5d29cfe73edded7a",
+    "catalog-linux-amd64-containerd.json.sig": "2a585dc7f4de2d2a7efd74829376ad7f98e23016637f1699ea2c822700e2982e",
+    "catalog-linux-amd64.json": "8f9fd139ec5685871bb8e8423412022ab4fffe85b47437fe844a93661fd5ec37",
+    "catalog-linux-amd64.json.sig": "4d6bc22c97fe8a899cdca4eafc6a791754025e1e27e313702e1a107fb3f6cb90",
+    "catalog-linux-arm64-containerd.json": "165bbc11fe8b8c56483eed5720210f2b5da158538292b4514e7c125a9924833d",
+    "catalog-linux-arm64-containerd.json.sig": "848b3f6ebd91f2d4fcbd0c43105d87edcfda51205ad208b7e1e1f264007cd33d",
+    "catalog-linux-arm64.json": "106318e1021630a965ce8bb478a652917e7229d15027e06fc72a788b82d3e3fe",
+    "catalog-linux-arm64.json.sig": "540fe592d909399e1bc9747126a73f3e1a1a8692878f546fcc5450933736c299"
+  },
+  "public_original_archive_asset_ids": {
+    "amd64": 976227999,
+    "arm64": 976229209
+  },
+  "public_readback_sha256": "d04ea1e41dc445db545e1dcad29b091bd391443c8da836845ea0b9c547d108fe",
+  "public_release_asset_count": 210,
+  "public_release_id": 504965385,
+  "public_release_published_at": "2026-12-31T06:09:24Z",
+  "public_release_target_commit": "d61b270074bdd99d451e8c245a2c80393eb565da",
+  "release_tag": "plugin-connectors-v1.0.21",
+  "runtime_source": "4d2fbdcc4ad363a0afea6e5fdf79ad53966362fe",
+  "runtime_tree": "fd6a05faceff4250bd5b1a748c8e2bbfe4c3d2c2",
+  "signer_commit": "d61b270074bdd99d451e8c245a2c80393eb565da",
+  "source_note": "Actual public v121 signed release and live official default exact 8 bytes verified; canonical live-readback SHA d4d07a69f1f7de25aa6747342f2bd86361e2b89726046e19a2f80f89d50e7dfb; Pages run52914333316 and CF production163819148701 SUCCESS. No raw postactivation run yet.",
+  "staged_signed_files_sha256": {
+    "catalog-linux-amd64-containerd.json": "78f6a571777328eb7f93ce66bbd31b214ef19a4cf868902b5d29cfe73edded7a",
+    "catalog-linux-amd64-containerd.json.sig": "2a585dc7f4de2d2a7efd74829376ad7f98e23016637f1699ea2c822700e2982e",
+    "catalog-linux-amd64.json": "8f9fd139ec5685871bb8e8423412022ab4fffe85b47437fe844a93661fd5ec37",
+    "catalog-linux-amd64.json.sig": "4d6bc22c97fe8a899cdca4eafc6a791754025e1e27e313702e1a107fb3f6cb90",
+    "catalog-linux-arm64-containerd.json": "165bbc11fe8b8c56483eed5720210f2b5da158538292b4514e7c125a9924833d",
+    "catalog-linux-arm64-containerd.json.sig": "848b3f6ebd91f2d4fcbd0c43105d87edcfda51205ad208b7e1e1f264007cd33d",
+    "catalog-linux-arm64.json": "106318e1021630a965ce8bb478a652917e7229d15027e06fc72a788b82d3e3fe",
+    "catalog-linux-arm64.json.sig": "540fe592d909399e1bc9747126a73f3e1a1a8692878f546fcc5450933736c299"
+  },
+  "staged_signed_files_size": {
+    "catalog-linux-amd64-containerd.json": 168597,
+    "catalog-linux-amd64-containerd.json.sig": 71,
+    "catalog-linux-amd64.json": 168567,
+    "catalog-linux-amd64.json.sig": 72,
+    "catalog-linux-arm64-containerd.json": 168597,
+    "catalog-linux-arm64-containerd.json.sig": 71,
+    "catalog-linux-arm64.json": 168567,
+    "catalog-linux-arm64.json.sig": 70
+  },
+  "state": "PUBLIC_DEFAULT_VERIFIED",
+  "stock_root_sha256": "2e6b4e5f748a6145ebadf228471da257c578cff498fb0a6ea7b899eed1aeb7f3",
+  "test_cidr": "192.0.2.240/32",
+  "variants": {
+    "amd64-classic": {
+      "exact_signed_entry": {
+        "args": [],
+        "delivery": "on-demand",
+        "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+        "display_name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+        "entrypoint": "/app",
+        "env": [
+          "CONNECTOR_SERVICE_IDENTIFIER=energy-data",
+          "CONNECTOR_INSTANCE_ID=energy-data-1",
+          "THINGSPANEL_BACKEND_URL=http://backend:9999",
+          "TP_MQTT_BROKER=tcp://mosquitto:1883",
+          "SERVICE_SYNC_INTERVAL=10s"
+        ],
+        "env_user": {
+          "ENERGY_DATA_ALLOWED_CIDRS": {
+            "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+            "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+            "required": true,
+            "secret": false
+          }
+        },
+        "health": {
+          "path": "/health",
+          "port": 9001
+        },
+        "id": "energy-data",
+        "identity": {
+          "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+        },
+        "image_archive_sha256": "afb539bbf4680bb366bbdd7b352108e5699ba87649c04b8b0cecf580c9f25fce",
+        "image_archive_size": 6881280,
+        "image_id": "sha256:6b657b9120399fd641740b288d02d532cd0e40c75c40ead2869e1e7326786b87",
+        "image_platform": "linux/amd64",
+        "installer_commit": "d61b270074bdd99d451e8c245a2c80393eb565da",
+        "kind": "service",
+        "platform": {
+          "binding": "none",
+          "http_port": 9001,
+          "network_alias": "energy-data",
+          "service_identifier": "energy-data",
+          "service_plugin": {
+            "config": {
+              "http_address": "{alias}:{http_port}",
+              "sub_topic_prefix": "plugin/energy-data/"
+            },
+            "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+            "name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+            "service_type": 2
+          }
+        },
+        "source_commit": "4d2fbdcc4ad363a0afea6e5fdf79ad53966362fe",
+        "version": "1.0.4"
+      },
+      "image_id": "sha256:6b657b9120399fd641740b288d02d532cd0e40c75c40ead2869e1e7326786b87",
+      "retained_entries_sha256": "10776088ae7832027083bbb4e04bc0ad7bceb41869c70a1d178312962250a4b0"
+    },
+    "amd64-containerd": {
+      "exact_signed_entry": {
+        "args": [],
+        "delivery": "on-demand",
+        "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+        "display_name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+        "entrypoint": "/app",
+        "env": [
+          "CONNECTOR_SERVICE_IDENTIFIER=energy-data",
+          "CONNECTOR_INSTANCE_ID=energy-data-1",
+          "THINGSPANEL_BACKEND_URL=http://backend:9999",
+          "TP_MQTT_BROKER=tcp://mosquitto:1883",
+          "SERVICE_SYNC_INTERVAL=10s"
+        ],
+        "env_user": {
+          "ENERGY_DATA_ALLOWED_CIDRS": {
+            "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+            "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+            "required": true,
+            "secret": false
+          }
+        },
+        "health": {
+          "path": "/health",
+          "port": 9001
+        },
+        "id": "energy-data",
+        "identity": {
+          "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+        },
+        "image_archive_sha256": "afb539bbf4680bb366bbdd7b352108e5699ba87649c04b8b0cecf580c9f25fce",
+        "image_archive_size": 6881280,
+        "image_id": "sha256:65f7d994c767e82becf726b70087ef6d27e5daf8aace3b6ce77ed924f4f04919",
+        "image_platform": "linux/amd64",
+        "installer_commit": "d61b270074bdd99d451e8c245a2c80393eb565da",
+        "kind": "service",
+        "platform": {
+          "binding": "none",
+          "http_port": 9001,
+          "network_alias": "energy-data",
+          "service_identifier": "energy-data",
+          "service_plugin": {
+            "config": {
+              "http_address": "{alias}:{http_port}",
+              "sub_topic_prefix": "plugin/energy-data/"
+            },
+            "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+            "name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+            "service_type": 2
+          }
+        },
+        "source_commit": "4d2fbdcc4ad363a0afea6e5fdf79ad53966362fe",
+        "version": "1.0.4"
+      },
+      "image_id": "sha256:65f7d994c767e82becf726b70087ef6d27e5daf8aace3b6ce77ed924f4f04919",
+      "retained_entries_sha256": "27244a0552d5c14539db655564ccd76a5ae97e09ea69a6d7845de850c0060e0a"
+    },
+    "arm64-classic": {
+      "exact_signed_entry": {
+        "args": [],
+        "delivery": "on-demand",
+        "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+        "display_name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+        "entrypoint": "/app",
+        "env": [
+          "CONNECTOR_SERVICE_IDENTIFIER=energy-data",
+          "CONNECTOR_INSTANCE_ID=energy-data-1",
+          "THINGSPANEL_BACKEND_URL=http://backend:9999",
+          "TP_MQTT_BROKER=tcp://mosquitto:1883",
+          "SERVICE_SYNC_INTERVAL=10s"
+        ],
+        "env_user": {
+          "ENERGY_DATA_ALLOWED_CIDRS": {
+            "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+            "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+            "required": true,
+            "secret": false
+          }
+        },
+        "health": {
+          "path": "/health",
+          "port": 9001
+        },
+        "id": "energy-data",
+        "identity": {
+          "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+        },
+        "image_archive_sha256": "a247faf014dfca6df461c26226773494694a72100e627b84caf64c829df0e0d6",
+        "image_archive_size": 7127040,
+        "image_id": "sha256:89bebbf6cbc889db696e2046c70f83ee1500a73d5b8f6f9526524ced85dca4ac",
+        "image_platform": "linux/arm64",
+        "installer_commit": "d61b270074bdd99d451e8c245a2c80393eb565da",
+        "kind": "service",
+        "platform": {
+          "binding": "none",
+          "http_port": 9001,
+          "network_alias": "energy-data",
+          "service_identifier": "energy-data",
+          "service_plugin": {
+            "config": {
+              "http_address": "{alias}:{http_port}",
+              "sub_topic_prefix": "plugin/energy-data/"
+            },
+            "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+            "name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+            "service_type": 2
+          }
+        },
+        "source_commit": "4d2fbdcc4ad363a0afea6e5fdf79ad53966362fe",
+        "version": "1.0.4"
+      },
+      "image_id": "sha256:89bebbf6cbc889db696e2046c70f83ee1500a73d5b8f6f9526524ced85dca4ac",
+      "retained_entries_sha256": "99b88e384ee9b3130baa5c6e4d5a8fc1279cf25a236d57c67de87952dc682a3c"
+    },
+    "arm64-containerd": {
+      "exact_signed_entry": {
+        "args": [],
+        "delivery": "on-demand",
+        "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+        "display_name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+        "entrypoint": "/app",
+        "env": [
+          "CONNECTOR_SERVICE_IDENTIFIER=energy-data",
+          "CONNECTOR_INSTANCE_ID=energy-data-1",
+          "THINGSPANEL_BACKEND_URL=http://backend:9999",
+          "TP_MQTT_BROKER=tcp://mosquitto:1883",
+          "SERVICE_SYNC_INTERVAL=10s"
+        ],
+        "env_user": {
+          "ENERGY_DATA_ALLOWED_CIDRS": {
+            "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+            "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+            "required": true,
+            "secret": false
+          }
+        },
+        "health": {
+          "path": "/health",
+          "port": 9001
+        },
+        "id": "energy-data",
+        "identity": {
+          "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+        },
+        "image_archive_sha256": "a247faf014dfca6df461c26226773494694a72100e627b84caf64c829df0e0d6",
+        "image_archive_size": 7127040,
+        "image_id": "sha256:394c34f4b74034402f0dfb7ae7816e496825dfbd25c3e9787761732d585139d7",
+        "image_platform": "linux/arm64",
+        "installer_commit": "d61b270074bdd99d451e8c245a2c80393eb565da",
+        "kind": "service",
+        "platform": {
+          "binding": "none",
+          "http_port": 9001,
+          "network_alias": "energy-data",
+          "service_identifier": "energy-data",
+          "service_plugin": {
+            "config": {
+              "http_address": "{alias}:{http_port}",
+              "sub_topic_prefix": "plugin/energy-data/"
+            },
+            "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+            "name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+            "service_type": 2
+          }
+        },
+        "source_commit": "4d2fbdcc4ad363a0afea6e5fdf79ad53966362fe",
+        "version": "1.0.4"
+      },
+      "image_id": "sha256:394c34f4b74034402f0dfb7ae7816e496825dfbd25c3e9787761732d585139d7",
+      "retained_entries_sha256": "d34d06cd682881f8ebd3631f739b044c4b862c0cf718b31b2d0df5b9d1071056"
+    }
+  },
+  "verified_public_release_fields": {
+    "public_agent_asset_ids": {
+      "amd64": 976297353,
+      "arm64": 976297543
+    },
+    "public_catalog_asset_ids": {
+      "catalog-linux-amd64-containerd.json": 976258649,
+      "catalog-linux-amd64-containerd.json.sig": 976258703,
+      "catalog-linux-amd64.json": 976258824,
+      "catalog-linux-amd64.json.sig": 976258894,
+      "catalog-linux-arm64-containerd.json": 976258947,
+      "catalog-linux-arm64-containerd.json.sig": 976259032,
+      "catalog-linux-arm64.json": 976259074,
+      "catalog-linux-arm64.json.sig": 976259155
+    },
+    "public_original_archive_asset_ids": {
+      "amd64": 976227999,
+      "arm64": 976229209
+    },
+    "public_readback_sha256": "d04ea1e41dc445db545e1dcad29b091bd391443c8da836845ea0b9c547d108fe",
+    "public_release_asset_count": 210,
+    "public_release_id": 504965385,
+    "public_release_published_at": "2026-12-31T06:09:24Z",
+    "public_release_target_commit": "d61b270074bdd99d451e8c245a2c80393eb565da"
+  }
+}

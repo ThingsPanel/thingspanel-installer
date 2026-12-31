@@ -1,6 +1,6 @@
 # Review-only: four connector candidate set, immutable archives and unsigned catalog staging
 
-Draft proposal, not a release, production catalog or signing workflow. Adds ECHONET Lite 1.1.1 (smart meter and direct home AC telemetry only), Broadlink SP3S/RM4 mini telemetry 1.1.0 (NOT IR/RF control), Meross 1.0.0, MySensors 1.1.0 only. The original three independently published and exercised on real stock CE 1.4.10 with synthetic fixtures; MySensors upgrade preserved existing binding and history. No physical hardware or ARM runtime. Existing 98 entries in v1.6.11 plugin-connectors-v1.0.15 must remain identical; official release commit 18fa2778ebb1137bb839904a8566fcf566e0d480.
+Draft proposal, not a release, production catalog or signing workflow. Adds ECHONET Lite 1.1.1 (smart meter and direct home AC telemetry only), Broadlink SP3S/RM4 mini telemetry 1.1.0 (NOT IR/RF control), Meross 1.0.0, MySensors 1.1.0 only. The original three independently published and exercised on real stock CE 1.4.10 with synthetic fixtures; MySensors upgrade preserved existing binding and history. No physical hardware or ARM runtime. Preserve all 100 entries in plugin-connectors-v1.0.21 / 1.6.17 (release commit d61b270074bdd99d451e8c245a2c80393eb565da).
 
 Exact approved GHCR indexes, architecture-specific child manifests, configs and all compressed layers preserved; classic image ID is config, containerd is child manifest. The previous six archive set was independently reconstructed byte-for-byte in CI https://github.com/ThingsPanel/thingspanel-connector-broadlink-local/actions/runs/52404350114 and loaded using isolated Docker classic plus separate containerd. See import-evidence-52404350114.txt from artifact 18095363135; ZIP SHA256 cbc066b40f99ad5b9faf16ef23bcbd2fc442a1ae71e89cac2feaaee144c97043. Both arch metadata imports pass on AMD64; not ARM runtime, not new signed-catalog activation. The previous Broadlink 1.0.0 archive pair is superseded by the exact approved 1.1.0 pair. Meross/MySensors four prior archives and pins stay unchanged. Replacement-only run https://github.com/ThingsPanel/thingspanel-connector-broadlink-local/actions/runs/52416020263 separately reconstructed and imported two new exact archives; see import-evidence-52416020263.txt (artifact 18098364778, SHA256 9975d841ebfc6091c5d5b01b921cfabb5569c84dd68c4b18217dc583748a6a02).
 
@@ -14,18 +14,21 @@ Python3, curl, OpenSSL; run from this candidate directory. No signing, productio
     python3 test_baseline_pins.py
     python3 fetch_pack.py
 
-First tests pin 196 old archive assets, eight new image pins and reject collisions. fetch_baseline verifies exact current installer tracked catalogs against official release metadata, downloaded signed catalogs via existing installer helper and tracked public trust key, both Agent files. Second tests verify every actual signed baseline and inventory. fetch_pack anonymous GHCR pull, exact pinned source and full archive byte-lock verification. Local generated files are ignored; do not commit them.
+First tests pin 200 old archive assets, eight new image pins and reject collisions. fetch_baseline verifies exact current installer tracked catalogs against official release metadata, downloaded signed catalogs via existing installer helper and tracked public trust key, both Agent files. Second tests verify every actual signed baseline and inventory. fetch_pack anonymous GHCR pull, exact pinned source and full archive byte-lock verification. Local generated files are ignored; do not commit them.
 
 Env scopes are mandatory: exact RFC1918 IPv4 allowlists for Broadlink/Meross (narrower than source), no CIDR/wildcard/default destinations, Broadlink switch control hard fixed false; MySensors exact prefix and 0–254 node-child channels, single authorized host:port tcp/ssl broker. MySensors image does not itself reject a public tcp broker; operator must use isolated private LAN/firewall, verified TLS for SSL, dedicated read-only broker ACL and tenant-separated source; no platform broker or shared credentials.
 
-## Actual maintainer release only
+## Unsigned review staging before maintainer release
 1. Ensure the latest official baseline remains current; regenerate against the new signature-verified baseline if it has changed, never overwrite newer versions.
-2. Copy/download all 196 original image archives, using existing official asset names (ha/http aliases preserved), to a separate directory. Carry forward both verified Agent binaries. Staging refuses a missing/modified old archive and tests each SHA256 against actual signed catalogs and release metadata; all 196 current retained archives were verified against the signed catalog and release metadata, and new exact current release staging requires all 196 local SHA checks. New eight archive verification is independent.
-3. From the intended actual immutable installer commit choose a unique new release tag and version >1.6.11, use an empty staging directory outside the checkout.
+2. Stage all 200 original image archives under their official names (including HA/HTTP aliases). Keep both verified Agent binaries. Check each retained archive against the signed catalogs and release metadata, and verify the eight candidate archives separately.
+3. Use the exact installer commit, a unique preview tag ending in `-review-only`, a version above 1.6.17 and an empty output directory outside the checkout.
 
-    python3 prepare_catalog.py --installer-commit "$(git rev-parse HEAD)" --version <new-version> --release-tag <new-unique-tag> --published-at "$(date +%s)" --existing-archives /path/to/verified/old-archives --out /path/to/empty/staging
+    python3 prepare_catalog.py --installer-commit "$(git rev-parse HEAD)" --version <new-version> --release-tag <new-unique-tag>-review-only --published-at "$(date +%s)" --existing-archives /path/to/verified/old-archives --out /path/to/empty/staging
 
-Four unsigned catalogs, 102 unique entries each; existing 98 entries byte-equivalent as data and unchanged Agent hash. Exact image archive/source safety checks use installer helpers. No signatures or workflows included. No output into installer checkout.
+Expect four unsigned catalogs, each with all 100 original entries unchanged, four additions and the original Agent hash. Compare them against separately downloaded official and live catalogs using the stock trust root.
+
+    python3 compare_release_scope.py --public "$public" --default "$live" --candidate "$staging" --trust "$trust"
+
 4. Maintainer controlled release process still requires verification of new signed staging catalog and activation in isolation, official trusted signing workflow, immutable actual commit/tag/version, and serving every old/new archive and Agent asset. This draft includes no keys or official signatures. Never sign stale baseline or copy unsigned preview into production.
 
 ## Additional retained archive proof

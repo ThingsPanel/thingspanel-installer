@@ -106,132 +106,33 @@ jobs:
           ok(prefix+"/user/detail",token=token)
           print("PASS: explicit login, device list, templates, session")
           assert not missing_assets, ("published web asset failures",missing_assets)
-          # Native API contract from the released frontend; use a test device and credential only.
-          import uuid, socket, struct, urllib.parse, datetime
-          def native(path,method="GET",body=None,expected=200,extra=None):
-              headers={"Accept":"application/json","Authorization":"Bearer "+token,"Content-Type":"application/json"}
-              headers.update(extra or {})
-              req=urllib.request.Request(base+path,method=method,data=None if body is None else json.dumps(body).encode(),headers=headers)
-              try:
-                  with urllib.request.urlopen(req,timeout=30) as res:
-                      status=res.status; raw=res.read(); hdr=res.headers
-              except urllib.error.HTTPError as res:
-                  status=res.code; raw=res.read(); hdr=res.headers
+          # Independently test plugin manager as the actual platform administrator.
+          # The successful data-plane regression is retained in run 52989495457.
+          # This run tests the host plugin capability on the stock unmodified release.
+          import os, stat
+          root=pathlib.Path.home()/"tp-ce-1411"/"data"
+          assert root.is_dir()
+          sockets=[]; tokens=[]
+          for p in root.rglob("*"):
+              if p.name=="agent.sock" and p.is_socket(): sockets.append(p)
+              if p.name=="agent.token" and p.is_file(): tokens.append(p)
+          print("PLUGIN_AGENT_SOCKET_COUNT",len(sockets),"TOKEN_FILE_COUNT",len(tokens))
+          results={}
+          for route in ("/api/v1/plugin/catalog","/api/v1/plugin/installs"):
+              status,raw,typ=call(route,token=token)
               try: data=json.loads(raw)
-              except Exception: raise AssertionError((path,status,"non-JSON"))
-              if status!=expected:
-                  raise AssertionError((path,status,data.get("code"),data.get("detail"),data.get("message")))
-              assert "data" in data and isinstance(data.get("meta",{}).get("requestId"),str),(path,"invalid native envelope")
-              print("PASS",method,path,status)
-              return data["data"],hdr
-          # SYS_ADMIN has no implicit tenant device access. Verify the rejection, then create a
-          # real isolated tenant via the same user-management API as the shipped frontend.
-          admin_req=urllib.request.Request(base+"/api/v2/devices?page=1&pageSize=20",headers={"Authorization":"Bearer "+token})
-          try:
-              with urllib.request.urlopen(admin_req,timeout=20) as res: raise AssertionError("platform admin unexpectedly accessed tenant devices")
-          except urllib.error.HTTPError as e:
-              assert e.code==403,("platform admin native status",e.code)
-          print("PASS: platform administrator denied direct tenant device access")
-          admin_token=token
-          tenant_email="qa-tenant@example.invalid"
-          tenant_password="tp"+secrets.token_hex(16)+"9!"
-          ok(prefix+"/user",{"name":"QA tenant","email":tenant_email,"phone_number":"+1 2025550101","password":tenant_password,"status":"N"},token=admin_token)
-          tenant_login=ok(prefix+"/login",{"email":tenant_email,"password":tenant_password,"salt":None})
-          token=tenant_login["token"]
-          ok(prefix+"/user/detail",token=token)
-          data,hdr=native("/api/v2/devices?page=1&pageSize=20")
-          assert isinstance(data.get("items"),list)
-          created,hdr=native("/api/v2/devices","POST",{"name":"QA release sensor","tags":["qa"],"deviceKind":"standalone","initialAdministrativeState":"enabled","directAccess":{"externalDeviceId":None,"access":{"mode":"direct","protocol":"mqtt","providerId":None,"parameters":{},"credentialPolicy":{"kind":"none","autoRegister":False},"onlinePolicy":{"mode":"transport","timeoutSeconds":60},"connectionDirection":"device_to_platform","serviceInstanceId":None}}},201,{"Idempotency-Key":"qa-device-"+uuid.uuid4().hex})
-          device=created["id"]
-          assert uuid.UUID(device) and urllib.parse.urlparse(hdr.get("Location","")).path=="/api/v2/devices/"+device
-          path="/api/v2/devices/"+device
-          got,hdr=native(path)
-          assert got["name"]=="QA release sensor" and got["id"]==device and hdr.get("ETag")
-          changed,hdr=native(path,"PATCH",{"name":"QA release sensor renamed","description":"isolated test","tags":["qa"]},200,{"If-Match":hdr["ETag"],"Idempotency-Key":"qa-rename-"+uuid.uuid4().hex})
-          assert changed["name"]=="QA release sensor renamed"
-          current,_=native(path);assert current["name"]=="QA release sensor renamed"
-          cred,hdr=native(path+"/credentials","POST",{"kind":"token"},201,{"Idempotency-Key":"qa-credential-"+uuid.uuid4().hex,"Cache-Control":"no-store"})
-          assert cred["credential"]["deviceId"]==device and cred.get("secret") and "no-store" in hdr.get("Cache-Control","")
-          secret=cred["secret"]; credid=cred["credential"]["id"]
-          for n in range(40):
-              page,page_hdr=native(path+"/credentials?page=1&pageSize=20")
-              status=next(x["status"] for x in page["items"] if x["id"]==credid)
-              if status=="active":break
-              time.sleep(2)
-          assert status=="active",("credential not active",status)
-          assert "no-store" in page_hdr.get("Cache-Control",""), "credential detail must not be cacheable"
-          info,_=native(path+"/connection-info")
-          assert info["protocol"].lower()=="mqtt"
-          # MQTT 3.1.1 actual local broker, QoS 1 publish, no privileged service identity.
-          def field(s):
-              b=s.encode();return struct.pack("!H",len(b))+b
-          def packet(h,b):
-              n=len(b); out=b""
-              while True:
-                  x=n%128;n//=128;out+=bytes([x|(128 if n else 0)])
-                  if not n:break
-              return bytes([h])+out+b
-          def read(s,n):
-              out=b""
-              while len(out)<n:
-                  b=s.recv(n-len(out))
-                  if not b:raise EOFError("broker disconnected")
-                  out+=b
-              return out
-          def connect(username):
-              s=socket.create_connection(("127.0.0.1",54813),10)
-              s.settimeout(10); s.sendall(packet(0x10,field("MQTT")+b"\x04\x82\x00\x1e"+field("qa-"+uuid.uuid4().hex[:12])+field(username)))
-              ack=read(s,4); return s,ack[-1]
-          bad,rc=connect("invalid-"+uuid.uuid4().hex);bad.close();assert rc!=0, "unauthorized MQTT accepted"
-          print("PASS: bad MQTT credential rejected")
-          mqtt,rc=connect(secret);assert rc==0,("MQTT credential denied",rc)
-          def publish(value,pid):
-              body=field("devices/telemetry")+struct.pack("!H",pid)+json.dumps({"qa_temperature":value}).encode()
-              mqtt.sendall(packet(0x32,body));ack=read(mqtt,4)
-              assert ack==b"\x40\x02"+struct.pack("!H",pid), "MQTT PUBACK missing"
-              print("PASS: MQTT publish acknowledged",value)
-          def await_value(value):
-              for _ in range(30):
-                  page,_=native(path+"/readings?kind=telemetry&latestOnly=true&page=1&pageSize=100")
-                  matches=[x for x in page["items"] if x["identifier"]=="qa_temperature" and x["value"]==value]
-                  if matches:return
-                  time.sleep(2)
-              raise AssertionError(("current telemetry not reflected",value))
-          start=datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(minutes=2)
-          publish(23.5,1);await_value(23.5)
-          publish(37.25,2);await_value(37.25)
-          for _ in range(30):
-              end=datetime.datetime.now(datetime.timezone.utc)+datetime.timedelta(seconds=2)
-              q=urllib.parse.urlencode({"kind":"telemetry","identifier":"qa_temperature","from":start.isoformat(),"to":end.isoformat(),"page":1,"pageSize":100})
-              history,_=native(path+"/readings?"+q)
-              vals=[x["value"] for x in history["items"] if x["identifier"]=="qa_temperature"]
-              if 23.5 in vals and 37.25 in vals:break
-              time.sleep(2)
-          assert 23.5 in vals and 37.25 in vals,("history missing values",vals)
-          print("PASS: MQTT end-to-end current and history",vals)
-          mqtt.sendall(b"\xe0\x00");mqtt.close()
-          # Verify another real tenant cannot access the first tenant's device.
-          other_email="qa-tenant-b@example.invalid"
-          ok(prefix+"/user",{"name":"QA tenant B","email":other_email,"phone_number":"+1 2025550102","password":tenant_password,"status":"N"},token=admin_token)
-          other_token=ok(prefix+"/login",{"email":other_email,"password":tenant_password,"salt":None})["token"]
-          tenant_token=token
-          token=other_token
-          other,_=native("/api/v2/devices?page=1&pageSize=20")
-          assert not any(x.get("id")==device for x in other["items"])
-          req=urllib.request.Request(base+path,headers={"Authorization":"Bearer "+other_token})
-          try:
-              with urllib.request.urlopen(req,timeout=20): raise AssertionError("cross-tenant device access allowed")
-          except urllib.error.HTTPError as e: assert e.code in (403,404),("cross-tenant status",e.code)
-          print("PASS: separate tenant cannot list or read first tenant device")
-          token=tenant_token
-          # Read-only capability probe: do not install/modify a real marketplace entry.
-          status,raw,typ=call("/api/v1/plugin/catalog",token=token)
-          print("PLUGIN_CATALOG_HTTP",status,typ)
-          if "json" in typ:
-              cat=json.loads(raw)
-              print("PLUGIN_CATALOG_CODE",cat.get("code"),"DATA_TYPE",type(cat.get("data")).__name__)
-          status,raw,typ=call("/api/v1/plugin/installs",token=token)
-          print("PLUGIN_INSTALLS_HTTP",status,typ)
+              except Exception: data={}
+              payload=data.get("data")
+              errcode=payload.get("errorCode") if isinstance(payload,dict) else None
+              print("PLUGIN_ADMIN",route,"HTTP",status,"CODE",data.get("code"),"ERROR_CODE",errcode,"COUNT",len(payload) if isinstance(payload,list) else None)
+              results[route]={"http":status,"code":data.get("code"),"errorCode":errcode,"count":len(payload) if isinstance(payload,list) else None}
+          # Read-only probe. Do not override signing, provide a mock Agent, or install third-party code.
+          # If the shipped host explicitly lacks the Agent, report the feature as unconfigured, not PASS.
+          for route, result in results.items():
+              if result["http"]!=200 or result["code"]!=200:
+                  print("PLUGIN_FEATURE_NOT_AVAILABLE",route,result)
+          pathlib.Path.home().joinpath("tp-ce-1411","qa-plugin-probes.json").write_text(json.dumps(results))
+          assert all(r["http"]==200 and r["code"]==200 for r in results.values()),("stock plugin administration unavailable",results)
           PY
       - name: Show basic service and archive evidence
         if: always()

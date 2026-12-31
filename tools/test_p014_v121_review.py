@@ -1,5 +1,5 @@
 """Local review/lock validation only. Never calls remote staging/signing or runs containers."""
-import copy,os,pathlib,subprocess,sys,tempfile,time,unittest
+import copy,os,pathlib,shutil,subprocess,sys,tempfile,time,unittest
 from unittest.mock import patch
 import plan_p014_v121 as plan
 import stage_p014_v121 as stage
@@ -9,9 +9,20 @@ class Review(unittest.TestCase):
  def setUpClass(cls):
   cls.x=plan.candidate_lock();cls.temp=tempfile.TemporaryDirectory();cls.trust=pathlib.Path(cls.temp.name)/'stock-root.pem'
   cls.trust.write_bytes(subprocess.check_output([sys.executable,'-c','import sys;sys.path.insert(0,"config/native");import update;sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)'],cwd=plan.ROOT))
-  cls.b=plan.baselines(cls.x,cls.trust)
+  cls.baseline_fixture=plan.ROOT/'tools/testdata/tp819-v120/plugins/connectors'
+  # Historical signed v120 baseline independent of the mutable default.
+  # Keep planner/stager production active-path checks unchanged.
+  with patch.object(plan,'BASE',cls.baseline_fixture):
+   cls.b=plan.baselines(cls.x,cls.trust)
  @classmethod
  def tearDownClass(cls):cls.temp.cleanup()
+ def test_historical_signed_baseline_drift_rejected(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=pathlib.Path(d)
+   for f in self.baseline_fixture.iterdir():shutil.copyfile(f,p/f.name)
+   wrong=p/'catalog-linux-amd64.json'
+   wrong.write_bytes(wrong.read_bytes()+b'\n')
+   with patch.object(plan,'BASE',p),self.assertRaises(ValueError):plan.baselines(self.x,self.trust)
  def test_actual_evidence_and_inventory(self):
   p=stage.expected_binary(self.x);want=stage.candidate_pins(self.x)
   self.assertEqual(len(p),202);self.assertEqual(len(want),2);self.assertEqual(len(self.x['previous_release']['assets']),210)

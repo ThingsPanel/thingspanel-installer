@@ -1,0 +1,223 @@
+name: v1.4.11 stock Powerwall local monitoring (isolated)
+on:
+  push:
+    branches: [qa/v1411-macos-release-smoke-20261231]
+    paths: [.github/workflows/v1411-linux-powerwall-readback.yml]
+permissions:
+  contents: read
+jobs:
+  fresh-install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Install exact official Docker preview using the public entry
+        shell: bash
+        env:
+          RAW_BASE: https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/2ca8ab0e321eada9e83b0c97932d1b4620b12f23
+        run: |
+          set -euo pipefail
+          test "$(uname -sm)" = "Linux x86_64"
+          test ! -e /opt/thingspanel/docker-compose.yml
+          curl -fsSL --retry 5 --retry-all-errors https://install.thingspanel.io/install.sh | RAW_BASE="$RAW_BASE" sh
+          cd /opt/thingspanel
+          test "$(sudo docker compose exec -T backend ./ThingsPanel-Go --version)" = v1.4.11
+          sudo docker compose ps --format '{{.Service}} {{.State}} {{.Health}}'
+          # Confirm the stock signed catalog has an activated bundle without disclosing keys.
+          sudo python3 - <<'PY'
+          import pathlib,json
+          s=pathlib.Path('/opt/thingspanel/.thingspanel-update/plugin-bundles')
+          pointer=json.loads((s/'current.json').read_text())
+          c=s/pointer['directory']/'plugins/plugin-catalog.json'
+          d=json.loads(c.read_text())
+          print("OFFICIAL_ACTIVATED_CATALOG",d.get("version"),len(d.get("plugins",[])),d.get("target_platform"))
+          assert pathlib.Path(str(c)+'.sig').is_file()
+          PY
+      - name: Start pinned disposable Powerwall customer HTTPS fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          cd /opt/thingspanel
+          d="$RUNNER_TEMP/tp-powerwall"
+          mkdir -m 700 -p "$d/private"
+          mkdir -m 755 "$d/fixture"
+          curl -fsSL --retry 5 --retry-all-errors https://raw.githubusercontent.com/ThingsPanel/thingspanel-connector-powerwall-local/9dff33be6d744d6ab78c3ec65fb2dd0852f66c47/ci/v1410/simulator.go -o "$d/simulator.go"
+          test "$(git hash-object "$d/simulator.go")" = b9504e02f775013417c7c5b84703cb5857f18468
+          env CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o "$d/simulator" "$d/simulator.go"
+          chmod 755 "$d/simulator"
+          network=$(sudo docker inspect --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}}{{end}}' "$(sudo docker compose ps -q backend)")
+          test -n "$network"
+          echo normal > "$d/fixture/mode"
+          chmod 644 "$d/fixture/mode"
+          sudo docker run -d --name qa-powerwall-simulator --network "$network" --user 65534:65534 --read-only --cap-drop ALL --security-opt no-new-privileges --mount "type=bind,source=$d/simulator,target=/app,readonly" --mount "type=bind,source=$d/fixture,target=/fixture,readonly" --entrypoint /bin/sh alpine@sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab -c 'while [ ! -f /fixture/ready ]; do sleep 1; done; exec /app'
+          ip=$(sudo docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' qa-powerwall-simulator)
+          test -n "$ip"
+          printf '%s' "$ip" > "$d/ip"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=TP-Powerwall-CI-Test-CA -keyout "$d/private/ca.key" -out "$d/private/ca.pem" -addext basicConstraints=critical,CA:TRUE -addext keyUsage=critical,keyCertSign,cRLSign 2>/dev/null
+          openssl req -new -newkey rsa:2048 -nodes -subj /CN=tp-powerwall-fixture -keyout "$d/fixture/key.pem" -out "$d/private/csr" 2>/dev/null
+          printf 'subjectAltName=IP:%s\nextendedKeyUsage=serverAuth\nbasicConstraints=critical,CA:FALSE\n' "$ip" > "$d/private/ext"
+          openssl x509 -req -in "$d/private/csr" -CA "$d/private/ca.pem" -CAkey "$d/private/ca.key" -CAcreateserial -days 2 -extfile "$d/private/ext" -out "$d/fixture/cert.pem" 2>/dev/null
+          openssl x509 -in "$d/private/ca.pem" -outform DER | base64 -w0 > "$d/private/ca.b64"
+          chmod 0444 "$d/fixture/key.pem" "$d/fixture/cert.pem"
+          openssl verify -CAfile "$d/private/ca.pem" -verify_ip "$ip" "$d/fixture/cert.pem"
+          touch "$d/fixture/ready"; chmod 644 "$d/fixture/ready"
+          for n in {1..15}; do
+            status=$(curl --noproxy '*' --cacert "$d/private/ca.pem" -s -o /dev/null -w '%{http_code}' "https://$ip:8443/api/meters/aggregates" || true)
+            [ "$status" = 401 ] && break
+            sleep 1
+          done
+          test "$status" = 401
+      - name: Real signed plugin installation, tenant readback and credential revocation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, ipaddress, urllib.request, urllib.error, urllib.parse, secrets, uuid, time, subprocess
+          from hashlib import sha256
+          from math import isclose
+          base="http://127.0.0.1:8080"
+          d=pathlib.Path(os.environ["RUNNER_TEMP"])/"tp-powerwall"
+          ip=str(ipaddress.IPv4Address((d/"ip").read_text().strip()))
+          assert ipaddress.ip_address(ip).is_private
+          endpoint="https://"+ip+":8443"
+          def api(method,path,token=None,body=None,query=None,key=None):
+              headers={"Accept":"application/json","Content-Type":"application/json"}
+              if token:headers.update({"Authorization":"Bearer "+token,"x-token":token})
+              if key:headers["Idempotency-Key"]=key
+              if query:path+="?"+urllib.parse.urlencode(query)
+              req=urllib.request.Request(base+path,method=method,headers=headers,data=None if body is None else json.dumps(body).encode())
+              try:
+                  with urllib.request.urlopen(req,timeout=30) as r: status=r.status;data=json.load(r)
+              except urllib.error.HTTPError as r:
+                  status=r.code;data=json.load(r)
+                  raise RuntimeError((method,path.split("?")[0],status,data.get("code"),data.get("message") if path.startswith("/api/v2/") else None))
+              if isinstance(data,dict) and "code" in data:assert data["code"] in (0,200),(method,path.split("?")[0],data["code"])
+              print("PASS API",method,path.split("?")[0],status)
+              return data.get("data",data) if isinstance(data,dict) else data
+          def wait(label,fn,seconds=240):
+              end=time.monotonic()+seconds
+              while time.monotonic()<end:
+                  try:
+                      if fn():print("PASS",label,flush=True);return
+                  except (RuntimeError,TimeoutError,urllib.error.URLError):pass
+                  time.sleep(5)
+              raise RuntimeError("acceptance failed: "+label)
+          password="Tp9!"+secrets.token_hex(16)
+          admin=api("POST","/api/v1/tenant/super-admin/init",body={"email":"qa-powerwall-admin@example.invalid","password":password,"confirm_password":password})["token"]
+          tenants={}
+          for group,phone in [("A","+1 2025550141"),("B","+1 2025550142")]:
+              email="qa-powerwall-"+group.lower()+"@example.invalid"
+              api("POST","/api/v1/user",admin,{"name":"QA tenant "+group,"email":email,"phone_number":phone,"password":password,"status":"N"})
+              tenants[group]=api("POST","/api/v1/login",body={"email":email,"password":password,"salt":None})["token"]
+          catalog=api("GET","/api/v1/plugin/catalog",admin)
+          entry=next(x for x in catalog if x["id"]=="powerwall-local")
+          assert entry["version"]=="1.0.0"
+          for key,secret in [("POWERWALL_ALLOWED_CIDRS",False),("POWERWALL_GATEWAY_CA_B64",True)]:
+              field=entry["fields"][key];assert field["required"] is True and field["secret"] is secret
+          ca=(d/"private/ca.b64").read_text()
+          assert 0<len(ca)<=8192
+          row=api("POST","/api/v1/plugin/installs",admin,{"plugin_id":"powerwall-local","config":{"POWERWALL_ALLOWED_CIDRS":ip+"/32","POWERWALL_GATEWAY_CA_B64":ca}},key="qa-pw-install-"+uuid.uuid4().hex)
+          assert ca not in json.dumps(row)
+          for _ in range(100):
+              row=api("GET","/api/v1/plugin/installs/"+row["id"],admin)
+              assert ca not in json.dumps(row)
+              if row["state"]=="enabled":break
+              if row["state"] in ("failed","pending_config"):raise RuntimeError(("plugin not enabled",row["state"],row.get("error_code")))
+              time.sleep(2)
+          else:raise RuntimeError("plugin not enabled")
+          script="import pathlib,json;s=pathlib.Path('/opt/thingspanel/.thingspanel-update/plugin-bundles');c=s/json.loads((s/'current.json').read_text())['directory']/'plugins/plugin-catalog.json';print(next(x['image_id'] for x in json.loads(c.read_text())['plugins'] if x['id']=='powerwall-local'))"
+          image=subprocess.check_output(["sudo","python3","-c",script],text=True).strip()
+          assert image=="sha256:84d4fd9abb14518c0d18d63bc1858b587f447d1db6698cd83aecd302e364e0c5"
+          live=[x for x in subprocess.check_output(["sudo","docker","ps","-q"],text=True).splitlines() if subprocess.check_output(["sudo","docker","inspect","--format","{{.Image}}",x],text=True).strip()==image]
+          assert len(live)==1
+          print("PASS stock signed exact Powerwall local 1.0.0")
+          states=[]
+          access={}
+          for group in ("A","B"):
+              token=tenants[group]
+              p=api("GET","/api/v1/service/plugin/info",token,query={"service_identifier":"powerwall-local"})
+              cfg={"endpoint":endpoint,"site_id":"fixture-site-"+group.lower(),"email":group.lower()+"@example.invalid","password":"fixture-approved-"+group.lower(),"interval_seconds":15}
+              voucher=json.dumps(cfg,separators=(",",":"))
+              a=api("POST","/api/v1/service/access",token,{"name":"QA PW "+group,"service_plugin_id":p["id"],"voucher":voucher},key="qa-pw-access-"+uuid.uuid4().hex)
+              roles=api("GET","/api/v1/service/access/device/list",token,query={"voucher":voucher,"page":1,"page_size":10})["list"]
+              assert len(roles)==3
+              access[group]={"id":a["id"],"voucher":voucher,"config":cfg}
+              expect={"grid":{"power":-500},"pv":{"power":2500,"energy":12.345},"battery":{"power":-900,"soc":67.5}} if group=="A" else {"grid":{"power":0}}
+              for role,values in expect.items():
+                  remote=cfg["site_id"]+"/"+role
+                  number="pw-"+sha256((endpoint.lower()+"\x00"+remote).encode()).hexdigest()[:24]
+                  device=next(x for x in roles if x["device_number"]==number)
+                  name="QA PW "+group+" "+role
+                  model={"name":name,"fields":[{"identifier":k,"kind":"TELEMETRY","nameI18n":{"default":k},"access":{"read":True,"write":False,"observe":True},"valueType":{"kind":"NUMBER"}} for k in values]}
+                  m=api("POST","/api/v2/thing-model-commands/create",token,{"model":model},key="qa-pw-model-"+uuid.uuid4().hex)
+                  pub=api("POST","/api/v2/thing-model-commands/publish",token,{"modelID":m["modelID"],"expectedDraftRevision":m["draftRevision"]},key="qa-pw-publish-"+uuid.uuid4().hex)
+                  snap=api("GET","/api/v2/thing-models/"+m["modelID"]+"/versions/"+str(pub["publishedRevision"]),token)
+                  c=api("POST","/api/v1/device_config",token,{"name":name,"device_type":"1","protocol_type":"MQTT","device_conn_type":"B"})
+                  cid=c["id"] if isinstance(c,dict) else c
+                  conf=api("GET","/api/v1/device_config/"+cid,token)
+                  api("PUT","/api/v1/device_config",token,{"id":cid,"native_thing_model_id":snap["modelID"],"native_thing_model_snapshot_id":snap["snapshotID"],"native_thing_model_revision":snap["publishedRevision"],"native_binding_revision":conf.get("native_binding_revision",0)})
+                  b=api("POST","/api/v1/device/service/access/batch",token,{"service_access_id":a["id"],"device_list":[{"device_name":name,"device_number":number,"device_config_id":cid,"protocol_config":device["protocol_config"]}]})
+                  if isinstance(b,list) and len(b)==1:did=b[0]["id"]
+                  else:
+                      rows=api("GET","/api/v1/device/list",token,query={"name":name,"page":1,"page_size":10})["list"]
+                      did=next(x["id"] for x in rows if x["name"]==name)
+                  states.append((group,role,did,number,values))
+          def eq(a,b):return isinstance(a,(int,float)) and not isinstance(a,bool) and isclose(a,b,rel_tol=0,abs_tol=1e-8)
+          def current(s):
+              g,r,did,num,values=s
+              data=api("GET","/api/v1/telemetry/datas/current/"+did,tenants[g])
+              return all(any(x.get("key")==k and x.get("ts") is not None and eq(x.get("value"),v) for x in data) for k,v in values.items())
+          def history(s):
+              g,r,did,num,values=s
+              now=int(time.time())
+              for k,v in values.items():
+                  rows=api("GET","/api/v1/telemetry/datas/history",tenants[g],query={"device_id":did,"key":k,"start_time":now-600,"end_time":now+2})
+                  if not isinstance(rows,list) or not any(x.get("ts") is not None and eq(x.get("value"),v) for x in rows):return False
+              return True
+          def status(s,online):
+              g,r,did,num,values=s
+              row=api("GET","/api/v1/device/online/status/"+did,tenants[g])
+              return row.get("is_online")==int(online)
+          def discovery(s,bound):
+              g,r,did,num,values=s
+              rows=api("GET","/api/v1/service/access/device/list",tenants[g],query={"voucher":access[g]["voucher"],"page":1,"page_size":10})["list"]
+              return any(x["device_number"]==num and x.get("is_bind",False)==bound for x in rows)
+          for s in states:
+              wait(s[0]+" "+s[1]+" bound, exact current, history, online",lambda:discovery(s,True) and current(s) and history(s) and status(s,True))
+          for s in states:
+              try:api("GET","/api/v1/telemetry/datas/current/"+s[2],tenants["B" if s[0]=="A" else "A"])
+              except RuntimeError as exc:
+                  details=exc.args[0];assert isinstance(details,tuple) and (403 in details or 404 in details or 201001 in details or "201001" in details),details[:3]
+              else:raise AssertionError("foreign telemetry access not denied")
+          print("PASS cross-tenant data access rejection")
+          (d/"fixture/mode").write_text("deny-a")
+          for s in states:
+              if s[0]=="A":wait(s[1]+" terminal denial offline",lambda:status(s,False))
+              else:wait("unaffected B stays online",lambda:status(s,True) and current(s))
+          def logins():
+              return subprocess.check_output(["sudo","docker","logs","qa-powerwall-simulator"],stderr=subprocess.STDOUT,text=True).splitlines().count("LOGIN_A")
+          before=logins()
+          time.sleep(35)
+          assert logins()==before
+          print("PASS terminal refusal prevents repeated customer login")
+          (d/"fixture/mode").write_text("recovered-a")
+          changed=access["A"]["config"];changed["password"]="fixture-approved-a2"
+          voucher=json.dumps(changed,separators=(",",":"));access["A"]["voucher"]=voucher
+          api("PUT","/api/v1/service/access",tenants["A"],{"id":access["A"]["id"],"voucher":voucher})
+          for s in states:
+              if s[0]=="A":wait(s[1]+" authorized credential recovered",lambda:status(s,True) and current(s))
+          assert logins()>before
+          for s in states:
+              api("DELETE","/api/v1/device/"+s[2],tenants[s[0]])
+              wait(s[1]+" unbound",lambda:discovery(s,False))
+          print("PASS Powerwall stock software acceptance, synthetic hardware only")
+          PY
+      - name: Clean disposable local fixture
+        if: always()
+        shell: bash
+        run: |
+          sudo docker rm -f qa-powerwall-simulator >/dev/null 2>&1 || true
+          if test -f /opt/thingspanel/docker-compose.yml; then
+            cd /opt/thingspanel
+            sudo docker compose ps -a --format '{{.Service}} {{.State}} {{.Health}}'
+          fi

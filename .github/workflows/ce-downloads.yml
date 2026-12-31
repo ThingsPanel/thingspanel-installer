@@ -1,0 +1,48 @@
+name: Verify community installer download paths
+on:
+  push:
+    branches: [release/docker-ce-1411]
+    paths: ['.github/workflows/ce-downloads.yml']
+permissions:
+  contents: read
+jobs:
+  images:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: amd64}
+          - {runner: ubuntu-24.04-arm, arch: arm64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 81f77061bb35e214005da722b5017b3a392ae6e9
+          persist-credentials: false
+      - name: Validate only signed plugin and anonymous configuration downloads
+        env:
+          RAW_BASE: https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/81f77061bb35e214005da722b5017b3a392ae6e9
+        run: |
+          cd config/native
+          python3 -B - <<'PY'
+          import os,tempfile,update
+          from pathlib import Path
+          with tempfile.TemporaryDirectory() as d:
+              root=Path(d)
+              source=os.environ['RAW_BASE']
+              for item,mode in update.COMMON:
+                  target=root/item
+                  target.parent.mkdir(exist_ok=True,parents=True)
+                  update.download(source+'/'+item,target)
+                  assert target.read_bytes()==(Path('../..')/item).read_bytes()
+              try:
+                  managed=update.prepare_optional_plugin(root,allow_download=True,source=source)
+                  assert managed
+                  print('Verified plugin entries',len(managed[2]['plugins']))
+              except Exception as e:
+                  while e:
+                      print(type(e).__name__,str(e).split('http')[0][:110])
+                      e=e.__cause__
+                  raise SystemExit(1)
+          PY

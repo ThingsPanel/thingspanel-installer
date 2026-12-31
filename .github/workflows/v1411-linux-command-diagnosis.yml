@@ -1,0 +1,326 @@
+name: v1.4.11 Linux command delivery diagnosis (isolated)
+on:
+  push:
+    branches: [qa/v1411-macos-release-smoke-20261231]
+    paths: [.github/workflows/v1411-linux-command-diagnosis.yml]
+permissions:
+  contents: read
+jobs:
+  fresh-install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Install exact official Docker preview using the public entry
+        shell: bash
+        env:
+          RAW_BASE: https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/2ca8ab0e321eada9e83b0c97932d1b4620b12f23
+        run: |
+          set -euo pipefail
+          test "$(uname -sm)" = "Linux x86_64"
+          test ! -e /opt/thingspanel/docker-compose.yml
+          curl -fsSL --retry 5 --retry-all-errors https://install.thingspanel.io/install.sh | RAW_BASE="$RAW_BASE" sh
+          cd /opt/thingspanel
+          test "$(sudo docker compose exec -T backend ./ThingsPanel-Go --version)" = v1.4.11
+          sudo docker compose ps --format '{{.Service}} {{.State}} {{.Health}}'
+          # Confirm the stock signed catalog has an activated bundle without disclosing keys.
+          sudo python3 - <<'PY'
+          import pathlib,json
+          s=pathlib.Path('/opt/thingspanel/.thingspanel-update/plugin-bundles')
+          pointer=json.loads((s/'current.json').read_text())
+          c=s/pointer['directory']/'plugins/plugin-catalog.json'
+          d=json.loads(c.read_text())
+          print("OFFICIAL_ACTIVATED_CATALOG",d.get("version"),len(d.get("plugins",[])),d.get("target_platform"))
+          assert pathlib.Path(str(c)+'.sig').is_file()
+          PY
+      - name: Verify web entry, first admin, authenticated reads, and isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error, secrets, pathlib, re, time, os
+          base="http://127.0.0.1:8080"
+          def call(path, body=None, token=None):
+              headers={"Content-Type":"application/json"}
+              if token: headers.update({"Authorization":"Bearer "+token,"x-token":token})
+              req=urllib.request.Request(base+path,data=None if body is None else json.dumps(body).encode(),headers=headers)
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as r: return r.status,r.read(),r.headers.get("Content-Type","")
+              except urllib.error.HTTPError as e: return e.code,e.read(),e.headers.get("Content-Type","")
+          def jcall(path,body=None,token=None):
+              status,raw,typ=call(path,body,token)
+              try: data=json.loads(raw)
+              except Exception: raise AssertionError(f"{path}: HTTP {status}, not JSON")
+              return status,data
+          def ok(path,body=None,token=None):
+              status,data=jcall(path,body,token)
+              assert status==200 and data.get("code")==200,(path,status,data.get("code"))
+              print("PASS",path)
+              return data.get("data")
+          s,html,typ=call("/")
+          assert s==200 and b"<html" in html.lower(),("web entry",s,typ)
+          # HTML comments are not fetched by browsers.
+          active_html=re.sub(rb'<!--.*?-->',b'',html,flags=re.S)
+          scripts=re.findall(rb'(?:src|href)="([^"]+\.(?:js|css))"',active_html)
+          assert scripts, "no web assets in home page"
+          missing_assets=[]
+          for raw in scripts:
+
+              path=raw.decode()
+              if path.startswith("./"):path="/"+path[2:]
+              if path.startswith("/"):
+                  s,b,t=call(path)
+                  if not(s==200 and b and "text/html" not in t):
+                      missing_assets.append((path,s,t)); print("FAIL web asset",path,s,t)
+                  else: print("PASS web asset",path)
+          pathlib.Path(os.environ["RUNNER_TEMP"]).joinpath("qa-missing-assets.json").write_text(json.dumps(missing_assets))
+          print("PASS: web entry; missing asset count",len(missing_assets))
+          candidates=["/api/v1","/proxy-default"]
+          prefix=None
+          for p in candidates:
+              try:
+                  state=ok(p+"/tenant/setup-state"); prefix=p; break
+              except AssertionError as exc: print("setup probe",str(exc))
+          assert prefix,"no supported setup route"
+          status,data=jcall(prefix+"/user/detail")
+          assert status in (401,403) or data.get("code") not in (200,"200",None),("unauthenticated user detail unexpectedly allowed",status,data.get("code"))
+          print("PASS: unauthenticated user detail denied")
+          email="release-smoke@example.invalid"
+          password="tp"+secrets.token_hex(14)+"9!"
+          login_path=pathlib.Path(os.environ["RUNNER_TEMP"])/"qa-smoke-login.json"
+          with os.fdopen(os.open(login_path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),"w") as f:json.dump({"email":email,"password":password,"prefix":prefix},f)
+          auth=ok(prefix+"/tenant/super-admin/init",{"email":email,"password":password,"confirm_password":password})
+          token=auth["token"]
+          assert isinstance(token,str) and token
+          ok(prefix+"/user/detail",token=token)
+          ok(prefix+"/tenant/setup-state",token=token)
+          status,data=jcall(prefix+"/tenant/super-admin/init",{"email":"duplicate@example.invalid","password":password,"confirm_password":password})
+          assert status!=200 or data.get("code")!=200, "second initial admin unexpectedly created"
+          print("PASS: duplicate first-admin init rejected")
+          login=ok(prefix+"/login",{"email":email,"password":password,"salt":None})
+          token=login["token"]
+          ok(prefix+"/device/list",token=token)
+          ok(prefix+"/device/template?page=1&page_size=10",token=token)
+          ok(prefix+"/user/detail",token=token)
+          print("PASS: explicit login, device list, templates, session")
+          assert not missing_assets, ("published web asset failures",missing_assets)
+          # Native API contract from the released frontend; use a test device and credential only.
+          import uuid, socket, struct, urllib.parse, datetime, select
+          def native(path,method="GET",body=None,expected=200,extra=None):
+              headers={"Accept":"application/json","Authorization":"Bearer "+token,"Content-Type":"application/json"}
+              headers.update(extra or {})
+              req=urllib.request.Request(base+path,method=method,data=None if body is None else json.dumps(body).encode(),headers=headers)
+              try:
+                  with urllib.request.urlopen(req,timeout=30) as res:
+                      status=res.status; raw=res.read(); hdr=res.headers
+              except urllib.error.HTTPError as res:
+                  status=res.code; raw=res.read(); hdr=res.headers
+              try: data=json.loads(raw)
+              except Exception: raise AssertionError((path,status,"non-JSON"))
+              if status!=expected:
+                  raise AssertionError((path,status,data.get("code"),data.get("detail"),data.get("message")))
+              assert "data" in data and isinstance(data.get("meta",{}).get("requestId"),str),(path,"invalid native envelope")
+              print("PASS",method,path,status)
+              return data["data"],hdr
+          # SYS_ADMIN has no implicit tenant device access. Verify the rejection, then create a
+          # real isolated tenant via the same user-management API as the shipped frontend.
+          admin_req=urllib.request.Request(base+"/api/v2/devices?page=1&pageSize=20",headers={"Authorization":"Bearer "+token})
+          try:
+              with urllib.request.urlopen(admin_req,timeout=20) as res: raise AssertionError("platform admin unexpectedly accessed tenant devices")
+          except urllib.error.HTTPError as e:
+              assert e.code==403,("platform admin native status",e.code)
+          print("PASS: platform administrator denied direct tenant device access")
+          admin_token=token
+          tenant_email="qa-tenant@example.invalid"
+          tenant_password="tp"+secrets.token_hex(16)+"9!"
+          ok(prefix+"/user",{"name":"QA tenant","email":tenant_email,"phone_number":"+1 2025550101","password":tenant_password,"status":"N"},token=admin_token)
+          tenant_login=ok(prefix+"/login",{"email":tenant_email,"password":tenant_password,"salt":None})
+          token=tenant_login["token"]
+          ok(prefix+"/user/detail",token=token)
+          data,hdr=native("/api/v2/devices?page=1&pageSize=20")
+          assert isinstance(data.get("items"),list)
+          # Create and publish a real model using the released UI API, then bind a
+          # direct MQTT access template (no backend fixture writes).
+          def modelcall(path,body=None,key=None):
+              headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"}
+              if key:headers["Idempotency-Key"]=key
+              req=urllib.request.Request(base+path,headers=headers,data=None if body is None else json.dumps(body).encode())
+              try:
+                  with urllib.request.urlopen(req,timeout=30) as res:
+                      data=json.load(res)
+              except urllib.error.HTTPError as res:
+                  err=json.load(res);raise AssertionError((path,res.code,err.get("code"),err.get("message"),err.get("detail")))
+              assert isinstance(data,dict) and data.get("status") not in ("FAILED","CONFLICT"),(path,data.get("status"),data.get("errorMessage"))
+              print("PASS model",path)
+              return data
+          model={"name":"QA command switch","fields":[{"kind":"TELEMETRY","identifier":"qa_enabled","nameI18n":{"default":"State"},"access":{"read":True,"write":False,"observe":True},"valueType":{"kind":"BOOL"}},{"kind":"COMMAND","identifier":"qa_switch","nameI18n":{"default":"Set switch"},"access":{"read":False,"write":True,"observe":False},"parameters":{"schemaVersion":1,"items":[{"identifier":"value","nameI18n":{"default":"State"},"valueType":{"kind":"BOOL"}}]}}]}
+          m=modelcall("/api/v2/thing-model-commands/create",{"model":model},"qa-model-"+uuid.uuid4().hex)
+          # Resolve exact immutable model identifier through the ordinary list/detail contract.
+          ml=modelcall("/api/v2/thing-models?page=1&pageSize=20")
+          mid=next(x["modelID"] for x in ml["items"] if x["name"]=="QA command switch")
+          md=modelcall("/api/v2/thing-models/"+mid)
+          pub=modelcall("/api/v2/thing-model-commands/publish",{"modelID":mid,"expectedDraftRevision":md["draftRevision"]},"qa-model-publish-"+uuid.uuid4().hex)
+          md=modelcall("/api/v2/thing-models/"+mid)
+          version=md["publishedRevision"];assert version and version>0
+          snap=modelcall("/api/v2/thing-models/"+mid+"/versions/"+str(version))
+          sid=snap["snapshotID"]; assert uuid.UUID(sid)
+          access={"mode":"direct","protocol":"mqtt","providerId":None,"parameters":{},"credentialPolicy":{"kind":"none","autoRegister":False},"onlinePolicy":{"mode":"transport","timeoutSeconds":60},"connectionDirection":"device_to_platform","serviceInstanceId":None}
+          template,hdr=native("/api/v2/device-access-templates","POST",{"name":"QA MQTT command template","configuration":{"deviceKind":"standalone","model":{"modelId":mid,"publishedRevision":version},"access":access,"topicMappings":[],"processingScripts":[],"customFieldDefinitions":[]}},201,{"Idempotency-Key":"qa-template-"+uuid.uuid4().hex})
+          template_id=template["id"]
+          created,hdr=native("/api/v2/devices","POST",{"name":"QA release sensor","deviceNumber":"qa-command-switch","tags":["qa"],"deviceKind":"standalone","initialAdministrativeState":"enabled","templateId":template_id},201,{"Idempotency-Key":"qa-device-"+uuid.uuid4().hex})
+          device=created["id"]
+          assert uuid.UUID(device) and urllib.parse.urlparse(hdr.get("Location","")).path=="/api/v2/devices/"+device
+          path="/api/v2/devices/"+device
+          got,hdr=native(path)
+          assert got["name"]=="QA release sensor" and got["id"]==device and hdr.get("ETag")
+          changed,hdr=native(path,"PATCH",{"name":"QA release sensor renamed","description":"isolated test","tags":["qa"]},200,{"If-Match":hdr["ETag"],"Idempotency-Key":"qa-rename-"+uuid.uuid4().hex})
+          assert changed["name"]=="QA release sensor renamed"
+          current,_=native(path);assert current["name"]=="QA release sensor renamed"
+          cred,hdr=native(path+"/credentials","POST",{"kind":"token"},201,{"Idempotency-Key":"qa-credential-"+uuid.uuid4().hex,"Cache-Control":"no-store"})
+          assert cred["credential"]["deviceId"]==device and cred.get("secret") and "no-store" in hdr.get("Cache-Control","")
+          secret=cred["secret"]; credid=cred["credential"]["id"]
+          for n in range(40):
+              page,page_hdr=native(path+"/credentials?page=1&pageSize=20")
+              status=next(x["status"] for x in page["items"] if x["id"]==credid)
+              if status=="active":break
+              time.sleep(2)
+          assert status=="active",("credential not active",status)
+          assert "no-store" in page_hdr.get("Cache-Control",""), "credential detail must not be cacheable"
+          info,_=native(path+"/connection-info")
+          assert info["protocol"].lower()=="mqtt"
+          # MQTT 3.1.1 actual local broker, QoS 1 publish, no privileged service identity.
+          def field(s):
+              b=s.encode();return struct.pack("!H",len(b))+b
+          def packet(h,b):
+              n=len(b); out=b""
+              while True:
+                  x=n%128;n//=128;out+=bytes([x|(128 if n else 0)])
+                  if not n:break
+              return bytes([h])+out+b
+          def read(s,n):
+              out=b""
+              while len(out)<n:
+                  b=s.recv(n-len(out))
+                  if not b:raise EOFError("broker disconnected")
+                  out+=b
+              return out
+          def connect(username):
+              s=socket.create_connection(("127.0.0.1",1883),10)
+              s.settimeout(10); s.sendall(packet(0x10,field("MQTT")+b"\x04\x82\x00\x78"+field("qa-"+uuid.uuid4().hex[:12])+field(username)))
+              ack=read(s,4); return s,ack[-1]
+          bad,rc=connect("invalid-"+uuid.uuid4().hex);bad.close();assert rc!=0, "unauthorized MQTT accepted"
+          print("PASS: bad MQTT credential rejected")
+          mqtt,rc=connect(secret);assert rc==0,("MQTT credential denied",rc)
+          # Subscribe using the actual device token and the narrow native topic.
+          filt="devices/command/qa-command-switch/+"
+          mqtt.sendall(packet(0x82,struct.pack("!H",1)+field(filt)+b"\x01"))
+          suback=read(mqtt,5);assert suback[:4]==b"\x90\x03\x00\x01" and suback[4] in (0,1),("command subscription refused",suback.hex())
+          print("PASS: scoped command subscription")
+          def publish(topic,value,pid):
+              body=field(topic)+struct.pack("!H",pid)+json.dumps(value).encode()
+              mqtt.sendall(packet(0x32,body));ack=read(mqtt,4)
+              assert ack==b"\x40\x02"+struct.pack("!H",pid), "MQTT PUBACK missing"
+          publish("devices/telemetry",{"qa_enabled":False},2)
+          for _ in range(20):
+              pg,_=native(path+"/readings?kind=telemetry&latestOnly=true&page=1&pageSize=100")
+              if any(x.get("identifier")=="qa_enabled" and x.get("value") is False for x in pg["items"]):break
+              time.sleep(1)
+          else: raise AssertionError("initial switch telemetry missing")
+          sendbody={"identifier":"qa_switch","snapshotId":sid,"parameters":{"value":True},"timeoutSeconds":30}
+          key="qa-command-"+uuid.uuid4().hex
+          rec,hdr=native(path+"/command-executions","POST",sendbody,202,{"Idempotency-Key":key})
+          eid=rec["id"]; assert uuid.UUID(eid)
+          print("PASS: command accepted for dispatch",eid)
+          # Parse real MQTT PUBLISH, never infer successful physical execution from HTTP 202.
+          def nextpacket():
+              h=read(mqtt,1)[0];n=0;shift=0
+              while True:
+                  b=read(mqtt,1)[0];n+=(b&127)<<shift
+                  if not b&128:break
+                  shift+=7;assert shift<=21
+              return h,read(mqtt,n)
+          recpath=path+"/command-executions/"+eid
+          # Command admission != delivery. Record authoritative receipt and timing
+          # even if the device socket closes; do not auto-replay a control.
+          before,_=native(recpath)
+          print("COMMAND_RECEIPT_BEFORE_MQTT",before["state"],before.get("reason"))
+          deadline=time.monotonic()+35
+          mqtt.settimeout(6)
+          h=b=None
+          while time.monotonic()<deadline:
+              ready,_,_=select.select([mqtt],[],[],4)
+              if ready:
+                  try: h,b=nextpacket()
+                  except (EOFError,ConnectionError,TimeoutError) as exc:
+                      state,_=native(recpath)
+                      print("COMMAND_RECEIPT_ON_DISCONNECT",state["state"],state.get("reason"),"elapsed",round(35-(deadline-time.monotonic()),2),type(exc).__name__)
+                      raise
+                  if h>>4==3:break
+                  assert h==0xd0 and not b,("unexpected MQTT packet",h)
+              else:
+                  mqtt.sendall(b"\xc0\x00")
+              state,_=native(recpath)
+              print("COMMAND_WAIT",state["state"],state.get("reason"))
+          assert h is not None and h>>4==3,"no actual command delivered"
+          ln=struct.unpack("!H",b[:2])[0];topic=b[2:2+ln].decode();offset=2+ln
+          qos=(h>>1)&3
+          if qos==1:
+              mqtt.sendall(b"\x40\x02"+b[offset:offset+2]);offset+=2
+          assert qos in (0,1)
+          assert topic.startswith("devices/command/qa-command-switch/"),("wrong MQTT topic",topic)
+          wire=json.loads(b[offset:]);assert wire["method"]=="qa_switch" and wire["params"]["value"] is True
+          print("PASS: MQTT actual command wire method and param")
+          # Exercise exact-key retry; the device must not receive a second physical command.
+          retry,_=native(path+"/command-executions","POST",sendbody,202,{"Idempotency-Key":key})
+          assert retry["id"]==eid
+          deadline=time.monotonic()+2
+          while time.monotonic()<deadline:
+              ready,_,_=select.select([mqtt],[],[],max(0,deadline-time.monotonic()))
+              if not ready:break
+              h2,b2=nextpacket()
+              assert h2==0xd0 and not b2,("duplicate or unexpected MQTT delivery",h2)
+
+          mqtt.settimeout(10)
+          print("PASS: idempotency replay did not redispatch")
+          message_id=topic.rsplit("/",1)[1]
+          publish("devices/command/response/"+message_id,{"result":0},3)
+          # Simulated device acts and independently sends back its state.
+          publish("devices/telemetry",{"qa_enabled":True},4)
+          recpath=path+"/command-executions/"+eid
+          for _ in range(25):
+              status,_=native(recpath)
+              pg,_=native(path+"/readings?kind=telemetry&latestOnly=true&page=1&pageSize=100")
+              if status["state"]=="acknowledged" and any(x.get("identifier")=="qa_enabled" and x.get("value") is True for x in pg["items"]):break
+              time.sleep(1)
+          else: raise AssertionError(("command not acknowledged or state not reflected",status["state"]))
+          print("PASS: separate device ACK, confirmed command receipt and independent state telemetry")
+          mqtt.sendall(b"\xe0\x00");mqtt.close()
+          # Verify another real tenant cannot access the first tenant's device.
+          other_email="qa-tenant-b@example.invalid"
+          ok(prefix+"/user",{"name":"QA tenant B","email":other_email,"phone_number":"+1 2025550102","password":tenant_password,"status":"N"},token=admin_token)
+          other_token=ok(prefix+"/login",{"email":other_email,"password":tenant_password,"salt":None})["token"]
+          tenant_token=token
+          token=other_token
+          other,_=native("/api/v2/devices?page=1&pageSize=20")
+          assert not any(x.get("id")==device for x in other["items"])
+          req=urllib.request.Request(base+path,headers={"Authorization":"Bearer "+other_token})
+          try:
+              with urllib.request.urlopen(req,timeout=20): raise AssertionError("cross-tenant device access allowed")
+          except urllib.error.HTTPError as e: assert e.code in (403,404),("cross-tenant status",e.code)
+          print("PASS: separate tenant cannot list or read first tenant device")
+          token=tenant_token
+          PY
+      - name: Dispose diagnostics (no credentials)
+        if: always()
+        shell: bash
+        run: |
+          if test -f /opt/thingspanel/docker-compose.yml; then
+            cd /opt/thingspanel
+            sudo docker compose ps -a --format '{{.Service}} {{.State}} {{.Health}}'
+            for service in mosquitto broker-owner backend encore-api; do
+              id=$(sudo docker compose ps -q "$service")
+              if test -n "$id"; then
+                sudo docker inspect --format "$service restart={{.RestartCount}} state={{.State.Status}} exit={{.State.ExitCode}} started={{.State.StartedAt}}" "$id"
+                sudo docker compose logs --no-color --tail 250 "$service" 2>&1 | grep -Eio 'permission denied|connection refused|protocol error|socket error|malformed packet|client disconnected|not authorised|not authorized|ACL denied|grant identity changed|connection reset|broken pipe|out of memory|panic|fatal|segmentation fault|command.{0,20}(rejected|denied|expired|failed)|timeout|transport.{0,15}closed' | sort | uniq -c || true
+              fi
+            done
+          fi

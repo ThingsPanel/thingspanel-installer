@@ -91,7 +91,7 @@ jobs:
               except urllib.error.HTTPError as r:
                   status=r.code;data=json.load(r)
                   raise RuntimeError((method,path.split("?")[0],status,data.get("code"),data.get("message") if path.startswith("/api/v2/") else None))
-              if isinstance(data,dict) and "code" in data:assert data["code"] in (0,200),(method,path.split("?")[0],data["code"])
+              if isinstance(data,dict) and "code" in data and data["code"] not in (0,200):raise RuntimeError((method,path.split("?")[0],status,data["code"]))
               print("PASS API",method,path.split("?")[0],status)
               return data.get("data",data) if isinstance(data,dict) else data
           def wait(label,fn,seconds=240):
@@ -187,7 +187,7 @@ jobs:
           for s in states:
               try:api("GET","/api/v1/telemetry/datas/current/"+s[2],tenants["B" if s[0]=="A" else "A"])
               except RuntimeError as exc:
-                  details=exc.args[0];assert isinstance(details,tuple) and (403 in details or 404 in details or 201001 in details or "201001" in details),details[:3]
+                  details=exc.args[0];assert isinstance(details,tuple) and (details[2] in (403,404) or details[3] in (201001,"201001")),details[:4]
               else:raise AssertionError("foreign telemetry access not denied")
           print("PASS cross-tenant data access rejection")
           (d/"fixture/mode").write_text("deny-a")

@@ -1,0 +1,15 @@
+{
+  "authorization": "p014-v120-only-draft-signing",
+  "candidate_archive_verification_sha256": "254b35bd3e08162c6a6f195ddd1150ae8ae5224c103d4cd02cc41d2076f690f1",
+  "candidate_source": "197e2129a85c1a335c4b3f497a27244093461b5a",
+  "draft_id": 504841408,
+  "final_stock_result": "success",
+  "final_stock_run": 52887606696,
+  "final_stock_summary_sha256": "aa1c332d74fb7bf0f951eb931cb8ef576784020eb161f68dd9d8aadcde211b62",
+  "lock_sha256": "861af426609e21ccdd9805f2c0773f3b4f05a63b84abc6c80f3c7f24781214d8",
+  "package_build_run": 52886843907,
+  "prior_release": 502383656,
+  "scope": "Stage ONLY exact numeric draft using official review workflow; no publication or Pages activation. All actual AMD64 package lanes pass; ARM64 exact immutable archive dual import is required; no hardware or live OEM claim.",
+  "status": "FINAL_INDEPENDENT_REVIEW",
+  "tag": "plugin-connectors-v1.0.20"
+}

@@ -1,0 +1,141 @@
+name: Verify community Linux Docker installation
+on:
+  push:
+    branches: [release/docker-ce-1411]
+    paths: ['.github/workflows/ce-verify.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  images:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: amd64}
+          - {runner: ubuntu-24.04-arm, arch: arm64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52986643941
+          name: inputs-${{ matrix.arch }}
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52987009127
+          name: runtime-${{ matrix.arch }}
+      - name: Verify community executables before use
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          mkdir bin
+          cd bin
+          fetch() {
+            local filename=$1 digest=$2
+            shift 2
+            for a in "$@"; do
+              for i in 1 2 3 4 5; do
+                gh api "/repos/$GITHUB_REPOSITORY/releases/assets/$a" -H 'Accept: application/octet-stream' > "$a.part" && break
+                sleep $((i*2))
+              done
+              cat "$a.part" >> "$filename.gz"
+              rm "$a.part"
+            done
+            gzip -d "$filename.gz"
+            echo "$digest  $filename" | sha256sum -c
+          }
+          fetch infra.json 38ea507f0899994d638fdd592f471174f78775cbcdb52d3465b481c653a22e2c 978655511
+          if [ "$ARCH" = amd64 ]; then
+            fetch ThingsPanel-Go-amd64 2eeb9f9eaf652c90967a368bb64dc876bf6b3bc93f5949cefbb936d4cbe152a8 978661651 978661696 978661653 978661783 978661706 978661615 978663737 978665224 978665913 978669320
+            fetch core-amd64 b3eb60e1a3677f999932f5a8a2e64a6b0dbb9f968a4814036471ccd7256b5563 978686581 978686734 978686543 978712232 978712233 978712235 978712236 978712234 978712345 978712347 978712375 978712369 978712393 978712466 978712464 978712497 978712558 978712624 978712627 978712736 978713032 978712759 978712771 978686597 978686613 978687405 978687438 978687537
+          fi
+          if [ "$ARCH" = arm64 ]; then
+            fetch ThingsPanel-Go-arm64 007a1a54f39d951ed1c11e99970e1b97b92ece6379ceb8193a8250211d1880c0 978679629 978679749 978679634 978679649 978679665 978679636 978680624 978680321 978680947
+            fetch core-arm64 511acb449b75572e2f7784f848cceb985b8a8a337a13d3c22230d17d5ab2df5f 978691199 978691513 978691275 978691254 978691498 978691187 978691978 978693617 978694169
+          fi
+      - name: Build the two application images
+        env:
+          ARCH: ${{ matrix.arch }}
+        run: |
+          for i in runtime vue mosquitto; do docker load -i "$i.gz"; done
+          docker build --build-arg ARCH="$ARCH" -t ce-go:v1.4.11 -f- bin <<'EOF'
+          FROM runtime:v1.4.11
+          ARG ARCH
+          COPY infra.json /etc/thingspanel/community-encore.json
+          COPY --chmod=755 ThingsPanel-Go-${ARCH} ./ThingsPanel-Go
+          ENV ENCORE_INFRA_CONFIG_PATH=/etc/thingspanel/community-encore.json ENCORE_LISTEN_ADDR=0.0.0.0:9999
+          RUN test "$(./ThingsPanel-Go --version)" = "v1.4.11"
+          EOF
+          docker build --build-arg ARCH="$ARCH" -t ce-encore:v1.4.11 -f- bin <<'EOF'
+          FROM runtime:v1.4.11 AS certs
+          FROM scratch
+          ARG ARCH
+          COPY --from=certs /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+          COPY --from=certs /usr/share/zoneinfo /usr/share/zoneinfo
+          COPY --chmod=755 core-${ARCH} /artifacts/0/build/encore_app_out
+          ENTRYPOINT ["/artifacts/0/build/encore_app_out"]
+          EOF
+          dir="$RUNNER_TEMP/thingspanel"
+          mkdir -p "$dir"
+          images=()
+          for img in vue go mosquitto encore; do
+            target=registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-$img:v1.4.11
+            docker tag ce-$img:v1.4.11 "$target"
+            images+=("$target")
+          done
+          docker save "${images[@]}" > "$dir/images.tar"
+      - name: Run the public installer in an isolated fresh directory
+        timeout-minutes: 25
+        shell: bash
+        env:
+          RAW_BASE: https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/ebd2f5fc6ee3f3fcdd0b36f849515c19e253007d
+          INSTALL_DIR: ${{ runner.temp }}/thingspanel
+        run: |
+          set -eo pipefail
+          curl -fsSL --retry 5 --retry-all-errors https://install.thingspanel.io/install.sh | sh
+          cd "$INSTALL_DIR"
+          docker compose ps --format '{{.Service}} {{.State}} {{.Health}}'
+          curl -fsS http://127.0.0.1:8080/ -o /tmp/home
+          grep -qi '<html' /tmp/home
+          curl -fsS http://127.0.0.1:8080/api/v1/tenant/setup-state | jq -e 'keys'
+          curl -fsS http://127.0.0.1:8080/api/v1/sys_version | jq -e 'keys'
+          test "$(docker compose exec -T backend ./ThingsPanel-Go --version)" = v1.4.11
+          python3 - <<'PY'
+          import json,secrets,urllib.request
+          def call(path,payload=None):
+              req=urllib.request.Request('http://127.0.0.1:8080/api/v1/tenant/'+path,
+                   data=json.dumps(payload).encode() if payload else None,headers={'Content-Type':'application/json'})
+              with urllib.request.urlopen(req,timeout=20) as res:
+                  return json.load(res).get('data') or {}
+          assert call('setup-state')['has_admin'] is False
+          pw='Tp9!'+secrets.token_hex(7)
+          result=call('super-admin/init',dict(email='smoke-'+secrets.token_hex(5)+'@example.com',password=pw,confirm_password=pw))
+          assert result.get('token')
+          assert call('setup-state')['has_admin'] is True
+          print('First administrator initialized successfully on this disposable runner')
+          PY
+      - name: Show only service status and known failure categories
+        if: failure()
+        run: |
+          cd "$RUNNER_TEMP/thingspanel" || exit 0
+          test -f docker-compose.yml || exit 0
+          docker compose ps -a --format '{{.Service}} {{.State}} {{.Health}} {{.ExitCode}}'
+          for svc in backend mosquitto encore-api notification-core frontend; do
+            echo "$svc"
+            docker compose logs --tail 80 "$svc" 2>&1 | grep -Eio 'permission denied|connection refused|no such file or directory|does not exist|password authentication failed|invalid configuration|missing [a-zA-Z_]+|unknown service|failed to [a-zA-Z ]{1,30}|panic|fatal|invalid [a-zA-Z_]+|error loading [a-zA-Z_]+' | sort | uniq -c || true
+          done
+          for path in / /api/v1/sys_version /api/v1/tenant/setup-state /automation-core/v1/health /api/v2/notification-groups /api/v2/devices /api/v2/device-access-templates /api/v2/device-groups /api/v2/device-group-tree; do
+            curl -s --max-time 4 -o /dev/null -w "$path %{http_code}\n" "http://127.0.0.1:8080$path" || true
+          done
+      - name: Archive only the tested release images
+        run: gzip -1c "$RUNNER_TEMP/thingspanel/images.tar" > docker-images.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-${{ matrix.arch }}
+          path: docker-images.tar.gz
+          compression-level: 0
+          retention-days: 3

@@ -24,19 +24,42 @@ mkdir "$work/fixture" "$work/probe"; chmod 755 "$work/fixture" "$work/probe"
 cp review/approved-agent-install/fixture.py "$work/fixture/"
 cp review/approved-agent-install/probe.py "$work/probe/"
 touch "$work/probe/identity.json"; chmod 666 "$work/probe/identity.json" # Synthetic identifiers only, within private lab workdir.
-repo="ghcr.io/thingspanel/thingspanel-connector-$kind"
-read -r index expected < <(python - "$kind" "$arch" <<'PY2'
+source="$work/source"
+git init -q "$source"
+sha=$(python - "$kind" <<'PY2'
 import json,sys
-e=next(x for x in json.load(open('review/approved-agent-install/verified-indexes.json')) if x['id']==sys.argv[1])
-print(e['index'],e['architectures'][sys.argv[2]]['image_id'])
+print(json.load(open('review/approved-agent-install/source-pins.json'))[sys.argv[1]])
 PY2
 )
-docker pull --platform "linux/$arch" "$repo@$index"
-docker tag "$repo@$index" "$image"
-[[ $(docker image inspect --format '{{.Id}}' "$image") == "$expected" ]]
+git -C "$source" fetch --depth 1 "https://github.com/ThingsPanel/thingspanel-connector-$kind.git" "$sha"
+git -C "$source" checkout --detach FETCH_HEAD
+[[ $(git -C "$source" rev-parse HEAD) == "$sha" ]]
+[[ -z $(git -C "$source" status --porcelain) ]]
+# Build & vet exact reviewed source, use the project's unmodified official OCI packer and checker.
+(cd "$source"; go mod verify; go test -race -count=1 ./...; go vet ./...)
+python - "$source" "$arch" "$sha" "$kind" "$work" <<'PY2'
+import json,sys,pathlib
+sys.path.insert(0,'tools')
+import build_apache_images as b,build_connector_catalog as c
+src,arch,sha,kind,work=sys.argv[1:]
+work=pathlib.Path(work)
+app,docs=b.build(pathlib.Path(src),arch,sha,work/'app')
+# Include original repository's additional upstream notices, retaining relative paths.
+for p in (pathlib.Path(src)/'licenses').rglob('*'):
+    if p.is_file() and not p.is_symlink():
+        docs['usr/share/doc/plugin/licenses/'+str(p.relative_to(pathlib.Path(src)/'licenses'))]=p.read_bytes()
+b.package(work/'candidate.tar',kind,arch,app,docs,pathlib.Path('/etc/ssl/certs/ca-certificates.crt').read_bytes())
+meta=c.image_metadata(work/'candidate.tar',arch,kind,repo_tag=f'thingspanel/{kind}-connector:1.0.1-{arch}')
+print('PASS official strict archive checker',json.dumps(meta,sort_keys=True),flush=True)
+(work/'metadata.json').write_text(json.dumps(meta,sort_keys=True))
+PY2
+docker load -i "$work/candidate.tar"
+ref="thingspanel/$kind-connector:1.0.1-$arch"
+image_id=$(docker image inspect --format '{{.Id}}' "$ref")
+[[ "$image_id" == $(python -c 'import json,sys;print(json.load(open(sys.argv[1]))["image_id"])' "$work/metadata.json") ]]
+[[ $(docker image inspect --format '{{.Config.User}}' "$ref") == 65534:65534 ]]
+docker tag "$ref" "$image"
 docker pull python:3.12-alpine
-image_id=$(docker image inspect --format '{{.Id}}' "$image")
-docker save -o "$work/candidate.tar" "$image"
 archive_sha=$(sha256sum "$work/candidate.tar" | awk '{print $1}')
 archive_size=$(stat -c %s "$work/candidate.tar")
 docker network create --internal --subnet 172.31.224.0/24 "$network" >/dev/null
@@ -45,16 +68,16 @@ start_fixture(){
 }
 start_fixture "$fixture" 172.31.224.10 valid
 start_fixture "$denied_fixture" 172.31.224.11 valid
-python - "$image_id" "$work/catalog.json" "$arch" "$agent_sha" "$archive_sha" "$archive_size" "$kind" <<'PY'
+python - "$image_id" "$work/catalog.json" "$arch" "$agent_sha" "$archive_sha" "$archive_size" "$kind" "$source/plugin-catalog-entry.example.json" <<'PY'
 import json,sys,time
 from pathlib import Path
 kind=sys.argv[7]
-e=json.load(open('review/approved-agent-install/'+kind+'.json'))
+e=json.load(open(sys.argv[8]))
 key={'yeelight':'YEELIGHT_ALLOWED_CIDRS','daikin-local':'DAIKIN_ALLOWED_IPS','lifx-local':'LIFX_ALLOWED_IPS'}[kind]
-e.update(image_id=sys.argv[1],version='1.0.0',image_platform='linux/'+sys.argv[3],image_archive_sha256=sys.argv[5],image_archive_size=int(sys.argv[6]))
+e.update(image_id=sys.argv[1],version='1.0.1',image_platform='linux/'+sys.argv[3],image_archive_sha256=sys.argv[5],image_archive_size=int(sys.argv[6]))
 e['env']=['CONNECTOR_SERVICE_IDENTIFIER='+kind,'CONNECTOR_INSTANCE_ID=synthetic-approved-agent','CONNECTOR_LISTEN_ADDR=:9001']
 e['platform']['network_alias']=kind
-e['env_user']={key:{'description':'Explicit operator-approved isolated test device IP','pattern':'[0-9.]+/32' if kind=='yeelight' else '[0-9.]+','required':True,'secret':False}}
+assert e['env_user'][key]['required'] is True
 Path(sys.argv[2]).write_text(json.dumps({'schema':'thingspanel.plugin-catalog.v1','version':'0.0.1-lab','target_platform':'linux/'+sys.argv[3],'agent_sha256':sys.argv[4],'published_at':int(time.time()),'release_tag':'plugin-connectors-v0.0.0','expires_at':int(time.time()+3600),'plugins':[e]}))
 PY
 openssl ecparam -name prime256v1 -genkey -noout -out "$work/lab-sign.key"
@@ -114,4 +137,8 @@ print(json.dumps({'instance':sys.argv[1],'generation':1,'reason':'synthetic-revi
 PY2
 curl -fsS --unix-socket "$work/agent.sock" --config "$work/curl.conf" -d @"$work/revoke.json" http://localhost/v1/revoke | python -c 'import json,sys; assert json.load(sys.stdin)["ok"]'
 [[ $(docker inspect --format '{{.State.Running}}' "$cid") == false ]]
-echo 'PASS exact official Agent, existing approved registry image, correct synthetic readings, denied destination, malformed rejection, recovery/revoke; lab trust root only'
+echo 'PASS strict official archive checker, actual source-candidate isolated official Agent runtime, correct synthetic readings, denied destination, malformed rejection, recovery/revoke; lab trust root only'
+mkdir -p "review-candidate-output"
+cp "$work/candidate.tar" "review-candidate-output/$kind-image-linux-$arch.tar"
+cp "$work/metadata.json" "review-candidate-output/$kind-image-linux-$arch.json"
+

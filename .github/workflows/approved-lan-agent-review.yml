@@ -1,7 +1,7 @@
-name: Approved registry images isolated Agent review
+name: Reviewed source archives isolated Agent acceptance
 on:
   push:
-    branches: ['review/approved-lan-agent-20270101']
+    branches: ['review/lan-candidate-agent-20270101']
 permissions:
   contents: read
 jobs:
@@ -12,11 +12,22 @@ jobs:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
         plugin: [yeelight, daikin-local, lifx-local]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       TP_APPROVED_AGENT_LAB: '1'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
       - run: bash review/approved-agent-install/run.sh '${{ matrix.plugin }}'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lan-candidate-${{ matrix.plugin }}-${{ matrix.runner }}
+          path: review-candidate-output/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

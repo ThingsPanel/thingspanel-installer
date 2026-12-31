@@ -1,0 +1,176 @@
+name: v1.4.11 stock signed HTTP Poll WLED integration (isolated)
+on:
+  push:
+    branches: [qa/v1411-macos-release-smoke-20261231]
+    paths: [.github/workflows/v1411-linux-http-poll-wled.yml]
+permissions:
+  contents: read
+jobs:
+  fresh-install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Install exact official Docker preview using the public entry
+        shell: bash
+        env:
+          RAW_BASE: https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/2ca8ab0e321eada9e83b0c97932d1b4620b12f23
+        run: |
+          set -euo pipefail
+          test "$(uname -sm)" = "Linux x86_64"
+          test ! -e /opt/thingspanel/docker-compose.yml
+          curl -fsSL --retry 5 --retry-all-errors https://install.thingspanel.io/install.sh | RAW_BASE="$RAW_BASE" sh
+          cd /opt/thingspanel
+          test "$(sudo docker compose exec -T backend ./ThingsPanel-Go --version)" = v1.4.11
+          sudo docker compose ps --format '{{.Service}} {{.State}} {{.Health}}'
+          # Confirm the stock signed catalog has an activated bundle without disclosing keys.
+          sudo python3 - <<'PY'
+          import pathlib,json
+          s=pathlib.Path('/opt/thingspanel/.thingspanel-update/plugin-bundles')
+          pointer=json.loads((s/'current.json').read_text())
+          c=s/pointer['directory']/'plugins/plugin-catalog.json'
+          d=json.loads(c.read_text())
+          print("OFFICIAL_ACTIVATED_CATALOG",d.get("version"),len(d.get("plugins",[])),d.get("target_platform"))
+          assert pathlib.Path(str(c)+'.sig').is_file()
+          PY
+      - name: Start isolated WLED simulator and install approved HTTP Poll
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTIONS" = true
+          test "$RUNNER_OS" = Linux
+          cd /opt/thingspanel
+          # Use the existing upstream protocol fixture logic, never real devices.
+          mkdir -m 700 -p "$RUNNER_TEMP/tp-wled"
+          cat > "$RUNNER_TEMP/tp-wled/main.go" <<'GO'
+          package main
+          import ("encoding/json";"net/http";"sync/atomic";"log")
+          func main(){
+            var on atomic.Bool
+            var writes atomic.Int32
+            var bri atomic.Int32
+            bri.Store(100)
+            http.HandleFunc("GET /json",func(w http.ResponseWriter,r *http.Request){json.NewEncoder(w).Encode(map[string]any{"state":map[string]any{"on":on.Load(),"bri":bri.Load()},"info":map[string]any{"mac":"001122334455"}})})
+            http.HandleFunc("POST /json/state",func(w http.ResponseWriter,r *http.Request){
+              var p map[string]any
+              if json.NewDecoder(r.Body).Decode(&p)!=nil||len(p)!=2||p["v"]!=true {w.WriteHeader(400);return}
+              if v,ok:=p["on"].(bool);ok {on.Store(v)} else if v,ok:=p["bri"].(float64);ok&&v>=1&&v<=255&&v==float64(int(v)){bri.Store(int32(v))}else{w.WriteHeader(400);return}
+              writes.Add(1);json.NewEncoder(w).Encode(map[string]bool{"success":true})
+            })
+            http.HandleFunc("GET /fixture-state",func(w http.ResponseWriter,r *http.Request){json.NewEncoder(w).Encode(map[string]any{"on":on.Load(),"writes":writes.Load(),"brightness":bri.Load()})})
+            log.Fatal(http.ListenAndServe(":8080",nil))
+          }
+          GO
+          env CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -o "$RUNNER_TEMP/tp-wled/simulator" "$RUNNER_TEMP/tp-wled/main.go"
+          chmod 755 "$RUNNER_TEMP/tp-wled/simulator"
+          network=$(sudo docker inspect --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}}{{end}}' "$(sudo docker compose ps -q backend)")
+          test -n "$network"
+          sudo docker run -d --name qa-wled-simulator --network "$network" --user 65534:65534 --read-only --cap-drop ALL --security-opt no-new-privileges --mount "type=bind,source=$RUNNER_TEMP/tp-wled/simulator,target=/app,readonly" --entrypoint /app alpine:3.21
+          sudo docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' qa-wled-simulator > "$RUNNER_TEMP/tp-wled/ip"
+          for n in {1..20}; do sudo docker exec qa-wled-simulator wget -qO- http://127.0.0.1:8080/fixture-state && break; sleep 1; done
+      - name: Actual WLED binding, telemetry and command through platform
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, ipaddress, urllib.request, urllib.error, urllib.parse, secrets, uuid, time, subprocess
+          base="http://127.0.0.1:8080"
+          ip=str(ipaddress.IPv4Address((pathlib.Path(os.environ["RUNNER_TEMP"])/"tp-wled/ip").read_text().strip()))
+          assert ipaddress.ip_address(ip).is_private
+          def api(method,path,token=None,body=None,query=None,key=None):
+              headers={"Accept":"application/json","Content-Type":"application/json"}
+              if token:headers.update({"Authorization":"Bearer "+token,"x-token":token})
+              if key:headers["Idempotency-Key"]=key
+              if query:path+="?"+urllib.parse.urlencode(query)
+              req=urllib.request.Request(base+path,method=method,headers=headers,data=None if body is None else json.dumps(body).encode())
+              try:
+                  with urllib.request.urlopen(req,timeout=30) as r: status=r.status;data=json.load(r)
+              except urllib.error.HTTPError as r:
+                  status=r.code;data=json.load(r)
+                  raise RuntimeError((method,path.split("?")[0],status,data.get("code"),data.get("message") if path.startswith("/api/v2/") else None))
+              if isinstance(data,dict) and "code" in data:assert data["code"] in (0,200),(method,path.split("?")[0],data["code"])
+              print("PASS API",method,path.split("?")[0],status)
+              return data.get("data",data) if isinstance(data,dict) else data
+          def fixture():
+              return json.loads(subprocess.check_output(["sudo","docker","exec","qa-wled-simulator","wget","-qO-","http://127.0.0.1:8080/fixture-state"]))
+          assert fixture()=={"on":False,"brightness":100,"writes":0}
+          email="qa-wled-admin@example.invalid";password="Tp9!"+secrets.token_hex(16)
+          admin=api("POST","/api/v1/tenant/super-admin/init",body={"email":email,"password":password,"confirm_password":password})["token"]
+          tenant_email="qa-wled-tenant@example.invalid"
+          api("POST","/api/v1/user",admin,{"name":"QA WLED tenant","email":tenant_email,"phone_number":"+1 2025550103","password":password,"status":"N"})
+          tenant=api("POST","/api/v1/login",body={"email":tenant_email,"password":password,"salt":None})["token"]
+          catalog=api("GET","/api/v1/plugin/catalog",admin)
+          entry=next(x for x in catalog if x["id"]=="http-poll")
+          assert entry["version"]=="1.1.1"
+          row=api("POST","/api/v1/plugin/installs",admin,{"plugin_id":"http-poll","config":{"HTTP_POLL_ALLOWED_CIDRS":ip+"/32"}},key="qa-wled-install-"+uuid.uuid4().hex)
+          for _ in range(100):
+              row=api("GET","/api/v1/plugin/installs/"+row["id"],admin)
+              if row["state"]=="enabled":break
+              if row["state"] in ("failed","pending_config"):raise RuntimeError(("signed plugin not enabled",row["state"],row.get("error_code")))
+              time.sleep(2)
+          else:raise RuntimeError("plugin did not enable")
+          print("PASS stock signed HTTP Poll 1.1.1 with single approved simulator /32")
+          p=api("GET","/api/v1/service/plugin/info",tenant,query={"service_identifier":"http-poll"})
+          cfg={"endpoint":"http://"+ip+":8080/json","control_profile":"wled","device_id_path":"/info/mac","interval_seconds":5,"timeout_seconds":5,"fields":[{"key":"on","path":"/state/on"},{"key":"brightness_raw","path":"/state/bri"}]}
+          voucher=json.dumps({"poll_config":cfg})
+          a=api("POST","/api/v1/service/access",tenant,{"name":"QA WLED simulator","service_plugin_id":p["id"],"voucher":voucher},key="qa-wled-access-"+uuid.uuid4().hex)
+          dis=api("GET","/api/v1/service/access/device/list",tenant,query={"voucher":voucher,"page":1,"page_size":10})["list"]
+          assert len(dis)==1
+          model={"name":"QA WLED switch","fields":[{"identifier":"on","kind":"TELEMETRY","nameI18n":{"default":"on"},"access":{"read":True,"write":False,"observe":True},"valueType":{"kind":"BOOL"}},{"identifier":"set_power","kind":"COMMAND","nameI18n":{"default":"Set power"},"access":{"read":False,"write":True,"observe":False},"parameters":{"schemaVersion":1,"items":[{"identifier":"on","nameI18n":{"default":"on"},"valueType":{"kind":"BOOL"}}]}}]}
+          m=api("POST","/api/v2/thing-model-commands/create",tenant,{"model":model},key="qa-wled-model-"+uuid.uuid4().hex)
+          pub=api("POST","/api/v2/thing-model-commands/publish",tenant,{"modelID":m["modelID"],"expectedDraftRevision":m["draftRevision"]},key="qa-wled-publish-"+uuid.uuid4().hex)
+          snap=api("GET","/api/v2/thing-models/"+m["modelID"]+"/versions/"+str(pub["publishedRevision"]),tenant)
+          config=api("POST","/api/v1/device_config",tenant,{"name":"QA WLED simulator","device_type":"1","protocol_type":"MQTT","device_conn_type":"B"})
+          cid=config["id"] if isinstance(config,dict) else config
+          conf=api("GET","/api/v1/device_config/"+cid,tenant)
+          api("PUT","/api/v1/device_config",tenant,{"id":cid,"native_thing_model_id":snap["modelID"],"native_thing_model_snapshot_id":snap["snapshotID"],"native_thing_model_revision":snap["publishedRevision"],"native_binding_revision":conf.get("native_binding_revision",0)})
+          bound=api("POST","/api/v1/device/service/access/batch",tenant,{"service_access_id":a["id"],"device_list":[{"device_name":"QA WLED simulator","device_number":dis[0]["device_number"],"device_config_id":cid,"protocol_config":dis[0]["protocol_config"]}]})
+          if isinstance(bound,list) and len(bound)==1: device=bound[0]["id"]
+          else:
+              rows=api("GET","/api/v1/device/list",tenant,query={"name":"QA WLED simulator","page":1,"page_size":10})
+              device=next(x["id"] for x in rows["list"] if x["name"]=="QA WLED simulator")
+          print("PASS actual tenant connector discovery and binding")
+          # Official scope watcher; wait for real state instead of bypassing authorization.
+          # Runtime scope watcher was started by the official installer; do not manually override its grants.
+          def current(want):
+              v=api("GET","/api/v1/telemetry/datas/current/"+device,tenant)
+              return isinstance(v,list) and any(x.get("key")=="on" and x.get("value") is want and x.get("ts") is not None for x in v)
+          for _ in range(36):
+              if current(False):break
+              time.sleep(5)
+          else:raise RuntimeError("WLED real connector telemetry absent")
+          print("PASS signed HTTP Poll actual WLED false telemetry readback")
+          # Same official endpoint and restricted device control used by earlier test.
+          assert fixture()["writes"]==0
+          body={"device_id":device,"identify":"set_power","value":"{\"on\":true}","idempotency_key":"qa-wled-"+uuid.uuid4().hex,"ack_timeout_seconds":45,"expires_at":int((time.time()+90)*1000)}
+          r=api("POST","/api/v1/command/datas/pub",tenant,body)
+          mid=r["message_id"]
+          for _ in range(40):
+              state=api("GET","/api/v1/command/datas/status/"+mid,tenant)
+              print("COMMAND_STATE",state.get("status"))
+              if state.get("status")=="device_reported_success":break
+              if state.get("status") in ("failed","device_reported_failure","expired","cancelled"):raise RuntimeError(("WLED command not confirmed",state.get("status"),fixture()["writes"]))
+              time.sleep(2)
+          else:raise RuntimeError(("WLED command timed out",fixture()["writes"]))
+          assert fixture()=={"on":True,"brightness":100,"writes":1}
+          replay=api("POST","/api/v1/command/datas/pub",tenant,body)
+          assert replay["message_id"]==mid
+          time.sleep(3)
+          assert fixture()["writes"]==1
+          for _ in range(24):
+              if current(True):break
+              time.sleep(5)
+          else:raise RuntimeError("WLED changed state not read back")
+          print("PASS actual WLED control once, platform ACK and independent state readback")
+          PY
+      - name: Safe diagnostics and disposable fixture cleanup
+        if: always()
+        shell: bash
+        run: |
+          if sudo docker inspect qa-wled-simulator >/dev/null 2>&1; then
+            sudo docker exec qa-wled-simulator wget -qO- http://127.0.0.1:8080/fixture-state || true
+            sudo docker rm -f qa-wled-simulator >/dev/null
+          fi
+          if test -f /opt/thingspanel/docker-compose.yml; then
+            cd /opt/thingspanel
+            sudo docker compose ps -a --format '{{.Service}} {{.State}} {{.Health}}'
+          fi

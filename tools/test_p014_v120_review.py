@@ -1,5 +1,5 @@
 """Offline authorized release scope tests. No remote network, archive uploads or signing."""
-import copy, json, os, pathlib, subprocess, sys, tempfile, time, unittest
+import copy, json, os, pathlib, shutil, subprocess, sys, tempfile, time, unittest
 from unittest.mock import patch
 import plan_p014_v120 as plan
 import stage_p014_v120 as stage
@@ -9,9 +9,22 @@ class ReviewedScope(unittest.TestCase):
  def setUpClass(cls):
   cls.x=plan.lock();cls.temp=tempfile.TemporaryDirectory();cls.trust=pathlib.Path(cls.temp.name)/'root.pem'
   cls.trust.write_bytes(subprocess.check_output([sys.executable,'-c','import sys;sys.path.insert(0,"config/native");import update;sys.stdout.buffer.write(update.PLUGIN_TRUST_PEM)'],cwd=plan.ROOT))
-  cls.bases=plan.baselines(cls.x,cls.trust)
+  cls.baseline_fixture=plan.ROOT/'tools/testdata/tp819-v117/plugins/connectors'
+  # The signed v117 receipts are historical. The default catalog path is
+  # expected to advance; keep the production planner's strict active-path gate
+  # intact, and supply the immutable historical files only to these tests.
+  with patch.object(plan,'BASE',cls.baseline_fixture):
+   cls.bases=plan.baselines(cls.x,cls.trust)
  @classmethod
  def tearDownClass(cls):cls.temp.cleanup()
+ def test_historical_signed_baseline_drift_rejected(self):
+  with tempfile.TemporaryDirectory() as d:
+   p=pathlib.Path(d)
+   for f in self.baseline_fixture.iterdir():shutil.copyfile(f,p/f.name)
+   wrong=p/'catalog-linux-amd64.json'
+   wrong.write_bytes(wrong.read_bytes()+b'\n')
+   with patch.object(plan,'BASE',p),self.assertRaisesRegex(ValueError,'signed baseline bytes drift'):
+    plan.baselines(self.x,self.trust)
  def test_actual_evidence_and_inventory(self):
   self.assertEqual(len(stage.expected_binary(self.x)),202)
   self.assertEqual(len(stage.candidate_pins(self.x)),2)

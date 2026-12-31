@@ -97,6 +97,7 @@ func TestAcceptMarketSignedProfiles(t *testing.T) {
 	verifySignedProfiles(t, root, filepath.Join(root, "tools/testdata/tp819-v113/plugins/connectors"))
 	verifySignedProfiles(t, root, filepath.Join(root, "packaging/tuya-v116-production"))
 	verifySignedProfiles(t, root, filepath.Join(root, "packaging/nexblue-production"))
+	verifySignedProfiles(t, root, filepath.Join(root, "tools/testdata/tp819-v117/plugins/connectors"))
 }
 func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 	t.Helper()
@@ -223,8 +224,11 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 		if catalog.ReleaseTag == nexblueV117Release {
 			verifyV117NexblueAddition(t, root, path, store, catalog.Version, raw)
 		}
+		if catalog.ReleaseTag == p014V120Release {
+			verifyV120P014Replacement(t, root, path, store, catalog.Version, raw)
+		}
 		compatRelease := catalog.ReleaseTag
-		if compatRelease == daliV115Release || compatRelease == tuyaV116Release || compatRelease == nexblueV117Release {
+		if compatRelease == daliV115Release || compatRelease == tuyaV116Release || compatRelease == nexblueV117Release || compatRelease == p014V120Release {
 			compatRelease = batchV114Release
 		}
 		secrets, err := OpenSecretStore(filepath.Join(t.TempDir(), "secrets.json"))
@@ -285,9 +289,9 @@ func verifySignedProfiles(t *testing.T, root, catalogDir string) {
 					t.Fatalf("bad v112 entry %s: %v", entry.ID, err)
 				}
 				verifyV112Profile(t, entry, profile)
-			} else if (catalog.ReleaseTag == tuyaV116Release || catalog.ReleaseTag == nexblueV117Release) && entry.ID == "tuya-local" {
+			} else if (catalog.ReleaseTag == tuyaV116Release || catalog.ReleaseTag == nexblueV117Release || catalog.ReleaseTag == p014V120Release) && entry.ID == "tuya-local" {
 				verifyV116TuyaProfile(t, builder, entry)
-			} else if catalog.ReleaseTag == nexblueV117Release && entry.ID == "nexblue-cloud" {
+			} else if (catalog.ReleaseTag == nexblueV117Release || catalog.ReleaseTag == p014V120Release) && entry.ID == "nexblue-cloud" {
 				verifyV117NexblueProfile(t, builder, entry)
 			} else if compatRelease == batchV114Release && entry.ID == "pleos-cloud" {
 				verifyV114PleosProfile(t, builder, entry)
@@ -619,7 +623,8 @@ func verifyScopedSignedReplacement(t *testing.T, root, path, store, tag, version
 func expectedSignedConnectorIDs(root, tag string) (map[string]reviewedConnector, error) {
 	// The exact signed replacement checks separately prove the allowed source/image deltas.
 	// v112 and its exact scoped v113 successor admit the two reviewed new IDs; held v105 remains excluded.
-	nexblue := tag == nexblueV117Release
+	p014V120 := tag == p014V120Release
+	nexblue := tag == nexblueV117Release || p014V120
 	tuya := tag == tuyaV116Release || nexblue
 	batch := tag == batchV114Release || tag == daliV115Release || tuya
 	additive := tag == additiveV112Release || tag == modbusV113Release || batch
@@ -720,6 +725,12 @@ func expectedSignedConnectorIDs(root, tag string) (map[string]reviewedConnector,
 			return nil, fmt.Errorf("duplicate v117 connector")
 		}
 		expected["nexblue-cloud"] = reviewedConnector{SourceCommit: v117NexblueSource}
+	}
+	if p014V120 {
+		if _, ok := expected["energy-data"]; !ok {
+			return nil, fmt.Errorf("missing reviewed P014 predecessor")
+		}
+		expected["energy-data"] = reviewedConnector{SourceCommit: v120P014Source}
 	}
 	for _, base := range []string{"homeassistant", "http-adapter", "modbus"} {
 		if _, reserved := expected[base]; reserved {

@@ -1,0 +1,15 @@
+{
+  "authorization": "sunspec-v118-only-draft-signing",
+  "candidate_archive_verification_sha256": "19c0156b872eaf5c25da3d7c142376598cb5c1892fd6b35ce7369f6b1d58e76c",
+  "candidate_source": "a83ebf174b585e13286b8b406effcd0e74cd046c",
+  "draft_id": 503420894,
+  "lock_sha256": "060b382f0969da2a34fdc68531ce8e3c4faccdb7bfef69d0e7a58dcec3f62211",
+  "package_stock_result": "success",
+  "package_stock_run": 52676891372,
+  "prior_release": 502383656,
+  "raw_acceptance_sha256": "3a44143b00a1d9267a6f2033026fc47f316f30aa3171074a7065c8cc8ca00a1d",
+  "source_stock_acceptance_sha256": "cf1e7b303d5ad3b711dfeed057575e6b0c4dc51052b1a428fd789aa27e27cc9c",
+  "source_stock_run": 52675506607,
+  "status": "FINAL_INDEPENDENT_REVIEW",
+  "tag": "plugin-connectors-v1.0.18"
+}

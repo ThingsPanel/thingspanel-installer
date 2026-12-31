@@ -1,0 +1,79 @@
+{
+  "id": "ocpp",
+  "version": "2.0.0",
+  "kind": "service",
+  "description": "OCPP 1.6J/2.0.1/2.1 自有独立 bridge 监测；管理员配置单一私有 bridge、设备与租户，接入点仅填随机引用",
+  "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "image_platform": "linux/arm64",
+  "entrypoint": "/app",
+  "args": [],
+  "env": [
+    "CONNECTOR_SERVICE_IDENTIFIER=ocpp",
+    "CONNECTOR_INSTANCE_ID=ocpp-1",
+    "THINGSPANEL_BACKEND_URL=http://backend:9999",
+    "TP_MQTT_BROKER=tcp://mosquitto:1883"
+  ],
+  "health": {
+    "port": 9001,
+    "path": "/health"
+  },
+  "platform": {
+    "binding": "none",
+    "service_identifier": "ocpp",
+    "http_port": 9001,
+    "service_plugin": {
+      "name": "OCPP [ocpp]",
+      "service_type": 2,
+      "description": "OCPP 1.6J/2.0.1/2.1 自有独立 bridge 监测；管理员配置单一私有 bridge、设备与租户，接入点仅填随机引用",
+      "config": {
+        "sub_topic_prefix": "plugin/ocpp/",
+        "http_address": "{alias}:{http_port}"
+      }
+    }
+  },
+  "identity": {
+    "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+  },
+  "env_user": {
+    "OCPP_OWNER_TENANT_ID": {
+      "required": true,
+      "secret": false,
+      "description": "Exactly one authorized ThingsPanel tenant ID.",
+      "pattern": "[A-Za-z0-9_-]{1,128}"
+    },
+    "OCPP_OWNER_REFERENCE_SECRET": {
+      "required": true,
+      "secret": true,
+      "description": "Fresh random 32-byte opaque owner reference, lowercase hexadecimal.",
+      "pattern": "[0-9a-f]{64}"
+    },
+    "OCPP_OWNER_SOURCE_ID": {
+      "required": true,
+      "secret": false,
+      "description": "Stable source ID for this dedicated bridge.",
+      "pattern": "[A-Za-z0-9_-]{1,128}"
+    },
+    "OCPP_OWNER_STATION_ID": {
+      "required": true,
+      "secret": true,
+      "description": "Exactly one approved station ID; never returned by the legacy discovery callback."
+    },
+    "OCPP_OWNER_PROTOCOL": {
+      "required": true,
+      "secret": false,
+      "description": "Exact negotiated monitoring protocol of the approved station.",
+      "pattern": "ocpp1[.]6|ocpp2[.]0[.]1|ocpp2[.]1"
+    },
+    "OCPP_OWNER_BRIDGE_ORIGIN": {
+      "required": true,
+      "secret": true,
+      "description": "Exact operator-approved private literal IP http(s) origin with explicit port, no DNS/path/credentials."
+    },
+    "OCPP_OWNER_BRIDGE_TOKEN": {
+      "required": true,
+      "secret": true,
+      "description": "Dedicated one-station bridge snapshot bearer, never entered in tenant voucher."
+    }
+  },
+  "delivery": "on-demand"
+}

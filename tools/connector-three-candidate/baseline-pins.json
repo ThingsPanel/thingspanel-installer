@@ -33,36 +33,36 @@
       "size": 3112960
     },
     "catalog-linux-amd64-containerd.json": {
-      "sha256": "244d83c9a9099be382ce95acef1c9a6af29f1b74178102d6bbb46568985225b1",
+      "sha256": "9358e8e06f0675f96a6ea0816df3e0303dd9a1980aa283d829f54b6854e04742",
       "size": 168597
     },
     "catalog-linux-amd64-containerd.json.sig": {
-      "sha256": "6247366df5b58e7928a8a9f315cb882fb9b9c93aaa6d0e721f0e01ca7c7d3bab",
-      "size": 70
+      "sha256": "0f3d97348e9658470acf74579a9dc8208340f4a3b94be37dd6b41eff798d5758",
+      "size": 72
     },
     "catalog-linux-amd64.json": {
-      "sha256": "5adade0b617b27be1d1a10c71c1c07cb7a2a6d842817d20c5b9ba4617e4c4f29",
+      "sha256": "5d18a2cb16ed8c0fbf5de51d8f6dddf6989d15032f543d77d2fa137b6cca04a0",
       "size": 168567
     },
     "catalog-linux-amd64.json.sig": {
-      "sha256": "3fde4b9627bbbb583fd39fed51b8cee050fadffbb942f435b18c58e31a00dedd",
-      "size": 71
+      "sha256": "e6a6f9ca3aae4c73c86ec15077c996dcffa02da3c7581801474dd063f198bbcc",
+      "size": 72
     },
     "catalog-linux-arm64-containerd.json": {
-      "sha256": "8ba681e764e2ffc3145c024bc41f5891dc46c629fbb4d3ccda61e464bfd2e717",
+      "sha256": "b331107c6a5a14f5e54a3aed2b5dc12fce9be00c979269fdfc30cb77f448964c",
       "size": 168597
     },
     "catalog-linux-arm64-containerd.json.sig": {
-      "sha256": "b2934e2b62772225adfa49611fd85b04e30432d9c15ec496c0b6fdcc93c89327",
-      "size": 71
+      "sha256": "981d46f3a83f7e5a8676b3bcca0a75e923688f8306d29746b4f9f86aae4b845d",
+      "size": 72
     },
     "catalog-linux-arm64.json": {
-      "sha256": "376e5146d8efcb6acecf8cb8295dc5af9985287fd3338e90adca4bab404fb9f0",
+      "sha256": "63d7306f8ba6ed1e7af45a6f8f8f60b8efcf07efecbe14b9964a3e12dbd5459f",
       "size": 168567
     },
     "catalog-linux-arm64.json.sig": {
-      "sha256": "28849b41eac408029d5c7abe4a4d07072bdd04164fbb565948d6ef23bf0ea846",
-      "size": 72
+      "sha256": "36077bd1f51d7ca01a5e22d0c54c0943b6611b846797e5975880ae7cb4e35a0c",
+      "size": 71
     },
     "cjt188-image-linux-amd64.tar": {
       "sha256": "a08e3262909935239dbe7e56b95eddf7e28ba5a6fcde8d8666d74d7874165967",
@@ -169,12 +169,12 @@
       "size": 4495360
     },
     "energy-data-image-linux-amd64.tar": {
-      "sha256": "c08e600ddeb048a5f3a550f07b20575deb98e012f0ad318424d2cb4dbb7f9411",
-      "size": 6850560
+      "sha256": "e1734314fc7a37cce24029acf58dc2aefafd4f4d4cef8723742f4ff8dba45013",
+      "size": 6871040
     },
     "energy-data-image-linux-arm64.tar": {
-      "sha256": "4ee752431621bba0ae4cbc5d46830fcd2e414770c048bc33e586bbc216296740",
-      "size": 7096320
+      "sha256": "ef0f1fe7725a7f613e1f102547e99533502fecb37221777aa1a1626756c64b7e",
+      "size": 7116800
     },
     "enocean-image-linux-amd64.tar": {
       "sha256": "c73637ad6a634f6de70dc5add0b38fe3c54f82c0624eee2c72358e665b63cb06",
@@ -841,6 +841,6 @@
       "size": 3000320
     }
   },
-  "commit": "00befdbb85dbda98d061d66bd31707da8312c51b",
-  "tag": "plugin-connectors-v1.0.17"
+  "commit": "ed07e6f5d0ea10fbb190d4f1a69be7d9bfd949e2",
+  "tag": "plugin-connectors-v1.0.20"
 }

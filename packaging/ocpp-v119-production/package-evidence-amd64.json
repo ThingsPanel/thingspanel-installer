@@ -1,0 +1,232 @@
+{
+  "app_sha256": "sha256:7bda5884044279385b1aea8b81d413c58316ad5537cec2c8d8173a8a9844f3d2",
+  "architecture": "amd64",
+  "attempt": "1",
+  "base": {
+    "build": {
+      "child": "sha256:22fd5e8c283a9b316d354936249e36b061c10f6861331230732988d7c39ad3af",
+      "config": "sha256:f20ed8c9bcf7f6b833b53a410c3aae3af8e806e676d3171afd3b7d68d367e21b",
+      "diff_ids": [
+        "sha256:192ef72f2d77ba1ab2ecf129e48326122398b53a3b67f8b5301e97c807a02eb3",
+        "sha256:5ec647e662fa6ce9f30d9bd610efae60f72f703ef71403b5116e9a43169cb0cc",
+        "sha256:18f594b20d4bda479e13770613eabd4404faa771a028980752b1862dbb0e681e",
+        "sha256:57f53a29b6d96081e8e4b7bf710b895eec3748c3535a113aa15ae4ec84d6dce7",
+        "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+      ],
+      "go_version": "1.26.12",
+      "index": "sha256:4d2cf55d41880773be5cf6ad35fbdd53d3555d44e476a7892594482eac973bbe",
+      "layers": [
+        {
+          "digest": "sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 3873817
+        },
+        {
+          "digest": "sha256:b4af416520b6a5b613ef975e7395c2a23fc65b68f0181e122b0449f7337534c4",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 244469
+        },
+        {
+          "digest": "sha256:c47c3303b1366b81636a10ea5346d0373fdfc43f512a0221b170c41406674d1c",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 67533647
+        },
+        {
+          "digest": "sha256:bafea23e65354b905b9525c475d3f2bc7b7ca878875cb19f1da66973ead13aee",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 126
+        },
+        {
+          "digest": "sha256:4f4fb700ef54461cfa02571ae0db9a0dc1e0cdb5577484a6d75e68dc38e8acc1",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 32
+        }
+      ]
+    },
+    "runtime": {
+      "child": "sha256:52dcfbabb7457ea47c82f6e13af8c8a4a1d9f7b0145142b3ecab20f2b888411d",
+      "config": "sha256:12aa113e298cbae388b298c0dc163fa1547beba948153b23eb9094e16a07a770",
+      "diff_ids": [
+        "sha256:7223ea1323e8c1159ec17f07d35acc27bdd1cc2bc3ed425b44ef21dac9915db0",
+        "sha256:8fa10c0194df9b7c054c90dbe482585f768a54428fc90a5b78a0066a123b1bba",
+        "sha256:35b5ba6e08cdd034b8d1920f9c7203e5d66f258e1915f164a01de0af14f34710",
+        "sha256:114dde0fefebbca13165d0da9c500a66190e497a82a53dcaabc3172d630be1e9",
+        "sha256:4d049f83d9cf21d1f5cc0e11deaf36df02790d0e60c1a3829538fb4b61685368",
+        "sha256:af5aa97ebe6ce1604747ec1e21af7136ded391bcabe4acef882e718a87c86bcc",
+        "sha256:6f1cdceb6a3146f0ccb986521156bef8a422cdbb0863396f7f751f575ba308f4",
+        "sha256:bd3cdfae1d3fdd83a2231d608969b38b82349777c2fff9a7c12d54f8ac5c9b38",
+        "sha256:4cde6b0bb6f50a5f255eef7b2a42162c661cf776b803225dcac9a659e396bb6b",
+        "sha256:ad51d0769d16ba578106a177987dfe3d2e02c1668c852b795b2f6b024068242a",
+        "sha256:6e7fbcf090d09b73a4aa85f9dce690d0ace73877c150b7c56955487b6e7a822a",
+        "sha256:5904c32f457c96a16c8c68f5ccdf518c8138cd9e5971de9ce6d564fc481af222"
+      ],
+      "go_version": null,
+      "index": "sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab",
+      "layers": [
+        {
+          "digest": "sha256:a5789fc40e828c4e7467626e3f69ec5dea8e5da22fe660db8ae6d16f777b0bbf",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 83900
+        },
+        {
+          "digest": "sha256:990a9c434e5e0f11549a8d4a41a1991e621b04e30cd63269adbc97b1dc38fd7e",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 12481
+        },
+        {
+          "digest": "sha256:39dc083afc39bd8dc43d456fe7ff7d39292e593bb2769972c11bb2e5f9119386",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 445709
+        },
+        {
+          "digest": "sha256:bf7a4185f01524837d19abde915ffde84e64368b250f5b5e9f6f75aea62a11d4",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 29005
+        },
+        {
+          "digest": "sha256:2780920e5dbfbe103d03a583ed75345306e572ec5a48cb10361f046767d9f29a",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 67
+        },
+        {
+          "digest": "sha256:7c12895b777bcaa8ccae0605b4de635b68fc32d60fa08f421dc3818bf55ee212",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 188
+        },
+        {
+          "digest": "sha256:3214acf345c0cc6bbdb56b698a41ccdefc624a09d6beb0d38b5de0b2303ecaf4",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 123
+        },
+        {
+          "digest": "sha256:52630fc75a18675c530ed9eba5f55eca09b03e91bd5bc15307918bbc1a7e7296",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 162
+        },
+        {
+          "digest": "sha256:dd64bf2dd177757451a98fcdc999a339c35dee5d9872d8f4dc69c8f3c4dd0112",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 80
+        },
+        {
+          "digest": "sha256:b839dfae01f66e15c6a8b63520557ed315bdfe036342fa7a0c537259f10d7a9a",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 351
+        },
+        {
+          "digest": "sha256:dcaa5a89b0ccda4b283e16d0b4d0891cd93d5fe05c6798f7806781a6a2d84354",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 314
+        },
+        {
+          "digest": "sha256:96ed2737ae312e0bc637b40783f7c2f23416cb72ca957aa01855f1614278e64b",
+          "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip",
+          "size": 143347
+        }
+      ]
+    }
+  },
+  "docker_save_raw_sha256": "sha256:26729ef922fb20592dd8223a8b061cffc7f76847f8779307f6d547c97eb7848c",
+  "image_archive_sha256": "sha256:de455d585c588401f58f0a6f2dea5e27eb8c0dd116f222cd93ff154030a85da6",
+  "image_archive_size": 12042240,
+  "image_id": "sha256:3ded86a0e592d5d898f176ca7edbaf976c9c78186a18a3c687c8732918b200a2",
+  "license_file_sha256": {
+    "first-party/DEPENDENCIES.md": "sha256:b1c202bf0a131d63b1000b29a64fe8edca74e65ee9c210ff656775f3adead5c8",
+    "first-party/LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "first-party/LICENSE_SCOPE.json": "sha256:642c22f7a3161c9c446f6198f8b6272719c5c1492703dad219ce6933a3661de1",
+    "first-party/LICENSE_SCOPE.md": "sha256:60e348521724b21c8804523aba036f152bd8c397da29a3a0e1c81fed3bb2f15c",
+    "first-party/PROVENANCE.md": "sha256:96001d1558eaac1ef3c5444784e122a516344373d98edd50ae2f53ada5f70c8b",
+    "first-party/license-source.sha256": "sha256:c21b618bce00e60f950a249c0179c6661968ffbaf5e8983d005320970447d82b",
+    "github.com_eclipse_paho.mqtt.golang@v1.5.0-LICENSE": "sha256:e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+    "github.com_gorilla_websocket@v1.5.3-LICENSE": "sha256:2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+    "github.com_santhosh-tekuri_jsonschema_v5@v5.3.1-LICENSE": "sha256:c8858a5a76440bbca484e134cf7df46385d090dd18b2c58e650f939258802e5b",
+    "go-toolchain/LICENSE": "sha256:911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+    "go-toolchain/PATENTS": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "go-toolchain/crypto/internal/boring/LICENSE": "sha256:56210f826b8f0fbac3160dfe55c97f4019eb6cdda3963b5a0eab8a8bdb62360e",
+    "go-toolchain/vendor/golang.org/x/crypto/LICENSE": "sha256:911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+    "go-toolchain/vendor/golang.org/x/crypto/PATENTS": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "go-toolchain/vendor/golang.org/x/net/LICENSE": "sha256:911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+    "go-toolchain/vendor/golang.org/x/net/PATENTS": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "go-toolchain/vendor/golang.org/x/sys/LICENSE": "sha256:911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+    "go-toolchain/vendor/golang.org/x/sys/PATENTS": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "go-toolchain/vendor/golang.org/x/text/LICENSE": "sha256:911f8f5782931320f5b8d1160a76365b83aea6447ee6c04fa6d5591467db9dad",
+    "go-toolchain/vendor/golang.org/x/text/PATENTS": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "golang.org_x_net@v0.27.0-LICENSE": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "golang.org_x_sync@v0.7.0-LICENSE": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "oca-schemas/CC-BY-ND-4.0-legalcode.txt": "sha256:9cc97638cf0185884ac800144b6246c7772f94ff2cc70686afa9574aaea4fa2b",
+    "oca-schemas/NOTICE.md": "sha256:e1477c33e1ce19a5fb9e1228c6b3d3656ace6ef7b8c528b93c7fdf2879fad7e4",
+    "oca-schemas/SHA256SUMS": "sha256:509ca3c7fb222374effe7402ebb8c6b91b9af12ee8a8cb04c495f66270cd629a",
+    "oca-schemas/mobilityhouse-LICENSE": "sha256:745f1f8b5830ee014fac781daa96b72caa260a44b46c61af1b26dc820ca9db4e",
+    "oca-schemas/v16/BootNotification.json": "sha256:57cedc8c00715439587b6ae71efc4ddc9904048c83d152e7f0f1f60283bc525b",
+    "oca-schemas/v16/BootNotificationResponse.json": "sha256:abafc062cce4f3d2bad0c7c92ca72c13d69d8f0a7c7f549634848b8cc21d46f9",
+    "oca-schemas/v16/Heartbeat.json": "sha256:83c5b67c13328fcafe90d3ca024e50f82d035f6ef481d917074cce728dfe459f",
+    "oca-schemas/v16/HeartbeatResponse.json": "sha256:f4df4789381766869c110245854bc47173973684352ed67382ffc9ded018bc21",
+    "oca-schemas/v16/MeterValues.json": "sha256:dc1d80817911a4de2e34d35692447dc13da7ebd4d900472d2438ff7c568b243e",
+    "oca-schemas/v16/MeterValuesResponse.json": "sha256:1da13dc43ea5cc888a6a656d942044367b204942acd4f2068a160f037ecb8f0f",
+    "oca-schemas/v16/StatusNotification.json": "sha256:9db6aefd3af685d52cf26626c99b61909cad10cff233e4b1e0fd71b3ba0a989d",
+    "oca-schemas/v16/StatusNotificationResponse.json": "sha256:e0def785787a562c4b33aa81f7f213bcf4146ab74fec40e14143d326db49afcd",
+    "oca-schemas/v201/BootNotificationRequest.json": "sha256:c824d815ca3e3069f47753469465d57664c3bb9594895b3b07947e33d08b509f",
+    "oca-schemas/v201/BootNotificationResponse.json": "sha256:e88adcf8e67c704b6dafd17cca3a268dd5928c2990a4b607009e1dee2553c11e",
+    "oca-schemas/v201/HeartbeatRequest.json": "sha256:d3a498d7e9327e4b1e015e8f5380baaafa1edf29f3da13e8a5d3b29516bfa530",
+    "oca-schemas/v201/HeartbeatResponse.json": "sha256:1b4e4379d6589dcb845e9864be99fcda8368467f476f15cbdf99cca37b53f79e",
+    "oca-schemas/v201/MeterValuesRequest.json": "sha256:da5a5b173ac5970549521f0398b4503d267d9f381ecda182f98324ebdf16b969",
+    "oca-schemas/v201/MeterValuesResponse.json": "sha256:d3a498d7e9327e4b1e015e8f5380baaafa1edf29f3da13e8a5d3b29516bfa530",
+    "oca-schemas/v201/StatusNotificationRequest.json": "sha256:95258841ffa71fcb1abaf590af0372820e72b107c17bce9a5d332b732ac0cdbb",
+    "oca-schemas/v201/StatusNotificationResponse.json": "sha256:d3a498d7e9327e4b1e015e8f5380baaafa1edf29f3da13e8a5d3b29516bfa530",
+    "oca-schemas/v21/BootNotificationRequest.json": "sha256:60b8733e17abb5f3f9b09c1f52dfed84d95f7a43d7ba5d0f131604847f62296b",
+    "oca-schemas/v21/BootNotificationResponse.json": "sha256:2e0466b3d5609f7ea73643897ecbaadeeb03befb0f70e1e7f9e26fb56280f228",
+    "oca-schemas/v21/HeartbeatRequest.json": "sha256:6eeaed6f20f52c599909a3933383c6baeeb88f5fea57f6d0417799b4c9b3fd81",
+    "oca-schemas/v21/HeartbeatResponse.json": "sha256:1252c8a69ad065aae6609d9c723e88842e7b235bac089245571ebaec735462c9",
+    "oca-schemas/v21/MeterValuesRequest.json": "sha256:d87c009ab6fb767fc98b7d6f24ede62a3f3774002bfae99928e292b42a3619a7",
+    "oca-schemas/v21/MeterValuesResponse.json": "sha256:04b5dd52901d70ca3bf50ea877b8a0603d90dba36665821d541e30897aff2add",
+    "oca-schemas/v21/StatusNotificationRequest.json": "sha256:77ebc39f989624c026a9bc8d110cc361219e34feefb1261febba7e8b38029be5",
+    "oca-schemas/v21/StatusNotificationResponse.json": "sha256:863d571a9331d5cb70aac89c8946fa12a2e67aa8106e8ae51e483f4dddd2f1ab",
+    "paho-NOTICE.md": "sha256:91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+    "third-party/README.md": "sha256:9a0aa2f18e18f08fd42ce13b78efe720e28f1c9e0606b0488cb6379ea3aba1f8",
+    "third-party/licenses/CreativeCommons/CC-BY-ND-4.0/legalcode.txt": "sha256:9cc97638cf0185884ac800144b6246c7772f94ff2cc70686afa9574aaea4fa2b",
+    "third-party/licenses/github.com/eclipse/paho.mqtt.golang@v1.5.0/LICENSE": "sha256:e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+    "third-party/licenses/github.com/eclipse/paho.mqtt.golang@v1.5.0/NOTICE.md": "sha256:91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+    "third-party/licenses/github.com/eclipse/paho.mqtt.golang@v1.5.0/edl-v10": "sha256:83bbba033dc985487e321b6dfde111772affb73460be48726299fed3da684b1c",
+    "third-party/licenses/github.com/eclipse/paho.mqtt.golang@v1.5.0/epl-v20": "sha256:209fe24bf55677bbf81c2b0481c1403201fab57b3b4c609971eba4ec8162b99c",
+    "third-party/licenses/github.com/gorilla/websocket@v1.5.3/LICENSE": "sha256:2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d",
+    "third-party/licenses/github.com/santhosh-tekuri/jsonschema/v5@v5.3.1/LICENSE": "sha256:c8858a5a76440bbca484e134cf7df46385d090dd18b2c58e650f939258802e5b",
+    "third-party/licenses/github.com/thingspanel/device-connector-sdk-go@v1.1.0/LICENSE": "sha256:cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "third-party/licenses/github.com/thingspanel/device-connector-sdk-go@v1.1.0/LICENSE_SCOPE.md": "sha256:33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+    "third-party/licenses/golang.org/x/crypto@v0.25.0/LICENSE": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "third-party/licenses/golang.org/x/crypto@v0.25.0/PATENTS": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "third-party/licenses/golang.org/x/net@v0.27.0/LICENSE": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "third-party/licenses/golang.org/x/net@v0.27.0/PATENTS": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "third-party/licenses/golang.org/x/sync@v0.7.0/LICENSE": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "third-party/licenses/golang.org/x/sync@v0.7.0/PATENTS": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "third-party/licenses/golang.org/x/sys@v0.22.0/LICENSE": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "third-party/licenses/golang.org/x/sys@v0.22.0/PATENTS": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "third-party/licenses/golang.org/x/term@v0.22.0/LICENSE": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "third-party/licenses/golang.org/x/term@v0.22.0/PATENTS": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "third-party/licenses/golang.org/x/text@v0.16.0/LICENSE": "sha256:2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+    "third-party/licenses/golang.org/x/text@v0.16.0/PATENTS": "sha256:96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+    "third-party/modules.json": "sha256:4a1096755c5346fb9490e1ac3a51dc8d774e8338802e559bc7e29d7489ea62e4"
+  },
+  "manifest_id": "sha256:68262f260153150933e119aa348db4649259615fb5931af8a763035eaf6fe5f2",
+  "rootfs_diff_ids": [
+    "sha256:7223ea1323e8c1159ec17f07d35acc27bdd1cc2bc3ed425b44ef21dac9915db0",
+    "sha256:8fa10c0194df9b7c054c90dbe482585f768a54428fc90a5b78a0066a123b1bba",
+    "sha256:35b5ba6e08cdd034b8d1920f9c7203e5d66f258e1915f164a01de0af14f34710",
+    "sha256:114dde0fefebbca13165d0da9c500a66190e497a82a53dcaabc3172d630be1e9",
+    "sha256:4d049f83d9cf21d1f5cc0e11deaf36df02790d0e60c1a3829538fb4b61685368",
+    "sha256:af5aa97ebe6ce1604747ec1e21af7136ded391bcabe4acef882e718a87c86bcc",
+    "sha256:6f1cdceb6a3146f0ccb986521156bef8a422cdbb0863396f7f751f575ba308f4",
+    "sha256:bd3cdfae1d3fdd83a2231d608969b38b82349777c2fff9a7c12d54f8ac5c9b38",
+    "sha256:4cde6b0bb6f50a5f255eef7b2a42162c661cf776b803225dcac9a659e396bb6b",
+    "sha256:ad51d0769d16ba578106a177987dfe3d2e02c1668c852b795b2f6b024068242a",
+    "sha256:6e7fbcf090d09b73a4aa85f9dce690d0ace73877c150b7c56955487b6e7a822a",
+    "sha256:5904c32f457c96a16c8c68f5ccdf518c8138cd9e5971de9ce6d564fc481af222",
+    "sha256:c12c2fe5f0ebb2b26c5e56ee2ba1b4ae409bfee62e29e5a5408a2c49a489c04b",
+    "sha256:6d8a4745af8eb3fcf37e0e132c72f431cecc14b81888d8716345abf811f80b09"
+  ],
+  "run_id": "52678534900",
+  "source": "5df27f36ff1925394ab67f7bd8db2d1144604028",
+  "source_tree": "292539f7e7e1f955e66733a6e09dddbbdfb5c8d4",
+  "status": "candidate artifact only; no registry push, signature, platform acceptance, default activation or market publication",
+  "tag": "ocpp:review-amd64-52678534900-1",
+  "workflow_revision": "59deea66026f12386cd67e9a48b0be0f4448d509"
+}

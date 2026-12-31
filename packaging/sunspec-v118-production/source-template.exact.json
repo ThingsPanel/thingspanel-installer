@@ -1,0 +1,57 @@
+{
+  "id": "sunspec",
+  "version": "2.0.0",
+  "kind": "service",
+  "description": "SunSpec Modbus TCP 自有设备监测（逆变器、电表、标准802储能）",
+  "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "image_platform": "linux/arm64",
+  "entrypoint": "/app",
+  "args": [],
+  "env": [
+    "CONNECTOR_SERVICE_IDENTIFIER=sunspec",
+    "CONNECTOR_INSTANCE_ID=sunspec-1",
+    "THINGSPANEL_BACKEND_URL=http://backend:9999",
+    "TP_MQTT_BROKER=tcp://mosquitto:1883"
+  ],
+  "health": {
+    "port": 9001,
+    "path": "/health"
+  },
+  "platform": {
+    "binding": "none",
+    "service_identifier": "sunspec",
+    "http_port": 9001,
+    "service_plugin": {
+      "name": "SunSpec Modbus [sunspec]",
+      "service_type": 2,
+      "description": "SunSpec Modbus TCP 自有设备监测（逆变器、电表、标准802储能）",
+      "config": {
+        "sub_topic_prefix": "plugin/sunspec/",
+        "http_address": "{alias}:{http_port}"
+      }
+    }
+  },
+  "identity": {
+    "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+  },
+  "env_user": {
+    "SUNSPEC_OWNER_TENANT_ID": {
+      "required": true,
+      "secret": false,
+      "description": "Exactly one authorized ThingsPanel tenant ID.",
+      "pattern": "[A-Za-z0-9_-]{1,128}"
+    },
+    "SUNSPEC_OWNER_REFERENCE_SECRET": {
+      "required": true,
+      "secret": true,
+      "description": "Random 32-byte opaque reference, owner only.",
+      "pattern": "[0-9a-f]{64}"
+    },
+    "SUNSPEC_OWNER_TARGET_JSON": {
+      "required": true,
+      "secret": true,
+      "description": "Exact operator-approved private literal endpoint + source_id, port, unit_id, base_address, timeout_ms, max_registers; no DNS or public hosts."
+    }
+  },
+  "delivery": "on-demand"
+}

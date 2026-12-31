@@ -62,7 +62,9 @@ jobs:
               return data.get("data")
           s,html,typ=call("/")
           assert s==200 and b"<html" in html.lower(),("web entry",s,typ)
-          scripts=re.findall(rb'(?:src|href)="([^"]+\.(?:js|css))"',html)
+          # HTML comments are not fetched by browsers.
+          active_html=re.sub(rb'<!--.*?-->',b'',html,flags=re.S)
+          scripts=re.findall(rb'(?:src|href)="([^"]+\.(?:js|css))"',active_html)
           assert scripts, "no web assets in home page"
           missing_assets=[]
           for raw in scripts:

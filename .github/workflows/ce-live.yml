@@ -20,7 +20,7 @@ jobs:
         timeout-minutes: 25
         shell: bash
         env:
-          RAW_BASE: https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/ebd2f5fc6ee3f3fcdd0b36f849515c19e253007d
+          RAW_BASE: https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/2ca8ab0e321eada9e83b0c97932d1b4620b12f23
           INSTALL_DIR: /opt/thingspanel
         run: |
           set -eo pipefail
@@ -51,7 +51,7 @@ jobs:
       - name: Show only service status and known failure categories
         if: failure()
         run: |
-          cd "$RUNNER_TEMP/thingspanel" || exit 0
+          cd "/opt/thingspanel" || exit 0
           test -f docker-compose.yml || exit 0
           sudo docker compose ps -a --format '{{.Service}} {{.State}} {{.Health}} {{.ExitCode}}'
           for svc in backend mosquitto encore-api notification-core frontend; do

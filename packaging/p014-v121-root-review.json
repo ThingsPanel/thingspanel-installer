@@ -1,0 +1,13 @@
+{
+  "authorization": null,
+  "candidate_archive_verification_sha256": "671b3c4ab64beaecefe1fe199a13ccb3f4c581285c817dbc1033ddda95c4eadd",
+  "candidate_source": "4d2fbdcc4ad363a0afea6e5fdf79ad53966362fe",
+  "draft_id": null,
+  "final_stock_result": null,
+  "final_stock_summary_sha256": null,
+  "lock_sha256": null,
+  "package_build_run": 52907672169,
+  "prior_release": 504841408,
+  "status": "HOLD_PENDING_FINAL_REVIEW",
+  "tag": "plugin-connectors-v1.0.21"
+}

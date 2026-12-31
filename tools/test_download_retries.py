@@ -108,7 +108,7 @@ class CommunityKey(unittest.TestCase):
             self.assertNotEqual(*fingerprints)
 
 class LinuxDependencies(unittest.TestCase):
-    def simulate(self, files, existing=False):
+    def simulate(self, files, existing=False, uid=0):
         with tempfile.TemporaryDirectory() as temp:
             base = Path(temp)
             if existing:
@@ -119,16 +119,17 @@ class LinuxDependencies(unittest.TestCase):
                 script.chmod(0o755)
             source = (ROOT / 'install.bash').read_text().split('# ── 主流程')[0]
             result = subprocess.run(['/bin/bash', '-c', source + """
+FAKE_UID=$2
 OS=Linux
 ARCH=x86_64
 INSTALL_DIR=$1
-id() { echo 0; }
+id() { echo "$FAKE_UID"; }
 grep() { /usr/bin/grep "$@"; }
 run_privileged() { echo "$@"; }
 apt-cache() { echo "  Candidate: 2.27.1"; }
 PATH=$1
 ensure_linux_dependencies
-""", 'test', temp], text=True, capture_output=True)
+""", 'test', temp, str(uid)], text=True, capture_output=True)
             return result
 
     def test_clean_apt_host(self):
@@ -147,3 +148,11 @@ ensure_linux_dependencies
         self.assertNotEqual(result.returncode, 0)
         self.assertIn('已有其他版本', result.stderr)
         self.assertNotIn('install -y', result.stdout)
+
+    def test_linux_service_keys_require_privilege_even_when_directory_is_writable(self):
+        result = self.simulate(['python3', 'openssl', 'docker', 'sudo'], uid=1001)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn('-v', result.stdout)
+        denied = self.simulate(['python3', 'openssl', 'docker'], uid=1001)
+        self.assertNotEqual(denied.returncode, 0)
+        self.assertIn('sudo', denied.stderr)

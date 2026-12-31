@@ -257,9 +257,13 @@ ensure_linux_dependencies() {
     if [ -f "$INSTALL_DIR/docker-compose.yml" ] && ! grep -Fq 'thingspanel-vue:v1.4.11' "$INSTALL_DIR/docker-compose.yml"; then
         error "已有其他版本，本次只支持全新测试环境，旧配置未修改。"
     fi
-    if [ "$(id -u)" -ne 0 ] && ! docker info >/dev/null 2>&1; then
-        command_exists sudo || error "请使用有管理员权限的账户安装 Docker。"
+    # Linux secrets must be owned by the container service accounts even
+    # on hosts that grant ordinary users write access to /opt.
+    if [ "$(id -u)" -ne 0 ]; then
+        command_exists sudo || error "Linux 安装需要管理员权限设置服务密钥，请使用 root 或 sudo。"
+        info "需要管理员权限为 MQTT 和通知服务设置独立的密钥权限。"
         SUDO_CMD=sudo
+        run_privileged -v || error "无法获取 sudo 权限，安装已停止"
         docker() { sudo docker "$@"; }
     fi
     local packages=() new_engine=0 compose="" pkg
@@ -270,10 +274,6 @@ ensure_linux_dependencies() {
     fi
     if ! docker compose version >/dev/null 2>&1; then compose=needed; fi
     if [ "${#packages[@]}" -eq 0 ] && [ "$new_engine" -eq 0 ] && [ -z "$compose" ]; then return 0; fi
-    if [ "$(id -u)" -ne 0 ]; then
-        command_exists sudo || error "缺少依赖，需要 sudo 安装。"
-        SUDO_CMD=sudo
-    fi
     step "通过系统软件源安装缺少的依赖"
     if command_exists apt-get; then
         run_privileged apt-get -o Acquire::Retries=5 update

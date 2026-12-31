@@ -96,14 +96,14 @@ jobs:
           INSTALL_DIR: ${{ runner.temp }}/thingspanel
         run: |
           set -eo pipefail
-          curl -fsSL --retry 5 --retry-all-errors https://install.thingspanel.io/install.sh | sh
+          curl -fsSL --retry 5 --retry-all-errors https://install.thingspanel.io/install.sh | sudo env RAW_BASE="$RAW_BASE" INSTALL_DIR="$INSTALL_DIR" sh
           cd "$INSTALL_DIR"
-          docker compose ps --format '{{.Service}} {{.State}} {{.Health}}'
+          sudo docker compose ps --format '{{.Service}} {{.State}} {{.Health}}'
           curl -fsS http://127.0.0.1:8080/ -o /tmp/home
           grep -qi '<html' /tmp/home
           curl -fsS http://127.0.0.1:8080/api/v1/tenant/setup-state | jq -e 'keys'
           curl -fsS http://127.0.0.1:8080/api/v1/sys_version | jq -e 'keys'
-          test "$(docker compose exec -T backend ./ThingsPanel-Go --version)" = v1.4.11
+          test "$(sudo docker compose exec -T backend ./ThingsPanel-Go --version)" = v1.4.11
           python3 - <<'PY'
           import json,secrets,urllib.request
           def call(path,payload=None):
@@ -123,10 +123,25 @@ jobs:
         run: |
           cd "$RUNNER_TEMP/thingspanel" || exit 0
           test -f docker-compose.yml || exit 0
-          docker compose ps -a --format '{{.Service}} {{.State}} {{.Health}} {{.ExitCode}}'
-          for svc in backend mosquitto encore-api notification-core frontend; do
+          sudo docker compose ps -a --format '{{.Service}} {{.State}} {{.Health}} {{.ExitCode}}'
+          sudo python3 - <<'PY'
+          import subprocess,re,json
+          for svc in ['broker-owner','notification-core','notification-smtp','notification-gateway','backend','encore-api','mosquitto','frontend']:
+              data=subprocess.run(['docker','compose','logs','--no-log-prefix','--tail','20',svc],capture_output=True,text=True).stdout
+              lines=set()
+              for line in data.splitlines():
+                  try:
+                      val=json.loads(line)
+                      line=' '.join(str(val.get(k,'')) for k in ('message','msg','error','err','level','service'))
+                  except ValueError: pass
+                  if not re.search('error|fatal|fail|denied|invalid|missing|panic|unknown|required|not found|cannot|no such|refused',line,re.I):continue
+                  line=re.sub(r'(?i)(token|key|password|secret|authorization|dsn|bearer|url|cookie)\s*[:=]\s*\S+|\S{25,}|\S+@\S+|https?://\S+','*',line)
+                  lines.add(line[:170])
+              for line in sorted(lines)[:4]:print(svc,line)
+          PY
+          for svc in backend broker-owner mosquitto encore-api notification-core frontend; do
             echo "$svc"
-            docker compose logs --tail 80 "$svc" 2>&1 | grep -Eio 'permission denied|connection refused|no such file or directory|does not exist|password authentication failed|invalid configuration|missing [a-zA-Z_]+|unknown service|failed to [a-zA-Z ]{1,30}|panic|fatal|invalid [a-zA-Z_]+|error loading [a-zA-Z_]+' | sort | uniq -c || true
+            sudo docker compose logs --tail 80 "$svc" 2>&1 | grep -Eio 'permission denied|connection refused|no such file or directory|does not exist|password authentication failed|invalid configuration|missing [a-zA-Z_]+|unknown service|failed to [a-zA-Z ]{1,30}|panic|fatal|invalid [a-zA-Z_]+|error loading [a-zA-Z_]+' | sort | uniq -c || true
           done
           for path in / /api/v1/sys_version /api/v1/tenant/setup-state /automation-core/v1/health /api/v2/notification-groups /api/v2/devices /api/v2/device-access-templates /api/v2/device-groups /api/v2/device-group-tree; do
             curl -s --max-time 4 -o /dev/null -w "$path %{http_code}\n" "http://127.0.0.1:8080$path" || true

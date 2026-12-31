@@ -1,0 +1,42 @@
+name: Validate dual architecture manifests locally
+on:
+  push:
+    branches: [release/docker-ce-1411]
+    paths: ['.github/workflows/ce-index.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency: ce-index-1411
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      REG: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52986643941
+          pattern: inputs-*
+      - name: Assemble both architectures locally
+        run: |
+          command -v skopeo >/dev/null || (sudo apt-get update && sudo apt-get install -y skopeo)
+          for arch in amd64 arm64; do
+            docker load -i "inputs-$arch/vue.gz"
+            for image in vue; do
+              ref="ce-$image:v1.4.11"
+              test "$(docker inspect --format '{{.Architecture}}' "$ref")" = "$arch"
+              skopeo copy --retry-times 3 "docker-daemon:$ref" "containers-storage:localhost/ce-$image:$arch"
+            done
+          done
+          for image in vue; do
+            podman manifest create "localhost/ce-$image:list"
+            for arch in amd64 arm64; do
+              podman manifest add "localhost/ce-$image:list" "containers-storage:localhost/ce-$image:$arch"
+            done
+            podman manifest inspect "localhost/ce-$image:list" | jq -e '[.manifests[].platform.architecture] | sort == ["amd64","arm64"]'
+          done
+          podman manifest push --help | grep -e retry -e format
+          podman manifest push --all --format v2s2 localhost/ce-vue:list dir:/tmp/export
+          jq -e '[.manifests[].platform.architecture] | sort == ["amd64","arm64"]' /tmp/export/manifest.json

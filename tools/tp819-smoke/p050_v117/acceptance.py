@@ -24,6 +24,14 @@ def equal(a,b):return type(a) in (int,float) and isclose(a,b,rel_tol=0,abs_tol=1
 def phase_count(phase):
     p=subprocess.run(['docker','logs',sim],capture_output=True,text=True,check=True,timeout=15)
     return sum(l.endswith('P050_PHASE '+phase) for l in (p.stdout+'\n'+p.stderr).splitlines())
+def device_rows(access_id,tenant):
+    # /device/list is an unbound-gateway selector, not the paginated tenant
+    # device query. The latter filters on exact service_access_id.
+    row=api('GET','/api/v1/device',tenant,query={'service_access_id':access_id,'page':1,'page_size':10})
+    assert isinstance(row,dict) and type(row.get('total')) is int and isinstance(row.get('list'),list)
+    assert row['total']>=0 and len(row['list'])==min(row['total'],10)
+    return row['total'],row['list']
+
 def phase_set(phase):
     assert phase in ('baseline','required-null','not-installed','http503','recovery')
     tmp=fixture/'phase.tmp';tmp.write_text(phase+'\n');tmp.chmod(0o444);tmp.replace(fixture/'phase')
@@ -120,19 +128,32 @@ def main():
             # key must be created normally; an arbitrary voucher is denied by CE.
             plugin=api('GET','/api/v1/service/plugin/info',tenant,query={'service_identifier':'http-poll'})
             plugin_id=plugin['id']; assert re.fullmatch(r'[0-9a-f-]{36}',plugin_id)
+            # Positive control: prove the same paginated filter can see the
+            # real bound device before accepting an empty probe page.
+            total,bound_rows=device_rows(info['access_id'],tenant)
+            assert total==1 and bound_rows[0].get('id')==device
+            print('PASS P050 bound service-access filter',flush=True)
             probe=api('POST','/api/v1/service/access',tenant,{
                 'name':'TP819-LAB-P050-unbound-probe','service_plugin_id':plugin_id,'voucher':voucher
             },headers={'Idempotency-Key':'tp819-lab-p050-v117-unbound-probe'})
             probe_id=probe['id']; assert re.fullmatch(r'[0-9a-f-]{36}',probe_id) and probe_id!=info['access_id']
             def no_probe_binding():
-                devices=api('GET','/api/v1/device/list',tenant,query={'service_access_id':probe_id,'page':1,'page_size':10})
-                return isinstance(devices,dict) and devices.get('total')==0 and devices.get('list')==[]
+                total,rows=device_rows(probe_id,tenant)
+                return total==0 and rows==[]
             def accesses():
                 v=api('GET','/api/v1/service/access/list',tenant,query={'service_plugin_id':plugin_id,'page':1,'page_size':10})
                 assert isinstance(v,dict) and isinstance(v.get('list'),list)
                 return v['list']
-            hits=[a for a in accesses() if a.get('id')==probe_id]
+            rows=accesses()
+            hits=[a for a in rows if a.get('id')==probe_id]
+            owner=[a for a in rows if a.get('id')==info['access_id']]
+            assert len(owner)==1 and owner[0].get('voucher')==info['voucher']
             assert len(hits)==1 and hits[0].get('service_plugin_id')==plugin_id and hits[0].get('voucher')==voucher
+            # Both vouchers must be returned by the same authenticated tenant
+            # query and belong to the exact same tenant.
+            assert re.fullmatch(r'[0-9a-f-]{36}',owner[0].get('tenant_id',''))
+            assert hits[0].get('tenant_id')==owner[0]['tenant_id']
+            print('PASS P050 persisted probe voucher verified',flush=True)
             assert no_probe_binding()
             print('PASS P050 persisted unbound probe',flush=True)
             n=phase_count(phase)
@@ -145,7 +166,11 @@ def main():
             print('PASS P050 not-installed discovery rejected',flush=True)
             assert no_probe_binding()
             api('DELETE','/api/v1/service/access/'+probe_id,tenant)
-            assert not any(a.get('id')==probe_id for a in accesses())
+            remaining=accesses()
+            assert not any(a.get('id')==probe_id for a in remaining)
+            assert any(a.get('id')==info['access_id'] and a.get('voucher')==info['voucher'] for a in remaining)
+            total,bound_rows=device_rows(info['access_id'],tenant)
+            assert total==1 and bound_rows[0].get('id')==device
             print('PASS P050 unbound probe removed',flush=True)
     phase_set('recovery')
     recovery={'house_consumption_w':0,'pv_power_w':0,'battery_power_w':240,'soc_percent':0}

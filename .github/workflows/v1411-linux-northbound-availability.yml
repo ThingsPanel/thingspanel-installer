@@ -1,0 +1,91 @@
+name: v1.4.11 stock northbound availability (isolated)
+on:
+  push:
+    branches: [qa/v1411-macos-release-smoke-20261231]
+    paths: [.github/workflows/v1411-linux-northbound-availability.yml]
+permissions:
+  contents: read
+jobs:
+  fresh-install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Install exact official Docker preview using the public entry
+        shell: bash
+        env:
+          RAW_BASE: https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/2ca8ab0e321eada9e83b0c97932d1b4620b12f23
+        run: |
+          set -euo pipefail
+          test "$(uname -sm)" = "Linux x86_64"
+          test ! -e /opt/thingspanel/docker-compose.yml
+          curl -fsSL --retry 5 --retry-all-errors https://install.thingspanel.io/install.sh | RAW_BASE="$RAW_BASE" sh
+          cd /opt/thingspanel
+          test "$(sudo docker compose exec -T backend ./ThingsPanel-Go --version)" = v1.4.11
+          sudo docker compose ps --format '{{.Service}} {{.State}} {{.Health}}'
+          # Confirm the stock signed catalog has an activated bundle without disclosing keys.
+          sudo python3 - <<'PY'
+          import pathlib,json
+          s=pathlib.Path('/opt/thingspanel/.thingspanel-update/plugin-bundles')
+          pointer=json.loads((s/'current.json').read_text())
+          c=s/pointer['directory']/'plugins/plugin-catalog.json'
+          d=json.loads(c.read_text())
+          print("OFFICIAL_ACTIVATED_CATALOG",d.get("version"),len(d.get("plugins",[])),d.get("target_platform"))
+          assert pathlib.Path(str(c)+'.sig').is_file()
+          PY
+      - name: Read official stock northbound source and connector readiness
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PYCODE'
+          import json,urllib.request,urllib.error,secrets,subprocess
+          base="http://127.0.0.1:8080"
+          def api(method,path,token=None,body=None):
+              headers={"Accept":"application/json","Content-Type":"application/json"}
+              if token:headers.update({"Authorization":"Bearer "+token,"x-token":token})
+              req=urllib.request.Request(base+path,method=method,headers=headers,data=None if body is None else json.dumps(body).encode())
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as r: status=r.status; raw=r.read()
+              except urllib.error.HTTPError as r: status=r.code;raw=r.read()
+              try:d=json.loads(raw)
+              except (ValueError,UnicodeError):d={}
+              code=d.get("code") if isinstance(d,dict) else None
+              return status,code,d.get("data",d) if isinstance(d,dict) else d
+          def required(method,path,token=None,body=None):
+              s,c,d=api(method,path,token,body)
+              assert s==200 and c in (None,0,200),(method,path,s,c)
+              return d
+          pw="Tp9!"+secrets.token_hex(16)
+          admin=required("POST","/api/v1/tenant/super-admin/init",body={"email":"qa-nb-admin@example.invalid","password":pw,"confirm_password":pw})["token"]
+          required("POST","/api/v1/user",admin,{"name":"QA isolated tenant A","email":"qa-nb-a@example.invalid","phone_number":"+1 2025550161","password":pw,"status":"N"})
+          tenant=required("POST","/api/v1/login",body={"email":"qa-nb-a@example.invalid","password":pw,"salt":None})["token"]
+          assert tenant and tenant!=admin
+          paths=("/api/v1/northbound-source/status","/api/v1/northbound/connectors","/api/v1/northbound/overview")
+          # Read-only, initial stock tenant only; never enable services or create outbound connections.
+          for path in paths:
+              s,c,d=api("GET",path)
+              print("ANONYMOUS",path,"http",s,"app_code",c)
+              if isinstance(d,dict) and s==200 and c in (None,0,200):
+                  assert not any(k in d for k in ("enabled","sourceProfile","connectors","items","connections","outbox")),"anonymous source data"
+              s,c,d=api("GET",path,tenant)
+              print("AUTHENTICATED",path,"http",s,"app_code",c)
+              if path.endswith("/status") and s==200 and c in (None,0,200) and isinstance(d,dict):
+                  print("SOURCE_STATUS",*[f"{k}={d.get(k)}" for k in ("enabled","encoreConfigured","schemaReady")])
+              if path.endswith("/connectors") and s==200 and c in (None,0,200):
+                  items=d if isinstance(d,list) else d.get("items",d.get("connectors",[])) if isinstance(d,dict) else []
+                  if isinstance(items,list):
+                      print("NORTHBOUND_CONNECTOR_COUNT",len(items))
+                      print("MODBUS_SERVER_LISTED",any(isinstance(x,dict) and "modbus" in str(x.get("id",x.get("key",x.get("connectorKey","")))).lower() for x in items))
+          catalog=required("GET","/api/v1/plugin/catalog",admin)
+          assert isinstance(catalog,list)
+          ids=[str(x.get("id","")) for x in catalog if isinstance(x,dict)]
+          print("STOCK_CATALOG_COUNT",len(ids),"MODBUS_SERVER_ID",any("modbus" in x.lower() and any(w in x.lower() for w in ("north","server","sink")) for x in ids))
+          compose=["sudo","docker","compose","-f","/opt/thingspanel/docker-compose.yml"]
+          services=subprocess.check_output(compose+["config","--services"],text=True).splitlines()
+          print("STOCK_NORTHBOUND_SERVICE_PRESENT",any("northbound" in s.lower() for s in services))
+          print("PASS stock read-only readiness probe; no external connection or production change")
+          PYCODE
+      - name: Service health summary
+        if: always()
+        run: |
+          cd /opt/thingspanel
+          sudo docker compose ps -a --format '{{.Service}} {{.State}} {{.Health}}'

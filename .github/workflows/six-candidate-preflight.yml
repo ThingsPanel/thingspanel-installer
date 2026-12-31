@@ -1,0 +1,33 @@
+name: Six reviewed source archives preflight
+on:
+  push:
+    branches: ['review/six-candidate-archives-20270101']
+permissions:
+  contents: read
+jobs:
+  review:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+        plugin: [wot-td, nut, rtl-433, unifi-network, ecowitt-local, hoymiles-dtu]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    env:
+      TP_SIX_ARCHIVE_REVIEW: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26.x'
+          cache: false
+      - run: bash review/six-candidate-preflight/run.sh '${{ matrix.plugin }}'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: candidate-${{ matrix.plugin }}-${{ matrix.runner }}
+          path: review-six-output/*
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0

@@ -1,0 +1,130 @@
+name: v1.4.11 stock Modbus provider availability (isolated)
+on:
+  push:
+    branches: [qa/v1411-macos-release-smoke-20261231]
+    paths: [.github/workflows/v1411-linux-modbus-provider.yml]
+permissions:
+  contents: read
+jobs:
+  fresh-install:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Install exact official Docker preview using the public entry
+        shell: bash
+        env:
+          RAW_BASE: https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/2ca8ab0e321eada9e83b0c97932d1b4620b12f23
+        run: |
+          set -euo pipefail
+          test "$(uname -sm)" = "Linux x86_64"
+          test ! -e /opt/thingspanel/docker-compose.yml
+          curl -fsSL --retry 5 --retry-all-errors https://install.thingspanel.io/install.sh | RAW_BASE="$RAW_BASE" sh
+          cd /opt/thingspanel
+          test "$(sudo docker compose exec -T backend ./ThingsPanel-Go --version)" = v1.4.11
+          sudo docker compose ps --format '{{.Service}} {{.State}} {{.Health}}'
+          # Confirm the stock signed catalog has an activated bundle without disclosing keys.
+          sudo python3 - <<'PY'
+          import pathlib,json
+          s=pathlib.Path('/opt/thingspanel/.thingspanel-update/plugin-bundles')
+          pointer=json.loads((s/'current.json').read_text())
+          c=s/pointer['directory']/'plugins/plugin-catalog.json'
+          d=json.loads(c.read_text())
+          print("OFFICIAL_ACTIVATED_CATALOG",d.get("version"),len(d.get("plugins",[])),d.get("target_platform"))
+          assert pathlib.Path(str(c)+'.sig').is_file()
+          PY
+      - name: Validate stock managed Modbus provider availability without enabling external traffic
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, pathlib, urllib.request, urllib.error, urllib.parse, secrets, uuid, time, subprocess
+          base="http://127.0.0.1:8080"
+          def api(method,path,token=None,body=None,query=None,key=None):
+              headers={"Accept":"application/json","Content-Type":"application/json"}
+              if token:headers.update({"Authorization":"Bearer "+token,"x-token":token})
+              if key:headers["Idempotency-Key"]=key
+              if query:path+="?"+urllib.parse.urlencode(query)
+              req=urllib.request.Request(base+path,method=method,headers=headers,data=None if body is None else json.dumps(body).encode())
+              try:
+                  with urllib.request.urlopen(req,timeout=30) as r: status=r.status;data=json.load(r)
+              except urllib.error.HTTPError as r:
+                  status=r.code;data=json.load(r)
+                  raise RuntimeError((method,path.split("?")[0],status,data.get("code"),data.get("message") if path.startswith("/api/v2/") else None))
+              if isinstance(data,dict) and "code" in data and data["code"] not in (0,200):raise RuntimeError((method,path.split("?")[0],status,data["code"]))
+              print("PASS API",method,path.split("?")[0],status)
+              return data.get("data",data) if isinstance(data,dict) else data
+          pw="Tp9!"+secrets.token_hex(16)
+          admin=api("POST","/api/v1/tenant/super-admin/init",body={"email":"qa-modbus-admin@example.invalid","password":pw,"confirm_password":pw})["token"]
+          api("POST","/api/v1/user",admin,{"name":"QA Modbus isolated tenant","email":"qa-modbus-tenant@example.invalid","phone_number":"+1 2025550161","password":pw,"status":"N"})
+          tenant=api("POST","/api/v1/login",body={"email":"qa-modbus-tenant@example.invalid","password":pw,"salt":None})["token"]
+          c=api("GET","/api/v1/plugin/catalog",admin)
+          entry=next(x for x in c if x["id"]=="modbus")
+          assert entry["version"]=="1.0.4"
+          print("STOCK_MODBUS_CATALOG_VERSION",entry["version"])
+          row=api("POST","/api/v1/plugin/installs",admin,{"plugin_id":"modbus","config":{}},key="qa-modbus-install-"+uuid.uuid4().hex)
+          ident=row["id"]
+          for _ in range(100):
+              row=api("GET","/api/v1/plugin/installs/"+ident,admin)
+              if row["state"]=="enabled":break
+              if row["state"] in ("failed","pending_config"):raise RuntimeError(("modbus install",row["state"],row.get("error_code")))
+              time.sleep(2)
+          else:raise RuntimeError("stock modbus install timed out")
+          signed="sha256:8dca311079cbb0ac7f51e7aef2f847ff6cfc3f45612f2f5a282dfc99705da5ad"
+          live=[x for x in subprocess.check_output(["sudo","docker","ps","-q"],text=True).splitlines() if subprocess.check_output(["sudo","docker","inspect","--format","{{.Image}}",x],text=True).strip()==signed]
+          assert len(live)==1
+          print("PASS stock signed Modbus exact binary installed")
+          # Read only the public installed-protocols status and tenant-facing provider list.
+          def provider_probe():
+              status_code=0; fresh=False; enabled=False; providerid=None
+              try:
+                  with urllib.request.urlopen(base+"/installed-protocols/modbus.json",timeout=10) as r:
+                      status_code=r.status
+                      try:
+                          d=json.load(r)
+                          if isinstance(d,dict):
+                              enabled=d.get("enabled") is True
+                              stamp=d.get("checkedAt")
+                              fresh=isinstance(stamp,(int,float)) and abs(time.time()-stamp)<60
+                              providerid=d.get("providerIds",{}).get("standalone")
+                      except ValueError: pass
+              except urllib.error.HTTPError as err:status_code=err.code
+              data=api("GET","/api/v2/connection-providers",tenant,query={"page":1,"pageSize":100})
+              assert isinstance(data,dict) and isinstance(data.get("items"),list)
+              rows=data["items"]
+              for i in range(2,1+(int(data.get("total",len(rows)))+99)//100):
+                  more=api("GET","/api/v2/connection-providers",tenant,query={"page":i,"pageSize":100})
+                  rows.extend(more["items"])
+              mods=[p for p in rows if "MODBUS_TCP" in p.get("protocols",[]) and "standalone" in p.get("deviceKinds",[])]
+              print("MODBUS_UI_PROVIDER_STATUS",status_code,"fresh",fresh,"enabled",enabled,"standalone_candidates",len(mods))
+              return enabled and fresh and any(p.get("id")==providerid for p in mods)
+          ready=False
+          for _ in range(5):
+              if provider_probe():ready=True;break
+              time.sleep(15)
+          print("STOCK_MODBUS_NATIVE_PROVIDER_READY",ready)
+          # Native core and signed plugin environment presence only; never display values.
+          core=subprocess.check_output(["sudo","docker","compose","-f","/opt/thingspanel/docker-compose.yml","ps","-q","encore-api"],text=True).strip()
+          def keys(id):
+              env=json.loads(subprocess.check_output(["sudo","docker","inspect","--format","{{json .Config.Env}}",id],text=True))
+              return {k.split("=",1)[0] for k in env if "=" in k and k.split("=",1)[1]}
+          env=keys(core)
+          for k in ("TP_PLUGIN_RUNTIME_POSTGRES_DSN","TP_MODBUS_TCP_PROVIDER_IDS","TP_MODBUS_DIRECT_ALLOWED_TENANTS","TP_MODBUS_DIRECT_ALLOWED_TARGETS"):
+              print("CORE_CONFIG_PRESENT",k,k in env)
+          modenv=json.loads(subprocess.check_output(["sudo","docker","inspect","--format","{{json .Config.Env}}",live[0]],text=True))
+          allowed=any(x.startswith("MODBUS_DIRECT_ALLOWED_TARGETS=") and x.split("=",1)[1] not in ("","disabled") for x in modenv)
+          print("STOCK_MODBUS_EXPLICIT_DIRECT_TARGET_CONFIGURED",allowed)
+          # A read-only stock probe. No direct target, credential or native grant is fabricated.
+          assert not allowed,"stock direct target unexpectedly enabled on disposable clean install"
+          api("DELETE","/api/v1/plugin/installs/"+ident,admin)
+          for _ in range(70):
+              r=api("GET","/api/v1/plugin/installs/"+ident,admin)
+              if r["state"]=="uninstalled":break
+              time.sleep(2)
+          else:raise RuntimeError("uninstall timed out")
+          print("PASS stock Modbus installed and removed; direct telemetry and writes not claimed")
+          PY
+      - name: Service health summary
+        if: always()
+        run: |
+          cd /opt/thingspanel
+          sudo docker compose ps -a --format '{{.Service}} {{.State}} {{.Health}}'

@@ -27,7 +27,7 @@ $REPO          = "ThingsPanel/thingspanel-installer"
 $RAW_BASE      = "https://install.thingspanel.io"
 $INSTALL_DIR   = [IO.Path]::GetFullPath($InstallDir)
 $MIN_DOCKER_VER = "20.10"
-$UPDATE_ENGINE_SHA256 = "0133f31f11b12614f1f6ff7245f2a0eb729169173a0e6273ea730bd17cda43b6"
+$UPDATE_ENGINE_SHA256 = "33ca547164efa09207addfde68e7cd32706a25cfd53833ccd50ebbd654b3e124"
 
 function Write-Info    ($m) { Write-Host "[INFO]  $m" -ForegroundColor Cyan }
 function Write-Success ($m) { Write-Host "[OK]    $m" -ForegroundColor Green }
@@ -54,7 +54,18 @@ function Invoke-SafeUpdate($Directory, $ExpectedVersion) {
             New-Item -ItemType Directory -Path $temporary | Out-Null
             $engine = Join-Path $temporary 'update.py'
             $client = New-Object System.Net.WebClient
-            try { $client.DownloadFile("$RAW_BASE/config/native/update.py", $engine) } finally { $client.Dispose() }
+            try {
+                for ($attempt = 1; $attempt -le 5; $attempt++) {
+                    try {
+                        $client.DownloadFile("$RAW_BASE/config/native/update.py", $engine)
+                        if ((Get-Item -LiteralPath $engine).Length -gt 0) { break }
+                        throw 'Empty updater response'
+                    } catch {
+                        if ($attempt -eq 5) { throw }
+                        Start-Sleep -Seconds (2 * $attempt)
+                    }
+                }
+            } finally { $client.Dispose() }
             if ((Get-FileHash -LiteralPath $engine -Algorithm SHA256).Hash.ToLowerInvariant() -ne $UPDATE_ENGINE_SHA256) {
                 throw 'Updater digest mismatch; existing configuration was not changed.'
             }

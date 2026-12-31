@@ -11,13 +11,13 @@
 set -eu
 
 # ── 常量 ──────────────────────────────────────────────────────────────────────
-RAW_BASE="https://install.thingspanel.io"
+RAW_BASE="${RAW_BASE:-https://install.thingspanel.io}"
 INSTALL_DIR="${INSTALL_DIR:-/opt/thingspanel}"
 HTTP_PORT="${HTTP_PORT:-8080}"
 MQTT_PORT="${MQTT_PORT:-1883}"
 MIN_DOCKER_VERSION="20.10"
 SUDO_CMD=""
-UPDATE_ENGINE_SHA256="0133f31f11b12614f1f6ff7245f2a0eb729169173a0e6273ea730bd17cda43b6"
+UPDATE_ENGINE_SHA256="33ca547164efa09207addfde68e7cd32706a25cfd53833ccd50ebbd654b3e124"
 
 # ── 颜色输出 ──────────────────────────────────────────────────────────────────
 RED='\033[0;31m'; YELLOW='\033[1;33m'; GREEN='\033[0;32m'
@@ -31,6 +31,41 @@ step()    { echo -e "\n${BOLD}▶ $*${RESET}"; }
 
 # ── 工具函数 ──────────────────────────────────────────────────────────────────
 command_exists() { command -v "$1" >/dev/null 2>&1; }
+
+download_https_with_retry() {
+    local url="$1" destination="$2" partial attempt delay
+    case "$url" in
+        https://*) ;;
+        *) echo "[ERROR] installer downloads require HTTPS: $url" >&2; return 1 ;;
+    esac
+
+    for attempt in 1 2 3 4 5; do
+        partial="${destination}.part"
+        rm -f "$partial"
+        if command_exists curl; then
+            if curl -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 180 "$url" -o "$partial" && [ -s "$partial" ]; then
+                mv -f "$partial" "$destination"
+                return 0
+            fi
+        elif command_exists wget; then
+            if wget -q --https-only --tries=1 --timeout=30 -O "$partial" "$url" && [ -s "$partial" ]; then
+                mv -f "$partial" "$destination"
+                return 0
+            fi
+        else
+            echo "[ERROR] curl or wget is required to download installer." >&2
+            return 1
+        fi
+        rm -f "$partial"
+        if [ "$attempt" -lt 5 ]; then
+            delay=$((attempt * 2))
+            warn "下载第 ${attempt} 次失败，${delay} 秒后重试。"
+            sleep "$delay"
+        fi
+    done
+    echo "[ERROR] Could not download installer after 5 attempts: $url" >&2
+    return 1
+}
 
 check_existing_thingsvis_database() {
     command_exists python3 || error "检查已有安装的数据源需要 Python 3；旧配置未修改。"
@@ -162,14 +197,11 @@ PY
     else
         temporary="$(mktemp -d "${TMPDIR:-/tmp}/thingspanel-updater.XXXXXX")"
         engine="$temporary/update.py"
-        if command_exists curl; then
-            curl -fsSL --connect-timeout 15 --max-time 180 "$RAW_BASE/config/native/update.py" -o "$engine" || { rm -rf "$temporary"; error "更新器下载失败；现有配置未修改。"; }
-        elif command_exists wget; then
-            wget -q --timeout=180 -O "$engine" "$RAW_BASE/config/native/update.py" || { rm -rf "$temporary"; error "更新器下载失败；现有配置未修改。"; }
-        else
+        if ! command_exists curl && ! command_exists wget; then
             rm -rf "$temporary"
             error "需要 curl 或 wget；现有配置未修改。"
         fi
+        download_https_with_retry "$RAW_BASE/config/native/update.py" "$engine" || { rm -rf "$temporary"; error "更新器下载失败；现有配置未修改。"; }
         if ! python3 - "$engine" "$UPDATE_ENGINE_SHA256" <<'PY'
 import hashlib, pathlib, sys
 sys.exit(0 if hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest() == sys.argv[2] else 1)

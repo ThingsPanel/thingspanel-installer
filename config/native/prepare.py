@@ -240,6 +240,27 @@ def write_configuration_file(path, content, mode, ownership=None, lock_held=Fals
         files.durable_bytes(path, content, mode, owner)
 
 
+def configure_community_key():
+    files = update_files()
+    key = files.safe_target(CONFIG, 'community-login.pem')
+    info = files.file_info(key)
+    if info is not None:
+        if os.name == 'posix' and info['mode'] & 0o077:
+            raise RuntimeError('Existing community key is not private')
+        if not key.read_bytes().startswith(b'-----BEGIN RSA PRIVATE KEY-----'):
+            raise RuntimeError('Invalid community key format; preserve existing configuration')
+        command('openssl', 'rsa', '-in', str(key), '-check', '-noout')
+        return
+    with tempfile.TemporaryDirectory(prefix='tp-community-key-') as tmp:
+        path = Path(tmp) / 'key.pem'
+        options = ['-traditional'] if command('openssl', 'version').startswith(('OpenSSL 3.', 'OpenSSL 4.')) else []
+        command('openssl', 'genrsa', *options, '-out', str(path), '2048')
+        data = path.read_bytes()
+        if not data.startswith(b'-----BEGIN RSA PRIVATE KEY-----'):
+            raise RuntimeError('OpenSSL must produce a PKCS#1 key')
+        write_configuration_file(key, data, 0o600)
+
+
 def configure_broker_tls():
     files = update_files()
     identity = files.safe_target(CONFIG, 'broker/owner.pem')
@@ -444,6 +465,7 @@ def configure():
         os.chown(broker_dir, 0, 1883)
         broker_dir.chmod(0o750)
     configure_broker_tls()
+    configure_community_key()
     certificate = CONFIG / 'internal.crt'
     if not certificate.exists():
         command('openssl', 'req', '-x509', '-nodes', '-newkey', 'rsa:2048', '-days', '3650',

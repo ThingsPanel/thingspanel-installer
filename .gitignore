@@ -42,3 +42,4 @@ rewrite_*.py
 config/native/platform-owner.json
 config/native/platform-messages.yaml
 config/native/reader-ca.pem
+config/native/community-login.pem

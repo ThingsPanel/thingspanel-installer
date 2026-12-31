@@ -9,7 +9,7 @@ set -euo pipefail
 INSTALL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="ThingsPanel/thingspanel-installer"
 RAW_BASE="https://install.thingspanel.io"
-UPDATE_ENGINE_SHA256="0133f31f11b12614f1f6ff7245f2a0eb729169173a0e6273ea730bd17cda43b6"
+UPDATE_ENGINE_SHA256="33ca547164efa09207addfde68e7cd32706a25cfd53833ccd50ebbd654b3e124"
 
 RED='\033[0;31m'; YELLOW='\033[1;33m'; GREEN='\033[0;32m'
 BLUE='\033[0;34m'; BOLD='\033[1m'; RESET='\033[0m'
@@ -33,14 +33,22 @@ PY
     else
         temporary="$(mktemp -d "${TMPDIR:-/tmp}/thingspanel-updater.XXXXXX")"
         engine="$temporary/update.py"
-        if command -v curl >/dev/null 2>&1; then
-            curl -fsSL --connect-timeout 15 --max-time 180 "$RAW_BASE/config/native/update.py" -o "$engine" || { rm -rf "$temporary"; error "更新器下载失败；现有配置未修改。"; }
-        elif command -v wget >/dev/null 2>&1; then
-            wget -q --timeout=180 -O "$engine" "$RAW_BASE/config/native/update.py" || { rm -rf "$temporary"; error "更新器下载失败；现有配置未修改。"; }
-        else
-            rm -rf "$temporary"
-            error "需要 curl 或 wget；现有配置未修改。"
-        fi
+        for attempt in 1 2 3 4 5; do
+            if command -v curl >/dev/null 2>&1; then
+                curl -fsSL --proto '=https' --proto-redir '=https' --connect-timeout 15 --max-time 180 "$RAW_BASE/config/native/update.py" -o "$engine" && [ -s "$engine" ] && break
+            elif command -v wget >/dev/null 2>&1; then
+                wget -q --https-only --tries=1 --timeout=180 -O "$engine" "$RAW_BASE/config/native/update.py" && [ -s "$engine" ] && break
+            else
+                rm -rf "$temporary"
+                error "需要 curl 或 wget；现有配置未修改。"
+            fi
+            if [ "$attempt" -eq 5 ]; then
+                rm -rf "$temporary"
+                error "更新器下载失败；现有配置未修改。"
+            fi
+            warn "更新器下载中断，稍后重试。"
+            sleep "$((attempt * 2))"
+        done
         if ! python3 - "$engine" "$UPDATE_ENGINE_SHA256" <<'PY'
 import hashlib, pathlib, sys
 sys.exit(0 if hashlib.sha256(pathlib.Path(sys.argv[1]).read_bytes()).hexdigest() == sys.argv[2] else 1)
@@ -125,7 +133,7 @@ main() {
 
     TARGET_VERSION="${1:-}"
     if [ -z "$TARGET_VERSION" ]; then
-        TARGET_VERSION=$(curl -fsSL \
+        TARGET_VERSION=$(curl -fsSL --retry 4 --connect-timeout 15 --max-time 60 \
             "https://api.github.com/repos/${REPO}/releases/latest" \
             2>/dev/null | grep '"tag_name"' | head -1 | sed 's/.*"tag_name": *"\([^"]*\)".*/\1/' || true)
     fi

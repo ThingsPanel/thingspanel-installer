@@ -11,6 +11,7 @@ import argparse
 import ast
 import contextlib
 import hashlib
+import http.client
 import importlib.util
 import json
 import os
@@ -100,8 +101,10 @@ BROKER_ACTIVATION_FILES = ('config/native/broker/plugin-token', 'config/native/b
 PRE_TLS_WATCHED = LEGACY_WATCHED + ('config/native/owner-tokens.json', 'config/native/services.json') + BROKER_ACTIVATION_FILES
 NATIVE_OWNER_FILES = ('config/native/platform-owner.json', 'config/native/platform-messages.yaml', 'config/native/reader-ca.pem')
 PRE_NATIVE_WATCHED = PRE_TLS_WATCHED + BROKER_TLS_FILES
-ACTIVATION_FILES = ('.env',) + BROKER_ACTIVATION_FILES + BROKER_TLS_FILES + NATIVE_OWNER_FILES
-WATCHED = PRE_NATIVE_WATCHED + NATIVE_OWNER_FILES
+INSTANCE_KEY = 'config/native/community-login.pem'
+PRE_INSTANCE_WATCHED = PRE_NATIVE_WATCHED + NATIVE_OWNER_FILES
+ACTIVATION_FILES = ('.env',) + BROKER_ACTIVATION_FILES + BROKER_TLS_FILES + NATIVE_OWNER_FILES + (INSTANCE_KEY,)
+WATCHED = PRE_INSTANCE_WATCHED + (INSTANCE_KEY,)
 
 
 def make_directories(path, mode=0o755):
@@ -467,12 +470,40 @@ def render_with_fallback(root, compose):
         return compose_config(root, compose, interpolate=False)
 
 
+def retry_transfer(transfer):
+    """Retry only the download, never activation or signature verification."""
+    for attempt in range(1, 7):
+        try:
+            return transfer()
+        except (UpdateError, urllib.error.URLError, http.client.IncompleteRead, TimeoutError, ConnectionError) as error:
+            if isinstance(error, urllib.error.HTTPError) and error.code not in (408, 429, 500, 502, 503, 504):
+                raise UpdateError('Download rejected by server') from None
+            if attempt == 6:
+                raise UpdateError('Download failed after 6 attempts') from None
+            delay = min(2 ** attempt, 30)
+            print('Download interrupted. Retrying in %d seconds (%d/6).' % (delay, attempt + 1), flush=True)
+            time.sleep(delay)
+
+
 def download(url, path):
     make_directories(path.parent)
+    with tempfile.TemporaryDirectory(dir=path.parent) as directory:
+        partial = Path(directory) / 'payload'
+
+        def transfer():
+            partial.unlink(missing_ok=True)
+            download_once(url, partial)
+
+        retry_transfer(transfer)
+        os.replace(partial, path)
+        fsync_directory(path.parent)
+
+
+def download_once(url, path):
     if shutil.which('curl'):
-        args = ['curl', '-fsSL', '--connect-timeout', '15', '--max-time', '180', url, '-o', str(path)]
+        args = ['curl', '-fsSL', '--proto', '=https', '--proto-redir', '=https', '--connect-timeout', '15', '--max-time', '180', url, '-o', str(path)]
     elif shutil.which('wget'):
-        args = ['wget', '-q', '--timeout=180', '-O', str(path), url]
+        args = ['wget', '-q', '--https-only', '--tries=1', '--timeout=180', '-O', str(path), url]
     else:
         # Windows installations with Python but no curl.exe/wget do not need a
         # second downloader dependency. Tests never reach a real network.
@@ -487,7 +518,12 @@ def download(url, path):
                     if size > 16 * 1024 * 1024:
                         raise UpdateError('Downloaded installer file is too large')
                     output.write(block)
-        except (urllib.error.URLError, OSError):
+                length = response.headers.get('Content-Length')
+                if length is not None and str(size) != length.strip():
+                    raise UpdateError('Incomplete installer file')
+        except urllib.error.URLError:
+            raise
+        except OSError:
             raise UpdateError('Installer file download failed') from None
         args = None
     if args is not None:
@@ -559,7 +595,7 @@ class Transaction:
                         raise ValueError()
                 if value['mode'] > 0o7777:
                     raise ValueError()
-            if not isinstance(data['watched'], dict) or set(data['watched']) not in (set(WATCHED), set(PRE_NATIVE_WATCHED), set(PRE_TLS_WATCHED), set(LEGACY_WATCHED)):
+            if not isinstance(data['watched'], dict) or set(data['watched']) not in (set(WATCHED), set(PRE_INSTANCE_WATCHED), set(PRE_NATIVE_WATCHED), set(PRE_TLS_WATCHED), set(LEGACY_WATCHED)):
                 raise ValueError()
             for value in data['watched'].values():
                 fingerprint(value, nullable=True)
@@ -1203,7 +1239,23 @@ def prepare_optional_plugin(root, supplied_trust_root=None, *, allow_download=Fa
             if info is None or info['sha256'] != digest:
                 raise UpdateError('Downloaded plugin helper does not match the installer pin: ' + relative)
         helpers = load_plugin_helpers(helper_root)
+
+        def fetch_plugin(url, destination, limit):
+            def transfer():
+                try:
+                    helpers._download_stream(url, destination, limit)
+                except helpers.PluginBundleError as error:
+                    if isinstance(error.__cause__, (urllib.error.URLError, http.client.IncompleteRead,
+                                                    TimeoutError, ConnectionError)):
+                        raise error.__cause__
+                    raise
+            try:
+                retry_transfer(transfer)
+            except UpdateError as error:
+                raise helpers.PluginBundleError('Plugin download failed') from error
+
         staged = helpers.stage_plugin_bundle(platform, trust_root=trust, stage_parent=parent,
+                                             downloader=fetch_plugin,
                                              accept_catalog=accept_catalog, containerd=containerd,
                                              connectors=True)
         if staged is None:

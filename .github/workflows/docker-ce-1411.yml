@@ -1,0 +1,134 @@
+name: Community Docker 1.4.11 packaging
+on:
+  push:
+    branches: [release/docker-ce-1411]
+    paths: ['.github/workflows/docker-ce-1411.yml']
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check original registry login
+        uses: docker/login-action@v3
+        with:
+          registry: registry.cn-hangzhou.aliyuncs.com
+          username: ${{ secrets.IMAGE_USER }}
+          password: ${{ secrets.IMAGE_PASS }}
+      - name: Verify published Linux manifests
+        run: |
+          docker buildx imagetools inspect registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-vue:v1.4.10 --raw | jq -e '[.manifests[].platform | select(.os=="linux") | .architecture] | contains(["amd64","arm64"])'
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify plugin bundle and catalog tools
+        run: python3 -B -m unittest discover -s tools -p 'test_*.py'
+
+      - name: Create test .env
+        run: |
+          cat > .env << 'EOF'
+          DATA_DIR=./data
+          TZ=Asia/Shanghai
+          TP_BROKER_DATABASE_DSN=host=postgres user=postgres password=syntax-check dbname=ThingsPanel sslmode=disable
+          TP_JWT_KEY=syntax-check-only
+          TP_AUTOMATION_TOKEN=syntax-check-only
+          TP_MQTT_USER=syntax-check-only
+          TP_MQTT_PASSWORD=syntax-check-only
+          TP_NATIVE_DB_PASSWORD=syntax-check-only
+          TP_NOTIFICATION_KEYRING_B64=syntax-check-only
+          EOF
+          python3 config/native/prepare.py
+
+      - name: Validate docker-compose syntax
+        run: docker compose config --quiet
+
+      - name: Validate nginx config syntax
+        run: |
+          if [ -f niginx.conf ]; then
+            docker run --rm \
+              --add-host backend:127.0.0.1 \
+              --add-host thingsvis-server:127.0.0.1 \
+              --add-host thingsvis-studio:127.0.0.1 \
+              --add-host encore-api:127.0.0.1 \
+              --add-host notification-core:127.0.0.1 \
+              -v "$PWD/config/native:/run/config:ro" \
+              -v "$PWD/niginx.conf:/etc/nginx/nginx.conf:ro" \
+              nginx:alpine nginx -t
+          fi
+
+      - name: Check script syntax (bash)
+        run: |
+          bash -n install.bash
+          bash -n install.sh
+          bash -n upgrade.sh
+          bash -n uninstall.sh
+
+  build-windows:
+    runs-on: windows-latest
+    needs: validate
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pin this test package to the reviewed Docker configuration
+        shell: bash
+        run: |
+          sed -i "s|https://install.thingspanel.io|https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA|g;s|thingspanel-installer/main/|thingspanel-installer/$GITHUB_SHA/|g" install.ps1 install.core.ps1 upgrade.ps1
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Create placeholder icon (if not exists)
+        shell: pwsh
+        run: |
+          $iconDir = "packaging\windows\assets"
+          New-Item -ItemType Directory -Path $iconDir -Force | Out-Null
+          if (-not (Test-Path "$iconDir\thingspanel.ico")) {
+            Copy-Item "$env:SystemRoot\System32\shell32.dll" "$iconDir\thingspanel.ico" -ErrorAction SilentlyContinue || $true
+          }
+          if (-not (Test-Path "$iconDir\sidebar.bmp")) {
+            [System.IO.File]::WriteAllBytes("$iconDir\sidebar.bmp", [byte[]]@(66,77,58,0,0,0,0,0,0,0,54,0,0,0,40,0,0,0,1,0,0,0,1,0,0,0,1,0,24,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,96,0))
+          }
+
+      - name: Build Windows installer
+        shell: cmd
+        env:
+          TP_VERSION: v1.4.11
+        run: |
+          if not exist dist\windows mkdir dist\windows
+          "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" /DTP_VERSION=%TP_VERSION% packaging\windows\ThingsPanel-Setup.iss
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-installer
+          path: dist/windows/ThingsPanel-Setup-*.exe
+          retention-days: 7
+
+  build-macos:
+    runs-on: macos-latest
+    needs: validate
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pin this test package to the reviewed Docker configuration
+        run: |
+          sed -i '' "s|https://install.thingspanel.io|https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA|g" install.bash install.sh upgrade.sh
+      - name: Make scripts executable
+        run: |
+          chmod +x packaging/macos/build.sh
+          chmod +x packaging/macos/scripts/preinstall
+          chmod +x packaging/macos/scripts/postinstall
+
+      - name: Build macOS installer
+        env:
+          TP_VERSION: v1.4.11
+        run: ./packaging/macos/build.sh
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: macos-installer
+          path: dist/macos/ThingsPanel-*.pkg
+          retention-days: 7

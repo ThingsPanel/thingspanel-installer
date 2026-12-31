@@ -92,3 +92,10 @@ begin
     end;
   end;
 end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := '';
+  if FileExists(ExpandConstant('{app}\docker-compose.yml')) then
+    Result := 'Community v1.4.11 requires a new installation. Existing configuration preserved.';
+end;

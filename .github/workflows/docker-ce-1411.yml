@@ -1,4 +1,4 @@
-name: Community Docker 1.4.11 packaging
+name: Community Docker 1.4.11 fresh installation packages
 on:
   push:
     branches: [release/docker-ce-1411]

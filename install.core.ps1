@@ -8,6 +8,10 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+$composePath = Join-Path $InstallDir 'docker-compose.yml'
+if ((Test-Path $composePath) -and -not (Select-String -Quiet -SimpleMatch 'thingspanel-vue:v1.4.11' -Path $composePath)) {
+    throw "Community v1.4.11 requires a new installation. Existing configuration preserved."
+}
 $env:PYTHONUTF8 = '1'
 if (-not (Get-Command openssl -ErrorAction SilentlyContinue)) {
     $git = Get-Command git.exe -ErrorAction SilentlyContinue

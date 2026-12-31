@@ -106,3 +106,44 @@ class CommunityKey(unittest.TestCase):
                     prepare.configure_community_key()
                 self.assertEqual(key.read_text(), 'invalid')
             self.assertNotEqual(*fingerprints)
+
+class LinuxDependencies(unittest.TestCase):
+    def simulate(self, files, existing=False):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            if existing:
+                (base / 'docker-compose.yml').write_text('image: thingspanel-vue:v1.4.10')
+            for filename in files:
+                script = base / filename
+                script.write_text('#!/bin/sh\nexit 0\n')
+                script.chmod(0o755)
+            source = (ROOT / 'install.bash').read_text().split('# ── 主流程')[0]
+            result = subprocess.run(['/bin/bash', '-c', source + """
+OS=Linux
+ARCH=x86_64
+INSTALL_DIR=$1
+id() { echo 0; }
+grep() { /usr/bin/grep "$@"; }
+run_privileged() { echo "$@"; }
+apt-cache() { echo "  Candidate: 2.27.1"; }
+PATH=$1
+ensure_linux_dependencies
+""", 'test', temp], text=True, capture_output=True)
+            return result
+
+    def test_clean_apt_host(self):
+        result = self.simulate(['apt-get'])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for pkg in ['python3', 'openssl', 'docker-ce', 'docker-compose-plugin', 'enable --now docker']:
+            self.assertIn(pkg, result.stdout)
+
+    def test_no_changes_to_working_engine(self):
+        result = self.simulate(['python3', 'openssl', 'docker'])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn('install -y', result.stdout)
+
+    def test_stop_before_changing_stable(self):
+        result = self.simulate(['apt-get'], True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn('已有其他版本', result.stderr)
+        self.assertNotIn('install -y', result.stdout)

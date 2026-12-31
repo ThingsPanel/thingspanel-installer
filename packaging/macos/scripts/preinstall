@@ -1,6 +1,11 @@
 #!/usr/bin/env bash
 set -e
 
+if [ -e /opt/thingspanel/docker-compose.yml ]; then
+  echo "Community v1.4.11 requires a new installation. Existing configuration preserved." >&2
+  exit 1
+fi
+
 if [ ! -d "/Applications/Docker.app" ]; then
   osascript -e 'display dialog "ThingsPanel requires Docker Desktop. Please install Docker Desktop first." buttons {"Open Download Page", "Cancel"} default button "Open Download Page" with icon stop' 2>/dev/null && \
     open "https://www.docker.com/products/docker-desktop" || true

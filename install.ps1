@@ -31,10 +31,10 @@ function Invoke-ScriptDownload($url) {
 
 Write-Host "[INFO]  Downloading installer from $URL1" -ForegroundColor Cyan
 
-$scriptContent = Invoke-ScriptDownload $URL1
-if ([string]::IsNullOrWhiteSpace($scriptContent)) {
-    Write-Host "[INFO]  Primary URL failed, trying fallback..." -ForegroundColor Yellow
-    $scriptContent = Invoke-ScriptDownload $URL2
+for ($i = 1; $i -le 6; $i++) {
+    $scriptContent = if ($i % 2) { Invoke-ScriptDownload $URL1 } else { Invoke-ScriptDownload $URL2 }
+    if (-not [string]::IsNullOrWhiteSpace($scriptContent)) { break }
+    if ($i -lt 6) { Start-Sleep -Seconds (2 * $i) }
 }
 
 if ([string]::IsNullOrWhiteSpace($scriptContent)) {

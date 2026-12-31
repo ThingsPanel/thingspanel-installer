@@ -251,6 +251,58 @@ check_os() {
     success "操作系统: $OS ($ARCH)"
 }
 
+ensure_linux_dependencies() {
+    [ "$OS" = Linux ] || return 0
+    case "$ARCH" in x86_64|aarch64|arm64) ;; *) error "本次 Linux 安装支持 x86_64 或 ARM64。" ;; esac
+    if [ -f "$INSTALL_DIR/docker-compose.yml" ] && ! grep -Fq 'thingspanel-vue:v1.4.11' "$INSTALL_DIR/docker-compose.yml"; then
+        error "已有其他版本，本次只支持全新测试环境，旧配置未修改。"
+    fi
+    if [ "$(id -u)" -ne 0 ] && ! docker info >/dev/null 2>&1; then
+        command_exists sudo || error "请使用有管理员权限的账户安装 Docker。"
+        SUDO_CMD=sudo
+        docker() { sudo docker "$@"; }
+    fi
+    local packages=() new_engine=0 compose="" pkg
+    command_exists python3 || packages+=(python3)
+    command_exists openssl || packages+=(openssl)
+    if ! type -P docker >/dev/null; then
+        new_engine=1
+    fi
+    if ! docker compose version >/dev/null 2>&1; then compose=needed; fi
+    if [ "${#packages[@]}" -eq 0 ] && [ "$new_engine" -eq 0 ] && [ -z "$compose" ]; then return 0; fi
+    if [ "$(id -u)" -ne 0 ]; then
+        command_exists sudo || error "缺少依赖，需要 sudo 安装。"
+        SUDO_CMD=sudo
+    fi
+    step "通过系统软件源安装缺少的依赖"
+    if command_exists apt-get; then
+        run_privileged apt-get -o Acquire::Retries=5 update
+        if [ "$new_engine" -eq 1 ]; then
+            if LC_ALL=C apt-cache policy docker-ce | grep -Eq 'Candidate: [0-9]'; then packages+=(docker-ce docker-ce-cli); else packages+=(docker.io); fi
+        fi
+        if [ -n "$compose" ]; then
+            compose=""
+            for pkg in docker-compose-plugin docker-compose-v2 docker-compose; do
+                if LC_ALL=C apt-cache policy "$pkg" | grep -Eq 'Candidate: ([0-9]+:)?([2-9]|[1-9][0-9]+)\.'; then
+                    compose=$pkg
+                    break
+                fi
+            done
+            [ -n "$compose" ] || error "系统源缺少 Docker Compose v2，请启用包含 Compose v2 的软件源。"
+            packages+=("$compose")
+        fi
+        run_privileged env DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=5 install -y --no-remove "${packages[@]}"
+    elif command_exists dnf; then
+        if [ "$new_engine" -eq 1 ]; then packages+=(docker-ce docker-ce-cli); fi
+        if [ -n "$compose" ]; then packages+=(docker-compose-plugin); fi
+        run_privileged dnf --setopt=retries=5 install -y "${packages[@]}"
+    else
+        error "无法通过系统源安装缺少的依赖，请先准备 Docker、Compose v2、Python 3.8+ 和 OpenSSL。"
+    fi
+    if [ "$new_engine" -eq 1 ]; then run_privileged systemctl enable --now docker; fi
+}
+
+
 check_docker() {
     step "检测 Docker"
     if ! command_exists docker; then
@@ -331,7 +383,7 @@ print_success() {
     echo "  查看服务状态:  docker compose -f ${INSTALL_DIR}/docker-compose.yml ps"
     echo "  查看后端日志:  docker compose -f ${INSTALL_DIR}/docker-compose.yml logs -f backend"
     echo "  停止所有服务:  docker compose -f ${INSTALL_DIR}/docker-compose.yml down"
-    echo "  升级到新版本:  ${INSTALL_DIR}/upgrade.sh"
+    echo "  首次使用请在可信网络中打开 Web 界面，按页面提示创建首位管理员。"
     echo ""
 }
 
@@ -339,6 +391,7 @@ print_success() {
 main() {
     print_banner
     check_os
+    ensure_linux_dependencies
     check_docker
     check_existing_thingsvis_database
     check_ports

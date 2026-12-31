@@ -62,6 +62,12 @@ jobs:
           ARCH: ${{ matrix.arch }}
         run: |
           for i in runtime vue mosquitto; do docker load -i "$i.gz"; done
+          docker build -t ce-web:v1.4.11 - <<'EOF'
+          FROM ce-vue:v1.4.11
+          RUN find /usr/share/nginx/html -type d -exec chmod 755 {} + && find /usr/share/nginx/html -type f -exec chmod 644 {} +
+          EOF
+          docker run --rm -u nginx --entrypoint sh ce-web:v1.4.11 -ec 'test -r /usr/share/nginx/html/index.html; test -x /usr/share/nginx/html/assets'
+          docker tag ce-web:v1.4.11 ce-vue:v1.4.11
           docker build --build-arg ARCH="$ARCH" -t ce-go:v1.4.11 -f- bin <<'EOF'
           FROM runtime:v1.4.11
           ARG ARCH

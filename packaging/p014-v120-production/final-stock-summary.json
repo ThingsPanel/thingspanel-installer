@@ -1,0 +1,50 @@
+{
+  "run_id": 52887606696,
+  "attempt": 1,
+  "head_sha": "aaf8ec3c26431376634c3bed468e1869c0a6b692",
+  "conclusion": "success",
+  "approved_candidate_inputs": {
+    "candidate_index": "sha256:01276571aed57346059321d95cacbd3ccf9c6b207e7474cfc1bbed2610a41563",
+    "candidate_amd64_child": "sha256:caf864537bfe3d8cbaa32212e50f7f3226aba605cca88afcff4b4ab90e8ff51d",
+    "candidate_amd64_config": "sha256:3060431789ea2a3d8c7d9d9e96ca94907c036d685102d4652733e154814b236e",
+    "candidate_amd64_app_sha256": "d40549b781d1acc0afdd7c5f5fddff7d0edfe7ab3d45532da0722707524df6c2",
+    "candidate_version": "1.0.3"
+  },
+  "all_three_lanes_verified_official_artifact_digest": true,
+  "lanes": [
+    {
+      "lane": "raw",
+      "job_id": 163731544876,
+      "status": "success",
+      "duration_seconds": 273.0,
+      "artifact_id": 18298585153,
+      "zip_bytes": 2405,
+      "zip_sha256": "abcef9e626bc5849dacf649818fcb4309252ff810518bf03fda4181f6e9978f2",
+      "acceptance_bytes": 6682,
+      "acceptance_sha256": "b0d6e98a6246905ddab8ccc831c8bb04a1703e036c17f2fceb391cb8b15baaf9"
+    },
+    {
+      "lane": "d006",
+      "job_id": 163731545103,
+      "status": "success",
+      "duration_seconds": 316.0,
+      "artifact_id": 18298640120,
+      "zip_bytes": 2673,
+      "zip_sha256": "560026192e4c689295f79d8f6d1e49e544040d7dca5a9ea8962610ffaa25a67e",
+      "acceptance_bytes": 7121,
+      "acceptance_sha256": "1a4ff9ce6e03a47b8c8f43aa7187d1985049d24c77d9972802c00b03b428cf92"
+    },
+    {
+      "lane": "reviewed",
+      "job_id": 163731545235,
+      "status": "success",
+      "duration_seconds": 1397.0,
+      "artifact_id": 18299126182,
+      "zip_bytes": 2987,
+      "zip_sha256": "ffafedc270c78f6dc85c9d2ecbe639f05f395cc03f6e6710fa27dded09a991b4",
+      "acceptance_bytes": 9080,
+      "acceptance_sha256": "0fb3059e5630a9f9c3e396edaf9e98d3cf65a18be299185acc8d7ee1b8bb9119"
+    }
+  ],
+  "scope": "AMD64 exact raw image install and actual running app, D006 single baseline/current/history/online/unbind+single fixture GET; D014 DE-LU invalid license and representative positive plus D012 DK1/DK2 and two Tempo contract fixture workflows. Synthetic CA-only, no live supplier/real hardware/503 recovery or ARM stock claim. Lab signed test only; not official package sign/release/default/market."
+}

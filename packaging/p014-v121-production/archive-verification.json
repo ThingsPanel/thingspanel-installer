@@ -1,0 +1,239 @@
+{
+  "asset_ids": null,
+  "draft_id": null,
+  "images": {
+    "amd64": {
+      "actual_user": "65534:65534",
+      "app_sha256": "e5d5538e528c3c28ff10fb310785b34e22a1fce769695df0aa17b8e1258e1e1a",
+      "archive_result": "PASS archive-only original immutable blob proof, stock/current validators",
+      "buildinfo": {
+        "build_settings": {
+          "-buildmode": "exe",
+          "-compiler": "gc",
+          "-trimpath": "true",
+          "CGO_ENABLED": "0",
+          "GOAMD64": "v1",
+          "GOARCH": "amd64",
+          "GOOS": "linux"
+        },
+        "dependencies": {
+          "github.com/eclipse/paho.mqtt.golang": [
+            "v1.5.0",
+            "h1:EH+bUVJNgttidWFkLLVKaQPGmkTUfQQqjOsyvMGvD6o="
+          ],
+          "github.com/gorilla/websocket": [
+            "v1.5.3",
+            "h1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg="
+          ],
+          "github.com/thingspanel/device-connector-sdk-go": [
+            "v1.1.0",
+            "h1:kD6ayox2ocGm7a/FW4LkwMJ5kN0dQqhQ2T4iMhX8G6g="
+          ],
+          "golang.org/x/net": [
+            "v0.27.0",
+            "h1:5K3Njcw06/l2y9vpGCSdcxWOYHOUk3dVNGDXN+FvAys="
+          ],
+          "golang.org/x/sync": [
+            "v0.7.0",
+            "h1:YsImfSBoP9QPYL0xyKJPq0gcaJdG3rInoqxTWbfQu9M="
+          ]
+        },
+        "go_version": "go1.22.12"
+      },
+      "copy_layer_proofs": [
+        {
+          "diff_id": "sha256:213ce448c85145fc99c3316dc838c9c17eea0222549e16a7e0b63ed6acf92fbf",
+          "digest": "sha256:4f7b22a03411d67aa09443724f5ba5a28683d745ca11382327961846c568bbeb",
+          "size": 2971501
+        },
+        {
+          "diff_id": "sha256:03107affb47c2936ea922345ad42cfd40b42064114216303bdfa0240445897e7",
+          "digest": "sha256:15ff50026140c7282f665af0c837c850f9f390c60824202fd5e8082f57f9a562",
+          "size": 5817
+        },
+        {
+          "diff_id": "sha256:69703bf72d98c3eb9f20ebc4f66d60adab8a3d6a128dcc9343238c33d6f259cc",
+          "digest": "sha256:28c50119cc12ae1fea2b4a1eded3f3b3b49d5cfaf053e2ce41d2b7237018215f",
+          "size": 11984
+        }
+      ],
+      "diff_ids": [
+        "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2",
+        "sha256:922f37caec51765ab5162f5b29523514bbcfd48959c187ddb91de63eefc8f792",
+        "sha256:213ce448c85145fc99c3316dc838c9c17eea0222549e16a7e0b63ed6acf92fbf",
+        "sha256:03107affb47c2936ea922345ad42cfd40b42064114216303bdfa0240445897e7",
+        "sha256:69703bf72d98c3eb9f20ebc4f66d60adab8a3d6a128dcc9343238c33d6f259cc"
+      ],
+      "image_archive_sha256": "afb539bbf4680bb366bbdd7b352108e5699ba87649c04b8b0cecf580c9f25fce",
+      "image_archive_size": 6881280,
+      "image_id": "sha256:6b657b9120399fd641740b288d02d532cd0e40c75c40ead2869e1e7326786b87",
+      "layer_descriptors": [
+        {
+          "diff_id": "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2",
+          "digest": "sha256:25f1d6b1951ac8eb3740558fe94cb83d377bdadf95fd9f98b50d2e1b96130471",
+          "size": 3630321
+        },
+        {
+          "diff_id": "sha256:922f37caec51765ab5162f5b29523514bbcfd48959c187ddb91de63eefc8f792",
+          "digest": "sha256:d243676efecd05e13244cbcb90120229f1eba1270649da299ff43ae48d6eed7a",
+          "size": 243134
+        },
+        {
+          "diff_id": "sha256:213ce448c85145fc99c3316dc838c9c17eea0222549e16a7e0b63ed6acf92fbf",
+          "digest": "sha256:4f7b22a03411d67aa09443724f5ba5a28683d745ca11382327961846c568bbeb",
+          "size": 2971501
+        },
+        {
+          "diff_id": "sha256:03107affb47c2936ea922345ad42cfd40b42064114216303bdfa0240445897e7",
+          "digest": "sha256:15ff50026140c7282f665af0c837c850f9f390c60824202fd5e8082f57f9a562",
+          "size": 5817
+        },
+        {
+          "diff_id": "sha256:69703bf72d98c3eb9f20ebc4f66d60adab8a3d6a128dcc9343238c33d6f259cc",
+          "digest": "sha256:28c50119cc12ae1fea2b4a1eded3f3b3b49d5cfaf053e2ce41d2b7237018215f",
+          "size": 11984
+        }
+      ],
+      "license_file_sha256": {
+        "licenses/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/LICENSE_SCOPE.md": "37bc948cd7a6122882393af0f69a2a85e6877b562f850a2d4cf6231729e0521c",
+        "licenses/NOTICE": "0581322c39cd36c807dfcc966c7c280e1937e7eed84649b171e0a64ec096166a",
+        "licenses/third-party/Go-stdlib-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/Go-stdlib-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/ThingsPanel-SDK-LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/ThingsPanel-SDK-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d"
+      },
+      "manifest_id": "sha256:65f7d994c767e82becf726b70087ef6d27e5daf8aace3b6ce77ed924f4f04919",
+      "release_asset": "energy-data-image-linux-amd64.tar",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-energy-data:compatibility-test-amd64",
+      "runtime_base_diff_ids": [
+        "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2"
+      ]
+    },
+    "arm64": {
+      "actual_user": "65534:65534",
+      "app_sha256": "4cfbab5559fb05f02b144dd6fa5dc1fcb624b8ad86718175736ef2faac13ef18",
+      "archive_result": "PASS archive-only original immutable blob proof, stock/current validators",
+      "buildinfo": {
+        "build_settings": {
+          "-buildmode": "exe",
+          "-compiler": "gc",
+          "-trimpath": "true",
+          "CGO_ENABLED": "0",
+          "GOARCH": "arm64",
+          "GOOS": "linux"
+        },
+        "dependencies": {
+          "github.com/eclipse/paho.mqtt.golang": [
+            "v1.5.0",
+            "h1:EH+bUVJNgttidWFkLLVKaQPGmkTUfQQqjOsyvMGvD6o="
+          ],
+          "github.com/gorilla/websocket": [
+            "v1.5.3",
+            "h1:saDtZ6Pbx/0u+bgYQ3q96pZgCzfhKXGPqt7kZ72aNNg="
+          ],
+          "github.com/thingspanel/device-connector-sdk-go": [
+            "v1.1.0",
+            "h1:kD6ayox2ocGm7a/FW4LkwMJ5kN0dQqhQ2T4iMhX8G6g="
+          ],
+          "golang.org/x/net": [
+            "v0.27.0",
+            "h1:5K3Njcw06/l2y9vpGCSdcxWOYHOUk3dVNGDXN+FvAys="
+          ],
+          "golang.org/x/sync": [
+            "v0.7.0",
+            "h1:YsImfSBoP9QPYL0xyKJPq0gcaJdG3rInoqxTWbfQu9M="
+          ]
+        },
+        "go_version": "go1.22.12"
+      },
+      "copy_layer_proofs": [
+        {
+          "diff_id": "sha256:6bce7e99ae179de3e0b99639ee78190470ba8d86c7c540ebf408715a2c5646d9",
+          "digest": "sha256:ca1e12af7491dac8571c09ac8826ac2eb2616340ca682de9c51de69a53dac4aa",
+          "size": 2752233
+        },
+        {
+          "diff_id": "sha256:8b13c3c48813658af7666e9d24964b50e6271a80931c938d2ac9ce879284e5b8",
+          "digest": "sha256:e31129ef1616ba577dc1e2c1d50ceaa2dea41cbf1fa3a43694c0461a3ba530b1",
+          "size": 5817
+        },
+        {
+          "diff_id": "sha256:848a9574530081a81b1e08cc336808c4d1b1cb5104955cce7f2e7ccaa71adf9f",
+          "digest": "sha256:e99f90e65ec1f28f2b5a59df791c5ebf5370e26cda1e39851a870326923acaff",
+          "size": 11984
+        }
+      ],
+      "diff_ids": [
+        "sha256:88b4fba61c4c714a2fc173ddf7e9324a257304696830bf41ad28ecc58c11c95f",
+        "sha256:04a801cf02d36c4d4cb0ecc9ddaec185727817f4cdd37bfadb0100ec156d58d5",
+        "sha256:6bce7e99ae179de3e0b99639ee78190470ba8d86c7c540ebf408715a2c5646d9",
+        "sha256:8b13c3c48813658af7666e9d24964b50e6271a80931c938d2ac9ce879284e5b8",
+        "sha256:848a9574530081a81b1e08cc336808c4d1b1cb5104955cce7f2e7ccaa71adf9f"
+      ],
+      "image_archive_sha256": "a247faf014dfca6df461c26226773494694a72100e627b84caf64c829df0e0d6",
+      "image_archive_size": 7127040,
+      "image_id": "sha256:89bebbf6cbc889db696e2046c70f83ee1500a73d5b8f6f9526524ced85dca4ac",
+      "layer_descriptors": [
+        {
+          "diff_id": "sha256:88b4fba61c4c714a2fc173ddf7e9324a257304696830bf41ad28ecc58c11c95f",
+          "digest": "sha256:3f26bc2dec0b515f1c2818f6e13a8f1da1f88179a008445d4e587233386bff78",
+          "size": 4092319
+        },
+        {
+          "diff_id": "sha256:04a801cf02d36c4d4cb0ecc9ddaec185727817f4cdd37bfadb0100ec156d58d5",
+          "digest": "sha256:ac76549ea36f20eead7431430a31ba00ba1bcbb712391e14b3f8a447786aed62",
+          "size": 245799
+        },
+        {
+          "diff_id": "sha256:6bce7e99ae179de3e0b99639ee78190470ba8d86c7c540ebf408715a2c5646d9",
+          "digest": "sha256:ca1e12af7491dac8571c09ac8826ac2eb2616340ca682de9c51de69a53dac4aa",
+          "size": 2752233
+        },
+        {
+          "diff_id": "sha256:8b13c3c48813658af7666e9d24964b50e6271a80931c938d2ac9ce879284e5b8",
+          "digest": "sha256:e31129ef1616ba577dc1e2c1d50ceaa2dea41cbf1fa3a43694c0461a3ba530b1",
+          "size": 5817
+        },
+        {
+          "diff_id": "sha256:848a9574530081a81b1e08cc336808c4d1b1cb5104955cce7f2e7ccaa71adf9f",
+          "digest": "sha256:e99f90e65ec1f28f2b5a59df791c5ebf5370e26cda1e39851a870326923acaff",
+          "size": 11984
+        }
+      ],
+      "license_file_sha256": {
+        "licenses/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/LICENSE_SCOPE.md": "37bc948cd7a6122882393af0f69a2a85e6877b562f850a2d4cf6231729e0521c",
+        "licenses/NOTICE": "0581322c39cd36c807dfcc966c7c280e1937e7eed84649b171e0a64ec096166a",
+        "licenses/third-party/Go-stdlib-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/Go-stdlib-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+        "licenses/third-party/ThingsPanel-SDK-LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "licenses/third-party/ThingsPanel-SDK-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+        "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+        "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+        "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+        "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d"
+      },
+      "manifest_id": "sha256:394c34f4b74034402f0dfb7ae7816e496825dfbd25c3e9787761732d585139d7",
+      "release_asset": "energy-data-image-linux-arm64.tar",
+      "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-energy-data:compatibility-test-arm64",
+      "runtime_base_diff_ids": [
+        "sha256:88b4fba61c4c714a2fc173ddf7e9324a257304696830bf41ad28ecc58c11c95f"
+      ]
+    }
+  },
+  "new_release_tag": null,
+  "plan_sha256": "ef95097e4e684bfcc8e34db32fcbf89dfdd4b7bd68bbd58075fff2e6ec659c9a",
+  "public_index": "ghcr.io/thingspanel/thingspanel-connector-energy-data@sha256:66509dffa314e75823a3eb5fb8c27f5d61c0d9e8ae297f7807e317caafadd53f",
+  "root_signing_review": null,
+  "schema": "tp819-p014-exact-candidate-archive-only-v1",
+  "source_commit": "4d2fbdcc4ad363a0afea6e5fdf79ad53966362fe",
+  "source_tree": "fd6a05faceff4250bd5b1a748c8e2bbfe4c3d2c2",
+  "status": "archive-only proof; final stock fixture/raw/arm gate and root signer review pending; never dispatchable"
+}

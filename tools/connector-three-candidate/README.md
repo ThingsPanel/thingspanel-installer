@@ -62,3 +62,7 @@ Independent NexBlue release 502383656, plugin-connectors-v1.0.17 / 1.6.13, relea
 ## Current active v120 (2026-12-31 12:00 CST)
 
 Official release 504841408, plugin-connectors-v1.0.20 / 1.6.16, release commit ed07e6f5d0ea10fbb190d4f1a69be7d9bfd949e2, activation e355ee1939bd3a2baf25a87d3e238384e3ff32f4. All four live signatures verify against the tracked official root; all eight live files match released SHA/size. Only energy-data changes to 1.0.3; other 99 rows, 198 archive metadata and both Agent binaries are identical to v117. Both replacement archives downloaded and verified. Four additions remain unchanged; new unsigned review-only generation must preserve all 100 current rows. Earlier examples/counts and v117 proof are historical. No signing or release permission inferred.
+
+## Current active v121 (2026-12-31 14:20 CST)
+
+Official release 504965385, plugin-connectors-v1.0.21 / 1.6.17, release commit d61b270074bdd99d451e8c245a2c80393eb565da, activation 53d0ee8c12299f06d19cd7a1336b921de108d1fa. All four live signatures verified, all eight live files match release SHA/size and tracked files. Only energy-data changes to 1.0.4; the other 99 rows, 198 archive assets and both Agents are unchanged. Both replacement archives downloaded and verified. Four approved candidate archives remain unchanged. New review must preserve 100 current rows; earlier counts and previews historical. This is unsigned review tooling, not release or signing authorization.

@@ -3,8 +3,8 @@ import json,pathlib,re
 ROOT=pathlib.Path(__file__).resolve().parent
 pins=json.loads((ROOT/'baseline-pins.json').read_text())
 lock=json.loads((ROOT/'expected-lock.json').read_text())
-assert pins['tag']=='plugin-connectors-v1.0.20' and pins['commit']=='ed07e6f5d0ea10fbb190d4f1a69be7d9bfd949e2'
-carry=json.loads((ROOT/'baseline-transition-v117-v120.json').read_text())
+assert pins['tag']=='plugin-connectors-v1.0.21' and pins['commit']=='d61b270074bdd99d451e8c245a2c80393eb565da'
+carry=json.loads((ROOT/'baseline-transition-v120-v121.json').read_text())
 assert len(carry['previous_assets'])==198 and len(carry['replacement_archives'])==2
 assert set(carry['replacement_archives'])=={'energy-data-image-linux-amd64.tar','energy-data-image-linux-arm64.tar'}
 assert all(pins['assets'][k]==v for k,v in carry['previous_assets'].items() )
@@ -41,7 +41,7 @@ if (ROOT/'baseline'/'release.json').exists():
    assert next(entry for entry in cat['plugins'] if entry['id']=='dali2')['version']=='1.1.0'
    assert next(entry for entry in cat['plugins'] if entry['id']=='tuya-local')['version']=='0.1.0'
    assert next(entry for entry in cat['plugins'] if entry['id']=='nexblue-cloud')['version']=='0.1.0'
-   assert next(entry for entry in cat['plugins'] if entry['id']=='energy-data')['version']=='1.0.3'
+   assert next(entry for entry in cat['plugins'] if entry['id']=='energy-data')['version']=='1.0.4'
    for entry in cat['plugins']:
     p=pins['assets'][_release_image_name(entry['id'],arch)]
     assert p['sha256']==entry['image_archive_sha256']

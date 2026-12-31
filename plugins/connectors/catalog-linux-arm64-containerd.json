@@ -3346,11 +3346,11 @@
    "identity": {
     "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
    },
-   "image_archive_sha256": "ef0f1fe7725a7f613e1f102547e99533502fecb37221777aa1a1626756c64b7e",
-   "image_archive_size": 7116800,
-   "image_id": "sha256:2b071e4647af43a62f96833d8dfde9ef2d928e4567520949f3d391b039f2c538",
+   "image_archive_sha256": "a247faf014dfca6df461c26226773494694a72100e627b84caf64c829df0e0d6",
+   "image_archive_size": 7127040,
+   "image_id": "sha256:394c34f4b74034402f0dfb7ae7816e496825dfbd25c3e9787761732d585139d7",
    "image_platform": "linux/arm64",
-   "installer_commit": "ed07e6f5d0ea10fbb190d4f1a69be7d9bfd949e2",
+   "installer_commit": "d61b270074bdd99d451e8c245a2c80393eb565da",
    "kind": "service",
    "platform": {
     "binding": "none",
@@ -3367,8 +3367,8 @@
      "service_type": 2
     }
    },
-   "source_commit": "197e2129a85c1a335c4b3f497a27244093461b5a",
-   "version": "1.0.3"
+   "source_commit": "4d2fbdcc4ad363a0afea6e5fdf79ad53966362fe",
+   "version": "1.0.4"
   },
   {
    "args": [],
@@ -4832,9 +4832,9 @@
    "version": "0.1.0"
   }
  ],
- "published_at": 1798687008,
- "release_tag": "plugin-connectors-v1.0.20",
+ "published_at": 1798696404,
+ "release_tag": "plugin-connectors-v1.0.21",
  "schema": "thingspanel.plugin-catalog.v1",
  "target_platform": "linux/arm64",
- "version": "1.6.16"
+ "version": "1.6.17"
 }

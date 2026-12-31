@@ -1,0 +1,97 @@
+P014 real platform acceptance: Linux x86_64 GitHub-hosted Docker Engine, no registry/market publication, synthetic fixtures only
+PASS candidate runtime parent 4d2fbdcc4ad363a0afea6e5fdf79ad53966362fe tree fd6a05faceff4250bd5b1a748c8e2bbfe4c3d2c2 test head 954bfa22c7467f2e61464ff1e09e395141812c7b
+PASS actual reviewed package receipt binding 006e504183fa135d85988dcca805e320424c33ecadb773708672184c0af78c9b
+PASS immutable OCI index sha256:66509dffa314e75823a3eb5fb8c27f5d61c0d9e8ae297f7807e317caafadd53f amd64 child sha256:65f7d994c767e82becf726b70087ef6d27e5daf8aace3b6ce77ed924f4f04919 config sha256:6b657b9120399fd641740b288d02d532cd0e40c75c40ead2869e1e7326786b87 arm64 child descriptor sha256:394c34f4b74034402f0dfb7ae7816e496825dfbd25c3e9787761732d585139d7
+PASS pinned acceptance inputs candidate version 1.0.4 expected app SHA256 e5d5538e528c3c28ff10fb310785b34e22a1fce769695df0aa17b8e1258e1e1a lane raw
+PASS combined-exact-package-preflight
+test source 954bfa22c7467f2e61464ff1e09e395141812c7b
+installer v1.4.10 commit a2c8b50b8caea78b704056494ee2a0445151c03b (frontend 1.4.10; backend/encore/broker 1.4.9)
+START fetch-official-release
+PASS fetch-official-release
+PASS pinned release tag/commit a2c8b50b8caea78b704056494ee2a0445151c03b
+START prepare-isolated-stack
+PASS prepare-isolated-stack
+START native-prepare
+PASS native-prepare
+PASS Compose isolation (loopback only; private DB/Redis/network)
+PASS native Linux private file ownership (broker 1883:1883; root-only notification identities)
+START pull-official-images
+PASS official-image-plan active-services=20 unique-pinned-refs=9 platform=linux/amd64
+START official-pinned-image ref=sha256:eb1409e8804845420f634a74c314ffc6debd580e52c19d4e6ce8cb8d8e7b0281
+PASS official-pinned-image ref=sha256:eb1409e8804845420f634a74c314ffc6debd580e52c19d4e6ce8cb8d8e7b0281
+START official-pinned-image ref=sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+PASS official-pinned-image ref=sha256:bc21487101ae47172509130ee1092cc273a831968d64b617776d1f69c81e42ab
+START official-pinned-image ref=sha256:6c1bfe51a01964eb6b18e5d93548ca998fcbd4533ffc0f9ff7191c4de0b5763f
+PASS official-pinned-image ref=sha256:6c1bfe51a01964eb6b18e5d93548ca998fcbd4533ffc0f9ff7191c4de0b5763f
+START official-pinned-image ref=sha256:b3aee8860fbbd9d1141ae1ddd9af16b572abc2176f102af0f09250e057f9586c
+PASS official-pinned-image ref=sha256:b3aee8860fbbd9d1141ae1ddd9af16b572abc2176f102af0f09250e057f9586c
+START official-pinned-image ref=sha256:6524a7dd80b3885f95b8f16e5879303b38dc7485a97876f97453b760cf47cecd
+PASS official-pinned-image ref=sha256:6524a7dd80b3885f95b8f16e5879303b38dc7485a97876f97453b760cf47cecd
+START official-pinned-image ref=sha256:4ec8ec0b245727ffcae6dbb29b2aeb8a38a9415b935fec6d07ddb3883f2f99b2
+PASS official-pinned-image ref=sha256:4ec8ec0b245727ffcae6dbb29b2aeb8a38a9415b935fec6d07ddb3883f2f99b2
+START official-pinned-image ref=sha256:417e88dc078fe14663593dafcda861acba357cb89043d955152f4f582a5d7cd9
+PASS official-pinned-image ref=sha256:417e88dc078fe14663593dafcda861acba357cb89043d955152f4f582a5d7cd9
+START official-pinned-image ref=sha256:38a843026448301dc5d5864f254cd29b2242dca0f7ccf5c773952772e60bc448
+PASS official-pinned-image ref=sha256:38a843026448301dc5d5864f254cd29b2242dca0f7ccf5c773952772e60bc448
+START official-pinned-image ref=sha256:6066d80f3dd1c74d871220d0610f1f76cd682450728586592a61986e4476f570
+PASS official-pinned-image ref=sha256:6066d80f3dd1c74d871220d0610f1f76cd682450728586592a61986e4476f570
+PASS official-image-plan unchanged-after-pull verified-refs=9
+PASS pull-official-images
+START native-bootstrap
+PASS native-bootstrap
+START start-official-stack
+PASS start-official-stack
+START verify-official-platform
+PASS verify-official-platform
+PASS actual platform Web/native APIs, scheduler, notification authentication, backend API v1.4.9
+START official-signed-catalog
+PASS official-signed-catalog
+START official-agent-download
+PASS official-agent-download
+PASS official unmodified linux/amd64 Agent SHA256 baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656 (release plugin-connectors-v1.0.2; architecture-specific binary, no embedded VCS revision)
+START pull-exact-p014-candidate
+PASS pull-exact-p014-candidate
+PASS exact immutable P014 packaged candidate ghcr.io/thingspanel/thingspanel-connector-energy-data@sha256:65f7d994c767e82becf726b70087ef6d27e5daf8aace3b6ce77ed924f4f04919 config sha256:6b657b9120399fd641740b288d02d532cd0e40c75c40ead2869e1e7326786b87
+PASS original package unchanged (no CA derivative) config sha256:6b657b9120399fd641740b288d02d532cd0e40c75c40ead2869e1e7326786b87 app SHA256 e5d5538e528c3c28ff10fb310785b34e22a1fce769695df0aa17b8e1258e1e1a
+PASS local image sha256:6b657b9120399fd641740b288d02d532cd0e40c75c40ead2869e1e7326786b87 linux/amd64; no labels/volumes/onbuild
+START lab-signing-key
+PASS lab-signing-key
+START lab-public-root
+PASS lab-public-root
+START lab-sign-catalog
+PASS lab-sign-catalog
+START lab-verify-catalog
+PASS lab-verify-catalog
+START start-official-agent
+PASS start-official-agent
+actual installation API state {'id': 'e639f4e6-1b91-4f57-a47c-e72e1bd6eeaa', 'plugin_id': 'energy-data', 'state': 'installing', 'desired': 'enabled', 'health': '', 'version': '1.0.4', 'generation': 0, 'op_step': '', 'error_code': ''}
+actual installation API state {'id': 'e639f4e6-1b91-4f57-a47c-e72e1bd6eeaa', 'plugin_id': 'energy-data', 'state': 'enabled', 'desired': 'enabled', 'health': 'ok', 'version': '1.0.4', 'generation': 1, 'op_step': '', 'error_code': ''}
+Agent activation ledger {'generation': 1, 'start_intent': True, 'started': True, 'stop_intent': False, 'revoked': False}
+Docker same ID True running True started_at 2026-12-31T05:34:38.604093659Z
+P014 direct container health True
+PASS official API install state enabled; not merely a health probe
+Agent activation ledger {'generation': 1, 'start_intent': True, 'started': True, 'stop_intent': False, 'revoked': False}
+Docker same ID True running True started_at 2026-12-31T05:34:38.604093659Z
+P014 direct container health True
+PASS actual running original image config and app bytes exactly match approved immutable candidate
+PASS original exact candidate stock install and health; no simulator, no provider binding, no external data access
+automation-scheduler running healthy
+backend running healthy
+broker-owner running healthy
+encore-api running 
+frontend running 
+mosquitto running 
+notification-aliyunsms running 
+notification-aliyunvoice running 
+notification-core running 
+notification-dingtalk running 
+notification-gateway running 
+notification-manager running 
+notification-smtp running 
+notification-unipush running 
+notification-webhook running 
+notification-wecom running 
+postgres running healthy
+redis running healthy
+thingsvis-server running healthy
+thingsvis-studio running healthy

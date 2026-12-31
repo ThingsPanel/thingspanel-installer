@@ -1,0 +1,1438 @@
+{
+  "baseline_catalogs": {
+    "catalog-linux-amd64-containerd.json": {
+      "agent_sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
+      "catalog_sha256": "9358e8e06f0675f96a6ea0816df3e0303dd9a1980aa283d829f54b6854e04742",
+      "entries": 100,
+      "expires_at": 2109866166,
+      "other_99_canonical_sha256": "f83a1c50228f26da64e1cd2b785e11414f9f81a18e91ffde31c77fefdd4e2b99",
+      "p014": {
+        "args": [],
+        "delivery": "on-demand",
+        "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+        "display_name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+        "entrypoint": "/app",
+        "env": [
+          "CONNECTOR_SERVICE_IDENTIFIER=energy-data",
+          "CONNECTOR_INSTANCE_ID=energy-data-1",
+          "THINGSPANEL_BACKEND_URL=http://backend:9999",
+          "TP_MQTT_BROKER=tcp://mosquitto:1883",
+          "SERVICE_SYNC_INTERVAL=10s"
+        ],
+        "env_user": {
+          "ENERGY_DATA_ALLOWED_CIDRS": {
+            "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+            "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+            "required": true,
+            "secret": false
+          }
+        },
+        "health": {
+          "path": "/health",
+          "port": 9001
+        },
+        "id": "energy-data",
+        "identity": {
+          "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+        },
+        "image_archive_sha256": "e1734314fc7a37cce24029acf58dc2aefafd4f4d4cef8723742f4ff8dba45013",
+        "image_archive_size": 6871040,
+        "image_id": "sha256:caf864537bfe3d8cbaa32212e50f7f3226aba605cca88afcff4b4ab90e8ff51d",
+        "image_platform": "linux/amd64",
+        "installer_commit": "ed07e6f5d0ea10fbb190d4f1a69be7d9bfd949e2",
+        "kind": "service",
+        "platform": {
+          "binding": "none",
+          "http_port": 9001,
+          "network_alias": "energy-data",
+          "service_identifier": "energy-data",
+          "service_plugin": {
+            "config": {
+              "http_address": "{alias}:{http_port}",
+              "sub_topic_prefix": "plugin/energy-data/"
+            },
+            "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+            "name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+            "service_type": 2
+          }
+        },
+        "source_commit": "197e2129a85c1a335c4b3f497a27244093461b5a",
+        "version": "1.0.3"
+      },
+      "published_at": 1798687008,
+      "release_tag": "plugin-connectors-v1.0.20",
+      "signature_sha256": "0f3d97348e9658470acf74579a9dc8208340f4a3b94be37dd6b41eff798d5758",
+      "target_platform": "linux/amd64",
+      "version": "1.6.16"
+    },
+    "catalog-linux-amd64.json": {
+      "agent_sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
+      "catalog_sha256": "5d18a2cb16ed8c0fbf5de51d8f6dddf6989d15032f543d77d2fa137b6cca04a0",
+      "entries": 100,
+      "expires_at": 2109866166,
+      "other_99_canonical_sha256": "4328c8160d6257014435388f45b9f6057dc3ccab107849e999c7257566b5a564",
+      "p014": {
+        "args": [],
+        "delivery": "on-demand",
+        "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+        "display_name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+        "entrypoint": "/app",
+        "env": [
+          "CONNECTOR_SERVICE_IDENTIFIER=energy-data",
+          "CONNECTOR_INSTANCE_ID=energy-data-1",
+          "THINGSPANEL_BACKEND_URL=http://backend:9999",
+          "TP_MQTT_BROKER=tcp://mosquitto:1883",
+          "SERVICE_SYNC_INTERVAL=10s"
+        ],
+        "env_user": {
+          "ENERGY_DATA_ALLOWED_CIDRS": {
+            "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+            "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+            "required": true,
+            "secret": false
+          }
+        },
+        "health": {
+          "path": "/health",
+          "port": 9001
+        },
+        "id": "energy-data",
+        "identity": {
+          "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+        },
+        "image_archive_sha256": "e1734314fc7a37cce24029acf58dc2aefafd4f4d4cef8723742f4ff8dba45013",
+        "image_archive_size": 6871040,
+        "image_id": "sha256:3060431789ea2a3d8c7d9d9e96ca94907c036d685102d4652733e154814b236e",
+        "image_platform": "linux/amd64",
+        "installer_commit": "ed07e6f5d0ea10fbb190d4f1a69be7d9bfd949e2",
+        "kind": "service",
+        "platform": {
+          "binding": "none",
+          "http_port": 9001,
+          "network_alias": "energy-data",
+          "service_identifier": "energy-data",
+          "service_plugin": {
+            "config": {
+              "http_address": "{alias}:{http_port}",
+              "sub_topic_prefix": "plugin/energy-data/"
+            },
+            "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+            "name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+            "service_type": 2
+          }
+        },
+        "source_commit": "197e2129a85c1a335c4b3f497a27244093461b5a",
+        "version": "1.0.3"
+      },
+      "published_at": 1798687008,
+      "release_tag": "plugin-connectors-v1.0.20",
+      "signature_sha256": "e6a6f9ca3aae4c73c86ec15077c996dcffa02da3c7581801474dd063f198bbcc",
+      "target_platform": "linux/amd64",
+      "version": "1.6.16"
+    },
+    "catalog-linux-arm64-containerd.json": {
+      "agent_sha256": "99882cf93a7d7e090ee0d76aa637538bc1a2d9590a690adae927149b63329c64",
+      "catalog_sha256": "b331107c6a5a14f5e54a3aed2b5dc12fce9be00c979269fdfc30cb77f448964c",
+      "entries": 100,
+      "expires_at": 2109866166,
+      "other_99_canonical_sha256": "018bd9f188b84cb82bb2832e4888bde763275f2d98c2d953dce7f78ac200747f",
+      "p014": {
+        "args": [],
+        "delivery": "on-demand",
+        "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+        "display_name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+        "entrypoint": "/app",
+        "env": [
+          "CONNECTOR_SERVICE_IDENTIFIER=energy-data",
+          "CONNECTOR_INSTANCE_ID=energy-data-1",
+          "THINGSPANEL_BACKEND_URL=http://backend:9999",
+          "TP_MQTT_BROKER=tcp://mosquitto:1883",
+          "SERVICE_SYNC_INTERVAL=10s"
+        ],
+        "env_user": {
+          "ENERGY_DATA_ALLOWED_CIDRS": {
+            "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+            "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+            "required": true,
+            "secret": false
+          }
+        },
+        "health": {
+          "path": "/health",
+          "port": 9001
+        },
+        "id": "energy-data",
+        "identity": {
+          "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+        },
+        "image_archive_sha256": "ef0f1fe7725a7f613e1f102547e99533502fecb37221777aa1a1626756c64b7e",
+        "image_archive_size": 7116800,
+        "image_id": "sha256:2b071e4647af43a62f96833d8dfde9ef2d928e4567520949f3d391b039f2c538",
+        "image_platform": "linux/arm64",
+        "installer_commit": "ed07e6f5d0ea10fbb190d4f1a69be7d9bfd949e2",
+        "kind": "service",
+        "platform": {
+          "binding": "none",
+          "http_port": 9001,
+          "network_alias": "energy-data",
+          "service_identifier": "energy-data",
+          "service_plugin": {
+            "config": {
+              "http_address": "{alias}:{http_port}",
+              "sub_topic_prefix": "plugin/energy-data/"
+            },
+            "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+            "name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+            "service_type": 2
+          }
+        },
+        "source_commit": "197e2129a85c1a335c4b3f497a27244093461b5a",
+        "version": "1.0.3"
+      },
+      "published_at": 1798687008,
+      "release_tag": "plugin-connectors-v1.0.20",
+      "signature_sha256": "981d46f3a83f7e5a8676b3bcca0a75e923688f8306d29746b4f9f86aae4b845d",
+      "target_platform": "linux/arm64",
+      "version": "1.6.16"
+    },
+    "catalog-linux-arm64.json": {
+      "agent_sha256": "99882cf93a7d7e090ee0d76aa637538bc1a2d9590a690adae927149b63329c64",
+      "catalog_sha256": "63d7306f8ba6ed1e7af45a6f8f8f60b8efcf07efecbe14b9964a3e12dbd5459f",
+      "entries": 100,
+      "expires_at": 2109866166,
+      "other_99_canonical_sha256": "d4b25fa9837cf8f955c5ea8e1c4c7e3116aa4baf1dccccf8361f39478201b52b",
+      "p014": {
+        "args": [],
+        "delivery": "on-demand",
+        "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+        "display_name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+        "entrypoint": "/app",
+        "env": [
+          "CONNECTOR_SERVICE_IDENTIFIER=energy-data",
+          "CONNECTOR_INSTANCE_ID=energy-data-1",
+          "THINGSPANEL_BACKEND_URL=http://backend:9999",
+          "TP_MQTT_BROKER=tcp://mosquitto:1883",
+          "SERVICE_SYNC_INTERVAL=10s"
+        ],
+        "env_user": {
+          "ENERGY_DATA_ALLOWED_CIDRS": {
+            "description": "Operator-approved exact device/API destination CIDRs, comma separated; /0 forbidden. No shared management or cloud metadata networks. Required explicit value.",
+            "pattern": "[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8])(?: *, *[0-9A-Fa-f:.]+/(?:[1-9]|[1-9][0-9]|1[01][0-9]|12[0-8]))*",
+            "required": true,
+            "secret": false
+          }
+        },
+        "health": {
+          "path": "/health",
+          "port": 9001
+        },
+        "id": "energy-data",
+        "identity": {
+          "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+        },
+        "image_archive_sha256": "ef0f1fe7725a7f613e1f102547e99533502fecb37221777aa1a1626756c64b7e",
+        "image_archive_size": 7116800,
+        "image_id": "sha256:90aadf19ff9bac01526b0cfefdf35e64374326c50ea5e7fa06e9a49c62ff2c0b",
+        "image_platform": "linux/arm64",
+        "installer_commit": "ed07e6f5d0ea10fbb190d4f1a69be7d9bfd949e2",
+        "kind": "service",
+        "platform": {
+          "binding": "none",
+          "http_port": 9001,
+          "network_alias": "energy-data",
+          "service_identifier": "energy-data",
+          "service_plugin": {
+            "config": {
+              "http_address": "{alias}:{http_port}",
+              "sub_topic_prefix": "plugin/energy-data/"
+            },
+            "description": "Energy data series, forecasts and operator-configured Tempo tariff periods",
+            "name": "\u80fd\u6e90\u670d\u52a1\u65f6\u5e8f [energy-data]",
+            "service_type": 2
+          }
+        },
+        "source_commit": "197e2129a85c1a335c4b3f497a27244093461b5a",
+        "version": "1.0.3"
+      },
+      "published_at": 1798687008,
+      "release_tag": "plugin-connectors-v1.0.20",
+      "signature_sha256": "36077bd1f51d7ca01a5e22d0c54c0943b6611b846797e5975880ae7cb4e35a0c",
+      "target_platform": "linux/arm64",
+      "version": "1.6.16"
+    }
+  },
+  "candidate": {
+    "archive_preflight_sha256": "671b3c4ab64beaecefe1fe199a13ccb3f4c581285c817dbc1033ddda95c4eadd",
+    "id": "energy-data",
+    "images": {
+      "amd64": {
+        "actual_user": "65534:65534",
+        "app_sha256": "e5d5538e528c3c28ff10fb310785b34e22a1fce769695df0aa17b8e1258e1e1a",
+        "diff_ids": [
+          "sha256:08bc4e534116aa76b16015484b82eac51f9a593416feae9296c8a2d4bb7aa4a2",
+          "sha256:922f37caec51765ab5162f5b29523514bbcfd48959c187ddb91de63eefc8f792",
+          "sha256:213ce448c85145fc99c3316dc838c9c17eea0222549e16a7e0b63ed6acf92fbf",
+          "sha256:03107affb47c2936ea922345ad42cfd40b42064114216303bdfa0240445897e7",
+          "sha256:69703bf72d98c3eb9f20ebc4f66d60adab8a3d6a128dcc9343238c33d6f259cc"
+        ],
+        "image_archive_sha256": "afb539bbf4680bb366bbdd7b352108e5699ba87649c04b8b0cecf580c9f25fce",
+        "image_archive_size": 6881280,
+        "image_id": "sha256:6b657b9120399fd641740b288d02d532cd0e40c75c40ead2869e1e7326786b87",
+        "license_file_sha256": {
+          "licenses/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "licenses/LICENSE_SCOPE.md": "37bc948cd7a6122882393af0f69a2a85e6877b562f850a2d4cf6231729e0521c",
+          "licenses/NOTICE": "0581322c39cd36c807dfcc966c7c280e1937e7eed84649b171e0a64ec096166a",
+          "licenses/third-party/Go-stdlib-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+          "licenses/third-party/Go-stdlib-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+          "licenses/third-party/ThingsPanel-SDK-LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "licenses/third-party/ThingsPanel-SDK-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+          "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+          "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+          "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+          "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+          "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d"
+        },
+        "manifest_id": "sha256:65f7d994c767e82becf726b70087ef6d27e5daf8aace3b6ce77ed924f4f04919",
+        "release_asset": "energy-data-image-linux-amd64.tar",
+        "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-energy-data:compatibility-test-amd64"
+      },
+      "arm64": {
+        "actual_user": "65534:65534",
+        "app_sha256": "4cfbab5559fb05f02b144dd6fa5dc1fcb624b8ad86718175736ef2faac13ef18",
+        "diff_ids": [
+          "sha256:88b4fba61c4c714a2fc173ddf7e9324a257304696830bf41ad28ecc58c11c95f",
+          "sha256:04a801cf02d36c4d4cb0ecc9ddaec185727817f4cdd37bfadb0100ec156d58d5",
+          "sha256:6bce7e99ae179de3e0b99639ee78190470ba8d86c7c540ebf408715a2c5646d9",
+          "sha256:8b13c3c48813658af7666e9d24964b50e6271a80931c938d2ac9ce879284e5b8",
+          "sha256:848a9574530081a81b1e08cc336808c4d1b1cb5104955cce7f2e7ccaa71adf9f"
+        ],
+        "image_archive_sha256": "a247faf014dfca6df461c26226773494694a72100e627b84caf64c829df0e0d6",
+        "image_archive_size": 7127040,
+        "image_id": "sha256:89bebbf6cbc889db696e2046c70f83ee1500a73d5b8f6f9526524ced85dca4ac",
+        "license_file_sha256": {
+          "licenses/LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "licenses/LICENSE_SCOPE.md": "37bc948cd7a6122882393af0f69a2a85e6877b562f850a2d4cf6231729e0521c",
+          "licenses/NOTICE": "0581322c39cd36c807dfcc966c7c280e1937e7eed84649b171e0a64ec096166a",
+          "licenses/third-party/Go-stdlib-LICENSE": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+          "licenses/third-party/Go-stdlib-PATENTS": "96f408bfae65bf137fc2525d3ecb030271c50c1e90799f87abf8846d8dd505cc",
+          "licenses/third-party/ThingsPanel-SDK-LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "licenses/third-party/ThingsPanel-SDK-LICENSE_SCOPE.md": "33bac5688a6e1e280af73815822fe749663efe1bf70e610526cef19cbbb4cbcd",
+          "licenses/third-party/eclipse-paho-LICENSE.txt": "e2bcf9854f46a58b6e6f014d64e102a6b4e35a87d117094903e66fb68454a3fd",
+          "licenses/third-party/eclipse-paho-NOTICE.md": "91b47f681f03af6b4b6ab9cdce0fc773e522693eca729ed9a56c6178dc1e6323",
+          "licenses/third-party/golang-x-net-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+          "licenses/third-party/golang-x-sync-LICENSE.txt": "2d36597f7117c38b006835ae7f537487207d8ec407aa9d9980794b2030cbc067",
+          "licenses/third-party/gorilla-websocket-LICENSE.txt": "2be1b548b0387ca8948e1bb9434e709126904d15f622cc2d0d8e7f186e4d122d"
+        },
+        "manifest_id": "sha256:394c34f4b74034402f0dfb7ae7816e496825dfbd25c3e9787761732d585139d7",
+        "release_asset": "energy-data-image-linux-arm64.tar",
+        "repo_tag": "ghcr.io/thingspanel/thingspanel-connector-energy-data:compatibility-test-arm64"
+      }
+    },
+    "package_run": 52907672169,
+    "public_index": "ghcr.io/thingspanel/thingspanel-connector-energy-data@sha256:66509dffa314e75823a3eb5fb8c27f5d61c0d9e8ae297f7807e317caafadd53f",
+    "source_commit": "4d2fbdcc4ad363a0afea6e5fdf79ad53966362fe",
+    "source_tree": "fd6a05faceff4250bd5b1a748c8e2bbfe4c3d2c2",
+    "version": "1.0.4"
+  },
+  "catalog_version": "1.6.17",
+  "default_activation": false,
+  "draft": {
+    "candidate_assets": {
+      "energy-data-image-linux-amd64.tar": {
+        "asset_id": 976227999,
+        "sha256": "afb539bbf4680bb366bbdd7b352108e5699ba87649c04b8b0cecf580c9f25fce",
+        "size": 6881280
+      },
+      "energy-data-image-linux-arm64.tar": {
+        "asset_id": 976229209,
+        "sha256": "a247faf014dfca6df461c26226773494694a72100e627b84caf64c829df0e0d6",
+        "size": 7127040
+      }
+    },
+    "id": 504965385
+  },
+  "evidence": {
+    "archive-verification.json": "671b3c4ab64beaecefe1fe199a13ccb3f4c581285c817dbc1033ddda95c4eadd",
+    "d025-stock-acceptance.txt": "9f9e75c487e52e9f6091bb8afa41ac70f8babeabb175dd05fc7654ad5ce781f9",
+    "d035-stock-acceptance.txt": "4b7bd35c9e03a57f79b1a2f19ecafc982952366268af57ce0c0a99ac86d635ec",
+    "final-stock-summary.json": "0ced3f1c361cddc62e12b4b6679d3484ebc838435087c18d6d187187800c8b1f",
+    "package-artifacts.json": "4b768896be2ee9292105195e6b57b589fbc04080f6eafe1ec1b99b4dc047391a",
+    "package-evidence.json": "006e504183fa135d85988dcca805e320424c33ecadb773708672184c0af78c9b",
+    "package-run.json": "20ddf02d262168b4cb58606c6759452425ef3509189d76bab8d14627984278f4",
+    "raw-stock-acceptance.txt": "9d3864fca413abfe010e0e6102e48149897a26e12081c7c9c8a31abddd916c70",
+    "retained-stock-acceptance.txt": "f85afe2ab83d8d7984d7657e27a56a3563a0bf50c53318786e04510c27c4cf4f"
+  },
+  "final_stock": {
+    "summary_sha256": "0ced3f1c361cddc62e12b4b6679d3484ebc838435087c18d6d187187800c8b1f"
+  },
+  "initial_main": "e355ee1939bd3a2baf25a87d3e238384e3ff32f4",
+  "initial_tree": "e082c2d04f4d5fb2cdfe02dc6b8aade63d33e285",
+  "make_latest": false,
+  "new_version": "1.0.4",
+  "old_version": "1.0.3",
+  "only_replacement_id": "energy-data",
+  "previous_release": {
+    "assets": {
+      "ble-adv-image-linux-amd64.tar": {
+        "asset_id": 975649326,
+        "sha256": "4618243b7fba01a20d047fcacd57985def0995d006e099c7771126dc88811640",
+        "size": 3317760
+      },
+      "ble-adv-image-linux-arm64.tar": {
+        "asset_id": 975649682,
+        "sha256": "126779a227a6bb04dce2018073f0caffd650774666993563eda3bd9e14595591",
+        "size": 3000320
+      },
+      "ble-gatt-image-linux-amd64.tar": {
+        "asset_id": 975649770,
+        "sha256": "5578b1806ae2e91d3235caa656549455e8f43aa0db524b3b10dd30ff4fe12b79",
+        "size": 3491840
+      },
+      "ble-gatt-image-linux-arm64.tar": {
+        "asset_id": 975649878,
+        "sha256": "df7ee9590e6dd5a44449ace107fb184ceff499cce07094c862c2a14ff15150c9",
+        "size": 3153920
+      },
+      "bthome-image-linux-amd64.tar": {
+        "asset_id": 975649975,
+        "sha256": "165119b58c0124b4e2fe7acec8e708fd7b2ab886414ac9f8b4c36106e8fda9fe",
+        "size": 3491840
+      },
+      "bthome-image-linux-arm64.tar": {
+        "asset_id": 975650101,
+        "sha256": "2355383d1c6b9eb91d215b0d836283ba958b7412f32e6d6a895cb7f2b8510b37",
+        "size": 3143680
+      },
+      "can-dbc-image-linux-amd64.tar": {
+        "asset_id": 975650201,
+        "sha256": "5138b8094a63a865447a9bc9904cb7edfbb6ff4fbb44a7b252a60bb1b9ce9b0a",
+        "size": 3440640
+      },
+      "can-dbc-image-linux-arm64.tar": {
+        "asset_id": 975650311,
+        "sha256": "964a0004f37b770c83716c08441015e4cbc0d576b80da21a8eaee5c86a4d2240",
+        "size": 3112960
+      },
+      "catalog-linux-amd64-containerd.json": {
+        "asset_id": 975650501,
+        "sha256": "9358e8e06f0675f96a6ea0816df3e0303dd9a1980aa283d829f54b6854e04742",
+        "size": 168597
+      },
+      "catalog-linux-amd64-containerd.json.sig": {
+        "asset_id": 975650584,
+        "sha256": "0f3d97348e9658470acf74579a9dc8208340f4a3b94be37dd6b41eff798d5758",
+        "size": 72
+      },
+      "catalog-linux-amd64.json": {
+        "asset_id": 975650683,
+        "sha256": "5d18a2cb16ed8c0fbf5de51d8f6dddf6989d15032f543d77d2fa137b6cca04a0",
+        "size": 168567
+      },
+      "catalog-linux-amd64.json.sig": {
+        "asset_id": 975650768,
+        "sha256": "e6a6f9ca3aae4c73c86ec15077c996dcffa02da3c7581801474dd063f198bbcc",
+        "size": 72
+      },
+      "catalog-linux-arm64-containerd.json": {
+        "asset_id": 975650838,
+        "sha256": "b331107c6a5a14f5e54a3aed2b5dc12fce9be00c979269fdfc30cb77f448964c",
+        "size": 168597
+      },
+      "catalog-linux-arm64-containerd.json.sig": {
+        "asset_id": 975650939,
+        "sha256": "981d46f3a83f7e5a8676b3bcca0a75e923688f8306d29746b4f9f86aae4b845d",
+        "size": 72
+      },
+      "catalog-linux-arm64.json": {
+        "asset_id": 975651026,
+        "sha256": "63d7306f8ba6ed1e7af45a6f8f8f60b8efcf07efecbe14b9964a3e12dbd5459f",
+        "size": 168567
+      },
+      "catalog-linux-arm64.json.sig": {
+        "asset_id": 975651095,
+        "sha256": "36077bd1f51d7ca01a5e22d0c54c0943b6611b846797e5975880ae7cb4e35a0c",
+        "size": 71
+      },
+      "cjt188-image-linux-amd64.tar": {
+        "asset_id": 975651182,
+        "sha256": "a08e3262909935239dbe7e56b95eddf7e28ba5a6fcde8d8666d74d7874165967",
+        "size": 3317760
+      },
+      "cjt188-image-linux-arm64.tar": {
+        "asset_id": 975651298,
+        "sha256": "6244ae5d84cffb4ed623f4674dbbea2233bd6b58de515fb90c775e7a5d0b9856",
+        "size": 3000320
+      },
+      "csg-power-image-linux-amd64.tar": {
+        "asset_id": 975651720,
+        "sha256": "30c461fcd616ec712f0a357c2f315a4cd3b25940bf973e0467c97fca1db4e542",
+        "size": 3338240
+      },
+      "csg-power-image-linux-arm64.tar": {
+        "asset_id": 975651806,
+        "sha256": "c63800595d1d70214eda1dfa2bac7953cb735858579d2f956eda1b0c0255a8af",
+        "size": 3010560
+      },
+      "dali2-image-linux-amd64.tar": {
+        "asset_id": 975652169,
+        "sha256": "1c5edded849c308f974c81e072d7e2e8564a8f829e99b4ed9ccd535c3c703c8e",
+        "size": 3287040
+      },
+      "dali2-image-linux-arm64.tar": {
+        "asset_id": 975652256,
+        "sha256": "8b0ea3fd61640aba949e4b8d1a4a0cd5b23ac92ae287d620ab41fb10b5e380b3",
+        "size": 3000320
+      },
+      "danfoss-tlx-local-image-linux-amd64.tar": {
+        "asset_id": 975652341,
+        "sha256": "54b3398973a5a7b488adce3266235b2e0fa7ae4d948bb51a59898215c2ef7338",
+        "size": 6686720
+      },
+      "danfoss-tlx-local-image-linux-arm64.tar": {
+        "asset_id": 975652435,
+        "sha256": "7e9ab983ac8a4dc53401d958daaf8870ae0539d03e5b3b4912e72e48769d62fd",
+        "size": 6942720
+      },
+      "discovergy-cloud-image-linux-amd64.tar": {
+        "asset_id": 975653145,
+        "sha256": "6487292b2e3c0c61847ac568197c034a0aabf85a45dd325368d7fa2fe31a1ab3",
+        "size": 6696960
+      },
+      "discovergy-cloud-image-linux-arm64.tar": {
+        "asset_id": 975653275,
+        "sha256": "096764b57a8a30b38a95373bfc9ec41148d3316fe8b4e562369305470098e688",
+        "size": 6942720
+      },
+      "dji-cloud-image-linux-amd64.tar": {
+        "asset_id": 975653413,
+        "sha256": "c29d53a533307e18087b50c190d87842845bfe0b2df3492d6bb12c76bf461e4d",
+        "size": 3328000
+      },
+      "dji-cloud-image-linux-arm64.tar": {
+        "asset_id": 975653536,
+        "sha256": "3f7a70c8f4191b028b93d593a7f8c7b8002a8e2b0120991d5e747a2a832ad855",
+        "size": 3000320
+      },
+      "dlms-image-linux-amd64.tar": {
+        "asset_id": 975653660,
+        "sha256": "7bae6204a4903912d08f602e1d7f5245f641508d029504c13cc274306754db25",
+        "size": 57937920
+      },
+      "dlms-image-linux-arm64.tar": {
+        "asset_id": 975654955,
+        "sha256": "c6d630ea7ed8ef266b5d330a21e489edc580d5b04e5c540f0d549d82252ecc5a",
+        "size": 56832000
+      },
+      "dlt698-image-linux-amd64.tar": {
+        "asset_id": 975655361,
+        "sha256": "5fdc935feca6a9dab6c71a83103c0616712f5491e7dc1d715507cad56713d0aa",
+        "size": 3328000
+      },
+      "dlt698-image-linux-arm64.tar": {
+        "asset_id": 975655476,
+        "sha256": "4940a68a1dec062a75d101c54a2c978d787bc416b018651412b2ca415050769a",
+        "size": 3000320
+      },
+      "dnp3-image-linux-amd64.tar": {
+        "asset_id": 975655604,
+        "sha256": "382d2b12238b5b48abe82809afb6721a15d90751acf0ab078194eb5efb988369",
+        "size": 3481600
+      },
+      "dnp3-image-linux-arm64.tar": {
+        "asset_id": 975655716,
+        "sha256": "b515de140230c9cd4f342bdf1e0639817ca441c341d2e721b1c286c559b4e52b",
+        "size": 3143680
+      },
+      "dsmr-local-image-linux-amd64.tar": {
+        "asset_id": 975655818,
+        "sha256": "967936fc9d0a257dc46a2f6bb92436b07bedf465016a5876eafb5bf57b249ce9",
+        "size": 6696960
+      },
+      "dsmr-local-image-linux-arm64.tar": {
+        "asset_id": 975656539,
+        "sha256": "18bda2b3b01053ad6fa9e3fc2d1744d606d021857d8eb1b7e44495a51e1f58fb",
+        "size": 6942720
+      },
+      "e3dc-rscp-local-image-linux-amd64.tar": {
+        "asset_id": 975656680,
+        "sha256": "cd6bd425930a6bc04bd1d974a1e615f57ae1264be1e0e134d495927428520cac",
+        "size": 6604800
+      },
+      "e3dc-rscp-local-image-linux-arm64.tar": {
+        "asset_id": 975656796,
+        "sha256": "4fca3a89cabab30be1c83624b9a8d089c2a3d53dc39718a5d6bd346f444f056b",
+        "size": 6860800
+      },
+      "edimax-local-image-linux-amd64.tar": {
+        "asset_id": 975656940,
+        "sha256": "7ad5228a5638c9d559c78b6040472d8c13244c4ac006dae44361dbe6a312af8d",
+        "size": 6645760
+      },
+      "edimax-local-image-linux-arm64.tar": {
+        "asset_id": 975657052,
+        "sha256": "132a3ec0215b3152e79e97f98c55edcea348fbc4a00ea973b2e845f10d542a0e",
+        "size": 6901760
+      },
+      "eebus-image-linux-amd64.tar": {
+        "asset_id": 975657156,
+        "sha256": "160d3c5e1c4925968331454dc70d5ec22a52034ee5679bbbdad1e7236c6d1088",
+        "size": 5007360
+      },
+      "eebus-image-linux-arm64.tar": {
+        "asset_id": 975657268,
+        "sha256": "ed422107f98020b78079fd766f1ded1afcc5c8ee6aeed1371ab9b1ec35aafaeb",
+        "size": 4495360
+      },
+      "energy-data-image-linux-amd64.tar": {
+        "asset_id": 975607975,
+        "sha256": "e1734314fc7a37cce24029acf58dc2aefafd4f4d4cef8723742f4ff8dba45013",
+        "size": 6871040
+      },
+      "energy-data-image-linux-arm64.tar": {
+        "asset_id": 975609792,
+        "sha256": "ef0f1fe7725a7f613e1f102547e99533502fecb37221777aa1a1626756c64b7e",
+        "size": 7116800
+      },
+      "enocean-image-linux-amd64.tar": {
+        "asset_id": 975657385,
+        "sha256": "c73637ad6a634f6de70dc5add0b38fe3c54f82c0624eee2c72358e665b63cb06",
+        "size": 3328000
+      },
+      "enocean-image-linux-arm64.tar": {
+        "asset_id": 975657500,
+        "sha256": "35d2af4062147156eb1bc4cb86e8ba6693d302716aa7096cd603469ab7d99ef6",
+        "size": 3000320
+      },
+      "esphome-image-linux-amd64.tar": {
+        "asset_id": 975657827,
+        "sha256": "9584a2563ef8a53514b966624c8c718309280bab22943ade30f4e24aed3c24ff",
+        "size": 5140480
+      },
+      "esphome-image-linux-arm64.tar": {
+        "asset_id": 975658447,
+        "sha256": "75aadc9cc288781adffda8c805dd122cfe10bbad3579d17ead2c6af00ce6f053",
+        "size": 4618240
+      },
+      "ethercat-image-linux-amd64.tar": {
+        "asset_id": 975658598,
+        "sha256": "b9d254efd658f0efd97c6042c2e3d422a8ffa2ca2176ec25787bf9514d60362a",
+        "size": 3481600
+      },
+      "ethercat-image-linux-arm64.tar": {
+        "asset_id": 975658719,
+        "sha256": "addbbfcddfe005497aacfe2a55270814ac5e02d2ac3c25487c1339d2fca6ce69",
+        "size": 3133440
+      },
+      "fins-image-linux-amd64.tar": {
+        "asset_id": 975658856,
+        "sha256": "ec89b992238825472d4c4720889844262e51216c12b907629a3b6d403e760031",
+        "size": 3328000
+      },
+      "fins-image-linux-arm64.tar": {
+        "asset_id": 975658935,
+        "sha256": "b28fff8c8acb00be58c694a6ab9e92a3b4115e6847d7522ce41ff4fc386c83ca",
+        "size": 3000320
+      },
+      "focas-image-linux-amd64.tar": {
+        "asset_id": 975659064,
+        "sha256": "afce5d302d1fffe302bbcf9e7ef843e92872b8f70f2260c91484eec466356dd6",
+        "size": 3368960
+      },
+      "focas-image-linux-arm64.tar": {
+        "asset_id": 975659288,
+        "sha256": "0356f9d5a54c9a3a7591009e143b7602e2cb635f9e680ca8579256c95e4a4cc4",
+        "size": 3041280
+      },
+      "fritz-aha-local-image-linux-amd64.tar": {
+        "asset_id": 975659376,
+        "sha256": "904c371f8cad1761efb2159f5192c196957d6533ebaed8a66bb7db80a88b6ad8",
+        "size": 6778880
+      },
+      "fritz-aha-local-image-linux-arm64.tar": {
+        "asset_id": 975660041,
+        "sha256": "e2e31dfe8a9aa20600f564bcae7e06821846ed2e16b48612a5e76b829ae93c1d",
+        "size": 7024640
+      },
+      "fx-serial-image-linux-amd64.tar": {
+        "asset_id": 975660188,
+        "sha256": "b85160440c7c4c47e271da3d530d11f1b360424b7b2939db5914035776bd3e45",
+        "size": 3328000
+      },
+      "fx-serial-image-linux-arm64.tar": {
+        "asset_id": 975660324,
+        "sha256": "000f24b30df3018900f71c16010a02deba08bb89a5c2eeee6f2d293d6124b6f4",
+        "size": 3000320
+      },
+      "gb32960-image-linux-amd64.tar": {
+        "asset_id": 975660420,
+        "sha256": "a45832f36294112731f7bdb7f24950a9f56ba82b4faad9122eb46678ea70b841",
+        "size": 4433920
+      },
+      "gb32960-image-linux-arm64.tar": {
+        "asset_id": 975661120,
+        "sha256": "8170d17bc4ea553d91419d03469693e4ef4cff62a5f2b43c183f3187159edf39",
+        "size": 4014080
+      },
+      "go2rtc-image-linux-amd64.tar": {
+        "asset_id": 975661234,
+        "sha256": "e5004813bffb3a8079f3d9dd4c9e7ff4671ff22b4edee73edd522aaa7f047eed",
+        "size": 3328000
+      },
+      "go2rtc-image-linux-arm64.tar": {
+        "asset_id": 975661331,
+        "sha256": "0e981bf5fe21802bdf75f468c9a688c8c6541fd77d73e2781e83823daf14d6cd",
+        "size": 3010560
+      },
+      "goodwe-aa55-local-image-linux-amd64.tar": {
+        "asset_id": 975661451,
+        "sha256": "e7ac572aa6f28c127d4ea3d2e2780b53e85bdd3229ae448e04f4ab9f76ecb9a3",
+        "size": 6696960
+      },
+      "goodwe-aa55-local-image-linux-arm64.tar": {
+        "asset_id": 975661597,
+        "sha256": "f0e09f0a18f0e8ab3aee050441c57116ce3067631341478a6d891fd32c573657",
+        "size": 6942720
+      },
+      "gree-cloud-image-linux-amd64.tar": {
+        "asset_id": 975661720,
+        "sha256": "dff49f76390afb1a3994f28cea4dd5a1b99826d57264dcb2acc057acc38f55dd",
+        "size": 3348480
+      },
+      "gree-cloud-image-linux-arm64.tar": {
+        "asset_id": 975661816,
+        "sha256": "e475a776f7882d1fdb42795b1da497e3ae0cb10f629d7be502c01fca3cd0bf1f",
+        "size": 3031040
+      },
+      "gree-lan-image-linux-amd64.tar": {
+        "asset_id": 975661943,
+        "sha256": "29f15a8b9cc7f90a034dc507a49b433f91d8c8654be273db5091593c2d957452",
+        "size": 3338240
+      },
+      "gree-lan-image-linux-arm64.tar": {
+        "asset_id": 975662389,
+        "sha256": "a3c39e7f0994d8280daff2905199ee3f3d0e9aa26c8d5070210242d928baf096",
+        "size": 3020800
+      },
+      "guizhou-gas-image-linux-amd64.tar": {
+        "asset_id": 975662492,
+        "sha256": "5844e8f7bd29dd9e2c7e362a64c07c4df4f1034819bbfe80fa2fb8a27abc0803",
+        "size": 3338240
+      },
+      "guizhou-gas-image-linux-arm64.tar": {
+        "asset_id": 975662993,
+        "sha256": "49e0017ea801d1e8e48aa1c5d4e0a60e7b00b248df232edc44bcdfd0a54d1772",
+        "size": 3010560
+      },
+      "ha-image-linux-amd64.tar": {
+        "asset_id": 975663082,
+        "sha256": "8fd426bc22c249f0f32a1eca00b17c0a2925f0ce7e24593b8b15e96b48a2776f",
+        "size": 19131392
+      },
+      "ha-image-linux-arm64.tar": {
+        "asset_id": 975664372,
+        "sha256": "113333960f607d77b8c8f95fa5cd2faf96d512416dbb555e607a4b2e7ff61118",
+        "size": 19664896
+      },
+      "haier-cloud-image-linux-amd64.tar": {
+        "asset_id": 975664576,
+        "sha256": "bb3754db388f0033492f2191ff33db7e3223c3c16b383ddd1cbf60ce9dc3f70c",
+        "size": 3348480
+      },
+      "haier-cloud-image-linux-arm64.tar": {
+        "asset_id": 975664711,
+        "sha256": "6e4692ba71996a2ee61062c1f6d875fdee4fe7c869cbf7cac62f18db4d6e6635",
+        "size": 3020800
+      },
+      "hart-image-linux-amd64.tar": {
+        "asset_id": 975664847,
+        "sha256": "5eb6538a01f394d866117accdfbfe8655cdca97923dd2cf6df1b0724b4c1cd6f",
+        "size": 3440640
+      },
+      "hart-image-linux-arm64.tar": {
+        "asset_id": 975664948,
+        "sha256": "d0c3d903ce9f9b242db492d37d41240963789118d70896656d0d936023de7d40",
+        "size": 3102720
+      },
+      "homematic-local-image-linux-amd64.tar": {
+        "asset_id": 975665059,
+        "sha256": "07ca9f3ba06351c09dd2c7b9c6496a19cc98bd0bbc1a73734659faa66702cda5",
+        "size": 6768640
+      },
+      "homematic-local-image-linux-arm64.tar": {
+        "asset_id": 975665305,
+        "sha256": "bfef46bf23a5c3151a446c5a480536104314d794bcff7548a4493041425eec28",
+        "size": 7014400
+      },
+      "hostlink-image-linux-amd64.tar": {
+        "asset_id": 975666099,
+        "sha256": "abc2117116775c7bde5027a226a8c142bd904427551bf74887dd1c9cb7011c7d",
+        "size": 3317760
+      },
+      "hostlink-image-linux-arm64.tar": {
+        "asset_id": 975666209,
+        "sha256": "b6ec19dc14af39c433b522199eff570de7550206c4ba18c10574d21a4cf84acf",
+        "size": 3000320
+      },
+      "http-image-linux-amd64.tar": {
+        "asset_id": 975666306,
+        "sha256": "04bef59a36c94c6e4d70fb27c1c977921cb195080bd93e4f3730d57719d1708b",
+        "size": 16346112
+      },
+      "http-image-linux-arm64.tar": {
+        "asset_id": 975667194,
+        "sha256": "56cd4129412802f35e966d3338719b4838a09a846ee7602ea787644bf2f0c68d",
+        "size": 15531520
+      },
+      "http-poll-image-linux-amd64.tar": {
+        "asset_id": 975667363,
+        "sha256": "cccbed293ee18951c57c5be27bce5747aae4c9813eb045020eb1b06949d93e6f",
+        "size": 6758400
+      },
+      "http-poll-image-linux-arm64.tar": {
+        "asset_id": 975667441,
+        "sha256": "8bfbfa21cd4a2bfa328d861abccd526dd85c989c22cdb0993ab79eabc8741bb4",
+        "size": 7004160
+      },
+      "ieee2030-5-image-linux-amd64.tar": {
+        "asset_id": 975668297,
+        "sha256": "68656b394a7a514f3867078d42b8f4e291beea54000a43d934b1cc7c472a72f1",
+        "size": 3430400
+      },
+      "ieee2030-5-image-linux-arm64.tar": {
+        "asset_id": 975668373,
+        "sha256": "3112869164e00b509e56676b126e6eabac71fc1b41081bce8652c4fc7ae96535",
+        "size": 3092480
+      },
+      "indevolt-local-image-linux-amd64.tar": {
+        "asset_id": 975668910,
+        "sha256": "881b9fe88f3194b79d714e5f28a24450e1d695a6dba3345d97c0063d1fb29a55",
+        "size": 6696960
+      },
+      "indevolt-local-image-linux-arm64.tar": {
+        "asset_id": 975669099,
+        "sha256": "da1366339e2bbc1ca10b22d9c5f17716da14f74bf27ac14e89dd4657e3f4399e",
+        "size": 6942720
+      },
+      "io-link-image-linux-amd64.tar": {
+        "asset_id": 975669225,
+        "sha256": "3346fa146006685668546a3dcb9f25e700db8fbc096354b2065cdee96f864141",
+        "size": 3471360
+      },
+      "io-link-image-linux-arm64.tar": {
+        "asset_id": 975669321,
+        "sha256": "c7c187d6fe37c337b5ffbd8e5a8e26b98cbcfcc8522c1730d936cbf10d64e52d",
+        "size": 3133440
+      },
+      "j1939-image-linux-amd64.tar": {
+        "asset_id": 975669430,
+        "sha256": "cee545079ee0e05bbcdc997f86271346e15a76914f66e0403c385589950c86f9",
+        "size": 3420160
+      },
+      "j1939-image-linux-arm64.tar": {
+        "asset_id": 975669558,
+        "sha256": "6201d38faca4821d8b31c3a07a18ac5ae20ee99ac0a6e9aed6a9721c64474ee0",
+        "size": 3082240
+      },
+      "jt1078-image-linux-amd64.tar": {
+        "asset_id": 975669680,
+        "sha256": "c2e36c25c46f41e2f330061e35b4933191df7cb5ff0848f2556f575d199047f8",
+        "size": 3317760
+      },
+      "jt1078-image-linux-arm64.tar": {
+        "asset_id": 975670137,
+        "sha256": "a004271beec83af3e3c9d102879fdee3f666cf253819d9a046c83af506213828",
+        "size": 3000320
+      },
+      "massrobotics-image-linux-amd64.tar": {
+        "asset_id": 975670300,
+        "sha256": "50e3383037b1145b8101da4aad374c279149c1ad5a7f46755198538af5dbf0e5",
+        "size": 3328000
+      },
+      "massrobotics-image-linux-arm64.tar": {
+        "asset_id": 975670383,
+        "sha256": "0d020776f138083d7f44ca9150f64f4054d9265dc070160749f8027a10789c64",
+        "size": 3000320
+      },
+      "mavlink-image-linux-amd64.tar": {
+        "asset_id": 975670509,
+        "sha256": "5c26a922d6798f20164dd4e5aadbdf4cfc1d5337e290deea2258b06246a5766f",
+        "size": 3553280
+      },
+      "mavlink-image-linux-arm64.tar": {
+        "asset_id": 975670592,
+        "sha256": "b6bbc5bbaa5c5674677183dc01f5981d9997c0fc20e375fb0902fec07de62f5a",
+        "size": 3215360
+      },
+      "mbus-image-linux-amd64.tar": {
+        "asset_id": 975670694,
+        "sha256": "b73b7d58ff0e56d2bb9fb779f8d7a0fbb857a520c39a2a35af0c9f8362461638",
+        "size": 3328000
+      },
+      "mbus-image-linux-arm64.tar": {
+        "asset_id": 975670818,
+        "sha256": "b744499b75c4af4a9c5fea2bab71d01af3afaa26c2b9ae7dd53aff67e10d454d",
+        "size": 3000320
+      },
+      "mc-slmp-image-linux-amd64.tar": {
+        "asset_id": 975670922,
+        "sha256": "d5c184172b5798e361d545c0b1a8fa896291c67542657579b76d067baced0c85",
+        "size": 3317760
+      },
+      "mc-slmp-image-linux-arm64.tar": {
+        "asset_id": 975671031,
+        "sha256": "97c1b829a83346a57ac8d557ab53de774c8d7cf6a725bc233ab4b04b2cea31df",
+        "size": 3000320
+      },
+      "midea-cloud-image-linux-amd64.tar": {
+        "asset_id": 975671203,
+        "sha256": "a1119a8cbfa3e2510621d86c41c9936e4b9bdbfa37824613d8a0ff0f0c3f8707",
+        "size": 3338240
+      },
+      "midea-cloud-image-linux-arm64.tar": {
+        "asset_id": 975671365,
+        "sha256": "44e1426bc61fd0cb92b26587f37ec8fdb7dc2bbbbc524f7ecaa2a79d509f09f9",
+        "size": 3020800
+      },
+      "midea-lan-image-linux-amd64.tar": {
+        "asset_id": 975671464,
+        "sha256": "11209a51930c2cdaae3232c080696a8b5f6e3a528db9c312e4e6c500623da104",
+        "size": 3348480
+      },
+      "midea-lan-image-linux-arm64.tar": {
+        "asset_id": 975671543,
+        "sha256": "a73863ec10ebd0b94ca822d4559fa6ab8827d2dc326665859abb311de642ecfe",
+        "size": 3020800
+      },
+      "mijia-camera-cloud-image-linux-amd64.tar": {
+        "asset_id": 975671641,
+        "sha256": "3911a7b0cfb6dee1aeedb8ac82d5fdd78deb38c652a22501ea5750dda58e742d",
+        "size": 3348480
+      },
+      "mijia-camera-cloud-image-linux-arm64.tar": {
+        "asset_id": 975671883,
+        "sha256": "6a289e531ced95eb77806bebc2fe7c54d8c7697da399fa1bdd3c3ffce21c1376",
+        "size": 3020800
+      },
+      "modbus-image-linux-amd64.tar": {
+        "asset_id": 975671988,
+        "sha256": "12cef946564d5522f623a2fa3204dd44750a4f8d811c1585719f7e8a01aec7bc",
+        "size": 22050816
+      },
+      "modbus-image-linux-arm64.tar": {
+        "asset_id": 975672146,
+        "sha256": "c7aeac8aacaaffab87dff9e2aa6a5a2dfcb6c84d98c55236d998642a7b52b1cb",
+        "size": 21569024
+      },
+      "mtconnect-image-linux-amd64.tar": {
+        "asset_id": 975672312,
+        "sha256": "6481e11cb79968e8906c428037f6c48c94ebf5604835dbf5b59f5e7c2c689494",
+        "size": 3368960
+      },
+      "mtconnect-image-linux-arm64.tar": {
+        "asset_id": 975672440,
+        "sha256": "90449476e807f8407666ced2097108d807f4583e95b72624e729e206fe4ea6c3",
+        "size": 3041280
+      },
+      "nexblue-cloud-image-linux-amd64.tar": {
+        "asset_id": 975672540,
+        "sha256": "53b9a3528172f05bdbe75c79b00a408943715a799c0eb4d9806bd526da94b796",
+        "size": 6696960
+      },
+      "nexblue-cloud-image-linux-arm64.tar": {
+        "asset_id": 975673472,
+        "sha256": "659988c66ce0fe869f1083880dcb0798832d9afd0907da92245b3fb712bff8cf",
+        "size": 6942720
+      },
+      "nmea0183-image-linux-amd64.tar": {
+        "asset_id": 975673620,
+        "sha256": "a9e0131eaa4aab1fcd38c7f5bc19a6e56d2edd44f28f0b60718dd529bba4c10e",
+        "size": 3328000
+      },
+      "nmea0183-image-linux-arm64.tar": {
+        "asset_id": 975673745,
+        "sha256": "46bcce4ac983b4fafa18894656d7f9226f23355fe086ef2bd6d980005ee7b97f",
+        "size": 3000320
+      },
+      "nmea2000-image-linux-amd64.tar": {
+        "asset_id": 975673870,
+        "sha256": "c274709b1bed565155b296c8b0866bec9ecf3d75bdb0bae84d694043045bc913",
+        "size": 3317760
+      },
+      "nmea2000-image-linux-arm64.tar": {
+        "asset_id": 975673972,
+        "sha256": "e5e36bec0946f3395970c804b407657e7e3fbccff2b9827908ec1fda7765fc97",
+        "size": 2990080
+      },
+      "nrgkick-connect-local-image-linux-amd64.tar": {
+        "asset_id": 975674214,
+        "sha256": "453e4ab6dc1004f59ea866bae26c0945f21745d06087cba08eace1a233958919",
+        "size": 6615040
+      },
+      "nrgkick-connect-local-image-linux-arm64.tar": {
+        "asset_id": 975674328,
+        "sha256": "a2882d0404effa1d9b5511c2c5b1fe1b515cab7f2202e6d851c3d80c675e62c9",
+        "size": 6871040
+      },
+      "obd2-image-linux-amd64.tar": {
+        "asset_id": 975674397,
+        "sha256": "cf75e99eae7c7fdedd13c8db796f701a996b6b88aad4ca325f389948f2f31d62",
+        "size": 3317760
+      },
+      "obd2-image-linux-arm64.tar": {
+        "asset_id": 975674697,
+        "sha256": "b670e37a39663aea15eeb25e9e5ee08499498f96d8eb88f4a9e7b2f84beadf06",
+        "size": 2990080
+      },
+      "ocpi-image-linux-amd64.tar": {
+        "asset_id": 975675037,
+        "sha256": "f11d9541eab4212c6d08a671fd94f8ae2cba74e4976dcbe4db2906035131ed9d",
+        "size": 3328000
+      },
+      "ocpi-image-linux-arm64.tar": {
+        "asset_id": 975675143,
+        "sha256": "9da0a157f825b6d32d85184d868adaae68cbd9c1799e1e8d155115722e786571",
+        "size": 3000320
+      },
+      "ocpp-image-linux-amd64.tar": {
+        "asset_id": 975675224,
+        "sha256": "5eff66ff271eefa2d827de69bc9f45320b25497582e6e7f6a81faac7a66a8847",
+        "size": 3778560
+      },
+      "ocpp-image-linux-arm64.tar": {
+        "asset_id": 975675587,
+        "sha256": "1f94eebc6cf1574132a9a7e753513d9adc21ffc8c1888711884e71e6ce933fd8",
+        "size": 3399680
+      },
+      "oms-image-linux-amd64.tar": {
+        "asset_id": 975675700,
+        "sha256": "18c94b02d5f57892b584aa718b166c6f2719600a0ac885c753fd5940d98f4bee",
+        "size": 38400000
+      },
+      "oms-image-linux-arm64.tar": {
+        "asset_id": 975675868,
+        "sha256": "1c4c6727a6de096199cba5f860728d4892f421e564536e8a98890f7a847b6525",
+        "size": 37836800
+      },
+      "opcua-robotics-image-linux-amd64.tar": {
+        "asset_id": 975676024,
+        "sha256": "88d909ee82aee350534391514eaa21cba51d2e98186599566c19ed060f696789",
+        "size": 3655680
+      },
+      "opcua-robotics-image-linux-arm64.tar": {
+        "asset_id": 975676160,
+        "sha256": "3f6761c2630d5512bbca7ab840efb9953b63bfa8a17e2e6f47d5326236b481e4",
+        "size": 3307520
+      },
+      "open-meteo-image-linux-amd64.tar": {
+        "asset_id": 975676284,
+        "sha256": "17ca1f1de138d83d11c5c577e1380038d0ca9db80eb5ab176f4394c4d99b7f6a",
+        "size": 3338240
+      },
+      "open-meteo-image-linux-arm64.tar": {
+        "asset_id": 975676428,
+        "sha256": "2b236305c646d9c9f6290902b8b6240c98eb0a355996d624523d8b1ae9c19f20",
+        "size": 3010560
+      },
+      "openadr-image-linux-amd64.tar": {
+        "asset_id": 975676676,
+        "sha256": "41fd6a260e770953bf165fc948b72f3b965a43902aeedaa624e447f2acd2a686",
+        "size": 3389440
+      },
+      "openadr-image-linux-arm64.tar": {
+        "asset_id": 975677063,
+        "sha256": "2242f087971e79d6ebea4d05374f84f74bc2a9c6840c24ec42d5a0b8fc53ac93",
+        "size": 3061760
+      },
+      "openems-local-image-linux-amd64.tar": {
+        "asset_id": 975677234,
+        "sha256": "d034ccf9490af3f5fdcfd38ed9830a2a2bb0f93ea857209503876b76d39025be",
+        "size": 6707200
+      },
+      "openems-local-image-linux-arm64.tar": {
+        "asset_id": 975677374,
+        "sha256": "739c53d71c239e7a6a4841e7c906849077d1d3858a7cb7f1a01b8d7c79cb063e",
+        "size": 6952960
+      },
+      "openevse-local-image-linux-amd64.tar": {
+        "asset_id": 975677510,
+        "sha256": "60d5acf31cef4806713e21367b276d05d0c6a07219030b09a6b8c4b85fc65c52",
+        "size": 6696960
+      },
+      "openevse-local-image-linux-arm64.tar": {
+        "asset_id": 975678235,
+        "sha256": "e2ac7fa60b3170478836578e92b172a1f78de06df8dd744ddbbc2d79f096af60",
+        "size": 6952960
+      },
+      "ovms-cloud-image-linux-amd64.tar": {
+        "asset_id": 975678930,
+        "sha256": "81ddb181331226e76dbb971b3da645b2721fa195857f8fec746105feb5d00a1e",
+        "size": 6707200
+      },
+      "ovms-cloud-image-linux-arm64.tar": {
+        "asset_id": 975679065,
+        "sha256": "11dcbe8576f46c3462f8ede997454a0b95ee02729247a1b66a53538c97a64ca1",
+        "size": 6963200
+      },
+      "pantabox-local-image-linux-amd64.tar": {
+        "asset_id": 975679176,
+        "sha256": "8b4361947c76aee6d25f3bb95872c545ef2384fc70400de43ab8e431d012918c",
+        "size": 6686720
+      },
+      "pantabox-local-image-linux-arm64.tar": {
+        "asset_id": 975679309,
+        "sha256": "f447f97e6cc26f5cdd2018655cb5b6e8ae5cc022bf6c5025ec67e4fbe142e02c",
+        "size": 6942720
+      },
+      "pleos-cloud-image-linux-amd64.tar": {
+        "asset_id": 975679470,
+        "sha256": "558db8d9d62b5e9c6b2ab0101ec5cb08615da951f1d616e299e55e3f14e0ca80",
+        "size": 6707200
+      },
+      "pleos-cloud-image-linux-arm64.tar": {
+        "asset_id": 975679596,
+        "sha256": "a3b315f4ac893717ca5d0004fdd0cb45c94c682bb57a47e499784ae8424d16db",
+        "size": 6963200
+      },
+      "powerwall-local-image-linux-amd64.tar": {
+        "asset_id": 975679726,
+        "sha256": "7557e00aa912dd5bdd1a907015ec23b5a0095283295ebd26082fe10daa100787",
+        "size": 6707200
+      },
+      "powerwall-local-image-linux-arm64.tar": {
+        "asset_id": 975679862,
+        "sha256": "6d71fac5c59e6fac24a78e96a875160451d6c6d9f57faa4fbff0d0c1ce51097f",
+        "size": 6952960
+      },
+      "profinet-image-linux-amd64.tar": {
+        "asset_id": 975680015,
+        "sha256": "47ed25bf9a0e0267b426a6c55a131b47e7dbba379fd462728607248de32dd54c",
+        "size": 3461120
+      },
+      "profinet-image-linux-arm64.tar": {
+        "asset_id": 975680167,
+        "sha256": "c1d44c862702ccda9c1b33e43c729fef5a58344032ac120a40efb7911b2f2511",
+        "size": 3123200
+      },
+      "qweather-image-linux-amd64.tar": {
+        "asset_id": 975680718,
+        "sha256": "c324a191d80438428c8a19049c0880af92f026306fb4c4213cf1756a43586f28",
+        "size": 3338240
+      },
+      "qweather-image-linux-arm64.tar": {
+        "asset_id": 975681138,
+        "sha256": "a8be772520cc6f9a234dc7f0ffe2d65c5e9bc7be3a4cfb51e5be0b14a8764093",
+        "size": 3010560
+      },
+      "rct-power-local-image-linux-amd64.tar": {
+        "asset_id": 975681201,
+        "sha256": "6d1356dd40c13009d40d1280cf1a2528d5921d9602c7ebcd7d58371caef806ae",
+        "size": 6696960
+      },
+      "rct-power-local-image-linux-arm64.tar": {
+        "asset_id": 975681326,
+        "sha256": "1cf7bd3c02568f3543c1a9fb1e5008aeb273b2c3749db5e747ab390ba41d30b0",
+        "size": 6952960
+      },
+      "roborock-cloud-image-linux-amd64.tar": {
+        "asset_id": 975681461,
+        "sha256": "8a09ecf85e23f0872f3b685ab72c8d1006ebf9f14200b77876a7611003475e8b",
+        "size": 3440640
+      },
+      "roborock-cloud-image-linux-arm64.tar": {
+        "asset_id": 975681592,
+        "sha256": "25190a375a8e8d3c83d1d58fae2474cdf80e872ce81faad7936d8c73843927e9",
+        "size": 3102720
+      },
+      "roborock-lan-image-linux-amd64.tar": {
+        "asset_id": 975681691,
+        "sha256": "f79be7a9f671c4ec220c83baf3ce13d79682907119c9e7332d5dd7139e75a216",
+        "size": 3450880
+      },
+      "roborock-lan-image-linux-arm64.tar": {
+        "asset_id": 975681794,
+        "sha256": "48a7563701b3ae0b37f93b0054912ec128d083f865381c11a464a9c5c4f3711e",
+        "size": 3112960
+      },
+      "ros2-image-linux-amd64.tar": {
+        "asset_id": 975681944,
+        "sha256": "56effb1dced74c667de9371f56b9d423c8ac4671ae3622a42c69f59054cbd12a",
+        "size": 3440640
+      },
+      "ros2-image-linux-arm64.tar": {
+        "asset_id": 975682056,
+        "sha256": "37a776ec11c3328684c924277ffe3637a3cfc20a48dab9bc4026c2088000cdfc",
+        "size": 3102720
+      },
+      "sdi12-image-linux-amd64.tar": {
+        "asset_id": 975682212,
+        "sha256": "161861264cd860f9208526c7c99707b345d1ec41c176c7abcbda093d29e24f64",
+        "size": 3338240
+      },
+      "sdi12-image-linux-arm64.tar": {
+        "asset_id": 975682337,
+        "sha256": "f6d6c3330569665dd6fcc1eede5018beba109135a9936489114b4205dc9455da",
+        "size": 3010560
+      },
+      "sessy-local-image-linux-amd64.tar": {
+        "asset_id": 975682442,
+        "sha256": "8a7f1109b9a24645c7b0ed4772b106df60ab0130aee9c179e434dd1b13c6789e",
+        "size": 6727680
+      },
+      "sessy-local-image-linux-arm64.tar": {
+        "asset_id": 975682576,
+        "sha256": "ebfc0a99d6ff462a31704597d9f1a1206b82377c514969043189b1f669044733",
+        "size": 6973440
+      },
+      "shelly-local-image-linux-amd64.tar": {
+        "asset_id": 975682709,
+        "sha256": "a3979ac7d08d47b7e6e830602e01bcbca9e831b24c88dca422ed7c3b897b0036",
+        "size": 6778880
+      },
+      "shelly-local-image-linux-arm64.tar": {
+        "asset_id": 975682869,
+        "sha256": "cb1d127926f44467a12adba8fa33dbdbf3e4a792c3c0ca4d1a4645bd29af8aa4",
+        "size": 7024640
+      },
+      "sma-speedwire-local-image-linux-amd64.tar": {
+        "asset_id": 975683021,
+        "sha256": "183a3710596c48b6891970b2c41f84736defbe833938d29b0079aab6ba5a2263",
+        "size": 6604800
+      },
+      "sma-speedwire-local-image-linux-arm64.tar": {
+        "asset_id": 975683828,
+        "sha256": "9e23c497c12adc8369dbd649df915b37182f760d3aebe8970022577989cd9093",
+        "size": 6860800
+      },
+      "solarman-v5-local-image-linux-amd64.tar": {
+        "asset_id": 975683973,
+        "sha256": "b253d24b731d76774caea6179c77058bc4c6bee67bf9dc49624733f175f2ed38",
+        "size": 6594560
+      },
+      "solarman-v5-local-image-linux-arm64.tar": {
+        "asset_id": 975684852,
+        "sha256": "a7dcfc982f3f54822a98b5f73a56e36f6b82c65402e36794de77b8a6978ab00f",
+        "size": 6850560
+      },
+      "sonoff-local-image-linux-amd64.tar": {
+        "asset_id": 975685470,
+        "sha256": "b49cd158c2fe1a3bb315ceb87dc24088953db9db4980e916a8fb04ff3873bff2",
+        "size": 6737920
+      },
+      "sonoff-local-image-linux-arm64.tar": {
+        "asset_id": 975686388,
+        "sha256": "4b3d794c1de65df850f9579f79264a3a5004016f225030c4292c06e1d64920f8",
+        "size": 6983680
+      },
+      "sparkplug-image-linux-amd64.tar": {
+        "asset_id": 975686499,
+        "sha256": "1a6c4927405c127f80fb19186391e970ff6f541cab075968665c25e5b7370671",
+        "size": 4536320
+      },
+      "sparkplug-image-linux-arm64.tar": {
+        "asset_id": 975686700,
+        "sha256": "a24a097a7e6418ac31f9bf10359adb635737a8e42738c33d3a8e4ba6d3a0b1da",
+        "size": 4096000
+      },
+      "stategrid-power-image-linux-amd64.tar": {
+        "asset_id": 975686914,
+        "sha256": "cbd5b21bfe9028e62ff64ab1173e51cb5de0384f799a2ec15d487eaebff69a95",
+        "size": 3573760
+      },
+      "stategrid-power-image-linux-arm64.tar": {
+        "asset_id": 975687054,
+        "sha256": "81205590c289ee15ba38f17047001cc2479b259c480666d9585e54c8a16d078e",
+        "size": 3184640
+      },
+      "sunspec-image-linux-amd64.tar": {
+        "asset_id": 975687164,
+        "sha256": "aba1b325e4eb520d13ca5dc1b38bd4b99eb2f697c0c38a3c29fbd6c0f4012aee",
+        "size": 3389440
+      },
+      "sunspec-image-linux-arm64.tar": {
+        "asset_id": 975687305,
+        "sha256": "de25f90b4eb203d40a066d7feb523a373aa6858dbd90eaf00be691d6f17418ee",
+        "size": 3061760
+      },
+      "tapo-local-image-linux-amd64.tar": {
+        "asset_id": 975687431,
+        "sha256": "8a87dbc1ee6ed71c4768788136c10ff2ee4cba6046c71f6aabb1f6426d9a4c00",
+        "size": 6707200
+      },
+      "tapo-local-image-linux-arm64.tar": {
+        "asset_id": 975687593,
+        "sha256": "e69a910eed8951365a06163dd42f390cfb82229db89742df74d23e6102b5317d",
+        "size": 6952960
+      },
+      "thread-image-linux-amd64.tar": {
+        "asset_id": 975687776,
+        "sha256": "9f2f90d5c5bbda752a75b715b5ea432ea551d4a88a03c98bba732db4a00f00ec",
+        "size": 3317760
+      },
+      "thread-image-linux-arm64.tar": {
+        "asset_id": 975688029,
+        "sha256": "fe08f8f2a6e69e95013dbff16300da6617fa654a406e8f39324722b3baf6033f",
+        "size": 2990080
+      },
+      "tinkerforge-warp-ws-local-image-linux-amd64.tar": {
+        "asset_id": 975688183,
+        "sha256": "1b96f062ea61c5be5df27a8a6375b32dac523b65a0c569c7f3ba27725d542652",
+        "size": 6737920
+      },
+      "tinkerforge-warp-ws-local-image-linux-arm64.tar": {
+        "asset_id": 975688309,
+        "sha256": "0008a6f04937d2436b5c2cef463c85b8007ce0ae2d83b976f53eef5bcf704755",
+        "size": 6973440
+      },
+      "tp-agent-linux-amd64": {
+        "asset_id": 975688434,
+        "sha256": "baf9c6f92c012e97fe4797d029ffd16b3484ccbbcb097ff580699ccd08473656",
+        "size": 10340691
+      },
+      "tp-agent-linux-arm64": {
+        "asset_id": 975689527,
+        "sha256": "99882cf93a7d7e090ee0d76aa637538bc1a2d9590a690adae927149b63329c64",
+        "size": 9623594
+      },
+      "tplink-kasa-local-image-linux-amd64.tar": {
+        "asset_id": 975689711,
+        "sha256": "38959164e39091b97649433f5bb57cb8538fa0b120fd1e2bfc29aa3cfbbcabb3",
+        "size": 6707200
+      },
+      "tplink-kasa-local-image-linux-arm64.tar": {
+        "asset_id": 975689822,
+        "sha256": "8a0d1d75c4e0645564c45b2db11cc5d759251e2fbee84a46b9e841c15edfeeeb",
+        "size": 6952960
+      },
+      "tq-em-local-image-linux-amd64.tar": {
+        "asset_id": 975689938,
+        "sha256": "672a9c3633f9b8fb9ac0596aedab272b676cd0f78158e73ff34d7e2181f8dd46",
+        "size": 6707200
+      },
+      "tq-em-local-image-linux-arm64.tar": {
+        "asset_id": 975690068,
+        "sha256": "6b4994158d8ac037061027b7b929dcaead1cc8e1f250d47c022b49f808f32c0d",
+        "size": 6963200
+      },
+      "tuya-cloud-image-linux-amd64.tar": {
+        "asset_id": 975690185,
+        "sha256": "51f1490c3fea687bc40899ab1f1bb815b9cc72915d00ad7aef96d29171fa8fa5",
+        "size": 3338240
+      },
+      "tuya-cloud-image-linux-arm64.tar": {
+        "asset_id": 975690315,
+        "sha256": "55ae655fec77874adcd5c1786418c6bce7a7c5dd0abb07c5653962363f3c196b",
+        "size": 3020800
+      },
+      "tuya-local-image-linux-amd64.tar": {
+        "asset_id": 975690420,
+        "sha256": "1eed230e085ac93abc747acf008ab42c63ee464069acb0009b32de964c662892",
+        "size": 6717440
+      },
+      "tuya-local-image-linux-arm64.tar": {
+        "asset_id": 975690547,
+        "sha256": "12e5d7dee24ed01f68e5fece2b13cd8b55e628fa7eed70a56264acd4f6043af4",
+        "size": 6973440
+      },
+      "uwb-image-linux-amd64.tar": {
+        "asset_id": 975691456,
+        "sha256": "ea7de7c2423edc3afa308fb370a9b314a336b5b53cad687da927365ccabb47b5",
+        "size": 3317760
+      },
+      "uwb-image-linux-arm64.tar": {
+        "asset_id": 975691664,
+        "sha256": "78192555c782b98b388b7e86ea35592fa0582c7ccf8193d02acb66f8f7d8a09f",
+        "size": 2990080
+      },
+      "vda5050-image-linux-amd64.tar": {
+        "asset_id": 975691799,
+        "sha256": "bca9067d33042425e778a164f75efa5ec72292b04c5e9cffe613c3603a0bbd01",
+        "size": 3665920
+      },
+      "vda5050-image-linux-arm64.tar": {
+        "asset_id": 975691917,
+        "sha256": "f32e1020eaeb4a70fae28ff86c28f94df1d835d07e0f13d6a1d65fd182d3e76d",
+        "size": 3297280
+      },
+      "volkszaehler-ws-image-linux-amd64.tar": {
+        "asset_id": 975691995,
+        "sha256": "572640e071f865bb201c87b6318cc37f4bb8592a4d27c75a84c583b1563654a4",
+        "size": 6686720
+      },
+      "volkszaehler-ws-image-linux-arm64.tar": {
+        "asset_id": 975692080,
+        "sha256": "a767951b2c3605824c2c043f5deb80ae0cc406d02474d76a72099da2ef54bd2c",
+        "size": 6942720
+      },
+      "wisun-image-linux-amd64.tar": {
+        "asset_id": 975692176,
+        "sha256": "50410afcf12b695791ccfa3695b59bf211d7a843abbcb016ece2bdc533131381",
+        "size": 3502080
+      },
+      "wisun-image-linux-arm64.tar": {
+        "asset_id": 975692222,
+        "sha256": "964037ead98ffa9540630c84409e7b11cbd709c7f48bbf38550a30b80a403802",
+        "size": 3153920
+      },
+      "wmbus-image-linux-amd64.tar": {
+        "asset_id": 975692317,
+        "sha256": "0fa509f76efe451993daf23426a05cd99cf37a671257183942d8accb384af758",
+        "size": 3317760
+      },
+      "wmbus-image-linux-arm64.tar": {
+        "asset_id": 975692485,
+        "sha256": "83875c48e31d1dbde3fc2bdd54c8da12f1067de90e0af33660832f9a4bd6b8c2",
+        "size": 2990080
+      },
+      "xiaomi-image-linux-amd64.tar": {
+        "asset_id": 975692561,
+        "sha256": "45e5c02f4b61ec9907305dda5541312f7505bf419ef5f495d13c6037adab9a8e",
+        "size": 3358720
+      },
+      "xiaomi-image-linux-arm64.tar": {
+        "asset_id": 975692670,
+        "sha256": "f7909a37640ac4084df1ca60f5ddf43a73e84c3ba15f32bfda47d823b94bd60b",
+        "size": 3031040
+      },
+      "xiaomi-mina-image-linux-amd64.tar": {
+        "asset_id": 975692792,
+        "sha256": "5f15b7636b2a25acb10790c1fa31f562846bde5ed10372de090f344041453efa",
+        "size": 3338240
+      },
+      "xiaomi-mina-image-linux-arm64.tar": {
+        "asset_id": 975692917,
+        "sha256": "5dfc864459efc7e1eee1c1c5a9ee520b1a4e048c0923897210c16510b862af81",
+        "size": 3010560
+      },
+      "xiaomi-router-image-linux-amd64.tar": {
+        "asset_id": 975693009,
+        "sha256": "53524b92700303a598c65132a0c49bc71bfe20bff6620d07728dd7d6f7042790",
+        "size": 3338240
+      },
+      "xiaomi-router-image-linux-arm64.tar": {
+        "asset_id": 975693102,
+        "sha256": "05dfd7e82fcd8a7abc7ffc1d61416d9743221e624350f70365f3ccba9c8f520e",
+        "size": 3010560
+      },
+      "zenoh-image-linux-amd64.tar": {
+        "asset_id": 975693194,
+        "sha256": "2a5bd8fb40580def675d14c8db48023cb7cc2d2f53acad4c5602a147ad7936fe",
+        "size": 3328000
+      },
+      "zenoh-image-linux-arm64.tar": {
+        "asset_id": 975693296,
+        "sha256": "43255554bd11552c07751d01d9720878211c31b4ad00531858185871ee6b864b",
+        "size": 3000320
+      }
+    },
+    "id": 504841408,
+    "tag": "plugin-connectors-v1.0.20",
+    "target": "ed07e6f5d0ea10fbb190d4f1a69be7d9bfd949e2"
+  },
+  "result_assets": 210,
+  "result_entries": 100,
+  "retained_entries": 99,
+  "retained_inputs": 200,
+  "schema": "tp819-p014-v121-reviewed-single-replacement-v1",
+  "status": "FINAL_INDEPENDENT_REVIEW",
+  "tag": "plugin-connectors-v1.0.21"
+}

@@ -1,0 +1,80 @@
+[
+  {
+    "id": "daikin-local",
+    "index": "sha256:f469e5dba0fde79e54c79001c541d5d003a85099e8e5f1bd08a42a6ddd6cc430",
+    "architectures": {
+      "amd64": {
+        "manifest": "sha256:abca4bca7327b0f4471a6d04419e160fef460029bede27f5f315fb3c8ee4b2fa",
+        "image_id": "sha256:608f7a632088e6bd61f20670b2fd62463606ee5fa4e68c053fa66eb93dde0dd3",
+        "entrypoint": [
+          "/app"
+        ],
+        "user": "10001",
+        "revision": null,
+        "layers": 6697511
+      },
+      "arm64": {
+        "manifest": "sha256:153fc2fa2c5e43af13fd71146f28c5b19272dcfde79635b790a552854cbd2c75",
+        "image_id": "sha256:92b25358112e2c73d3f1b203c1b2007b77375c875af549edd6f516c612e1336b",
+        "entrypoint": [
+          "/app"
+        ],
+        "user": "10001",
+        "revision": null,
+        "layers": 6951699
+      }
+    }
+  },
+  {
+    "id": "lifx-local",
+    "index": "sha256:37ea7b95e653ba7d5b74f7791987e398f77283986113a110504fed29cf6515a6",
+    "architectures": {
+      "amd64": {
+        "manifest": "sha256:107100609515a007ca33612c8c866213823c2a7b45e59b186cfe44d43683abf1",
+        "image_id": "sha256:a21cfd0f0b8f95e774f23fda4d5b52d085d7f1a80c1cd8d2a777e7f1931ddf99",
+        "entrypoint": [
+          "/app"
+        ],
+        "user": "10001",
+        "revision": null,
+        "layers": 6696691
+      },
+      "arm64": {
+        "manifest": "sha256:c7f036e9569b80c37ebce7b0e228f32b7a26d1a0b170122b8c8230b45e4594f9",
+        "image_id": "sha256:1b79187706ae27f5e30f1268a2bf5cc4d3a3862821c4265d8f506459dde53273",
+        "entrypoint": [
+          "/app"
+        ],
+        "user": "10001",
+        "revision": null,
+        "layers": 6951182
+      }
+    }
+  },
+  {
+    "id": "yeelight",
+    "index": "sha256:98275a56bf486743a7eee1200d841244a42de19ccd5549ef36c5e501412d6fe2",
+    "architectures": {
+      "amd64": {
+        "manifest": "sha256:80bcc6ae3a5d875f57f49f6d84714a7bf11b99008083dcf542d2d1f26c80f68d",
+        "image_id": "sha256:fdd3c2adba966c5b143ecd5ae517f16095e1a27d55df13cabbc3ffb42b7184f4",
+        "entrypoint": [
+          "/app"
+        ],
+        "user": "10001",
+        "revision": null,
+        "layers": 6701064
+      },
+      "arm64": {
+        "manifest": "sha256:f9022bc8ccd193822286ecf35281c05649a3e38d24162dc3c355c0ddae38df28",
+        "image_id": "sha256:7659c22c3bfd347a1e5b24be6b5b252efda83c35c48dff428d504f20d02bc059",
+        "entrypoint": [
+          "/app"
+        ],
+        "user": "10001",
+        "revision": null,
+        "layers": 6955165
+      }
+    }
+  }
+]

@@ -1,0 +1,37 @@
+{
+  "id": "daikin-local",
+  "version": "1.0.0",
+  "kind": "service",
+  "description": "Daikin local HVAC read-only",
+  "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "image_platform": "linux/arm64",
+  "entrypoint": "/app",
+  "args": [],
+  "env": [
+    "CONNECTOR_SERVICE_IDENTIFIER=daikin-local",
+    "CONNECTOR_INSTANCE_ID=daikin-local-1",
+    "THINGSPANEL_BACKEND_URL=http://backend:9999",
+    "TP_MQTT_BROKER=tcp://mosquitto:1883"
+  ],
+  "health": {
+    "port": 9001,
+    "path": "/health"
+  },
+  "platform": {
+    "binding": "none",
+    "service_identifier": "daikin-local",
+    "http_port": 9001,
+    "service_plugin": {
+      "name": "daikin-local",
+      "service_type": 2,
+      "description": "Daikin local HVAC read-only",
+      "config": {
+        "sub_topic_prefix": "plugin/daikin-local/",
+        "http_address": "{alias}:{http_port}"
+      }
+    }
+  },
+  "identity": {
+    "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+  }
+}

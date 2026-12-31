@@ -1,0 +1,37 @@
+{
+  "id": "lifx-local",
+  "version": "1.0.0",
+  "kind": "service",
+  "description": "LIFX local lamp read-only",
+  "image_id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "image_platform": "linux/arm64",
+  "entrypoint": "/app",
+  "args": [],
+  "env": [
+    "CONNECTOR_SERVICE_IDENTIFIER=lifx-local",
+    "CONNECTOR_INSTANCE_ID=lifx-local-1",
+    "THINGSPANEL_BACKEND_URL=http://backend:9999",
+    "TP_MQTT_BROKER=tcp://mosquitto:1883"
+  ],
+  "health": {
+    "port": 9001,
+    "path": "/health"
+  },
+  "platform": {
+    "binding": "none",
+    "service_identifier": "lifx-local",
+    "http_port": 9001,
+    "service_plugin": {
+      "name": "lifx-local",
+      "service_type": 2,
+      "description": "LIFX local lamp read-only",
+      "config": {
+        "sub_topic_prefix": "plugin/lifx-local/",
+        "http_address": "{alias}:{http_port}"
+      }
+    }
+  },
+  "identity": {
+    "token_env": "TP_PLUGIN_RUNTIME_TOKEN"
+  }
+}

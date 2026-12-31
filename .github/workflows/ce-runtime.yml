@@ -1,0 +1,49 @@
+name: Community runtime validation
+on:
+  push:
+    branches: [release/docker-ce-1411]
+    paths: ['.github/workflows/ce-runtime.yml']
+permissions:
+  contents: write
+jobs:
+  images:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, arch: amd64}
+          - {runner: ubuntu-24.04-arm, arch: arm64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ThingsPanel/thingspanel-backend-community
+          ref: 5e32eef1b09996b61dc4f36a3f4671fe1e41dde2
+          path: backend
+          persist-credentials: false
+      - name: Validate authenticated temporary input and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api /repos/$GITHUB_REPOSITORY/releases/assets/978655511 -H 'Accept: application/octet-stream' > infra.gz
+          echo 'b6d96b418e31952fea23d2e873285cc6aa78f7fb3ca52ec9e44a739f38b4161d  infra.gz' | sha256sum -c
+      - name: Compile runtime helpers and inspect packaged files
+        run: |
+          docker build --target runtime --build-arg VERSION=v1.4.11 -t runtime:v1.4.11 backend
+          docker run --rm --entrypoint sh runtime:v1.4.11 -ec 'test ! -f configs/rsa_key/private_key.pem; test -f configs/conf.yml; test -f sql/1.sql'
+          docker save runtime:v1.4.11 | gzip -1 > runtime.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runtime-${{ matrix.arch }}
+          path: runtime.gz
+          retention-days: 3
+      - name: Verify anonymous access to existing dependencies
+        run: |
+          for image in timescaledb:14 redis:6.2.7 thingsvis-server:v1.0.23 thingsvis-studio:v1.0.23; do
+            for i in 1 2 3; do
+              docker pull registry.cn-hangzhou.aliyuncs.com/thingspanel/$image && break
+              sleep 3
+            done
+            docker image inspect registry.cn-hangzhou.aliyuncs.com/thingspanel/$image --format '{{.Architecture}}'
+          done

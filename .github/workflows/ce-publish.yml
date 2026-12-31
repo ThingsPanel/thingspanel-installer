@@ -1,0 +1,61 @@
+name: Publish tested community images to the original registry
+on:
+  push:
+    branches: [release/docker-ce-1411]
+    paths: ['.github/workflows/ce-publish.yml']
+permissions:
+  contents: read
+  actions: read
+concurrency: ce-publish-1411
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      REG: registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 52990340068
+          pattern: verified-*
+      - name: Assemble both architectures locally
+        run: |
+          command -v skopeo >/dev/null || (sudo apt-get update && sudo apt-get install -y skopeo)
+          for arch in amd64 arm64; do
+            docker load -i "verified-$arch/docker-images.tar.gz"
+            for image in vue go mosquitto encore; do
+              ref="$REG-$image:v1.4.11"
+              test "$(docker inspect --format '{{.Architecture}}' "$ref")" = "$arch"
+              sudo skopeo copy --retry-times 3 "docker-daemon:$ref" "containers-storage:localhost/ce-$image:$arch"
+            done
+          done
+          for image in vue go mosquitto encore; do
+            sudo podman manifest create "localhost/ce-$image:list"
+            for arch in amd64 arm64; do
+              sudo podman manifest add "localhost/ce-$image:list" "containers-storage:localhost/ce-$image:$arch"
+            done
+            sudo podman manifest inspect "localhost/ce-$image:list" | jq -e '[.manifests[].platform.architecture] | sort == ["amd64","arm64"]'
+          done
+      - uses: docker/login-action@v3
+        with:
+          registry: registry.cn-hangzhou.aliyuncs.com
+          username: ${{ secrets.IMAGE_USER }}
+          password: ${{ secrets.IMAGE_PASS }}
+      - name: Refuse existing tags and publish only the test manifests
+        run: |
+          for image in vue go mosquitto encore; do
+            ref="$REG-$image:v1.4.11"
+            if docker manifest inspect "$ref" > /dev/null 2>reason; then echo "Existing $ref"; exit 1; fi
+            grep -Ei 'no such manifest|manifest unknown' reason
+          done
+          for image in vue go mosquitto encore; do
+            ref="$REG-$image:v1.4.11"
+            for i in 1 2 3 4 5; do
+              if docker manifest inspect "$ref" > /dev/null 2>reason; then echo "Existing $ref"; exit 1; fi
+              grep -Ei 'no such manifest|manifest unknown' reason
+              sudo podman manifest push --authfile "${DOCKER_CONFIG:-$HOME/.docker}/config.json" --all --format v2s2 "localhost/ce-$image:list" "docker://$ref" && break
+              sleep $((5*i))
+            done
+            docker buildx imagetools inspect "$ref" --raw | jq -e '[.manifests[].platform.architecture] | sort == ["amd64","arm64"]'
+          done

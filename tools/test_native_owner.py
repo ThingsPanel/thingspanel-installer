@@ -25,6 +25,26 @@ class NativeOwnerTests(unittest.TestCase):
         self.assertEqual(config['gatewayRedisURL'], 'redis://:redis@redis:6379/1')
         self.assertEqual(config['messagesFile'], '/run/config/platform-messages.yaml')
 
+    def test_business_roles(self):
+        env = {'TP_' + key + '_PASSWORD': 'a' * 64 for key, *_ in prepare.BUSINESS_ROLES}
+        with patch.object(prepare, 'sql') as execute:
+            prepare.provision_business(env)
+        control, command, alert = [call.args for call in execute.call_args_list]
+        self.assertEqual([control[0], command[0], alert[0]], ['ThingsPanel', 'ThingsPanel', 'notification'])
+        self.assertIn('INSERT ON public.command_set_logs', control[1])
+        self.assertIn('canonical_sha256', command[1])
+        self.assertIn('security_barrier=true', alert[1])
+        self.assertIn('ON public.tp_alarm_notification_receipts TO tp_alarm_receipts', alert[1])
+        for _, text in (control, command, alert):
+            self.assertNotIn('GRANT ALL', text)
+            self.assertNotIn('SUPERUSER', text)
+        for _, text in (command, alert):
+            self.assertNotIn('INSERT', text)
+            self.assertNotIn('UPDATE', text)
+        with patch.object(prepare, 'sql') as execute, self.assertRaises(RuntimeError):
+            prepare.provision_business(dict(env, TP_NATIVE_CONTROL_PASSWORD="bad'"))
+        execute.assert_not_called()
+
     def test_readings_role_has_only_column_reads(self):
         with patch.object(prepare, 'sql') as sql:
             prepare.provision_native_readings({'TP_NATIVE_READINGS_PASSWORD': 'a' * 64})

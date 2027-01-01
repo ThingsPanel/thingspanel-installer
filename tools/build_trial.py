@@ -36,6 +36,7 @@ def build(out):
     for n in [
         *iso.FILES,
         "config/native/isolated.py",
+        "config/native/pg_local.py",
         "upgrade.sh",
         "VERSION",
         "tools/trial.py",

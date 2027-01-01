@@ -394,30 +394,34 @@ def migrate(p, tenant, owner=None):
             == "t",
             "old tenant missing",
         )
-        db("ThingsPanel", p.update_files().VOUCHER_148_SQL.decode())
-        image = json.loads(compose("config", "--format", "json"))["services"][
-            "backend"
-        ]["image"]
-        cid = docker("create", "--network", "none", "--pull", "never", image)
-        try:
-            for name, pin in [
-                (
-                    "session_epoch",
-                    "fc7c8c056708a9a5cb34d23511e088321c3b06415ef55d9541ae7264513d8fcc",
-                ),
-                (
-                    "check_session_epoch",
-                    "48e3cc5e404101dd4e3e1f92f0abc5ec1cfc7f48474fc7012c4dee0fc63e25da",
-                ),
-            ]:
-                path = Path(name + ".sql")
-                docker("cp", cid + ":/go/src/app/sql/" + path.name, str(path))
-                require(digest(path) == pin, "migration drift")
-                db("ThingsPanel", path.read_text())
-        finally:
-            docker("rm", "-v", cid)
+        release_sql(p, db)
     finally:
         db.close()
+
+
+def release_sql(p, db):
+    db("ThingsPanel", p.update_files().VOUCHER_148_SQL.decode())
+    image = json.loads(compose("config", "--format", "json"))["services"][
+        "backend"
+    ]["image"]
+    cid = docker("create", "--network", "none", "--pull", "never", image)
+    try:
+        for name, pin in [
+            (
+                "session_epoch",
+                "fc7c8c056708a9a5cb34d23511e088321c3b06415ef55d9541ae7264513d8fcc",
+            ),
+            (
+                "check_session_epoch",
+                "48e3cc5e404101dd4e3e1f92f0abc5ec1cfc7f48474fc7012c4dee0fc63e25da",
+            ),
+        ]:
+            path = Path(name + ".sql")
+            docker("cp", cid + ":/go/src/app/sql/" + path.name, str(path))
+            require(digest(path) == pin, "migration drift")
+            db("ThingsPanel", path.read_text())
+    finally:
+        docker("rm", "-v", cid)
 
 
 PROBE = r"""

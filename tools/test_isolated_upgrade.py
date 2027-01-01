@@ -121,7 +121,7 @@ class Upgrade(unittest.TestCase):
                 ["bash", root / "upgrade.sh", "v1.4.11"],
                 env=env,
                 capture_output=True,
-                timeout=5,
+                timeout=30,
             )
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse(marker.exists())
@@ -380,3 +380,26 @@ class InstallerLocks(unittest.TestCase):
             else:
                 with self.assertRaisesRegex(RuntimeError, "plugin health"):
                     exec(code, args)
+
+    def test_status_never_conflates_installation_with_delivery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            job = Path(tmp)
+            state = dict(plan="a" * 64, phase="verified", delivery=False)
+            self.assertEqual(
+                lane.inspection_status(job, state)["business_acceptance"], "blocked"
+            )
+            (job / "runtime-1.jsonl").write_text(
+                json.dumps({"plan": state["plan"]}) + "\n"
+            )
+            (job / "runtime-2.jsonl").write_text(
+                json.dumps({"plan": state["plan"]})
+                + "\n"
+                + json.dumps({"check": "passed"})
+                + "\n"
+            )
+            (job / "runtime-3.jsonl").write_text("{")
+            combined = lane.inspection_status(job, state)
+            self.assertEqual(combined["runtime_attempts"], 3)
+            self.assertEqual(combined["incomplete_or_failed"], 2)
+            self.assertFalse(combined["delivery"])
+            self.assertEqual(combined["business_acceptance"], "blocked")

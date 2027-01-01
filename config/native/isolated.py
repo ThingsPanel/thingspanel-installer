@@ -534,6 +534,34 @@ def scheduler_recoverable(containers, project):
     )
 
 
+def inspection_status(job, state):
+    checks = []
+    for item in sorted(job.glob("runtime-*.jsonl")):
+        if item.is_symlink() or not item.is_file() or item.stat().st_size > 65536:
+            checks.append("blocked")
+            continue
+        try:
+            rows = [json.loads(line) for line in item.read_bytes().splitlines()]
+            if (
+                not rows
+                or rows[0].get("plan") != state["plan"]
+                or rows[-1].get("check") != "passed"
+            ):
+                checks.append("blocked")
+            else:
+                checks.append("passed")
+        except (ValueError, AttributeError):
+            checks.append("blocked")
+    return dict(
+        state,
+        phase_scope="isolated-installation-only",
+        delivery=False,
+        business_acceptance="blocked",
+        runtime_attempts=len(checks),
+        incomplete_or_failed=checks.count("blocked"),
+    )
+
+
 def main(root, pin, args):
     import fcntl
 
@@ -564,7 +592,7 @@ def main(root, pin, args):
     else:
         state = json.loads((job / "state.json").read_bytes())
         if op == "status":
-            print(json.dumps(state))
+            print(json.dumps(inspection_status(job, state)))
             return
         require(state["plan"] == args[2] == digest(job / "plan.json"), "wrong plan")
         spec = json.loads((job / "plan.json").read_bytes())

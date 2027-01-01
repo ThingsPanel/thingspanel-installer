@@ -1,0 +1,460 @@
+name: v1.4.11 preview local alarm and notification receipt
+on:
+  push:
+    branches: [qa/v1411-macos-release-smoke-20261231]
+    paths: [.github/workflows/v1411-linux-preview-alarm-receipt.yml]
+permissions:
+  contents: read
+jobs:
+  fresh-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            machine: x86_64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - name: Install corrected candidate pin using the public entry
+        shell: bash
+        env:
+          RAW_BASE: https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/9575b2383544a1a36b8026be73b5e00b3f4c9568
+        run: |
+          set -euo pipefail
+          test "$(uname -sm)" = "Linux ${{ matrix.machine }}"
+          test ! -e /opt/thingspanel/docker-compose.yml
+          curl -fsSL --retry 5 --retry-all-errors https://install.thingspanel.io/install.sh | RAW_BASE="$RAW_BASE" sh
+          cd /opt/thingspanel
+          test "$(sudo docker compose exec -T backend ./ThingsPanel-Go --version)" = v1.4.11
+          sudo docker compose ps --format '{{.Service}} {{.State}} {{.Health}}'
+          # Record resolved image identities and verify presence, never values, of corrected inputs.
+          sudo docker compose ps -q | while read -r id; do
+            test -n "$id" || continue
+            sudo docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}} {{.Image}}' "$id"
+            sudo docker image inspect --format '{{json .RepoDigests}} {{.Architecture}}' "$(sudo docker inspect --format '{{.Image}}' "$id")"
+          done
+          sudo docker inspect "$(sudo docker compose ps -q encore-api)" | python3 -c 'import sys,json; env=dict(v.split("=",1) for v in json.load(sys.stdin)[0]["Config"]["Env"] if "=" in v); names=["TP_DEVICE_DEBUG_REDIS_URL","TP_CONTROL_POSTGRES_DSN","TP_EXPECTED_MESSAGES_POSTGRES_DSN","TP_AUTOMATION_NOTIFICATION_RECEIPT_DSN","TP_AUTOMATION_COMMAND_RECEIPT_DSN"]; assert all(env.get(n) for n in names), "candidate runtime inputs missing"; print("PASS: five runtime inputs present")'
+          # Check the real identity-fence trigger and the least-privilege role
+          # exist; the full backend itself also verifies its owned migration.
+          sudo docker compose exec -T postgres psql -X -qAt -U postgres -d ThingsPanel -v ON_ERROR_STOP=1 -c "SELECT (to_regclass('public.device_id_reservations') IS NOT NULL AND EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.devices'::regclass AND tgname='devices_identity_fence' AND tgenabled='O'))" | grep -qx t
+          sudo docker compose exec -T postgres psql -X -qAt -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM pg_roles WHERE rolname IN ('tp_native_control','tp_command_receipts','tp_alarm_receipts') AND NOT rolsuper AND NOT rolcreaterole AND NOT rolcreatedb AND NOT rolreplication AND NOT rolbypassrls" | grep -qx 3
+          # Confirm the stock signed catalog has an activated bundle without disclosing keys.
+          sudo python3 - <<'PY'
+          import pathlib,json
+          s=pathlib.Path('/opt/thingspanel/.thingspanel-update/plugin-bundles')
+          pointer=json.loads((s/'current.json').read_text())
+          c=s/pointer['directory']/'plugins/plugin-catalog.json'
+          d=json.loads(c.read_text())
+          print("OFFICIAL_ACTIVATED_CATALOG",d.get("version"),len(d.get("plugins",[])),d.get("target_platform"))
+          assert pathlib.Path(str(c)+'.sig').is_file()
+          PY
+      - name: Prepare one disposable TLS SMTP receiver inside the isolated Docker network
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd /opt/thingspanel
+          fixture="$RUNNER_TEMP/tp-alarm-smtp"
+          mkdir -m 700 "$fixture"
+          openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 1 -subj /CN=thingspanel-qa-smtp -addext 'subjectAltName=DNS:thingspanel-qa-smtp' -keyout "$fixture/key.pem" -out "$fixture/cert.pem" >/dev/null 2>&1
+          chmod 644 "$fixture/cert.pem"
+          cat > "$fixture/server.py" <<'PY'
+          import ssl,socketserver,threading,pathlib
+          # Only the one synthetic sink can be accepted; no relaying or Internet connections.
+          root=pathlib.Path('/fixture')
+          context=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+          context.minimum_version=ssl.TLSVersion.TLSv1_2
+          context.load_cert_chain(str(root/'cert.pem'),str(root/'key.pem'))
+          lock=threading.Lock()
+          class Handler(socketserver.StreamRequestHandler):
+              def handle(self):
+                  def say(s):self.wfile.write((s+'\r\n').encode());self.wfile.flush()
+                  say('220 thingspanel-qa-smtp')
+                  authenticated=False; recipient=False
+                  while True:
+                      raw=self.rfile.readline(65537)
+                      if not raw or len(raw)>65536:return
+                      cmd=raw.decode('ascii','replace').strip();upper=cmd.upper()
+                      if upper.startswith('EHLO '):
+                          self.wfile.write(b'250-thingspanel-qa-smtp\r\n250 AUTH PLAIN\r\n');self.wfile.flush()
+                      elif upper.startswith('AUTH PLAIN') and not authenticated:authenticated=True;say('235 authentication accepted')
+                      elif upper.startswith('MAIL FROM:') and authenticated:say('250 sender accepted')
+                      elif upper.startswith('RCPT TO:') and authenticated and '<alarm@local.invalid>' in cmd:recipient=True;say('250 recipient accepted')
+                      elif upper=='DATA' and recipient:
+                          say('354 send message')
+                          data=b''
+                          while True:
+                              line=self.rfile.readline(65537)
+                              if not line:return
+                              if line==b'.\r\n':break
+                              data+=line
+                              if len(data)>262144:return
+                          with lock:
+                              existing=list(root.glob('mail-*.eml'))
+                              (root/('mail-%d.eml'%(len(existing)+1))).write_bytes(data)
+                          recipient=False;say('250 accepted')
+                      elif upper=='QUIT':say('221 bye');return
+                      elif upper=='RSET':recipient=False;say('250 reset')
+                      else:say('550 rejected')
+          class Server(socketserver.ThreadingTCPServer):
+              allow_reuse_address=True
+              def get_request(self):
+                  sock,addr=super().get_request()
+                  sock.settimeout(10)
+                  return context.wrap_socket(sock,server_side=True),addr
+          Server(('0.0.0.0',2465),Handler).serve_forever()
+          PY
+          network=$(sudo docker inspect --format '{{range $k,$v := .NetworkSettings.Networks}}{{$k}}{{end}}' "$(sudo docker compose ps -q notification-smtp)")
+          test -n "$network"
+          sudo docker run -d --name thingspanel-qa-smtp --network "$network" --mount "type=bind,source=$fixture,target=/fixture" python:3.12-alpine python /fixture/server.py
+          ip=$(sudo docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' thingspanel-qa-smtp)
+          python3 -c 'import ipaddress,sys;a=ipaddress.ip_address(sys.argv[1]);assert a.is_private and not a.is_loopback and not a.is_link_local' "$ip"
+          # Test-only deployment config; explicitly trust exactly the fixture cert and CIDR.
+          # Recreate ONLY SMTP adapter, never modify stock sources or skip TLS verification.
+          cat > "$fixture/override.yml" <<EOF
+          services:
+            notification-smtp:
+              environment:
+                NOTIFICATION_SMTP_ALLOWED_SERVERS: thingspanel-qa-smtp:2465
+                NOTIFICATION_SMTP_ALLOWED_CIDRS: "$ip/32"
+                SSL_CERT_FILE: /run/qa-smtp-ca.pem
+              volumes:
+                - "$fixture/cert.pem:/run/qa-smtp-ca.pem:ro"
+          EOF
+          sudo docker compose -f docker-compose.yml -f "$fixture/override.yml" up -d --no-deps --force-recreate notification-smtp
+      - name: Verify web entry, first admin, authenticated reads, and isolation
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, urllib.request, urllib.error, secrets, pathlib, re, time, os
+          base="http://127.0.0.1:8080"
+          def call(path, body=None, token=None):
+              headers={"Content-Type":"application/json"}
+              if token: headers.update({"Authorization":"Bearer "+token,"x-token":token})
+              req=urllib.request.Request(base+path,data=None if body is None else json.dumps(body).encode(),headers=headers)
+              try:
+                  with urllib.request.urlopen(req,timeout=20) as r: return r.status,r.read(),r.headers.get("Content-Type","")
+              except urllib.error.HTTPError as e: return e.code,e.read(),e.headers.get("Content-Type","")
+          def jcall(path,body=None,token=None):
+              status,raw,typ=call(path,body,token)
+              try: data=json.loads(raw)
+              except Exception: raise AssertionError(f"{path}: HTTP {status}, not JSON")
+              return status,data
+          def ok(path,body=None,token=None):
+              status,data=jcall(path,body,token)
+              assert status==200 and data.get("code")==200,(path,status,data.get("code"))
+              print("PASS",path)
+              return data.get("data")
+          s,html,typ=call("/")
+          assert s==200 and b"<html" in html.lower(),("web entry",s,typ)
+          # HTML comments are not fetched by browsers.
+          active_html=re.sub(rb'<!--.*?-->',b'',html,flags=re.S)
+          scripts=re.findall(rb'(?:src|href)="([^"]+\.(?:js|css))"',active_html)
+          assert scripts, "no web assets in home page"
+          missing_assets=[]
+          for raw in scripts:
+
+              path=raw.decode()
+              if path.startswith("./"):path="/"+path[2:]
+              if path.startswith("/"):
+                  s,b,t=call(path)
+                  if not(s==200 and b and "text/html" not in t):
+                      missing_assets.append((path,s,t)); print("FAIL web asset",path,s,t)
+                  else: print("PASS web asset",path)
+          pathlib.Path(os.environ["RUNNER_TEMP"]).joinpath("qa-missing-assets.json").write_text(json.dumps(missing_assets))
+          print("PASS: web entry; missing asset count",len(missing_assets))
+          candidates=["/api/v1","/proxy-default"]
+          prefix=None
+          for p in candidates:
+              try:
+                  state=ok(p+"/tenant/setup-state"); prefix=p; break
+              except AssertionError as exc: print("setup probe",str(exc))
+          assert prefix,"no supported setup route"
+          status,data=jcall(prefix+"/user/detail")
+          assert status in (401,403) or data.get("code") not in (200,"200",None),("unauthenticated user detail unexpectedly allowed",status,data.get("code"))
+          print("PASS: unauthenticated user detail denied")
+          email="release-smoke@example.invalid"
+          password="tp"+secrets.token_hex(14)+"9!"
+          login_path=pathlib.Path(os.environ["RUNNER_TEMP"])/"qa-smoke-login.json"
+          with os.fdopen(os.open(login_path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),"w") as f:json.dump({"email":email,"password":password,"prefix":prefix},f)
+          auth=ok(prefix+"/tenant/super-admin/init",{"email":email,"password":password,"confirm_password":password})
+          token=auth["token"]
+          assert isinstance(token,str) and token
+          ok(prefix+"/user/detail",token=token)
+          ok(prefix+"/tenant/setup-state",token=token)
+          status,data=jcall(prefix+"/tenant/super-admin/init",{"email":"duplicate@example.invalid","password":password,"confirm_password":password})
+          assert status!=200 or data.get("code")!=200, "second initial admin unexpectedly created"
+          print("PASS: duplicate first-admin init rejected")
+          login=ok(prefix+"/login",{"email":email,"password":password,"salt":None})
+          token=login["token"]
+          ok(prefix+"/device/list",token=token)
+          ok(prefix+"/device/template?page=1&page_size=10",token=token)
+          ok(prefix+"/user/detail",token=token)
+          print("PASS: explicit login, device list, templates, session")
+          assert not missing_assets, ("published web asset failures",missing_assets)
+          # Native API contract from the released frontend; use a test device and credential only.
+          import uuid, socket, struct, urllib.parse, datetime, select, subprocess
+          def native(path,method="GET",body=None,expected=200,extra=None):
+              headers={"Accept":"application/json","Authorization":"Bearer "+token,"Content-Type":"application/json"}
+              headers.update(extra or {})
+              req=urllib.request.Request(base+path,method=method,data=None if body is None else json.dumps(body).encode(),headers=headers)
+              try:
+                  with urllib.request.urlopen(req,timeout=30) as res:
+                      status=res.status; raw=res.read(); hdr=res.headers
+              except urllib.error.HTTPError as res:
+                  status=res.code; raw=res.read(); hdr=res.headers
+              try: data=json.loads(raw)
+              except Exception: raise AssertionError((path,status,"non-JSON"))
+              if status!=expected:
+                  raise AssertionError((path,status,data.get("code"),data.get("detail"),data.get("message")))
+              assert "data" in data and isinstance(data.get("meta",{}).get("requestId"),str),(path,"invalid native envelope")
+              print("PASS",method,path,status)
+              return data["data"],hdr
+          # SYS_ADMIN has no implicit tenant device access. Verify the rejection, then create a
+          # real isolated tenant via the same user-management API as the shipped frontend.
+          admin_req=urllib.request.Request(base+"/api/v2/devices?page=1&pageSize=20",headers={"Authorization":"Bearer "+token})
+          try:
+              with urllib.request.urlopen(admin_req,timeout=20) as res: raise AssertionError("platform admin unexpectedly accessed tenant devices")
+          except urllib.error.HTTPError as e:
+              assert e.code==403,("platform admin native status",e.code)
+          print("PASS: platform administrator denied direct tenant device access")
+          admin_token=token
+          tenant_email="qa-tenant@example.invalid"
+          tenant_password="tp"+secrets.token_hex(16)+"9!"
+          ok(prefix+"/user",{"name":"QA tenant","email":tenant_email,"phone_number":"+1 2025550101","password":tenant_password,"status":"N"},token=admin_token)
+          tenant_login=ok(prefix+"/login",{"email":tenant_email,"password":tenant_password,"salt":None})
+          token=tenant_login["token"]
+          ok(prefix+"/user/detail",token=token)
+          data,hdr=native("/api/v2/devices?page=1&pageSize=20")
+          assert isinstance(data.get("items"),list)
+          # Create and publish a real model using the released UI API, then bind a
+          # direct MQTT access template (no backend fixture writes).
+          def modelcall(path,body=None,key=None):
+              headers={"Authorization":"Bearer "+token,"Content-Type":"application/json"}
+              if key:headers["Idempotency-Key"]=key
+              req=urllib.request.Request(base+path,headers=headers,data=None if body is None else json.dumps(body).encode())
+              try:
+                  with urllib.request.urlopen(req,timeout=30) as res:
+                      data=json.load(res)
+              except urllib.error.HTTPError as res:
+                  err=json.load(res);raise AssertionError((path,res.code,err.get("code"),err.get("message"),err.get("detail")))
+              assert isinstance(data,dict) and data.get("status") not in ("FAILED","CONFLICT"),(path,data.get("status"),data.get("errorMessage"))
+              print("PASS model",path)
+              return data
+          model={"name":"QA command switch","fields":[{"kind":"TELEMETRY","identifier":"temperature","nameI18n":{"default":"Temperature"},"access":{"read":True,"write":False,"observe":True},"valueType":{"kind":"FLOAT","constraint":{"min":0,"max":100,"precision":2}},"unit":"℃"},{"kind":"TELEMETRY","identifier":"qa_enabled","nameI18n":{"default":"State"},"access":{"read":True,"write":False,"observe":True},"valueType":{"kind":"BOOL"}},{"kind":"COMMAND","identifier":"qa_switch","nameI18n":{"default":"Set switch"},"access":{"read":False,"write":True,"observe":False},"parameters":{"schemaVersion":1,"items":[{"identifier":"value","nameI18n":{"default":"State"},"valueType":{"kind":"BOOL"}}]}}]}
+          m=modelcall("/api/v2/thing-model-commands/create",{"model":model},"qa-model-"+uuid.uuid4().hex)
+          # Resolve exact immutable model identifier through the ordinary list/detail contract.
+          ml=modelcall("/api/v2/thing-models?page=1&pageSize=20")
+          mid=next(x["modelID"] for x in ml["items"] if x["name"]=="QA command switch")
+          md=modelcall("/api/v2/thing-models/"+mid)
+          pub=modelcall("/api/v2/thing-model-commands/publish",{"modelID":mid,"expectedDraftRevision":md["draftRevision"]},"qa-model-publish-"+uuid.uuid4().hex)
+          md=modelcall("/api/v2/thing-models/"+mid)
+          version=md["publishedRevision"];assert version and version>0
+          snap=modelcall("/api/v2/thing-models/"+mid+"/versions/"+str(version))
+          sid=snap["snapshotID"]; assert uuid.UUID(sid)
+          access={"mode":"direct","protocol":"mqtt","providerId":None,"parameters":{},"credentialPolicy":{"kind":"none","autoRegister":False},"onlinePolicy":{"mode":"transport","timeoutSeconds":60},"connectionDirection":"device_to_platform","serviceInstanceId":None}
+          template,hdr=native("/api/v2/device-access-templates","POST",{"name":"QA MQTT command template","configuration":{"deviceKind":"standalone","model":{"modelId":mid,"publishedRevision":version},"access":access,"topicMappings":[],"processingScripts":[],"customFieldDefinitions":[]}},201,{"Idempotency-Key":"qa-template-"+uuid.uuid4().hex})
+          template_id=template["id"]
+          created,hdr=native("/api/v2/devices","POST",{"name":"QA release sensor","deviceNumber":"qa-command-switch","tags":["qa"],"deviceKind":"standalone","initialAdministrativeState":"enabled","templateId":template_id},201,{"Idempotency-Key":"qa-device-"+uuid.uuid4().hex})
+          device=created["id"]
+          assert uuid.UUID(device) and urllib.parse.urlparse(hdr.get("Location","")).path=="/api/v2/devices/"+device
+          path="/api/v2/devices/"+device
+          got,hdr=native(path)
+          assert got["name"]=="QA release sensor" and got["id"]==device and hdr.get("ETag")
+          changed,hdr=native(path,"PATCH",{"name":"QA release sensor renamed","description":"isolated test","tags":["qa"]},200,{"If-Match":hdr["ETag"],"Idempotency-Key":"qa-rename-"+uuid.uuid4().hex})
+          assert changed["name"]=="QA release sensor renamed"
+          current,_=native(path);assert current["name"]=="QA release sensor renamed"
+          cred,hdr=native(path+"/credentials","POST",{"kind":"token"},201,{"Idempotency-Key":"qa-credential-"+uuid.uuid4().hex,"Cache-Control":"no-store"})
+          assert cred["credential"]["deviceId"]==device and cred.get("secret") and "no-store" in hdr.get("Cache-Control","")
+          secret=cred["secret"]; credid=cred["credential"]["id"]
+          for n in range(40):
+              page,page_hdr=native(path+"/credentials?page=1&pageSize=20")
+              status=next(x["status"] for x in page["items"] if x["id"]==credid)
+              if status=="active":break
+              time.sleep(2)
+          assert status=="active",("credential not active",status)
+          assert "no-store" in page_hdr.get("Cache-Control",""), "credential detail must not be cacheable"
+          info,_=native(path+"/connection-info")
+          assert info["protocol"].lower()=="mqtt"
+          # MQTT 3.1.1 actual local broker, QoS 1 publish, no privileged service identity.
+          def field(s):
+              b=s.encode();return struct.pack("!H",len(b))+b
+          def packet(h,b):
+              n=len(b); out=b""
+              while True:
+                  x=n%128;n//=128;out+=bytes([x|(128 if n else 0)])
+                  if not n:break
+              return bytes([h])+out+b
+          def read(s,n):
+              out=b""
+              while len(out)<n:
+                  b=s.recv(n-len(out))
+                  if not b:raise EOFError("broker disconnected")
+                  out+=b
+              return out
+          def connect(username):
+              s=socket.create_connection(("127.0.0.1",1883),10)
+              s.settimeout(10); s.sendall(packet(0x10,field("MQTT")+b"\x04\x82\x00\x78"+field("qa-"+uuid.uuid4().hex[:12])+field(username)))
+              ack=read(s,4); return s,ack[-1]
+          # The official scope watcher can legitimately refresh the new device's
+          # allowlist by recreating broker containers. Do not dispatch before it
+          # has finished; no manual ACL/config changes and no forced restarts.
+          def scope_ready():
+              check = """
+          import json,pathlib,sys
+          root=pathlib.Path('/opt/thingspanel/config/native/broker')
+          document=json.loads((root/'services.json').read_text())
+          ready=bool(document) and sys.argv[1] in document[0].get('allowed_device_ids',[]) and not (root/'.scope-sync-restart.json').exists()
+          print('ready' if ready else 'pending')
+          """
+              return subprocess.check_output(['sudo','python3','-c',check,device],text=True).strip()=='ready'
+          def broker_snapshot():
+              raw=subprocess.check_output(['sudo','docker','compose','-f','/opt/thingspanel/docker-compose.yml','ps','--format','json'],text=True)
+              try:
+                  rows=json.loads(raw)
+                  if isinstance(rows,dict):rows=[rows]
+              except ValueError:rows=[json.loads(line) for line in raw.splitlines() if line.strip()]
+              selected={r['Service']:r for r in rows}
+              return bool(selected.get('broker-owner',{}).get('Health')=='healthy' and selected.get('mosquitto',{}).get('State')=='running'), tuple(selected.get(n,{}).get('ID','') for n in ['broker-owner','mosquitto'])
+          ready_since=None; last=None
+          deadline=time.monotonic()+180
+          while time.monotonic()<deadline:
+              ok_broker,ids=broker_snapshot()
+              if scope_ready() and ok_broker and all(ids):
+                  if ids!=last or ready_since is None:ready_since=time.monotonic()
+                  if time.monotonic()-ready_since>=5:break
+              else:ready_since=None
+              last=ids
+              time.sleep(2)
+          else:raise AssertionError('official scope reconciliation not ready for newly provisioned device')
+          print('PASS: official device scope applied and broker healthy before dispatch')
+          bad,rc=connect("invalid-"+uuid.uuid4().hex);bad.close();assert rc!=0, "unauthorized MQTT accepted"
+          print("PASS: bad MQTT credential rejected")
+          mqtt,rc=connect(secret);assert rc==0,("MQTT credential denied",rc)
+          # Subscribe using the actual device token and the narrow native topic.
+          filt="devices/command/qa-command-switch/+"
+          mqtt.sendall(packet(0x82,struct.pack("!H",1)+field(filt)+b"\x01"))
+          suback=read(mqtt,5);assert suback[:4]==b"\x90\x03\x00\x01" and suback[4] in (0,1),("command subscription refused",suback.hex())
+          print("PASS: scoped command subscription")
+          def publish(topic,value,pid):
+              body=field(topic)+struct.pack("!H",pid)+json.dumps(value).encode()
+              mqtt.sendall(packet(0x32,body));ack=read(mqtt,4)
+              assert ack==b"\x40\x02"+struct.pack("!H",pid), "MQTT PUBACK missing"
+          publish("devices/telemetry",{"qa_enabled":False},2)
+          for _ in range(20):
+              pg,_=native(path+"/readings?kind=telemetry&latestOnly=true&page=1&pageSize=100")
+              if any(x.get("identifier")=="qa_enabled" and x.get("value") is False for x in pg["items"]):break
+              time.sleep(1)
+          else: raise AssertionError("initial switch telemetry missing")
+          mqtt.sendall(b"\xe0\x00");mqtt.close()
+          # Published management APIs only. All recipients and TLS traffic stay in the fixture.
+          def request(method,url,body=None,auth=None,codes=(200,201),key=True):
+              headers={"Accept":"application/json","Authorization":"Bearer "+(auth or token),"Content-Type":"application/json","X-Notification-Binding-Version":"2"}
+              if method!="GET" and key:headers["Idempotency-Key"]="qa-"+uuid.uuid4().hex
+              req=urllib.request.Request(base+url,method=method,headers=headers,data=None if body is None else json.dumps(body).encode())
+              try:
+                  with urllib.request.urlopen(req,timeout=25) as res:status=res.status;obj=json.load(res)
+              except urllib.error.HTTPError as e:status=e.code;obj=json.load(e)
+              assert status in codes,(method,url,status,obj.get("code"))
+              print("PASS HTTP",method,url.split("?")[0],status)
+              return obj.get("data",obj)
+          # Find installed SMTP adapter by exact ID. Grant only this disposable tenant.
+          plugins=request("GET","/api/v2/notification-plugins?page=1&pageSize=100",auth=admin_token)
+          rows=plugins.get("items",plugins) if isinstance(plugins,dict) else plugins
+          plugin=next(x for x in rows if x.get("pluginId")=="thingspanel.smtp")
+          own=ok(prefix+"/user/detail",token=token)
+          tenant=own.get("tenant_id") or own.get("tenantId")
+          if not tenant:
+              import base64
+              claims=json.loads(base64.urlsafe_b64decode(token.split('.')[1]+'==='))
+              tenant=claims.get('tenant_id') or claims.get('tenantId')
+          assert tenant and isinstance(tenant,str),"missing actual tenant id"
+          request("PUT","/api/v2/notification-plugin-grants",{"pluginRegistrationId":plugin["id"],"tenantId":tenant,"enabled":True,"expectedVersion":0},auth=admin_token)
+          instance=request("POST","/api/v2/notification-instances",{"pluginRegistrationId":plugin["id"],"name":"QA local SMTP","channel":"email","config":{"host":"thingspanel-qa-smtp","port":2465,"from_email":"sender@local.invalid","from_password":"fixture-only-"+uuid.uuid4().hex,"ssl":True},"providerIdentity":{"account":"qa-local"}})
+          if not instance["enabled"]:
+              instance=request("PUT","/api/v2/notification-instances/"+instance["id"],{"expectedVersion":instance["version"],"enabled":True})
+          assert instance["enabled"]
+          # Contact and template use the released catalog API.
+          contact=request("POST","/api/v2/notification-contacts",{"name":"QA sink","email":"alarm@local.invalid","enabled":True})
+          rg=request("POST","/api/v2/notification-recipient-groups",{"name":"QA recipients","members":[{"kind":"contact","id":contact["id"]}]})
+          temp=request("POST","/api/v2/notification-templates",{"name":"QA alarm template","eventType":"alarm","channel":"email","title":"{{subject}}","text":"{{text}} / {{alarmId}}"})
+          ver=request("POST","/api/v2/notification-templates/"+temp["id"]+"/versions",{"channel":"email","expectedVersion":temp["version"]})
+          binding={"bindingId":"qa-binding","instanceId":instance["id"],"recipientSource":{"kind":"recipientGroup","recipientGroupId":rg["id"]},"contentBinding":{"kind":"templateVersion","templateVersionId":ver["templateVersionId"]}}
+          group=request("POST","/api/v2/notification-groups",{"name":"QA alarm notifications","enabled":True,"bindings":[binding]})
+          policy=request("POST","/api/v2/notification-policy-publications",{"operation":"publish","nativeGroupId":group["id"],"groupRevision":group["revision"],"expectedRouteVersion":0})
+          assert policy["published"] and policy["ready"]
+          # Exact rule scope copied from released tpctl room_alarm.go.
+          auto="/automation-core/v1"
+          def condition(op):
+              return {"groups":[{"conditions":[{"source":"self","signal":"telemetry","key":"temperature","operator":op,"value":"35","unit":"℃"}]}]}
+          rule_def={"kind":"alarm_policy","scope":"device","mode":"single","trigger":condition(">"),"recovery":condition("<="),"trigger_scope":{"device_ids":[device]},"targets":{"device_ids":[device],"max_targets":1},"freshness":{"max_age":"10m","max_gap":"10m"},"alarm":{"sources":["detector"],"level":"H","notify_policy_id":group["id"]},"steps":[]}
+          preview=request("POST",auto+"/rule-validation",{"definition":rule_def})
+          assert preview["valid"]
+          rule=request("POST",auto+"/rules",{"name":"QA test threshold","enabled":False,"definition":rule_def,"request_id":"qa-alarm-"+uuid.uuid4().hex})
+          rule=request("POST",auto+"/rules/"+rule["id"]+"/enabled",{"enabled":True,"version":rule["version"]})
+          assert rule["enabled"]
+          query=auto+"/alarms?"+urllib.parse.urlencode({"policy_id":rule["id"],"subject_id":device,"limit":10})
+          def wait_alarm(predicate,secs=90):
+              deadline=time.monotonic()+secs
+              while time.monotonic()<deadline:
+                  rows=request("GET",query)["alarms"]
+                  for ep in rows:
+                      if predicate(ep):return ep
+                  mqtt.sendall(b"\xc0\x00")
+                  if select.select([mqtt],[],[],2)[0]:
+                      frame,rest=read(mqtt,1)[0],read(mqtt,1)[0]
+                      assert frame==0xd0 and rest==0
+                  time.sleep(1)
+              raise AssertionError("alarm state not observed")
+          mqtt,rc=connect(secret);assert rc==0,("MQTT credential denied",rc)
+          publish("devices/telemetry",{"temperature":40},6)
+          ep=wait_alarm(lambda row:row["state"]!="cleared")
+          assert ep["subject_id"]==device and ep["policy_id"]==rule["id"]
+          publish("devices/telemetry",{"temperature":30},7)
+          ep=wait_alarm(lambda row:row["id"]==ep["id"] and row["state"]=="cleared")
+          trs=request("GET",auto+"/alarms/"+ep["id"]+"/transitions")["transitions"]
+          pair=[x for x in trs if x["kind"] in ("qualified","clear")]
+          assert [x["kind"] for x in pair]==["qualified","clear"]
+          receipts=[]
+          for row in pair:
+              receipt_path=auto+"/alarms/"+ep["id"]+"/transitions/"+row["id"]+"/receipt"
+              deadline=time.monotonic()+90
+              while time.monotonic()<deadline:
+                  data=request("GET",receipt_path,codes=(200,404))
+                  if data.get("actionId")=="alarm:"+row["id"]+":notify" and data.get("deliveries") and all(d["dispatchStatus"]=="accepted" and not d["simulated"] for d in data["deliveries"]):
+                      receipts.append(data);break
+                  time.sleep(2)
+              else:raise AssertionError("notification receipt did not show real SMTP acceptance")
+          assert len({r["sourceEventId"] for r in receipts})==2
+          fixture=pathlib.Path(os.environ["RUNNER_TEMP"])/"tp-alarm-smtp"
+          import email
+          mails=list(fixture.glob("mail-*.eml"))
+          assert len(mails)==2,len(mails)
+          for mail in mails:
+              msg=email.message_from_bytes(subprocess.check_output(["sudo","cat",str(mail)]))
+              assert "alarm@local.invalid" in msg["To"]
+          print("PASS: two local TLS SMTP messages and two independent receipts, trigger/recovery")
+          other_email="qa-alarm-other@example.invalid"
+          ok(prefix+"/user",{"name":"QA other","email":other_email,"phone_number":"+1 2025550102","password":tenant_password,"status":"N"},token=admin_token)
+          other=ok(prefix+"/login",{"email":other_email,"password":tenant_password,"salt":None})["token"]
+          request("GET",receipt_path,auth=other,codes=(403,404))
+          request("GET",auto+"/alarms/"+ep["id"]+"/transitions/"+uuid.uuid4().hex+"/receipt",codes=(404,))
+          print("PASS: cross-tenant and invalid transition receipt denied")
+          mqtt.close()
+          PY
+      - name: Dispose diagnostics (no credentials)
+        if: always()
+        shell: bash
+        run: |
+          if test -f /opt/thingspanel/docker-compose.yml; then
+            cd /opt/thingspanel
+            sudo docker compose ps -a --format '{{.Service}} {{.State}} {{.Health}}'
+            for service in mosquitto broker-owner backend encore-api; do
+              id=$(sudo docker compose ps -q "$service")
+              if test -n "$id"; then
+                sudo docker inspect --format "$service restart={{.RestartCount}} state={{.State.Status}} exit={{.State.ExitCode}} started={{.State.StartedAt}}" "$id"
+                sudo docker compose logs --no-color --tail 250 "$service" 2>&1 | grep -Eio 'permission denied|connection refused|protocol error|socket error|malformed packet|client disconnected|not authorised|not authorized|ACL denied|grant identity changed|connection reset|broken pipe|out of memory|panic|fatal|segmentation fault|command.{0,20}(rejected|denied|expired|failed)|timeout|transport.{0,15}closed' | sort | uniq -c || true
+              fi
+            done
+          fi

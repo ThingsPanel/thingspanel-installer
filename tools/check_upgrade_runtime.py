@@ -5,9 +5,9 @@ import hashlib
 import json
 import os
 import re
-import time
 import subprocess as sp
 import sys
+import time
 from pathlib import Path
 
 CLIENT = r"""
@@ -40,6 +40,34 @@ def health():
     items=data["items"]
     required={"thingspanel.smtp","thingspanel.unipush","thingspanel.legacywebhook"}
     return {name: next((x['health'] for x in items if x.get('pluginId')==name and x.get('health') in ['healthy','unconfigured','unhealthy']),'unknown') for name in sorted(required)}
+if source.get("positive"):
+    import datetime as dt
+    token=login()
+    device=source["device"]
+    code,d=call('v2/devices/'+device,token=token)
+    if code!=200 or d["id"]!=device or d["activationState"]!="inactive" or d["administrativeState"]!="disabled" or d.get("runtimeRef"):
+        raise RuntimeError("not isolated fixture")
+    key='isolated-'+source['plan'][:20]+'-wait'
+    definition=dict(kind='scene',mode='single',scope='rule',freshness=dict(max_age='10m',max_gap='10m'),
+        targets=dict(device_ids=[device]),steps=[dict(kind='wait',wait='1s')])
+    code,rule=call('automation-core/v1/rules',dict(name=key,request_id=key,enabled=True,definition=definition),token=token)
+    if code not in (200,201):raise RuntimeError("rule "+str(code))
+    due=dt.datetime.now(dt.timezone.utc)+dt.timedelta(seconds=10)
+    code,schedule=call('automation-core/v1/schedules',dict(rule_id=rule["id"],kind="once",run_at=due.isoformat(),timezone="UTC",misfire_policy="run_once",enabled=True),token=token)
+    if code not in (200,201):raise RuntimeError("schedule "+str(code))
+    route='automation-core/v1/schedules/'+schedule["id"]+'/fires'
+    start=time.monotonic()
+    while time.monotonic()-start<120:
+        code,events=call(route,token=token)
+        if code!=200:raise RuntimeError("fires "+str(code))
+        fires=events["fires"] or []
+        if fires and fires[0]["state"] in ("done","failed","skipped"):
+            print(json.dumps(dict(fires=len(fires),state=fires[0]["state"],elapsed=round(time.monotonic()-start,2))),flush=True)
+            if len(fires)!=1 or fires[0]["state"]!="done" or not fires[0].get("run_id") or dt.datetime.now(dt.timezone.utc)<due:raise RuntimeError("unexpected fire")
+            break
+        time.sleep(2)
+    else:raise RuntimeError("no terminal fire")
+    sys.exit(0)
 if source.get("inspect"):
     samples=[]
     for i in range(5):
@@ -154,7 +182,103 @@ def docker(*args):
     ).strip()
 
 
-def main(job, pin, inspect=False):
+def terminal_result(rows):
+    if len(rows) != 1:
+        raise RuntimeError("missing or repeated occurrence")
+    row = rows[0]
+    if row["linked"] is not True or row["finished"] is not True or row["pending"] != 0:
+        raise RuntimeError("inconsistent run")
+    if (
+        (row["fire"], row["run"]) == ("done", "succeeded")
+        and row["steps"] == 1
+        and row["in_time"] is True
+        and row["wait_only"] is True
+    ):
+        return "completed"
+    if (
+        (row["fire"], row["run"]) == ("skipped", "expired")
+        and row["budget"]
+        and row["steps"] == 0
+    ):
+        return "expired_without_execution"
+    raise RuntimeError("unexpected schedule outcome")
+
+
+def recovery_check(inspected, pin, evidence, positive=False):
+    ids = {
+        x["Config"]["Labels"]["com.docker.compose.service"]: x["Id"] for x in inspected
+    }
+    scheduler = ids["automation-scheduler"]
+
+    # Check two snapshots separated by a real tick. A stale file survives restart.
+    def snapshot():
+        query = f"""
+        SELECT json_build_object('fire',f.state,'run',r.status,'attempt',f.attempt,
+            'linked',f.run_id=r.id AND r.trigger_event_id=f.id AND f.tenant_id=r.tenant_id AND a.tenant_id=r.tenant_id,
+            'finished',r.finished_at IS NOT NULL,'budget',r.reason_code='run_budget_exceeded',
+            'steps',(SELECT count(*) FROM auto_steps WHERE run_id=r.id),
+            'in_time',r.finished_at<r.deadline AND r.started_at>=f.scheduled_for,
+            'wait_only',(SELECT bool_and(kind='wait') FROM auto_steps WHERE run_id=r.id),
+            'pending',(SELECT count(*) FROM auto_run_timers WHERE run_id=r.id AND state='pending'),
+            'identity',md5(f.id || ':' || r.id))
+        FROM auto_rules a LEFT JOIN auto_schedule_fires f ON f.rule_id=a.id
+        LEFT JOIN auto_runs r ON r.rule_id=a.id WHERE a.name='isolated-{pin[:20]}-{"wait" if positive else "0"}'
+        """
+        raw = docker(
+            "exec",
+            "-e",
+            "PGOPTIONS=-c default_transaction_read_only=on",
+            ids["postgres"],
+            "psql",
+            "-XqAt",
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-U",
+            "postgres",
+            "-d",
+            "automation",
+            "-c",
+            query,
+        )
+        return [json.loads(line) for line in raw.splitlines()]
+
+    first = snapshot()
+    docker(
+        "exec",
+        scheduler,
+        "sh",
+        "-ec",
+        """
+        last=$(stat -c %Y /tmp/last-tick-ok)
+        for n in $(seq 1 30); do
+            sleep 1
+            if [ "$(stat -c %Y /tmp/last-tick-ok)" -gt "$last" ]; then exit 0; fi
+        done
+        exit 1
+    """,
+    )
+    second = snapshot()
+    if (
+        first != second
+        or docker("inspect", "--format", "{{.State.Running}}", scheduler) != "true"
+    ):
+        raise RuntimeError("unstable recovery")
+    outcome = terminal_result(second)
+    evidence(
+        dict(
+            new_heartbeat=True,
+            outcome=outcome,
+            attempt=second[0]["attempt"],
+            steps=second[0]["steps"],
+            delivery=False,
+            check="passed" if outcome == "completed" else "blocked",
+        )
+    )
+    if outcome != "completed":
+        raise SystemExit(2)
+
+
+def main(job, pin, inspect=False, recovery=False, positive=False):
     if not docker(
         "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"
     ).startswith("unix:///") or os.getenv("DOCKER_HOST"):
@@ -259,7 +383,48 @@ def main(job, pin, inspect=False):
             os.fsync(log.fileno())
         print(json.dumps(data), flush=True)
 
-    evidence(dict(plan=pin, mode="health" if inspect else "runtime", delivery=False))
+    evidence(
+        dict(
+            plan=pin,
+            mode="positive"
+            if positive
+            else "recovery"
+            if recovery
+            else "health"
+            if inspect
+            else "runtime",
+            delivery=False,
+        )
+    )
+    if recovery:
+        return recovery_check(inspected, pin, evidence)
+    device = None
+    if positive:
+        pg = next(
+            i["Id"]
+            for i in inspected
+            if i["Config"]["Labels"]["com.docker.compose.service"] == "postgres"
+        )
+        device = docker(
+            "exec",
+            "-e",
+            "PGOPTIONS=-c default_transaction_read_only=on",
+            pg,
+            "psql",
+            "-XqAt",
+            "-U",
+            "postgres",
+            "-d",
+            "automation",
+            "-c",
+            f"""
+          SELECT definition#>>'{{targets,device_ids,0}}' FROM auto_rules
+          WHERE name='isolated-{pin[:20]}-0' AND NOT EXISTS(
+           SELECT 1 FROM auto_rules WHERE name='isolated-{pin[:20]}-wait')
+        """,
+        )
+        if not re.fullmatch("[a-fA-F0-9-]{36}", device):
+            raise RuntimeError("missing fixture or repeated positive test")
     with sp.Popen(
         [
             "docker",
@@ -281,13 +446,25 @@ def main(job, pin, inspect=False):
         text=True,
     ) as proc:
         proc.stdin.write(
-            json.dumps(dict(owner=owner, admin=admin, plan=pin, inspect=inspect)) + "\n"
+            json.dumps(
+                dict(
+                    owner=owner,
+                    admin=admin,
+                    plan=pin,
+                    inspect=inspect,
+                    positive=positive,
+                    device=device,
+                )
+            )
+            + "\n"
         )
         proc.stdin.flush()
-        if inspect:
+        if inspect or positive:
             for row in proc.stdout:
                 evidence(json.loads(row))
             result = proc.wait(timeout=90)
+            if positive and result == 0:
+                return recovery_check(inspected, pin, evidence, True)
             evidence(dict(check="blocked" if result else "passed", delivery=False))
             raise SystemExit(result)
         evidence(json.loads(proc.stdout.readline()))
@@ -341,7 +518,15 @@ def main(job, pin, inspect=False):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 and not (len(sys.argv) == 4 and sys.argv[3] == "--health"):
-        raise SystemExit("JOB PLAN_SHA [--health]")
+    if len(sys.argv) != 3 and not (
+        len(sys.argv) == 4 and sys.argv[3] in ("--health", "--recovery", "--positive")
+    ):
+        raise SystemExit("JOB PLAN_SHA [--health|--recovery|--positive]")
     os.umask(0o077)
-    main(Path(sys.argv[1]).absolute(), sys.argv[2], len(sys.argv) == 4)
+    main(
+        Path(sys.argv[1]).absolute(),
+        sys.argv[2],
+        sys.argv[3:] == ["--health"],
+        sys.argv[3:] == ["--recovery"],
+        sys.argv[3:] == ["--positive"],
+    )

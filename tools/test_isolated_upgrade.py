@@ -15,6 +15,38 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Upgrade(unittest.TestCase):
+    def test_recovery_terminal(self):
+        from tools.check_upgrade_runtime import terminal_result
+
+        row = dict(
+            fire="done",
+            run="succeeded",
+            linked=True,
+            in_time=True,
+            wait_only=True,
+            steps=1,
+            finished=True,
+            pending=0,
+            budget=False,
+        )
+        self.assertEqual(terminal_result([row]), "completed")
+        expired = dict(row, fire="skipped", run="expired", budget=True, steps=0)
+        self.assertEqual(terminal_result([expired]), "expired_without_execution")
+        for rows in (
+            [],
+            [row, row],
+            [dict(row, linked=False)],
+            [dict(row, in_time=False)],
+            [dict(row, wait_only=False)],
+            [dict(row, pending=1)],
+            [dict(row, finished=False)],
+            [dict(expired, steps=1)],
+            [dict(expired, budget=False)],
+            [dict(row, run="accepted")],
+        ):
+            with self.assertRaises(RuntimeError):
+                terminal_result(rows)
+
     def test_pins(self):
         for name, pin in lane.FILES.items():
             self.assertEqual(lane.digest(ROOT / name), pin, name)

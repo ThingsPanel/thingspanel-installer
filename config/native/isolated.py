@@ -273,11 +273,15 @@ def source(directory, pin):
         "TP_DATABASE_PASSWORD",
         "TP_NATIVE_DB_PASSWORD",
         "TP_NOTIFICATION_KEYRING_B64",
+        "TP_NOTIFICATION_SMTP_ADAPTER_TOKEN",
+        "TP_NOTIFICATION_UNIPUSH_ADAPTER_TOKEN",
+        "TP_NOTIFICATION_WEBHOOK_ADAPTER_TOKEN",
         "METADATA_CREDENTIAL_KEYRING_B64",
     }
     keys = json.loads((directory / "keys.json").read_bytes())
     require(
         set(keys) == allowed
+        and len({v for k, v in keys.items() if k.endswith("ADAPTER_TOKEN")}) == 3
         and all(re.fullmatch("[a-zA-Z0-9+/=_-]{8,1024}", v) for v in keys.values()),
         "unsupported credentials",
     )
@@ -447,6 +451,16 @@ if mode=='seed' and not state['has_admin']:
 token=call('login',admin)['token']
 headers.update({'x-token':token,'Authorization':'Bearer '+token})
 assert call('user/detail')['authority']=='SYS_ADMIN'
+if mode!='seed':
+    required={'thingspanel.smtp','thingspanel.unipush','thingspanel.legacywebhook'}
+    for attempt in range(6):
+        with client.open(u.Request('http://frontend:8080/api/v2/notification-plugins',headers=headers),timeout=10) as r:
+            response=json.load(r)
+            items=response.get('data',response)['items']
+        statuses={x['pluginId']:x['health'] for x in items if x['pluginId'] in required}
+        if set(statuses)==required and set(statuses.values())<={'healthy','unconfigured'}:break
+        time.sleep(2)
+    else:raise RuntimeError('default plugin health failed')
 old=call('user/'+cfg['tenant'])
 assert old['id']==old['tenant_id']==cfg['tenant'] and old['authority']=='TENANT_ADMIN'
 if mode in ['write','read']:
@@ -502,6 +516,22 @@ def probe(project, idx, mode, cfg):
         )
         raise RuntimeError("API verification failed")
     return res.stdout.decode().strip()
+
+
+def scheduler_recoverable(containers, project):
+    name = "automation-scheduler"
+    item = containers.get(name)
+    return bool(
+        item
+        and {k for k, v in containers.items() if v["State"]["Status"] != "running"}
+        == {name}
+        and item["State"]["Status"] == "exited"
+        and item["State"]["ExitCode"] == 1
+        and not item["State"]["OOMKilled"]
+        and item["Config"]["Entrypoint"] == ["/bin/sh", "/run/config/tick.sh"]
+        and set(item["NetworkSettings"]["Networks"])
+        == {project + "_thingspanel_network"}
+    )
 
 
 def main(root, pin, args):
@@ -611,13 +641,14 @@ def main(root, pin, args):
         save(job, state)
         print(phase, flush=True)
 
-    def validate():
+    def validate(repair=False):
         require(
             digest(target / "docker-compose.yml") == state["compose"]
             and digest(target / ".env") == state["env"],
             "project drift",
         )
         status = {}
+        containers = {}
         ids = compose("ps", "-aq").splitlines()
         require(len(ids) == len(state["services"]), "incomplete project")
         for item in json.loads(docker("inspect", *ids)):
@@ -634,7 +665,55 @@ def main(root, pin, args):
                 item["Image"] == state["services"][svc] and svc not in status,
                 "unexpected image",
             )
+            containers[svc] = item
             status[svc] = item["State"]["Status"]
+        if repair and scheduler_recoverable(containers, project):
+            item = containers["automation-scheduler"]
+            require(
+                digest(target / "config/native/tick.sh")
+                == FILES["config/native/tick.sh"],
+                "scheduler drift",
+            )
+            require(
+                docker(
+                    "network",
+                    "inspect",
+                    project + "_thingspanel_network",
+                    "--format",
+                    "{{.Internal}}",
+                )
+                == "true",
+                "not internal",
+            )
+            require(
+                "Automation scheduler request failed"
+                in sp.run(
+                    ["docker", "logs", "--tail", "3", item["Id"]],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                ).stderr,
+                "unknown scheduler exit",
+            )
+            docker("start", item["Id"])
+            # A stale marker from the prior process cannot prove another successful tick.
+            docker(
+                "exec",
+                item["Id"],
+                "sh",
+                "-ec",
+                """
+                previous=$(stat -c %Y /tmp/last-tick-ok 2>/dev/null || echo 0)
+                for n in $(seq 1 30); do
+                    sleep 1
+                    current=$(stat -c %Y /tmp/last-tick-ok 2>/dev/null || echo 0)
+                    if [ "$current" -gt "$previous" ]; then exit 0; fi
+                done
+                exit 1
+            """,
+            )
+            print("scheduler restarted", flush=True)
+            return validate()
         state["status"] = status
         save(job, state)
         require(
@@ -723,7 +802,10 @@ def main(root, pin, args):
         record("rehearsed")
         return
     require(op in ("execute", "recover"), "snapshot replay forbidden")
-    validate()
+    validate(
+        repair=op == "recover"
+        and state["phase"] in {"written", "restarted", "verified"}
+    )
     if state["phase"] == "rehearsed":
         require(op == "execute", "explicit grant required")
         record("granted")
@@ -731,7 +813,7 @@ def main(root, pin, args):
         state["receipt"] = probe(project, index, "write", cfg)
         record("written")
     if state["phase"] == "written":
-        compose("restart", "backend")
+        compose("restart", "--no-deps", "-t", "25", "backend")
         record("restarted")
     require(state["phase"] in ("restarted", "verified"), "unsafe state")
     require(

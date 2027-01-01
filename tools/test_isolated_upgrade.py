@@ -3,6 +3,7 @@
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -111,7 +112,11 @@ class Upgrade(unittest.TestCase):
                 (root / name).write_text('#!/bin/sh\ntouch "$MARK"\nexit 1\n')
                 (root / name).chmod(0o700)
             marker = root / "called"
-            env = dict(PATH=tmp + ":" + os.environ["PATH"], MARK=str(marker))
+            env = dict(
+                PATH=tmp + ":" + os.environ["PATH"],
+                MARK=str(marker),
+                TP_RELEASE_TRUST_ROOT=str(root / "upgrade.sh"),
+            )
             result = subprocess.run(
                 ["bash", root / "upgrade.sh", "v1.4.11"],
                 env=env,
@@ -120,7 +125,9 @@ class Upgrade(unittest.TestCase):
             )
             self.assertNotEqual(result.returncode, 0)
             self.assertFalse(marker.exists())
-            self.assertIn("跨版本", result.stdout.decode() + result.stderr.decode())
+            self.assertIn(
+                "当前 Compose", result.stdout.decode() + result.stderr.decode()
+            )
 
     def test_wrong_copy_or_untrusted_job(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -153,3 +160,223 @@ class Upgrade(unittest.TestCase):
             total=1,
         )
         self.assertEqual(test["find"](), ["x"])
+
+
+@unittest.skipUnless(os.name == "posix", "Linux installer")
+class InstallerLocks(unittest.TestCase):
+    def test_existing_update_lock_blocks_before_download(self):
+        from config.native import update
+
+        with tempfile.TemporaryDirectory() as tmp:
+            txn = update.Transaction(tmp, downloader=lambda *a: self.fail("download"))
+            self.assertIn(("config/native/isolated.py", 0o644), txn.artifacts)
+            with update.update_lock(txn.state):
+                for recovery in (False, True):
+                    with self.assertRaisesRegex(
+                        update.UpdateError, "operation is active"
+                    ):
+                        txn.run("", recovery_only=recovery)
+            with update.update_lock(txn.state):
+                self.assertFalse(txn.journal.exists())
+            windows = update.Transaction(tmp, platform="windows")
+            self.assertNotIn("config/native/isolated.py", dict(windows.artifacts))
+
+    def test_job_lock_blocks_before_state_read(self):
+        import fcntl
+
+        with tempfile.TemporaryDirectory() as tmp:
+            job = Path(tmp).resolve()
+            fd = os.open(job, os.O_RDONLY)
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX)
+                result = subprocess.run(
+                    [
+                        sys.executable,
+                        "-B",
+                        "-c",
+                        "from config.native import isolated as lane; import sys; lane.main('.', 'a'*64, ['status', sys.argv[1]])",
+                        str(job),
+                    ],
+                    cwd=ROOT,
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                )
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("BlockingIOError", result.stderr)
+            finally:
+                os.close(fd)
+
+    def test_rendered_and_running_images(self):
+        import re
+        from unittest.mock import patch
+
+        guard = (
+            (ROOT / "upgrade.sh")
+            .read_text()
+            .split("<<'GUARD'", 1)[1]
+            .split("\n", 1)[1]
+            .split("\nGUARD", 1)[0]
+        )
+        doc = lane.yaml.safe_load((ROOT / "docker-compose.yml").read_bytes())
+        services = {
+            name: {"image": re.sub(r"^\$\{.*?:-(.*)\}$", r"\1", spec["image"])}
+            for name, spec in doc["services"].items()
+        }
+        config = {"name": "fixture", "services": services}
+        items = [
+            {
+                "Config": {
+                    "Labels": {
+                        "com.docker.compose.project": "fixture",
+                        "com.docker.compose.service": name,
+                    },
+                    "Image": svc["image"],
+                }
+            }
+            for name, svc in services.items()
+        ]
+
+        for item in items:
+            item["Image"] = item["Config"]["Image"]
+
+        def simulate(*args, **kwargs):
+            command = args[0][1:]
+            if command == ["compose", "config", "--format", "json"]:
+                return json.dumps(config).encode()
+            if command == ["compose", "ps", "-aq"]:
+                return b"fixture"
+            if command[:2] == ["image", "inspect"]:
+                return json.dumps(
+                    [
+                        {"Id": k, "RepoDigests": [k.split(":")[0] + "@" + lane.PINS[k]]}
+                        for k in command[2:]
+                    ]
+                ).encode()
+            if command == ["inspect", "fixture"]:
+                return json.dumps(items).encode()
+            raise AssertionError("unexpected call")
+
+        with (
+            patch.object(subprocess, "check_output", simulate),
+            patch.object(sys, "argv", ["-", os.getcwd()]),
+        ):
+            exec(guard, {})
+            original = services["backend"]["image"]
+            services["backend"]["image"] = original.replace("v1.4.11", "v1.4.9")
+            with self.assertRaises(SystemExit):
+                exec(guard, {})
+            services["backend"]["image"] = original
+            items[0]["Config"]["Image"] = "different"
+            with self.assertRaises(SystemExit):
+                exec(guard, {})
+            items.pop(0)
+            with self.assertRaises(SystemExit):
+                exec(guard, {})
+
+    def test_scheduler_recovery_is_narrow(self):
+        item = dict(
+            State=dict(Status="exited", ExitCode=1, OOMKilled=False),
+            Config=dict(Entrypoint=["/bin/sh", "/run/config/tick.sh"]),
+            NetworkSettings=dict(Networks={"test_thingspanel_network": {}}),
+        )
+        containers = {"automation-scheduler": item}
+        self.assertTrue(lane.scheduler_recoverable(containers, "test"))
+        self.assertFalse(lane.scheduler_recoverable(containers, "other"))
+        self.assertFalse(
+            lane.scheduler_recoverable(dict(containers, backend=item), "test")
+        )
+        item["State"]["ExitCode"] = 137
+        self.assertFalse(lane.scheduler_recoverable(containers, "test"))
+        item["State"].update(ExitCode=1, OOMKilled=True)
+        self.assertFalse(lane.scheduler_recoverable(containers, "test"))
+
+    def test_fresh_linux_entry_retains_port_arguments(self):
+        script = (ROOT / "install.bash").read_text().rsplit('main "$@"', 1)[0]
+        script += "\n" + "\n".join(
+            name + "() { :; }"
+            for name in (
+                "print_banner",
+                "check_os",
+                "ensure_linux_dependencies",
+                "check_docker",
+                "check_existing_thingsvis_database",
+                "check_ports",
+                "check_memory",
+                "ensure_install_dir_access",
+                "setup_directories",
+                "print_success",
+            )
+        )
+        script += '\nrun_safe_update() { echo "$HTTP_PORT $MQTT_PORT"; }\nmain "$@"\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            result = subprocess.run(
+                ["bash", "-c", script],
+                capture_output=True,
+                text=True,
+                env=dict(
+                    PATH=os.environ["PATH"],
+                    INSTALL_DIR=tmp,
+                    HTTP_PORT="18080",
+                    MQTT_PORT="11883",
+                ),
+            )
+            self.assertEqual(result.returncode, 0)
+            self.assertEqual(result.stdout.strip(), "18080 11883")
+
+    def test_unsigned_maintenance_stops_before_rendering(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for name in ("curl", "wget", "docker"):
+                command = root / name
+                command.write_text('#!/bin/sh\ntouch "$MARK"\nexit 1\n')
+                command.chmod(0o700)
+            result = subprocess.run(
+                ["bash", ROOT / "upgrade.sh", "v1.4.11"],
+                capture_output=True,
+                env=dict(
+                    PATH=tmp + ":" + os.environ["PATH"], MARK=str(root / "marker")
+                ),
+            )
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("公钥", result.stdout.decode() + result.stderr.decode())
+            self.assertFalse((root / "marker").exists())
+
+    def test_default_plugin_status_gate(self):
+        import io
+        from unittest.mock import Mock
+
+        a = lane.PROBE.index(
+            "if mode!='seed':", lane.PROBE.index("assert call('user/detail')")
+        )
+        b = lane.PROBE.index("old=call(", a)
+        code = lane.PROBE[a:b]
+        expected = [
+            "thingspanel.smtp",
+            "thingspanel.legacywebhook",
+            "thingspanel.unipush",
+        ]
+        for statuses, ok in [
+            (["healthy", "unconfigured", "healthy"], True),
+            (["unhealthy"] * 3, False),
+            (["healthy"] * 2, False),
+            (["unknown"] * 3, False),
+        ]:
+            items = [dict(pluginId=k, health=v) for k, v in zip(expected, statuses)]
+            client = Mock()
+            client.open.side_effect = lambda *a, **kw: io.BytesIO(
+                json.dumps({"data": {"items": items}}).encode()
+            )
+            args = dict(
+                json=json,
+                mode="check",
+                client=client,
+                time=Mock(),
+                u=Mock(),
+                headers={},
+            )
+            if ok:
+                exec(code, args)
+            else:
+                with self.assertRaisesRegex(RuntimeError, "plugin health"):
+                    exec(code, args)

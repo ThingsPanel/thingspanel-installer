@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
 # ThingsPanel All-in-One — 升级脚本
-# 用法: ./upgrade.sh [版本号]
-# 示例: ./upgrade.sh v1.2.12.1
+# 同版签名维护: ./upgrade.sh v1.4.11
+# 隔离副本: ./upgrade.sh --isolated-install plan JOB COPY MANIFEST_SHA
 # ─────────────────────────────────────────────────────────────────────────────
 set -euo pipefail
 
@@ -131,12 +131,48 @@ main() {
 
     [ "$#" -le 1 ] || error "升级参数过多，未下载或修改任何文件。"
     [[ "${1:-}" =~ ^v[0-9]+([.][0-9]+){2,3}$ ]] || error "已有安装须指定已核验版本，跨版本请用 --isolated-install plan。"
+    [ "$1" = v1.4.11 ] || error "跨版本升级请先核验独立副本。"
+    [ -n "${TP_RELEASE_TRUST_ROOT:-}" ] && [ -f "$TP_RELEASE_TRUST_ROOT" ] || error "同版维护需要独立核准的发行公钥。"
+    export TP_REQUIRE_SIGNED_RELEASE=1
     check_existing_thingsvis_database
-    # Only explicit same-release maintenance can use the legacy updater.
-    python3 -IB - "$INSTALL_DIR/docker-compose.yml" "$1" <<'GUARD' || error "来源未识别或涉及跨版本，须先验证独立副本。"
-import pathlib,re,sys
-tags=re.findall(r'thingspanel-(?:go|vue|encore|mosquitto):(v[0-9.]+)',pathlib.Path(sys.argv[1]).read_text())
-sys.exit(0 if len(tags)>=4 and set(tags)=={sys.argv[2]} and sys.argv[2]=='v1.4.11' else 1)
+    python3 -IB - "$INSTALL_DIR" <<'GUARD' || error "当前 Compose、容器或镜像版本与受支持的安装不一致。"
+import json,os,subprocess as sp,sys
+os.chdir(sys.argv[1])
+def read(*args):
+    return sp.check_output(["docker",*args],stderr=sp.DEVNULL,timeout=60)
+def require(ok):
+    if not ok: raise ValueError()
+try:
+    cfg=json.loads(read("compose","config","--format","json"))
+    expected={}
+    for image,names in {
+        "vue":"frontend",
+        "go":"backend automation-scheduler notification-smtp notification-unipush notification-webhook notification-dingtalk notification-aliyunsms notification-aliyunvoice notification-wecom notification-manager",
+        "encore":"encore-api notification-core",
+        "mosquitto":"broker-owner mosquitto",
+    }.items():
+        for svc in names.split():
+            expected[svc]="registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-"+image+":v1.4.11"
+    require(all(cfg["services"][s]["image"]==v for s,v in expected.items()))
+    pins={'registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go:v1.4.11': 'sha256:a01dae111e1e8cb07ea119e4609e59bb16655115cee2a763de10797bdd0d9059', 'registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-encore:v1.4.11': 'sha256:893eef2bd582ed97288e79855f42545c590edfda4b74a1abad03c55b9a8237b1', 'registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-vue:v1.4.11': 'sha256:abba6b8378a403c1751554bd73e9a8d6b28930877a53cd98fd3024264b95b5f9', 'registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-mosquitto:v1.4.11': 'sha256:bad06794a32e37c6b917f62f2569fc5bbcbabd20f2e653ec71a7570a0cb0e0e0'}
+    active={}
+    for image,info in zip(pins,json.loads(read("image","inspect",*pins))):
+        require(image.split(":")[0]+"@"+pins[image] in info["RepoDigests"])
+        active[image]=info["Id"]
+    ids=read("compose","ps","-aq").decode().split()
+    require(bool(ids))
+    seen=set()
+    for item in json.loads(read("inspect",*ids)):
+        labels=item["Config"]["Labels"]
+        name=labels["com.docker.compose.service"]
+        require(labels["com.docker.compose.project"]==cfg["name"])
+        require(name in cfg["services"] and name not in seen)
+        require(item["Config"]["Image"]==cfg["services"][name]["image"])
+        if name in expected: require(item["Image"]==active[expected[name]])
+        seen.add(name)
+    require(set(expected)<=seen)
+except Exception:
+    sys.exit(1)
 GUARD
     [ ! -f "$INSTALL_DIR/.env" ] || ! grep -Eq '^[[:space:]]*(export[[:space:]]+)?TP_[A-Z_]*IMAGE[[:space:]]*=' "$INSTALL_DIR/.env" || error "镜像覆盖需要独立副本核验。"
     ! env | grep -Eq '^TP_[A-Z_]*IMAGE=' || error "镜像覆盖需要独立副本核验。"
@@ -325,7 +361,7 @@ import sys,hashlib,pathlib
 root=pathlib.Path(sys.argv[1])
 helper=root/'config/native/isolated.py'
 body=helper.read_bytes()
-if hashlib.sha256(body).hexdigest()!='0038d749a486fc81e9bb666a5256a613db7ad84607f6ec89ad88dfef385e511d':raise SystemExit('untrusted isolated helper')
+if hashlib.sha256(body).hexdigest()!='aa1386594c9ed68cad47d3c5f8bb1216a91d5193e76eb0d4360160f05d8d9085':raise SystemExit('untrusted isolated helper')
 exec(compile(body,str(helper),'exec'))
 main(root,sys.argv[2],sys.argv[3:])
 INSTALL

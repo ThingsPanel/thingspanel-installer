@@ -1,0 +1,25 @@
+name: v1.4.11 preview identity prerequisite regression
+on:
+  push:
+    branches: [qa/v1411-macos-release-smoke-20261231]
+    paths: [.github/workflows/v1411-preview-identity-unit-regression.yml]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Fetch exact public reviewed commit without repository credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          pin=9575b2383544a1a36b8026be73b5e00b3f4c9568
+          work=$(mktemp -d)
+          git -C "$work" init -q
+          git -C "$work" fetch --depth=1 https://github.com/ThingsPanel/thingspanel-installer.git "$pin"
+          git -C "$work" checkout --detach FETCH_HEAD
+          test "$(git -C "$work" rev-parse HEAD)" = "$pin"
+          cd "$work"
+          python3 -B -m unittest discover -s tools -p 'test_native_owner.py' -v
+          python3 -B -m unittest discover -s tools -p 'test_native*sql*.py' -v

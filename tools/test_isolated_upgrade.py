@@ -133,3 +133,23 @@ class Upgrade(unittest.TestCase):
             (job / "state.json").write_text(json.dumps({"plan": pin}))
             with self.assertRaisesRegex(RuntimeError, "wrong plan"):
                 lane.main(ROOT, pin, ["execute", str(job), pin])
+
+    def test_null_list_requires_zero_total(self):
+        start = lane.PROBE.index("    def find():")
+        end = lane.PROBE.index("    if mode=='write'", start)
+        import textwrap
+
+        test = {"user": {"email": "owner@example.invalid"}}
+        exec(textwrap.dedent(lane.PROBE[start:end]), test)
+        test["call"] = lambda _: dict(list=None, total=0)
+        self.assertEqual(test["find"](), [])
+        test["call"] = lambda _: dict(list=None, total=1)
+        with self.assertRaises(AssertionError):
+            test["find"]()
+        test["call"] = lambda _: dict(
+            list=[
+                dict(id="x", authority="TENANT_ADMIN", email="owner@example.invalid")
+            ],
+            total=1,
+        )
+        self.assertEqual(test["find"](), ["x"])

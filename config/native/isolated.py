@@ -200,7 +200,7 @@ FILES = {
     "config/native/release_manifest.py": "717abbe4a5a52e949042913d5aec5ea349ce41ce1afab814965eecae717b9374",
     "config/native/runtime.encore.json": "41f8ad0e64c9294a2721ae44fb24853eca74ccf7a6f0b83dd52a777ff802f1ff",
     "config/native/runtime.notification.json": "20c0b0f83f0e12094d025284d718103d220996ddd812786f6d3834ba32d21fbe",
-    "config/native/tick.sh": "56efd4c30c279acf083ae8dde652225a32b1500c19e6442b0802ca0b07ee801d",
+    "config/native/tick.sh": "e54aa461e1d927b4e52da856827599cd6e3779b94c6d51621f54bba3af44ca9e",
     "config/native/update.py": "f6e1b76d89422eaa55ff11547b9f1c6c4df62fe1eefe3ac87ff6c51a6b474416",
     "config/native/wecom-publisher.pub": "2ae5e44721850dcc19c11a1b51f8df64354de2d06053a5c0c6e04d22636a9321",
 }
@@ -452,7 +452,12 @@ assert old['id']==old['tenant_id']==cfg['tenant'] and old['authority']=='TENANT_
 if mode in ['write','read']:
     user=cfg['new']
     def find():
-        return [x['id'] for x in call('user?email='+user['email']+'&page=1&page_size=10')['list'] if x.get('email')==user['email'] and x['authority']=='TENANT_ADMIN']
+        result=call('user?email='+user['email']+'&page=1&page_size=10')
+        rows=result['list']
+        if rows is None and result['total']==0:return []
+        assert isinstance(rows,list) and len(rows)==result['total']
+        assert all(x.get('email')==user['email'] and x['authority']=='TENANT_ADMIN' for x in rows)
+        return [x['id'] for x in rows]
     if mode=='write' and not find():
         call('user',dict(**user,name='Offline upgrade check',phone_number='2025550104'))
     ids=find()
@@ -587,6 +592,18 @@ def main(root, pin, args):
     require(
         expected == spec and project == state["project"], "source or installation drift"
     )
+    if op == "execute":
+        require(
+            state["phase"]
+            in {"rehearsed", "granted", "written", "restarted", "verified"},
+            "rehearsal required",
+        )
+    if op == "recover":
+        require(
+            state["phase"]
+            in {"starting", "granted", "written", "restarted", "verified"},
+            "no recoverable phase",
+        )
     target = job / "target"
 
     def record(phase):

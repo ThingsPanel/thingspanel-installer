@@ -71,7 +71,7 @@ def topology(index=None):
     path.write_text(yaml.safe_dump(doc, sort_keys=False))
 
 
-def prepare():
+def prepare(*, fresh=False):
     spec = importlib.util.spec_from_file_location("prepare", "config/native/prepare.py")
     p = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(p)
@@ -119,10 +119,11 @@ def prepare():
     p.sql = cache
     try:
         compose("up", "-d", "--wait", "--wait-timeout", "480", "postgres", "redis")
-        require(
-            cache("ThingsPanel", "SELECT version_number FROM sys_version") == "25",
-            "unsupported schema",
-        )
+        if not fresh:
+            require(
+                cache("ThingsPanel", "SELECT version_number FROM sys_version") == "25",
+                "unsupported schema",
+            )
         p.bootstrap()
         p.refresh(env)
     finally:
@@ -262,6 +263,7 @@ def source(directory, pin):
             postgres=14,
             scope="sanitized-cold-pg",
             tenant=m["tenant"],
+            **({"owner": m["owner"]} if "owner" in m else {}),
             archive=digest(directory / "pg.tar"),
             keyring=digest(directory / "keys.json"),
             admin=digest(directory / "admin.json"),
@@ -269,6 +271,12 @@ def source(directory, pin):
         "unsupported source",
     )
     require(re.fullmatch("[a-z0-9-]{1,36}", m["tenant"]), "invalid test tenant")
+    if "owner" in m:
+        require(
+            re.fullmatch("[0-9a-f]{8}", m["tenant"])
+            and re.fullmatch("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", m["owner"]),
+            "invalid native identity",
+        )
     allowed = {
         "TP_DATABASE_PASSWORD",
         "TP_NATIVE_DB_PASSWORD",
@@ -362,7 +370,7 @@ LC_ALL=C pg_controldata /copy | grep -Eq '^Database cluster state: +shut down$'"
     print("cold copy restored and shutdown verified", flush=True)
 
 
-def migrate(p, tenant):
+def migrate(p, tenant, owner=None):
     db = Sql()
     try:
         require(
@@ -377,11 +385,13 @@ def migrate(p, tenant):
         require(
             db(
                 "ThingsPanel",
-                "SELECT count(*) FROM users WHERE authority='TENANT_ADMIN' AND id=tenant_id AND id='"
+                "SELECT count(*)=1 AND bool_and(id='"
+                + (owner or tenant)
+                + "') FROM users WHERE authority='TENANT_ADMIN' AND tenant_id='"
                 + tenant
                 + "'",
             )
-            == "1",
+            == "t",
             "old tenant missing",
         )
         db("ThingsPanel", p.update_files().VOUCHER_148_SQL.decode())
@@ -461,8 +471,15 @@ if mode!='seed':
         if set(statuses)==required and set(statuses.values())<={'healthy','unconfigured'}:break
         time.sleep(2)
     else:raise RuntimeError('default plugin health failed')
-old=call('user/'+cfg['tenant'])
-assert old['id']==old['tenant_id']==cfg['tenant'] and old['authority']=='TENANT_ADMIN'
+if mode=='seed' and 'create' in cfg:
+    call('user',dict(**cfg['create'],name='Offline tenant',phone_number='2025550103'))
+    rows=call('user?email='+cfg['create']['email']+'&page=1&page_size=10')['list']
+    assert len(rows)==1 and rows[0]['email']==cfg['create']['email']
+    cfg['owner']=rows[0]['id']
+    cfg['tenant']=rows[0]['tenant_id']
+    print(cfg['owner'],cfg['tenant'])
+old=call('user/'+cfg.get('owner',cfg['tenant']))
+assert old['id']==cfg.get('owner',cfg['tenant']) and old['tenant_id']==cfg['tenant'] and old['authority']=='TENANT_ADMIN'
 if mode in ['write','read']:
     user=cfg['new']
     def find():
@@ -777,7 +794,7 @@ def main(root, pin, args):
         require(digest(directory / "pg.tar") == m["archive"], "source changed")
         record("migrating")
         p = prepare()
-        migrate(p, m["tenant"])
+        migrate(p, m["tenant"], m.get("owner"))
         config = json.loads(compose("config", "--format", "json"))
         by_digest = {pin: index[tag][0] for tag, pin in PINS.items()}
         state.update(
@@ -799,7 +816,10 @@ def main(root, pin, args):
         record("starting")
     os.chdir(target)
     cfg = dict(
-        tenant=m["tenant"], admin=admin, new=json.loads((job / "new.json").read_bytes())
+        tenant=m["tenant"],
+        owner=m.get("owner", m["tenant"]),
+        admin=admin,
+        new=json.loads((job / "new.json").read_bytes()),
     )
     if state["phase"] == "starting":
         require(op in ("recover", "rehearse"), "rehearsal incomplete")

@@ -371,6 +371,11 @@ def configure():
         raise RuntimeError('Gateway runtime provider does not match this deployment')
     reader_password = current.get('TP_NATIVE_READINGS_PASSWORD', defaults['TP_NATIVE_READINGS_PASSWORD'])
     defaults['TP_NATIVE_READINGS_DSN'] = 'postgresql://tp_native_readings:' + quote(reader_password, safe='') + '@postgres:5432/ThingsPanel?sslmode=disable'
+    for name, role, database, _ in BUSINESS_ROLES:
+        key = 'TP_' + name + '_PASSWORD'
+        defaults[key] = deployment_secret(current, key)
+        password = quote(current.get(key, defaults[key]), safe='')
+        defaults['TP_' + name + '_DSN'] = f'postgresql://{role}:{password}@postgres:5432/{database}?sslmode=disable'
     simulator_password = current.get('TP_NATIVE_SIMULATOR_PASSWORD', defaults['TP_NATIVE_SIMULATOR_PASSWORD'])
     defaults['TP_NATIVE_SIMULATOR_DSN'] = 'postgresql://tp_native_simulator:' + quote(simulator_password, safe='') + '@postgres:5432/ThingsPanel?sslmode=disable'
     defaults['TP_MODBUS_DIRECT_ALLOWED_TARGETS'] = 'disabled'
@@ -494,6 +499,87 @@ def provision_native_readings(env):
     for table, columns in grants.items():
         body += 'GRANT SELECT (' + columns + ') ON public.' + table + ' TO tp_native_readings;\n'
     sql('ThingsPanel', body)
+
+
+# The runtime locks rows during admission. PostgreSQL requires UPDATE on at
+# least one column for SELECT FOR SHARE/UPDATE, even without a data change.
+CONTROL_GRANTS = """
+GRANT SELECT (id,tenant_id,state,deleted_at), UPDATE (id) ON public.device_id_reservations TO tp_native_control;
+GRANT SELECT (id,tenant_id,status) ON public.users TO tp_native_control;
+GRANT SELECT (ptype,v0,v1,v2) ON public.casbin_rule TO tp_native_control;
+GRANT SELECT (id,tenant_id,is_enabled,activate_flag,parent_id,device_config_id,device_number,sub_device_addr,protocol,access_way,service_access_id), UPDATE (id) ON public.devices TO tp_native_control;
+GRANT SELECT (id,tenant_id,device_type,device_template_id,protocol_type,protocol_config,additional_info,other_config), UPDATE (id) ON public.device_configs TO tp_native_control;
+GRANT SELECT (id,direction,source_topic,target_topic,priority,data_identifier,device_config_id,enabled) ON public.device_topic_mappings TO tp_native_control;
+GRANT SELECT (id,device_template_id,data_identifier,data_name,params,additional_info,tenant_id), UPDATE (id) ON public.device_model_commands TO tp_native_control;
+GRANT SELECT (id,device_config_id,script_type,enable_flag,content), UPDATE (id) ON public.data_scripts TO tp_native_control;
+GRANT SELECT (tenant_id,device_id,broker_cell,route_epoch,phase), UPDATE (route_epoch) ON public.broker_transport_bindings TO tp_native_control;
+GRANT SELECT,INSERT,UPDATE (id) ON public.broker_command_requests TO tp_native_control;
+GRANT INSERT ON public.command_set_logs TO tp_native_control;
+GRANT SELECT,INSERT ON public.expected_admissions TO tp_native_control;
+GRANT SELECT,INSERT,DELETE,UPDATE (id) ON public.expected_datas TO tp_native_control;
+GRANT SELECT (tenant_id,device_id,expected_id),INSERT,DELETE ON public.broker_expected_context TO tp_native_control;
+GRANT SELECT (tenant_id,device_id,id,state,last_error,intent,idempotency_key) ON public.broker_command_requests TO tp_native_readings;
+GRANT SELECT (tenant_id,device_id,id,status,message,send_type) ON public.expected_datas TO tp_native_readings;
+"""
+
+COMMAND_RECEIPTS = """
+GRANT SELECT (tenant_id,device_id,id,state,last_error,intent,idempotency_key,canonical_request,canonical_sha256,caller_id)
+ON public.broker_command_requests TO tp_command_receipts;
+"""
+
+ALARM_RECEIPTS = """
+CREATE OR REPLACE VIEW public.tp_alarm_notification_receipts WITH (security_barrier=true) AS
+SELECT n.tenant_id, n.source_deployment_id, n.source_event_id, n.action_id,
+       n.id AS notification_id, d.ordinal, n.intake_status, d.id AS delivery_id,
+       d.dispatch_status, d.delivery_status,
+       (coalesce((to_jsonb(d)->>'simulated')::boolean,false) OR coalesce(c.config->>'mode'='simulate',false)) AS simulated,
+       coalesce(d.attempt_count,0)>0 AND EXISTS (
+           SELECT FROM public.notification_receipt_inbox i
+           WHERE (i.tenant_id,i.instance_id,i.delivery_id,i.provider_message_id) =
+                 (d.tenant_id,d.instance_id,d.id,d.provider_message_id)
+             AND i.processing_status='matched' AND i.receipt_status='delivered') AS matched
+FROM public.notification_requests n
+JOIN public.notification_idempotency k ON k.resource_id=n.id AND k.tenant_id=n.tenant_id
+    AND k.request_digest=n.intent_digest AND k.idempotency_key=n.action_id
+    AND k.operation='source' AND k.resource_type='notification'
+LEFT JOIN public.notification_deliveries d ON d.request_id=n.id AND d.tenant_id=n.tenant_id
+LEFT JOIN public.notification_instance_configs c ON (c.tenant_id,c.instance_id,c.config_version) =
+    (d.tenant_id,d.instance_id,d.config_version)
+WHERE n.source_id=n.source_event_id AND n.source_type='alarm';
+REVOKE ALL ON public.tp_alarm_notification_receipts FROM PUBLIC;
+GRANT SELECT ON public.tp_alarm_notification_receipts TO tp_alarm_receipts;
+"""
+
+BUSINESS_ROLES = (
+    ('NATIVE_CONTROL', 'tp_native_control', 'ThingsPanel', CONTROL_GRANTS),
+    ('COMMAND_RECEIPTS', 'tp_command_receipts', 'ThingsPanel', COMMAND_RECEIPTS),
+    ('ALARM_RECEIPTS', 'tp_alarm_receipts', 'notification', ALARM_RECEIPTS),
+)
+
+
+def provision_business(env):
+    for name, role, database, grants in BUSINESS_ROLES:
+        password = env['TP_' + name + '_PASSWORD']
+        if not re.fullmatch(r'[A-Za-z0-9_-]{32,256}', password):
+            raise RuntimeError('Invalid credential for ' + role)
+        sql(database, f"""
+BEGIN;
+DO $$ BEGIN
+    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='{role}') THEN
+        CREATE ROLE {role} LOGIN;
+    END IF;
+    IF EXISTS (SELECT FROM pg_roles WHERE rolname='{role}' AND
+               (rolsuper OR rolcreaterole OR rolcreatedb OR rolreplication OR rolbypassrls))
+       OR EXISTS (SELECT FROM pg_auth_members WHERE member='{role}'::regrole) THEN
+        RAISE EXCEPTION 'Unexpected privileges for {role}';
+    END IF;
+END $$;
+ALTER ROLE {role} PASSWORD '{password}';
+GRANT CONNECT ON DATABASE "{database}" TO {role};
+GRANT USAGE ON SCHEMA public TO {role};
+{grants}
+COMMIT;
+""")
 
 
 def provision_native_simulator(env):
@@ -746,6 +832,11 @@ def bootstrap():
         # Idempotent (CREATE ... IF NOT EXISTS) and checksum-recorded. Old image: skip + log. New image missing it: fail.
         apply_migrations('ThingsPanel', EXTRA_COMMUNITY_COMPONENT, required_extra_sql(stage / 'community', markers, image))
         apply_migrations('ThingsPanel', 'broker', sorted((stage / 'community/broker').glob('[0-9]*.sql'), key=lambda p: int(p.name.split('_')[0])))
+        # Older backend images do not ship native admission or receipt support.
+        admission_schema = stage / 'community/broker/expected_admissions.sql'
+        supports_control = admission_schema.is_file()
+        if supports_control:
+            sql('ThingsPanel', admission_schema.read_text(encoding='utf-8'))
         for database in ['device_metadata', 'automation', 'notification', 'connector_runtime']:
             if sql('postgres', "SELECT count(*) FROM pg_database WHERE datname='" + database + "'") == '0':
                 sql('postgres', 'CREATE DATABASE "' + database + '"')
@@ -762,6 +853,8 @@ def bootstrap():
     env = dict(line.split('=', 1) for line in (ROOT / '.env').read_text().splitlines() if '=' in line and not line.startswith('#'))
     provision_native_readings(env)
     provision_native_simulator(env)
+    if supports_control:
+        provision_business(env)
     print('Community, Broker and native database migrations are ready.')
 
 

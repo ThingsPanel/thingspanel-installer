@@ -2,6 +2,7 @@
 import importlib.util
 from pathlib import Path
 import unittest
+import tempfile
 from unittest.mock import patch
 from urllib.parse import urlsplit, unquote
 
@@ -24,6 +25,31 @@ class NativeOwnerTests(unittest.TestCase):
         self.assertEqual((parsed.hostname, parsed.path), ('postgres', '/ThingsPanel'))
         self.assertEqual(config['gatewayRedisURL'], 'redis://:redis@redis:6379/1')
         self.assertEqual(config['messagesFile'], '/run/config/platform-messages.yaml')
+
+    def test_control_prerequisite_precedes_admission_and_fails_closed(self):
+        with tempfile.TemporaryDirectory() as path:
+            community = Path(path)
+            admission = community / 'expected_admissions.sql'
+            admission.write_text('EXACT ADMISSION', encoding='utf-8')
+            with patch.object(prepare, 'apply_migrations') as migrate, patch.object(prepare, 'sql') as sql:
+                with self.assertRaisesRegex(RuntimeError, 'sql/31.sql'):
+                    prepare.prepare_control_schema(community, admission)
+                migrate.assert_not_called()
+                sql.assert_not_called()
+                identity = community / '31.sql'
+                identity.write_text('EXACT IDENTITY', encoding='utf-8')
+                order = []
+                migrate.side_effect = lambda *_: order.append('identity')
+                sql.side_effect = lambda *_: order.append('admission')
+                prepare.prepare_control_schema(community, admission)
+                self.assertEqual(order, ['identity', 'admission'])
+                migrate.assert_called_once_with('ThingsPanel', prepare.EXTRA_COMMUNITY_COMPONENT, [identity])
+                sql.assert_called_once_with('ThingsPanel', 'EXACT ADMISSION')
+                sql.reset_mock()
+                migrate.side_effect = RuntimeError('migration failure')
+                with self.assertRaisesRegex(RuntimeError, 'migration failure'):
+                    prepare.prepare_control_schema(community, admission)
+                sql.assert_not_called()
 
     def test_business_roles(self):
         env = {'TP_' + key + '_PASSWORD': 'a' * 64 for key, *_ in prepare.BUSINESS_ROLES}

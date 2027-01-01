@@ -21,7 +21,7 @@ jobs:
       - name: Install corrected candidate pin using the public entry
         shell: bash
         env:
-          RAW_BASE: https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/74f64b217a1f0aa3cc2d3fb5a024e04568c4d2c6
+          RAW_BASE: https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/9575b2383544a1a36b8026be73b5e00b3f4c9568
         run: |
           set -euo pipefail
           test "$(uname -sm)" = "Linux ${{ matrix.machine }}"
@@ -37,6 +37,10 @@ jobs:
             sudo docker image inspect --format '{{json .RepoDigests}} {{.Architecture}}' "$(sudo docker inspect --format '{{.Image}}' "$id")"
           done
           sudo docker inspect "$(sudo docker compose ps -q encore-api)" | python3 -c 'import sys,json; env=dict(v.split("=",1) for v in json.load(sys.stdin)[0]["Config"]["Env"] if "=" in v); names=["TP_DEVICE_DEBUG_REDIS_URL","TP_CONTROL_POSTGRES_DSN","TP_EXPECTED_MESSAGES_POSTGRES_DSN","TP_AUTOMATION_NOTIFICATION_RECEIPT_DSN","TP_AUTOMATION_COMMAND_RECEIPT_DSN"]; assert all(env.get(n) for n in names), "candidate runtime inputs missing"; print("PASS: five runtime inputs present")'
+          # Check the real identity-fence trigger and the least-privilege role
+          # exist; the full backend itself also verifies its owned migration.
+          sudo docker compose exec -T postgres psql -X -qAt -U postgres -d ThingsPanel -v ON_ERROR_STOP=1 -c "SELECT (to_regclass('public.device_id_reservations') IS NOT NULL AND EXISTS(SELECT 1 FROM pg_trigger WHERE tgrelid='public.devices'::regclass AND tgname='devices_identity_fence' AND tgenabled='O'))" | grep -qx t
+          sudo docker compose exec -T postgres psql -X -qAt -U postgres -d postgres -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM pg_roles WHERE rolname IN ('tp_native_control','tp_command_receipts','tp_alarm_receipts') AND NOT rolsuper AND NOT rolcreaterole AND NOT rolcreatedb AND NOT rolreplication AND NOT rolbypassrls" | grep -qx 3
           # Confirm the stock signed catalog has an activated bundle without disclosing keys.
           sudo python3 - <<'PY'
           import pathlib,json

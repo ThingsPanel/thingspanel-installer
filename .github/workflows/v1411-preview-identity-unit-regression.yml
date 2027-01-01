@@ -22,4 +22,5 @@ jobs:
           test "$(git -C "$work" rev-parse HEAD)" = "$pin"
           cd "$work"
           python3 -B -m unittest discover -s tools -p 'test_native_owner.py' -v
-          python3 -B -m unittest discover -s tools -p 'test_native*sql*.py' -v
+          python3 -B -m unittest discover -s tools -p 'test_voucher_compatibility.py' -v
+          python3 -B -m unittest discover -s tools -p 'test_notification_defaults.py' -v

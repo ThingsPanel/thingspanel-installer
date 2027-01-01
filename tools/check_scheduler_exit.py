@@ -2,10 +2,10 @@
 
 import json
 import os
-from pathlib import Path
 import secrets
 import subprocess
 import time
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 IMAGE = "registry.cn-hangzhou.aliyuncs.com/thingspanel/thingspanel-go@sha256:a01dae111e1e8cb07ea119e4609e59bb16655115cee2a763de10797bdd0d9059"
@@ -76,5 +76,81 @@ exec /bin/sh /run/config/tick.sh"""
         docker("rm", "-fv", container)
 
 
+def restart_policy():
+    """Exercise the regular restart policy with a synthetic transport, no network."""
+    if os.getenv("DOCKER_HOST") or not docker(
+        "context", "inspect", "--format", "{{.Endpoints.docker.Host}}"
+    ).startswith("unix:///"):
+        raise RuntimeError("local Docker required")
+    import yaml
+
+    svc = yaml.safe_load((ROOT / "docker-compose.yml").read_text())["services"][
+        "automation-scheduler"
+    ]
+    if svc["restart"] != "unless-stopped":
+        raise RuntimeError("restart policy drift")
+    fixture = """mkdir -p /tmp/bin
+cat >/tmp/bin/wget <<'SH'
+#!/bin/sh
+if ! test -e /tmp/first; then
+  touch /tmp/first
+  echo 'synthetic-secret HTTP/1.1 503 unavailable' >&2
+  exit 8
+fi
+exit 0
+SH
+chmod 700 /tmp/bin/wget
+export PATH=/tmp/bin:$PATH TP_AUTOMATION_SERVICE_TOKEN=synthetic-secret TP_SOURCE_DEPLOYMENT_ID=synthetic
+exec /bin/sh /run/config/tick.sh"""
+    cid = docker(
+        "create",
+        "--pull",
+        "never",
+        "--network",
+        "none",
+        "--restart",
+        svc["restart"],
+        "--no-healthcheck",
+        "--mount",
+        "type=bind,src="
+        + str(ROOT / "config/native/tick.sh")
+        + ",dst=/run/config/tick.sh,readonly",
+        "--entrypoint",
+        "/bin/sh",
+        IMAGE,
+        "-ec",
+        fixture,
+    )
+    try:
+        docker("start", cid)
+        for _ in range(45):
+            state = json.loads(docker("inspect", cid))[0]
+            if state["RestartCount"] == 1 and state["State"]["Status"] == "running":
+                break
+            time.sleep(1)
+        else:
+            raise RuntimeError("no automatic restart")
+        docker("exec", cid, "sh", "-ec", "sleep 2; test -f /tmp/last-tick-ok")
+        result = subprocess.run(
+            ["docker", "logs", cid],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=60,
+        )
+        if (
+            result.stderr.strip()
+            != "Automation scheduler request failed category=http5xx wget_exit=8"
+            or result.stdout
+        ):
+            raise RuntimeError("unexpected diagnostic")
+        print(
+            "network=none transport=fixture http5xx wget_exit=8 restart=1 heartbeat=true"
+        )
+    finally:
+        docker("rm", "-fv", cid)
+
+
 if __name__ == "__main__":
     main()
+    restart_policy()

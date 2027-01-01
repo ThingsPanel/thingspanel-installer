@@ -200,7 +200,7 @@ FILES = {
     "config/native/release_manifest.py": "717abbe4a5a52e949042913d5aec5ea349ce41ce1afab814965eecae717b9374",
     "config/native/runtime.encore.json": "41f8ad0e64c9294a2721ae44fb24853eca74ccf7a6f0b83dd52a777ff802f1ff",
     "config/native/runtime.notification.json": "20c0b0f83f0e12094d025284d718103d220996ddd812786f6d3834ba32d21fbe",
-    "config/native/tick.sh": "e54aa461e1d927b4e52da856827599cd6e3779b94c6d51621f54bba3af44ca9e",
+    "config/native/tick.sh": "8d9a646c0e924a995dd6da91ecbb554cf6669ec5aed5dc7f1f09d78eb0c0f7a9",
     "config/native/update.py": "f6e1b76d89422eaa55ff11547b9f1c6c4df62fe1eefe3ac87ff6c51a6b474416",
     "config/native/wecom-publisher.pub": "2ae5e44721850dcc19c11a1b51f8df64354de2d06053a5c0c6e04d22636a9321",
 }

@@ -361,7 +361,7 @@ import sys,hashlib,pathlib
 root=pathlib.Path(sys.argv[1])
 helper=root/'config/native/isolated.py'
 body=helper.read_bytes()
-if hashlib.sha256(body).hexdigest()!='84f8cec7e1a6e2877505955ed5af87da178b684319784a46a739da9f7b657d05':raise SystemExit('untrusted isolated helper')
+if hashlib.sha256(body).hexdigest()!='70fedac5cfa1c1fc2a9fce612c16b17b5db54ec7e3bdf9eb57732adae8bceee2':raise SystemExit('untrusted isolated helper')
 exec(compile(body,str(helper),'exec'))
 main(root,sys.argv[2],sys.argv[3:])
 INSTALL

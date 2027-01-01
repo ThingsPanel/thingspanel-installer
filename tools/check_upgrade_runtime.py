@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 CLIENT = r"""
-import json,sys,time,threading,queue,urllib.request as u,urllib.error as e
+import hashlib,json,sys,time,threading,queue,urllib.request as u,urllib.error as e
 source=json.loads(sys.stdin.readline())
 class Local(u.HTTPRedirectHandler):
     def redirect_request(self,*args):return None
@@ -129,6 +129,7 @@ for _ in range(12):
                 code,events=call(route,token=token)
                 assert code==200 and 'fires' in events and not events['fires']
                 result['due_while_paused']=True
+                result['task']=hashlib.sha256((rule['id']+':'+schedule['id']).encode()).hexdigest()
         print(json.dumps(result),flush=True)
         assert sys.stdin.readline().strip()=='continue'
     for j in range(120):
@@ -167,6 +168,8 @@ if result.get('due_while_paused'):
     time.sleep(7)
     code,events=call(route,token=token)
     assert code==200 and len(events['fires'])==1 and events['fires'][0]['id']==fires[0]['id']
+    assert events['fires'][0]['state']==fires[0]['state'] and events['fires'][0]['run_id']==fires[0]['run_id']
+    result['receipt']=hashlib.sha256((fires[0]['id']+':'+fires[0]['run_id']).encode()).hexdigest()
     result.update(fires=1,done=fires[0]['state']=='done',run=bool(fires[0].get('run_id')))
 print(json.dumps(result),flush=True)
 assert result.get('done') and result.get('run')
@@ -204,7 +207,7 @@ def terminal_result(rows):
     raise RuntimeError("unexpected schedule outcome")
 
 
-def recovery_check(inspected, pin, evidence, positive=False):
+def recovery_check(inspected, pin, evidence, positive=False, paused=None):
     ids = {
         x["Config"]["Labels"]["com.docker.compose.service"]: x["Id"] for x in inspected
     }
@@ -220,7 +223,8 @@ def recovery_check(inspected, pin, evidence, positive=False):
             'in_time',r.finished_at<r.deadline AND r.started_at>=f.scheduled_for,
             'wait_only',(SELECT bool_and(kind='wait') FROM auto_steps WHERE run_id=r.id),
             'pending',(SELECT count(*) FROM auto_run_timers WHERE run_id=r.id AND state='pending'),
-            'identity',md5(f.id || ':' || r.id))
+            'task',encode(sha256(convert_to(a.id || ':' || f.schedule_id,'UTF8')),'hex'),
+            'identity',encode(sha256(convert_to(f.id || ':' || r.id,'UTF8')),'hex'))
         FROM auto_rules a LEFT JOIN auto_schedule_fires f ON f.rule_id=a.id
         LEFT JOIN auto_runs r ON r.rule_id=a.id WHERE a.name='isolated-{pin[:20]}-{"wait" if positive else "0"}'
         """
@@ -264,6 +268,27 @@ def recovery_check(inspected, pin, evidence, positive=False):
     ):
         raise RuntimeError("unstable recovery")
     outcome = terminal_result(second)
+    if paused is not None:
+        before, after = paused
+        if not (
+            before.get("due_while_paused") is True
+            and before["task"] == after["task"] == second[0]["task"]
+            and after["receipt"] == second[0]["identity"]
+            and after["fires"] == 1
+            and after["done"]
+            and outcome == "completed"
+        ):
+            raise RuntimeError("paused task identity drift")
+        evidence(
+            dict(
+                same_task=True,
+                new_heartbeat=True,
+                outcome=outcome,
+                steps=second[0]["steps"],
+                delivery=False,
+            )
+        )
+        return
     evidence(
         dict(
             new_heartbeat=True,
@@ -496,7 +521,8 @@ def main(job, pin, inspect=False, recovery=False, positive=False):
             if docker("inspect", "--format", "{{.State.ExitCode}}", scheduler) != "0":
                 raise RuntimeError("scheduler did not drain")
             send("paused")
-            evidence(json.loads(proc.stdout.readline()))
+            before = json.loads(proc.stdout.readline())
+            evidence(before)
             print("restarting isolated backend", flush=True)
             with sp.Popen(
                 ["docker", "restart", "-t", "25", cid], stdout=sp.DEVNULL
@@ -510,9 +536,27 @@ def main(job, pin, inspect=False, recovery=False, positive=False):
                 raise RuntimeError("backend unverified")
         finally:
             docker("start", scheduler)
+        docker(
+            "exec",
+            scheduler,
+            "sh",
+            "-ec",
+            """
+        old=$(stat -c %Y /tmp/last-tick-ok 2>/dev/null || echo 0)
+        for n in $(seq 1 30); do
+            sleep 1
+            now=$(stat -c %Y /tmp/last-tick-ok 2>/dev/null || echo 0)
+            if [ "$now" -gt "$old" ]; then exit 0; fi
+        done
+        exit 1
+        """,
+        )
         send("resumed")
-        evidence(json.loads(proc.stdout.readline()))
-        if proc.wait(timeout=90):
+        after = json.loads(proc.stdout.readline())
+        evidence(after)
+        recovery_check(inspected, pin, evidence, paused=(before, after))
+        if proc.wait(timeout=180):
+            evidence(dict(check="blocked", delivery=False))
             raise RuntimeError("failed across restart")
         evidence(dict(check="passed", delivery=False))
 

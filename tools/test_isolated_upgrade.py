@@ -15,6 +15,92 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class Upgrade(unittest.TestCase):
+    def test_tick_diagnostics_redact_transport(self):
+        for text, category in (
+            ("HTTP/1.1 401 Unauthorized", "authorization"),
+            ("HTTP/1.1 404 Not Found", "http4xx"),
+            ("HTTP/1.1 503 unavailable", "http5xx"),
+            ("connection timed out", "timeout"),
+            ("bad address", "dns"),
+            ("Connection refused", "refused"),
+            ("lost", "transport_or_unknown"),
+        ):
+            with tempfile.TemporaryDirectory() as d:
+                wget = Path(d) / "wget"
+                wget.write_text(
+                    '#!/bin/sh\necho "$TP_AUTOMATION_SERVICE_TOKEN $ERROR" >&2\nexit 8\n'
+                )
+                wget.chmod(0o700)
+                cmd = subprocess.run(
+                    ["/bin/sh", ROOT / "config/native/tick.sh"],
+                    env=dict(
+                        PATH=d,
+                        ERROR=text,
+                        TP_AUTOMATION_SERVICE_TOKEN="redact-me",
+                        TP_SOURCE_DEPLOYMENT_ID="synthetic",
+                    ),
+                    capture_output=True,
+                    text=True,
+                    timeout=5,
+                    check=False,
+                )
+                self.assertEqual(
+                    (cmd.returncode, cmd.stdout, cmd.stderr),
+                    (
+                        1,
+                        "",
+                        f"Automation scheduler request failed category={category} wget_exit=8\n",
+                    ),
+                )
+
+    def test_signed_plan_requires_independent_pin_and_unchanged_body(self):
+        import hashlib
+
+        from config.native.release_manifest import ManifestError
+        from tools import check_signed_plan as signed
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            secret = root / "key"
+            pub = root / "pub"
+            plan = root / "plan.json"
+            sig = root / "sig"
+            plan.write_bytes(b'{"delivery":false}')
+            subprocess.run(
+                [
+                    "openssl",
+                    "ecparam",
+                    "-name",
+                    "prime256v1",
+                    "-genkey",
+                    "-noout",
+                    "-out",
+                    secret,
+                ],
+                check=True,
+            )
+            subprocess.run(
+                ["openssl", "pkey", "-in", secret, "-pubout", "-out", pub], check=True
+            )
+            subprocess.run(
+                ["openssl", "dgst", "-sha256", "-sign", secret, "-out", sig, plan],
+                check=True,
+            )
+            pin = hashlib.sha256(pub.read_bytes()).hexdigest()
+            with self.assertRaises(ValueError):
+                signed.run("recover", root, sig, pub, "0" * 64)
+            with patch.object(signed, "subprocess", wraps=subprocess) as proc:
+                proc.run.return_value = None
+                signed.run("recover", root, sig, pub, pin)
+                self.assertEqual(
+                    proc.run.call_args.args[0][-1],
+                    hashlib.sha256(plan.read_bytes()).hexdigest(),
+                )
+                plan.write_bytes(plan.read_bytes() + b" ")
+                with self.assertRaises(ManifestError):
+                    signed.run("recover", root, sig, pub, pin)
+                self.assertEqual(proc.run.call_count, 1)
+
     def test_recovery_terminal(self):
         from tools.check_upgrade_runtime import terminal_result
 

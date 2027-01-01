@@ -6,7 +6,7 @@ from time import sleep
 import subprocess
 
 FILES = ("VERSION", "niginx.conf", "docker-compose.yml", "install.sh", "install.bash", "upgrade.sh",
-         "install.ps1", "install.core.ps1", "upgrade.ps1", "config/native/update.py")
+         "install.ps1", "install.core.ps1", "upgrade.ps1", "config/native/update.py", "config/native/isolated.py")
 
 
 def check(root, fetch):

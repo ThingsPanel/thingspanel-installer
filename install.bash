@@ -17,7 +17,7 @@ HTTP_PORT="${HTTP_PORT:-8080}"
 MQTT_PORT="${MQTT_PORT:-1883}"
 MIN_DOCKER_VERSION="20.10"
 SUDO_CMD=""
-UPDATE_ENGINE_SHA256="33ca547164efa09207addfde68e7cd32706a25cfd53833ccd50ebbd654b3e124"
+UPDATE_ENGINE_SHA256="f6e1b76d89422eaa55ff11547b9f1c6c4df62fe1eefe3ac87ff6c51a6b474416"
 
 # ── 颜色输出 ──────────────────────────────────────────────────────────────────
 RED='\033[0;31m'; YELLOW='\033[1;33m'; GREEN='\033[0;32m'
@@ -389,6 +389,9 @@ print_success() {
 
 # ── 主流程 ─────────────────────────────────────────────────────���──────────────
 main() {
+    if [ -e "$INSTALL_DIR/docker-compose.yml" ] || [ -e "$INSTALL_DIR/.env" ]; then
+        error "检测到已有安装，请使用升级入口核验来源。"
+    fi
     print_banner
     check_os
     ensure_linux_dependencies

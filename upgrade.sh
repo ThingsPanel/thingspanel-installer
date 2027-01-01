@@ -9,7 +9,7 @@ set -euo pipefail
 INSTALL_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="ThingsPanel/thingspanel-installer"
 RAW_BASE="https://install.thingspanel.io"
-UPDATE_ENGINE_SHA256="33ca547164efa09207addfde68e7cd32706a25cfd53833ccd50ebbd654b3e124"
+UPDATE_ENGINE_SHA256="f6e1b76d89422eaa55ff11547b9f1c6c4df62fe1eefe3ac87ff6c51a6b474416"
 
 RED='\033[0;31m'; YELLOW='\033[1;33m'; GREEN='\033[0;32m'
 BLUE='\033[0;34m'; BOLD='\033[1m'; RESET='\033[0m'
@@ -129,17 +129,19 @@ main() {
     echo -e "${BOLD}ThingsPanel — 升级程序${RESET}"
     echo ""
 
+    [ "$#" -le 1 ] || error "升级参数过多，未下载或修改任何文件。"
+    [[ "${1:-}" =~ ^v[0-9]+([.][0-9]+){2,3}$ ]] || error "已有安装须指定已核验版本，跨版本请用 --isolated-install plan。"
     check_existing_thingsvis_database
+    # Only explicit same-release maintenance can use the legacy updater.
+    python3 -IB - "$INSTALL_DIR/docker-compose.yml" "$1" <<'GUARD' || error "来源未识别或涉及跨版本，须先验证独立副本。"
+import pathlib,re,sys
+tags=re.findall(r'thingspanel-(?:go|vue|encore|mosquitto):(v[0-9.]+)',pathlib.Path(sys.argv[1]).read_text())
+sys.exit(0 if len(tags)>=4 and set(tags)=={sys.argv[2]} and sys.argv[2]=='v1.4.11' else 1)
+GUARD
+    [ ! -f "$INSTALL_DIR/.env" ] || ! grep -Eq '^[[:space:]]*(export[[:space:]]+)?TP_[A-Z_]*IMAGE[[:space:]]*=' "$INSTALL_DIR/.env" || error "镜像覆盖需要独立副本核验。"
+    ! env | grep -Eq '^TP_[A-Z_]*IMAGE=' || error "镜像覆盖需要独立副本核验。"
 
     TARGET_VERSION="${1:-}"
-    if [ -z "$TARGET_VERSION" ]; then
-        TARGET_VERSION=$(curl -fsSL --retry 4 --connect-timeout 15 --max-time 60 \
-            "https://api.github.com/repos/${REPO}/releases/latest" \
-            2>/dev/null | grep '"tag_name"' | head -1 | sed 's/.*"tag_name": *"\([^"]*\)".*/\1/' || true)
-    fi
-    if [ -z "$TARGET_VERSION" ]; then
-        error "无法获取最新版本，请手动指定：./upgrade.sh v1.2.12.1"
-    fi
     info "目标版本: $TARGET_VERSION"
 
     step "暂存并验证完整配置，随后在同一锁内升级"
@@ -150,5 +152,186 @@ main() {
     echo -e "${GREEN}✓ ThingsPanel 已成功升级到 ${BOLD}${TARGET_VERSION}${RESET}"
     echo ""
 }
+
+# Local Linux Docker database lane. Never invoke download/activation on this branch.
+isolated_docker() {
+    python3 -IB - "$INSTALL_DIR" "$UPDATE_ENGINE_SHA256" "$@" <<'PYTHON'
+import ast,fcntl,hashlib,io,json,os,re,subprocess as sp,sys,tarfile,time
+from pathlib import Path
+
+def need(ok,msg):
+    if not ok: raise SystemExit(msg)
+def sha(b): return hashlib.sha256(b).hexdigest()
+def output(*args):
+    return sp.check_output(args,timeout=240).strip()
+def docker(*args):return output("docker",*args)
+def save(state):
+    tmp=job/(".tmp-"+os.urandom(8).hex())
+    with tmp.open("x") as out:
+        json.dump(state,out,sort_keys=True)
+        out.flush()
+        os.fsync(out.fileno())
+    os.replace(tmp,job/"state.json")
+    os.fsync(lock)
+
+os.umask(0o077)
+root,pin,*args=sys.argv[1:]
+need(len(args) in (2,3),"usage: --isolated-docker plan|status|rehearse|execute|recover JOB [PLAN_SHA256]")
+op=args[0]
+need(op in ("plan","status","rehearse","execute","recover"),"unsupported operation")
+need(len(args)==(2 if op in ("plan","status") else 3),"wrong arguments")
+job=Path(args[1]).absolute()
+if op=="plan":job.mkdir(mode=0o700)
+need(job.resolve()==job and job.is_dir() and job.stat().st_uid==os.getuid() and not job.stat().st_mode&0o077,"private job directory required")
+lock=os.open(job,os.O_RDONLY)
+fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+if op!="plan":
+    st=json.loads((job/"state.json").read_text())
+    if op=="status":
+        print(json.dumps(st));sys.exit(0)
+    need(st["plan"]==args[2],"wrong plan")
+need(not os.getenv("DOCKER_HOST") or os.environ["DOCKER_HOST"].startswith("unix:///"),"local socket required")
+endpoint=docker("context","inspect","--format","{{.Endpoints.docker.Host}}").decode()
+need(endpoint.startswith("unix:///"),"remote context denied")
+engine=(Path(root)/"config/native/update.py").read_bytes()
+need(sha(engine)==pin,"untrusted updater")
+voucher=next(ast.literal_eval(n.value) for n in ast.parse(engine).body if isinstance(n,ast.Assign) and getattr(n.targets[0],"id","")=="VOUCHER_148_SQL")
+prefix="registry.cn-hangzhou.aliyuncs.com/thingspanel/"
+tags=["thingspanel-go:v1.4.9","thingspanel-go:v1.4.11","timescaledb:14"]
+images=[]
+for tag in tags:
+    item=json.loads(docker("image","inspect",prefix+tag))[0]
+    need(item["Os"]=="linux" and item["Architecture"] in ("arm64","amd64"),"unsupported image")
+    images.append([tag,item["Id"],item["Architecture"]])
+need(len({i[2] for i in images})==1,"architecture mismatch")
+plan=dict(method="isolated-docker-db-v1",images=images,engine=pin,entry=sha((Path(root)/"upgrade.sh").read_bytes()),product="community",network="none",source="synthetic",delivery=False)
+raw=json.dumps(plan,sort_keys=True).encode()
+key=sha(raw)
+if op=="plan":
+    (job/"plan.json").write_bytes(raw)
+    save(dict(plan=key,phase="planned",attempt=0))
+    print(key);sys.exit(0)
+need(raw==(job/"plan.json").read_bytes() and st["plan"]==key,"input changed")
+phase=st["phase"]
+if op=="execute" and phase=="completed":sys.exit(0)
+need((op,phase) in {("rehearse","planned"),("recover","running"),("recover","failed"),("execute","rehearsed")},"invalid phase")
+st.update(phase="running",attempt=st["attempt"]+1)
+save(st)
+def scripts(image,pin):
+    cid=docker("create","--network","none","--pull","never","--label","t07.job="+key,image).decode()
+    need(re.fullmatch("[0-9a-f]{64}",cid),"unexpected id")
+    try:
+        data=sp.check_output(["docker","cp",cid+":/go/src/app/sql","-"],timeout=240)
+        sql={}
+        with tarfile.open(fileobj=io.BytesIO(data)) as tar:
+            for m in tar:
+                if m.isfile() and re.fullmatch(r"sql/[^/]+[.]sql",m.name):
+                    name=m.name[4:]
+                    need(name not in sql,"duplicate SQL")
+                    sql[name]=tar.extractfile(m).read()
+        need(sha("".join(k+":"+sha(sql[k])+"\n" for k in sorted(sql)).encode())==pin,"SQL history drift")
+        return sql
+    finally:docker("rm","-v",cid)
+try:
+    old=scripts(images[0][1],"83afeac83c462c4858e9f7169d1cb744ab2c934739ff9debf4cabdefda4c7015")
+    new=scripts(images[1][1],"ea30b8dd4f83e48275ce8d8675f453f10ba89e1c4876383fe658c456724313ca")
+    need(all(new.get(k)==v for k,v in old.items()),"history changed")
+    baseline=b"\n".join(old[str(i)+".sql"] for i in [*range(1,26),33,34,35])
+    steps=b"\n".join([voucher,new["session_epoch.sql"],new["check_session_epoch.sql"]])
+    script=r"""
+set -euo pipefail
+umask 077
+cd /tmp
+trap 'for d in old new; do if test -f "$d/postmaster.pid"; then pg_ctl -D "$d" -w -m immediate stop >/dev/null; fi; done' EXIT
+export PGUSER=postgres PGDATABASE=ThingsPanel
+for d in old new;do
+  initdb -U postgres -D "$d" --no-locale -E UTF8 >/dev/null
+  echo "listen_addresses=''
+unix_socket_directories='/tmp/$d'
+shared_preload_libraries='timescaledb'
+timescaledb.telemetry_level='off'
+shared_buffers='24MB'" >> "$d/postgresql.conf"
+  pg_ctl -D "$d" -l "$d/server.log" -w start >/dev/null
+  export PGHOST=/tmp/$d
+  createdb ThingsPanel
+  psql -XqAt -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS timescaledb'
+done
+q(){ PGHOST=/tmp/"$1" psql -XqAt -v ON_ERROR_STOP=1 "${@:2}"; }
+q old <<'SOURCE' >/dev/null
+CREATE TABLE casbin_rule(id bigserial PRIMARY KEY,ptype varchar(100),v0 varchar(100),v1 varchar(100),v2 varchar(100),v3 varchar(100),v4 varchar(100),v5 varchar(100));
+CREATE TABLE sys_version(version_number INT PRIMARY KEY,version varchar(255) NOT NULL);
+INSERT INTO sys_version VALUES(25,'fixture');
+@SOURCE@
+INSERT INTO users(id,tenant_id,authority,email,phone_number,password) VALUES('a','a','TENANT_ADMIN','a@example.invalid','a','!');
+INSERT INTO devices(id,tenant_id,device_number,voucher) VALUES('d','a','test-1','disabled');
+INSERT INTO telemetry_datas(device_id,tenant_id,key,ts,number_v) SELECT 'd','a','x',1700000000000+i,i FROM generate_series(1,500) i;
+SOURCE
+PGHOST=/tmp/old pg_dump -Fc -f /tmp/base
+q new -c 'SELECT timescaledb_pre_restore()' >/dev/null
+pg_restore --exit-on-error -d ThingsPanel /tmp/base
+q new -c 'SELECT timescaledb_post_restore()' >/dev/null
+for i in 1 2; do
+q new <<'UPGRADE'
+@TARGET@
+UPGRADE
+done
+test "$(q new -c "SELECT auth_version FROM users WHERE id='a'")" = 1
+test "$(q new -c "SELECT data_type FROM information_schema.columns WHERE table_schema='public' AND table_name='service_access' AND column_name='voucher'")" = text
+check(){ q "$1" -c "COPY (SELECT * FROM telemetry_datas ORDER BY device_id,key,ts) TO STDOUT" | sha256sum; }
+test "$(check old)" = "$(check new)"
+test "$(q new -c 'SELECT count(*) FROM telemetry_datas')" = 500
+echo "baseline=500 voucher=text epoch=1 replay=verified"
+if [ '@MODE@' = execute ];then
+ PGAPPNAME=t07_stale q old -c 'SELECT pg_sleep(180)' >/tmp/stale 2>&1 &
+ stale=$!
+ for attempt in {1..50};do
+   test "$(q old -d postgres -c "SELECT count(*) FROM pg_stat_activity WHERE application_name='t07_stale'")" = 1 && break
+   sleep .1
+ done
+ q old -d postgres -c 'ALTER DATABASE "ThingsPanel" ALLOW_CONNECTIONS false'
+ test "$(q old -d postgres -c "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name='t07_stale'")" = t
+ if wait "$stale"; then exit 11; fi
+ if q old -c 'SELECT 1' 2>/tmp/reject; then exit 12; fi
+ grep -q 'not currently accepting connections' /tmp/reject
+ echo 'stale=terminated reconnect=denied'
+ q new -c "INSERT INTO telemetry_datas(device_id,tenant_id,key,ts,number_v) VALUES('d','a','x',1700000000501,501)"
+ pg_ctl -D new -w -m immediate restart -l new/server.log >/dev/null
+ test "$(q new -c 'SELECT count(*) FROM telemetry_datas')" = 501
+ test "$(q old -d postgres -c "SELECT datallowconn FROM pg_database WHERE datname='ThingsPanel'")" = f
+ echo "postgrant=501 restart=verified restore_old=forbidden"
+fi
+""".replace("@SOURCE@",baseline.decode()).replace("@TARGET@",steps.decode()).replace("@MODE@",op)
+    cid=docker("create","-i","--network","none","--pull","never","--user","postgres","--tmpfs","/tmp:rw,exec,size=700m,mode=1777","--no-healthcheck","--label","t07.job="+key,"--entrypoint","bash",images[2][1],"-s").decode()
+    need(re.fullmatch("[0-9a-f]{64}",cid),"unexpected runner")
+    try:
+        with (job/("attempt-%d.log"%st["attempt"])).open("xb") as log:
+            sp.run(["docker","start","-ai",cid],input=script.encode(),stdout=log,stderr=sp.STDOUT,timeout=480,check=True)
+        need(docker("inspect","--format","{{.State.ExitCode}}",cid)==b"0","runner failed")
+    finally:docker("rm","-fv",cid)
+    st["phase"]="completed" if op=="execute" else "rehearsed"
+except BaseException:
+    st["phase"]="failed"
+    raise
+finally:save(st)
+print(json.dumps(st))
+PYTHON
+}
+
+case "${1:-}" in
+    --isolated-install)
+        shift
+        exec python3 -IB - "$INSTALL_DIR" "$UPDATE_ENGINE_SHA256" "$@" <<'INSTALL'
+import sys,hashlib,pathlib
+root=pathlib.Path(sys.argv[1])
+helper=root/'config/native/isolated.py'
+body=helper.read_bytes()
+if hashlib.sha256(body).hexdigest()!='2788b9205a470ea278c39af76ac75bfa972470d5c34607e547f31e5cfa69aaec':raise SystemExit('untrusted isolated helper')
+exec(compile(body,str(helper),'exec'))
+main(root,sys.argv[2],sys.argv[3:])
+INSTALL
+        ;;
+    --isolated-docker) shift; isolated_docker "$@"; exit $? ;;
+    -*) error "未知升级参数，未下载或修改任何文件。" ;;
+esac
 
 main "$@"

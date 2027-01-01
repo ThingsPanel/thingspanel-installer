@@ -111,23 +111,11 @@ docker compose -f /opt/thingspanel/docker-compose.yml down --rmi all -v --remove
 
 ## 升级
 
-v1.4.10 更新了社区前端和计算字段路由，后端、Encore 和 MQTT 代理继续使用 v1.4.9 镜像。从 v1.4.9 升级前请备份数据库、数据卷和原目录。请使用下方最新升级脚本，在原安装目录中执行。旧版脚本会因更新器摘要变化而拒绝升级。
+本分支的 Linux Docker 跨版本升级只开放[本机隔离副本验证](docs/isolated-upgrade.md)。使用独立安装器目录和脱敏副本。旧版原地升级、版本不明、参数不完整及无参数自动取最新版本均在下载前阻断。不要把新脚本复制到原安装目录覆盖旧版。保留旧包、数据库、数据卷和原配置。
 
-在线安装和升级会优先从 DaoCloud 拉取通知网关所需的 Alpine 3.21，失败后自动尝试 Docker Hub。两个来源使用同一官方多架构镜像摘要。离线安装仍优先使用镜像包。
+指定版本的旧调用仅保留受支持的同版本维护。新装仍使用原单命令。已存在安装时不会自动覆盖。
 
-旧版升级入口绑定了当时的更新器摘要。若提示入口和更新器版本不一致，请从官网获取最新升级入口并放在原安装目录运行，保留原有配置及数据卷。Linux 示例：
-
-```bash
-cd /opt/thingspanel && curl -fsSL https://install.thingspanel.io/upgrade.sh -o upgrade-latest.sh && bash upgrade-latest.sh
-```
-
-```bash
-# Linux / macOS
-/opt/thingspanel/upgrade.sh
-
-# 指定版本
-/opt/thingspanel/upgrade.sh v1.2.12.1
-
+```powershell
 # Windows (管理员 PowerShell)
 C:\ThingsPanel\upgrade.ps1
 ```

@@ -12,6 +12,9 @@ class SiteTests(unittest.TestCase):
 
         self.assertEqual(check(root, lambda n: b"old" if n == "niginx.conf" else read(n)), ["niginx.conf"])
 
+        helper = "config/native/isolated.py"
+        self.assertEqual(check(root, lambda n: b"old" if n == helper else read(n)), [helper])
+
         def timeout(name):
             if name == "docker-compose.yml":
                 raise TimeoutError()

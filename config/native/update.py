@@ -554,6 +554,8 @@ class Transaction:
             raise UpdateError('Unsupported installer platform')
         self.artifacts = list(COMMON) + ([(x, 0o644) for x in ('upgrade.ps1', 'uninstall.ps1')]
                                        if self.platform == 'windows' else [(x, 0o755) for x in ('upgrade.sh', 'uninstall.sh')])
+        if self.platform == 'posix':
+            self.artifacts.append(('config/native/isolated.py', 0o644))
         self.artifacts += [('config/native/update.py', 0o644)]
         self.downloader = downloader
         self.validator = validator or self.validate

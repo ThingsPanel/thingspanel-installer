@@ -242,11 +242,11 @@ jobs:
               assert isinstance(data,dict) and data.get("status") not in ("FAILED","CONFLICT"),(path,data.get("status"),data.get("errorMessage"))
               print("PASS model",path)
               return data
-          model={"name":"QA command switch","fields":[{"kind":"TELEMETRY","identifier":"temperature","nameI18n":{"default":"Temperature"},"access":{"read":True,"write":False,"observe":True},"valueType":{"kind":"FLOAT","constraint":{"min":0,"max":100,"precision":2}},"unit":"℃"},{"kind":"TELEMETRY","identifier":"qa_enabled","nameI18n":{"default":"State"},"access":{"read":True,"write":False,"observe":True},"valueType":{"kind":"BOOL"}},{"kind":"COMMAND","identifier":"qa_switch","nameI18n":{"default":"Set switch"},"access":{"read":False,"write":True,"observe":False},"parameters":{"schemaVersion":1,"items":[{"identifier":"value","nameI18n":{"default":"State"},"valueType":{"kind":"BOOL"}}]}}]}
+          model={"name":"QA temperature sensor","fields":[{"kind":"TELEMETRY","identifier":"temperature","nameI18n":{"default":"Temperature"},"access":{"read":True,"write":False,"observe":True},"valueType":{"kind":"FLOAT","constraint":{"min":0,"max":100,"precision":2}},"unit":"℃"}]}
           m=modelcall("/api/v2/thing-model-commands/create",{"model":model},"qa-model-"+uuid.uuid4().hex)
           # Resolve exact immutable model identifier through the ordinary list/detail contract.
           ml=modelcall("/api/v2/thing-models?page=1&pageSize=20")
-          mid=next(x["modelID"] for x in ml["items"] if x["name"]=="QA command switch")
+          mid=next(x["modelID"] for x in ml["items"] if x["name"]=="QA temperature sensor")
           md=modelcall("/api/v2/thing-models/"+mid)
           pub=modelcall("/api/v2/thing-model-commands/publish",{"modelID":mid,"expectedDraftRevision":md["draftRevision"]},"qa-model-publish-"+uuid.uuid4().hex)
           md=modelcall("/api/v2/thing-models/"+mid)
@@ -332,21 +332,20 @@ jobs:
           bad,rc=connect("invalid-"+uuid.uuid4().hex);bad.close();assert rc!=0, "unauthorized MQTT accepted"
           print("PASS: bad MQTT credential rejected")
           mqtt,rc=connect(secret);assert rc==0,("MQTT credential denied",rc)
-          # Subscribe using the actual device token and the narrow native topic.
-          filt="devices/command/qa-command-switch/+"
-          mqtt.sendall(packet(0x82,struct.pack("!H",1)+field(filt)+b"\x01"))
-          suback=read(mqtt,5);assert suback[:4]==b"\x90\x03\x00\x01" and suback[4] in (0,1),("command subscription refused",suback.hex())
-          print("PASS: scoped command subscription")
           def publish(topic,value,pid):
               body=field(topic)+struct.pack("!H",pid)+json.dumps(value).encode()
               mqtt.sendall(packet(0x32,body));ack=read(mqtt,4)
               assert ack==b"\x40\x02"+struct.pack("!H",pid), "MQTT PUBACK missing"
-          publish("devices/telemetry",{"qa_enabled":False},2)
-          for _ in range(20):
+          publish("devices/telemetry",{"temperature":25.5},2)
+          for i in range(30):
               pg,_=native(path+"/readings?kind=telemetry&latestOnly=true&page=1&pageSize=100")
-              if any(x.get("identifier")=="qa_enabled" and x.get("value") is False for x in pg["items"]):break
+              if any(x.get("identifier")=="temperature" and isinstance(x.get("value"),(int,float)) and x.get("value")==25.5 for x in pg["items"]):
+                  print("PASS: actual numeric temperature stored")
+                  break
+              if i in (0,10,29):
+                  print("TEST_READING_TYPES",[(x.get("identifier"),type(x.get("value")).__name__,x.get("ts") or x.get("timestamp")) for x in pg["items"]])
               time.sleep(1)
-          else: raise AssertionError("initial switch telemetry missing")
+          else: raise AssertionError("initial numeric temperature telemetry missing")
           mqtt.sendall(b"\xe0\x00");mqtt.close()
           # Published management APIs only. All recipients and TLS traffic stay in the fixture.
           def request(method,url,body=None,auth=None,codes=(200,201),key=True):

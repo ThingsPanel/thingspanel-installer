@@ -858,6 +858,14 @@ def bootstrap():
         admission_schema = stage / 'community/broker/expected_admissions.sql'
         supports_control = admission_schema.is_file()
         if supports_control:
+            # Native control grants reference the permanent identity fence before
+            # backend startup normally applies its embedded component migration.
+            # Use the exact migration shipped in this same image, never a stub
+            # table or a weaker fence. Keep the old-image path unchanged.
+            identity_schema = stage / 'community/31.sql'
+            if not identity_schema.is_file():
+                raise RuntimeError('Native control requires backend image sql/31.sql; refusing to continue.')
+            apply_migrations('ThingsPanel', EXTRA_COMMUNITY_COMPONENT, [identity_schema])
             sql('ThingsPanel', admission_schema.read_text(encoding='utf-8'))
         for database in ['device_metadata', 'automation', 'notification', 'connector_runtime']:
             if sql('postgres', "SELECT count(*) FROM pg_database WHERE datname='" + database + "'") == '0':

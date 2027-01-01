@@ -49,9 +49,10 @@ jobs:
           print("OFFICIAL_ACTIVATED_CATALOG",d.get("version"),len(d.get("plugins",[])),d.get("target_platform"))
           assert pathlib.Path(str(c)+'.sig').is_file()
           PY
-      - name: Prepare one disposable TLS SMTP receiver inside the isolated Docker network
+      - name: Stage local TLS fixture without touching the stack
         shell: bash
         run: |
+          cat > "$RUNNER_TEMP/tp-qa-smtp-setup.sh" <<'SHELL'
           set -euo pipefail
           cd /opt/thingspanel
           fixture="$RUNNER_TEMP/tp-alarm-smtp"
@@ -122,6 +123,7 @@ jobs:
                 - "$fixture/cert.pem:/run/qa-smtp-ca.pem:ro"
           EOF
           sudo docker compose -f docker-compose.yml -f "$fixture/override.yml" up -d --no-deps --force-recreate notification-smtp
+          SHELL
       - name: Verify web entry, first admin, authenticated reads, and isolation
         shell: bash
         run: |
@@ -332,6 +334,8 @@ jobs:
           bad,rc=connect("invalid-"+uuid.uuid4().hex);bad.close();assert rc!=0, "unauthorized MQTT accepted"
           print("PASS: bad MQTT credential rejected")
           mqtt,rc=connect(secret);assert rc==0,("MQTT credential denied",rc)
+          # No scope or ACL manipulation: allow the legitimate service reconnect
+          # to complete and send bounded distinct temperature samples.
           def publish(topic,value,pid):
               body=field(topic)+struct.pack("!H",pid)+json.dumps(value).encode()
               mqtt.sendall(packet(0x32,body));ack=read(mqtt,4)
@@ -344,9 +348,15 @@ jobs:
                   break
               if i in (0,10,29):
                   print("TEST_READING_TYPES",[(x.get("identifier"),type(x.get("value")).__name__,x.get("ts") or x.get("timestamp")) for x in pg["items"]])
+              if i in (5,15):
+                  # A new telemetry measurement, not a replayed control.
+                  publish("devices/telemetry",{"temperature":25.5},20+i)
               time.sleep(1)
           else: raise AssertionError("initial numeric temperature telemetry missing")
           mqtt.sendall(b"\xe0\x00");mqtt.close()
+          # No SMTP service change until the unmodified stack has proven telemetry.
+          # The shell script is staged by the preceding step and runs only on this disposable runner.
+          subprocess.run(['bash',str(pathlib.Path(os.environ["RUNNER_TEMP"])/"tp-qa-smtp-setup.sh")],check=True)
           # Published management APIs only. All recipients and TLS traffic stay in the fixture.
           def request(method,url,body=None,auth=None,codes=(200,201),key=True):
               headers={"Accept":"application/json","Authorization":"Bearer "+(auth or token),"Content-Type":"application/json","X-Notification-Binding-Version":"2"}

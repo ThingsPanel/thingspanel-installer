@@ -393,16 +393,27 @@ jobs:
           group=request("POST","/api/v2/notification-groups",{"name":"QA alarm notifications","enabled":True,"bindings":[binding]})
           policy=request("POST","/api/v2/notification-policy-publications",{"operation":"publish","nativeGroupId":group["id"],"groupRevision":group["revision"],"expectedRouteVersion":0})
           assert policy["published"] and policy["ready"]
-          # Exact rule scope copied from released tpctl room_alarm.go.
+          # Current authoring boundary: new alarm policies are event-only.
+          # Device-specific trigger/recovery belongs in a separate automation.
           auto="/automation-core/v1"
           def condition(op):
-              return {"groups":[{"conditions":[{"source":"self","signal":"telemetry","key":"temperature","operator":op,"value":"35","unit":"℃"}]}]}
-          rule_def={"kind":"alarm_policy","scope":"device","mode":"single","trigger":condition(">"),"recovery":condition("<="),"trigger_scope":{"device_ids":[device]},"targets":{"device_ids":[device],"max_targets":1},"freshness":{"max_age":"10m","max_gap":"10m"},"alarm":{"sources":["detector"],"level":"H","notify_policy_id":group["id"]},"steps":[]}
-          preview=request("POST",auto+"/rule-validation",{"definition":rule_def})
-          assert preview["valid"]
-          rule=request("POST",auto+"/rules",{"name":"QA test threshold","enabled":False,"definition":rule_def,"request_id":"qa-alarm-"+uuid.uuid4().hex})
-          rule=request("POST",auto+"/rules/"+rule["id"]+"/enabled",{"enabled":True,"version":rule["version"]})
-          assert rule["enabled"]
+              return {"for":"2s","groups":[{"conditions":[{"source":"self","signal":"telemetry","key":"temperature","operator":op,"value":"35","unit":"℃"}]}]}
+          scope={"device_ids":[device]}
+          old_detector={"kind":"alarm_policy","scope":"device","mode":"single","trigger":condition(">"),"recovery":condition("<="),"trigger_scope":scope,"targets":{"device_ids":[device],"max_targets":1},"freshness":{"max_age":"10m","max_gap":"10m"},"alarm":{"sources":["detector"],"level":"H","notify_policy_id":group["id"]},"steps":[]}
+          preview=request("POST",auto+"/rule-validation",{"definition":old_detector})
+          print("OLD_DETECTOR_VALIDATION",preview["valid"],[(i.get("field"),i.get("code")) for i in (preview.get("issues") or [])])
+          assert not preview["valid"],"new detector should be rejected by this authoring contract"
+          def create_enabled(name,definition):
+              preview=request("POST",auto+"/rule-validation",{"definition":definition})
+              assert preview["valid"],(name,[(i.get("field"),i.get("code")) for i in (preview.get("issues") or [])])
+              rule=request("POST",auto+"/rules",{"name":name,"enabled":False,"definition":definition,"request_id":"qa-alarm-"+uuid.uuid4().hex})
+              rule=request("POST",auto+"/rules/"+rule["id"]+"/enabled",{"enabled":True,"version":rule["version"]})
+              assert rule["enabled"]
+              return rule
+          rule=create_enabled("QA event-only alarm",{"kind":"alarm_policy","scope":"device","mode":"single","alarm":{"key":"qa.temperature","sources":["event"],"allowed_sources":["automation"],"level":"H","notify_policy_id":group["id"]}})
+          link_def={"kind":"automation","scope":"device","mode":"single","trigger":condition(">"),"recovery":condition("<="),"trigger_scope":scope,"targets":{"device_ids":[device],"max_targets":1},"freshness":{"max_age":"10m","max_gap":"10m","mode":"periodic"},"steps":[{"kind":"alarm","device_ref":"self","alarm_policy_id":rule["id"],"value":"qualified"}]}
+          link=create_enabled("QA device temperature link",link_def)
+          print("PASS: separate event-only policy and scoped threshold automation")
           query=auto+"/alarms?"+urllib.parse.urlencode({"policy_id":rule["id"],"subject_id":device,"limit":10})
           def wait_alarm(predicate,secs=90):
               deadline=time.monotonic()+secs

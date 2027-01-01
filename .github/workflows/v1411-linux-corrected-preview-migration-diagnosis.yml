@@ -1,0 +1,55 @@
+name: v1.4.11 corrected preview migration failure diagnosis
+on:
+  push:
+    branches: [qa/v1411-macos-release-smoke-20261231]
+    paths: [.github/workflows/v1411-linux-corrected-preview-migration-diagnosis.yml]
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      RAW_BASE: https://raw.githubusercontent.com/ThingsPanel/thingspanel-installer/74f64b217a1f0aa3cc2d3fb5a024e04568c4d2c6
+    steps:
+      - name: Reproduce on disposable clean runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e /opt/thingspanel/docker-compose.yml
+          curl -fsSL --retry 5 --retry-all-errors https://install.thingspanel.io/install.sh | RAW_BASE="$RAW_BASE" sh
+      - name: Inspect only schema metadata and fixed error categories
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f /opt/thingspanel/docker-compose.yml || exit 0
+          cd /opt/thingspanel
+          sudo docker compose ps -a --format '{{.Service}} {{.State}} {{.Health}}'
+          sudo python3 - <<'PY'
+          import json, subprocess, re
+          required={"ThingsPanel":{"device_id_reservations":["id","tenant_id","state","deleted_at"],"users":["id","tenant_id","status"],"casbin_rule":["ptype","v0","v1","v2"],"devices":["id","tenant_id","is_enabled","activate_flag","parent_id","device_config_id","device_number","sub_device_addr","protocol","access_way","service_access_id"],"device_configs":["id","tenant_id","device_type","device_template_id","protocol_type","protocol_config","additional_info","other_config"],"device_topic_mappings":["id","direction","source_topic","target_topic","priority","data_identifier","device_config_id","enabled"],"device_model_commands":["id","device_template_id","data_identifier","data_name","params","additional_info","tenant_id"],"data_scripts":["id","device_config_id","script_type","enable_flag","content"],"broker_transport_bindings":["tenant_id","device_id","broker_cell","route_epoch","phase"],"broker_command_requests":["id","tenant_id","device_id","state","last_error","intent","idempotency_key","canonical_request","canonical_sha256","caller_id"],"command_set_logs":[],"expected_admissions":[],"expected_datas":["id","tenant_id","device_id","status","message","send_type"],"broker_expected_context":["tenant_id","device_id","expected_id"]},"notification":{"notification_requests":["tenant_id","source_deployment_id","source_event_id","action_id","id","intake_status","intent_digest","source_id","source_type"],"notification_deliveries":["ordinal","id","dispatch_status","delivery_status","attempt_count","tenant_id","instance_id","provider_message_id","request_id","config_version"],"notification_instance_configs":["config","tenant_id","instance_id","config_version"],"notification_receipt_inbox":["tenant_id","instance_id","delivery_id","provider_message_id","processing_status","receipt_status"],"notification_idempotency":["resource_id","tenant_id","request_digest","idempotency_key","operation","resource_type"]}}
+          def sql(db, statement):
+              p=subprocess.run(['docker','compose','exec','-T','postgres','psql','-X','-qAt','-U','postgres','-d',db,'-v','ON_ERROR_STOP=1'],input=statement,text=True,capture_output=True)
+              if p.returncode:
+                  print('METADATA_QUERY_FAILED',db)
+                  return None
+              return p.stdout.splitlines()
+          for db,tables in required.items():
+              actual=sql(db,"SELECT table_name || '.' || column_name FROM information_schema.columns WHERE table_schema='public'")
+              if actual is None:continue
+              known=set(actual)
+              for table,cols in tables.items():
+                  exists=any(x.startswith(table+'.') for x in known)
+                  print('TABLE',db,table,'present' if exists else 'absent')
+                  for col in cols:
+                      if table+'.'+col not in known:print('MISSING_COLUMN',db,table,col)
+          roles=sql('postgres',"SELECT rolname FROM pg_roles WHERE rolname IN ('tp_native_control','tp_native_readings','tp_native_simulator','tp_command_receipts','tp_alarm_receipts') ORDER BY rolname")
+          print('PRESENT_FIXED_ROLES',roles)
+          # No SQL statements, arbitrary database messages, secrets or raw
+          # logs are emitted. Only predefined server-error categories.
+          p=subprocess.run(['docker','compose','logs','--no-color','--tail','1500','postgres'],capture_output=True,text=True)
+          for pattern in ['relation .* does not exist','column .* does not exist','permission denied','syntax error','already exists','duplicate key','violates .* constraint','cannot change name of view column','must be owner','missing FROM-clause','invalid input syntax','operator does not exist','password authentication failed']:
+              n=len(re.findall(pattern,p.stdout,re.I))
+              if n:print('FIXED_ERROR_CATEGORY',pattern,n)
+          PY

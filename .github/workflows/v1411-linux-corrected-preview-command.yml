@@ -123,7 +123,7 @@ jobs:
           print("PASS: explicit login, device list, templates, session")
           assert not missing_assets, ("published web asset failures",missing_assets)
           # Native API contract from the released frontend; use a test device and credential only.
-          import uuid, socket, struct, urllib.parse, datetime, select
+          import uuid, socket, struct, urllib.parse, datetime, select, subprocess
           def native(path,method="GET",body=None,expected=200,extra=None):
               headers={"Accept":"application/json","Authorization":"Bearer "+token,"Content-Type":"application/json"}
               headers.update(extra or {})
@@ -226,6 +226,38 @@ jobs:
               s=socket.create_connection(("127.0.0.1",1883),10)
               s.settimeout(10); s.sendall(packet(0x10,field("MQTT")+b"\x04\x82\x00\x78"+field("qa-"+uuid.uuid4().hex[:12])+field(username)))
               ack=read(s,4); return s,ack[-1]
+          # The official scope watcher can legitimately refresh the new device's
+          # allowlist by recreating broker containers. Do not dispatch before it
+          # has finished; no manual ACL/config changes and no forced restarts.
+          def scope_ready():
+              check = """
+          import json,pathlib,sys
+          root=pathlib.Path('/opt/thingspanel/config/native/broker')
+          document=json.loads((root/'services.json').read_text())
+          ready=bool(document) and sys.argv[1] in document[0].get('allowed_device_ids',[]) and not (root/'.scope-sync-restart.json').exists()
+          print('ready' if ready else 'pending')
+          """
+              return subprocess.check_output(['sudo','python3','-c',check,device],text=True).strip()=='ready'
+          def broker_snapshot():
+              raw=subprocess.check_output(['sudo','docker','compose','-f','/opt/thingspanel/docker-compose.yml','ps','--format','json'],text=True)
+              try:
+                  rows=json.loads(raw)
+                  if isinstance(rows,dict):rows=[rows]
+              except ValueError:rows=[json.loads(line) for line in raw.splitlines() if line.strip()]
+              selected={r['Service']:r for r in rows}
+              return bool(selected.get('broker-owner',{}).get('Health')=='healthy' and selected.get('mosquitto',{}).get('State')=='running'), tuple(selected.get(n,{}).get('ID','') for n in ['broker-owner','mosquitto'])
+          ready_since=None; last=None
+          deadline=time.monotonic()+180
+          while time.monotonic()<deadline:
+              ok_broker,ids=broker_snapshot()
+              if scope_ready() and ok_broker and all(ids):
+                  if ids!=last or ready_since is None:ready_since=time.monotonic()
+                  if time.monotonic()-ready_since>=5:break
+              else:ready_since=None
+              last=ids
+              time.sleep(2)
+          else:raise AssertionError('official scope reconciliation not ready for newly provisioned device')
+          print('PASS: official device scope applied and broker healthy before dispatch')
           bad,rc=connect("invalid-"+uuid.uuid4().hex);bad.close();assert rc!=0, "unauthorized MQTT accepted"
           print("PASS: bad MQTT credential rejected")
           mqtt,rc=connect(secret);assert rc==0,("MQTT credential denied",rc)

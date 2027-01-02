@@ -15,7 +15,7 @@ jobs:
       matrix:
         include:
           - plugin: abb-comli
-            revision: 97a6db540bf45674c1eeab7920117f11e1f768ad
+            revision: 30a73baba1fae4c309b2772ad8038fe1c415f929
           - plugin: actility-thingpark
             revision: 3abe613541edec258b663624ba8099a7f54734e5
     steps:

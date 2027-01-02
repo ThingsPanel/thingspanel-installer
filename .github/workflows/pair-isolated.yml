@@ -25,16 +25,37 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/pair_smoke.py fetch
       - run: python3 tools/pair_smoke.py stock
-      - run: python3 tools/pair_smoke.py load
+      - id: load
+        run: python3 tools/pair_smoke.py load
       - name: Native runtime
         run: |
           set -eu
           for image in abb-comli:1.0.0 actility-thingpark:0.1.0; do
-            id=$(docker run -d --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges -e TP_PLUGIN_RUNTIME_TOKEN="$(openssl rand -hex 32)" "$image-$(dpkg --print-architecture)")
+            jq -r --arg key "${image%:*}" '.catalogs["catalog-linux-amd64.json"].additions[]|select(.id==$key)|.env[]' packaging/pair-v122/review.json > "$RUNNER_TEMP/pair.env"
+            id=$(docker run -d --env-file "$RUNNER_TEMP/pair.env" --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges -e TP_PLUGIN_RUNTIME_TOKEN="$(openssl rand -hex 32)" "$image-$(dpkg --print-architecture)")
             trap 'docker rm -f "$id"' EXIT
             pid=$(docker inspect -f '{{.State.Pid}}' "$id")
+            test "$pid" -gt 0
             sudo nsenter -t "$pid" -n curl --noproxy '*' -fsS --retry 4 --retry-connrefused --max-time 5 http://127.0.0.1:9001/health >/dev/null
             docker rm -f "$id"
             trap - EXIT
             echo "PASS $image health"
           done
+
+      - name: Isolated platform install from verified local images
+        if: runner.arch == 'X64' && !cancelled() && steps.load.outcome == 'success'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          source="$RUNNER_TEMP/p001-exact"
+          git init -q "$source"
+          git -C "$source" remote add origin https://github.com/ThingsPanel/thingspanel-connector-http-poll.git
+          git -C "$source" fetch --depth=1 origin 3f4a5f419ca369aee60238ba561fdfd55ea7d662
+          git -C "$source" checkout -q --detach FETCH_HEAD
+          test "$(git -C "$source" rev-parse HEAD)" = 3f4a5f419ca369aee60238ba561fdfd55ea7d662
+          export PAIR_TOOLS="$PWD/tools"
+          python3 tools/tp819-smoke/pair_lab.py "$source"
+          export TP819_LAB_DIR="$RUNNER_TEMP/$TP819_PROJECT/stack"
+          export TP819_EVIDENCE="$RUNNER_TEMP/$TP819_PROJECT/evidence"
+          cd "$source"
+          sudo env "PATH=$PATH" "GITHUB_ACTIONS=$GITHUB_ACTIONS" "RUNNER_OS=$RUNNER_OS" "RUNNER_ARCH=$RUNNER_ARCH" "RUNNER_TEMP=$RUNNER_TEMP" "TP819_PROJECT=$TP819_PROJECT" "TP819_LAB_DIR=$TP819_LAB_DIR" "TP819_EVIDENCE=$TP819_EVIDENCE" "PAIR_TOOLS=$PAIR_TOOLS" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=safe.directory "GIT_CONFIG_VALUE_0=$PWD" bash run-official-signed.sh

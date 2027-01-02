@@ -1,0 +1,80 @@
+{
+  "commit": "526aaa1762399bec68b4d2d0adee28b292d92d89",
+  "baseline_count": 95,
+  "retained_archives": 190,
+  "review_only": true,
+  "catalogs": {
+    "catalog-linux-amd64-containerd.json": {
+      "sha256": "e758d3b2d66227a46edf50ba539c29b9d63e9de6b00481cc3265e75e5d78956b",
+      "count": 98,
+      "new_labels": [
+        [
+          "broadlink-local",
+          "Broadlink SP3S 局域网瞬时功率与开关状态（只读） [broadlink-local]"
+        ],
+        [
+          "meross-local",
+          "Meross 局域网电压、电流与瞬时功率（只读） [meross-local]"
+        ],
+        [
+          "mysensors-mqtt",
+          "MySensors MQTT 遥测（只读） [mysensors-mqtt]"
+        ]
+      ]
+    },
+    "catalog-linux-amd64.json": {
+      "sha256": "aa16dc719047c1019d9ab4fccb8f2dcb3cd7bee02757c5c0ea1f1b00246828c5",
+      "count": 98,
+      "new_labels": [
+        [
+          "broadlink-local",
+          "Broadlink SP3S 局域网瞬时功率与开关状态（只读） [broadlink-local]"
+        ],
+        [
+          "meross-local",
+          "Meross 局域网电压、电流与瞬时功率（只读） [meross-local]"
+        ],
+        [
+          "mysensors-mqtt",
+          "MySensors MQTT 遥测（只读） [mysensors-mqtt]"
+        ]
+      ]
+    },
+    "catalog-linux-arm64-containerd.json": {
+      "sha256": "e0ea73085fdaf9a14c827220c77ae864527db6c5bf6706f06f74ad018844704e",
+      "count": 98,
+      "new_labels": [
+        [
+          "broadlink-local",
+          "Broadlink SP3S 局域网瞬时功率与开关状态（只读） [broadlink-local]"
+        ],
+        [
+          "meross-local",
+          "Meross 局域网电压、电流与瞬时功率（只读） [meross-local]"
+        ],
+        [
+          "mysensors-mqtt",
+          "MySensors MQTT 遥测（只读） [mysensors-mqtt]"
+        ]
+      ]
+    },
+    "catalog-linux-arm64.json": {
+      "sha256": "20b0f04e8cf7a5ec5d3399445222922cda4a4e3c9e1bc503a49227678bc0e30a",
+      "count": 98,
+      "new_labels": [
+        [
+          "broadlink-local",
+          "Broadlink SP3S 局域网瞬时功率与开关状态（只读） [broadlink-local]"
+        ],
+        [
+          "meross-local",
+          "Meross 局域网电压、电流与瞬时功率（只读） [meross-local]"
+        ],
+        [
+          "mysensors-mqtt",
+          "MySensors MQTT 遥测（只读） [mysensors-mqtt]"
+        ]
+      ]
+    }
+  }
+}

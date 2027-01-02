@@ -1,0 +1,47 @@
+{
+  "baseline_public_release_id": 501821646,
+  "baseline_tag": "plugin-connectors-v1.0.14",
+  "baseline_version": "1.6.10",
+  "baseline_commit": "984acd73852b80f3bd7b3d4cd9f6c58ad5c6941c",
+  "live_main": "267a02e10f80c09816faa1c47c7c8cc01d4cb409",
+  "exact_review_commit": "397ea57bb1b9201662cce59b50351953373530ff",
+  "retained_archives": 196,
+  "retained_bytes": 1124633600,
+  "all_retained_bytes_verified": true,
+  "all_four_default_signatures_match_release": true,
+  "candidate": [
+    {
+      "name": "catalog-linux-amd64-containerd.json",
+      "sha256": "cf21820f194d18da7d8e307fab3558626455df43d97edcd2717eb0d4a8f2910d",
+      "entries": 101,
+      "modbus": "1.0.4",
+      "energy-data": "1.0.2",
+      "pleos-cloud": "0.1.0"
+    },
+    {
+      "name": "catalog-linux-amd64.json",
+      "sha256": "76a37fdad3b60a51976660fbd6a46b67f4a9cf520480c91e7a6963e6131fce09",
+      "entries": 101,
+      "modbus": "1.0.4",
+      "energy-data": "1.0.2",
+      "pleos-cloud": "0.1.0"
+    },
+    {
+      "name": "catalog-linux-arm64-containerd.json",
+      "sha256": "b48940e84b59041b24072ab8bfd41f19011363754b61e80b6b30aa084ca04dc6",
+      "entries": 101,
+      "modbus": "1.0.4",
+      "energy-data": "1.0.2",
+      "pleos-cloud": "0.1.0"
+    },
+    {
+      "name": "catalog-linux-arm64.json",
+      "sha256": "9abdfad53bd734b60444058ebf18fd1b8557f4c7b267f852e7af895db1d54e32",
+      "entries": 101,
+      "modbus": "1.0.4",
+      "energy-data": "1.0.2",
+      "pleos-cloud": "0.1.0"
+    }
+  ],
+  "scope_guard": "PASS: retained 98 exact rows and Agent identity, only three additions; no signing or publication"
+}

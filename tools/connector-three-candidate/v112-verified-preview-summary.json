@@ -1,0 +1,91 @@
+{
+  "baseline": "plugin-connectors-v1.0.12",
+  "baseline_commit": "c32e345158782c95eb8b376a9e9e23c24f2bba13",
+  "exact_pr_candidate_commit": "bc505a4c7b9d3dc97704c6745343f5bc0876f739",
+  "market_and_signed_baseline": "all four release catalogs verified via current tracked stock trust root; tracked files byte-equal; both agents hash equal",
+  "retained_archives_count": 194,
+  "retained_bytes": 1110883328,
+  "prior_190_unchanged": true,
+  "new_four_fetched_verified": [
+    {
+      "name": "e3dc-rscp-local-image-linux-amd64.tar",
+      "sha256": "cd6bd425930a6bc04bd1d974a1e615f57ae1264be1e0e134d495927428520cac",
+      "size": 6604800
+    },
+    {
+      "name": "e3dc-rscp-local-image-linux-arm64.tar",
+      "sha256": "4fca3a89cabab30be1c83624b9a8d089c2a3d53dc39718a5d6bd346f444f056b",
+      "size": 6860800
+    },
+    {
+      "name": "powerwall-local-image-linux-amd64.tar",
+      "sha256": "7557e00aa912dd5bdd1a907015ec23b5a0095283295ebd26082fe10daa100787",
+      "size": 6707200
+    },
+    {
+      "name": "powerwall-local-image-linux-arm64.tar",
+      "sha256": "6d71fac5c59e6fac24a78e96a875160451d6c6d9f57faa4fbff0d0c1ce51097f",
+      "size": 6952960
+    }
+  ],
+  "six_candidate_archives": {
+    "meross-local-image-linux-amd64.tar": {
+      "sha256": "894eb68623950ba2ca0278b22698bd41ac3b26ada2c4c6d16026856798e9b465",
+      "size": 6727680
+    },
+    "broadlink-local-image-linux-amd64.tar": {
+      "sha256": "a56fc9ad0af821789fbc25b6dd89d61c3a9dacb041fa1426aabd1994b171f3d7",
+      "size": 6809600
+    },
+    "broadlink-local-image-linux-arm64.tar": {
+      "sha256": "1d4702dc58093e7bfab01025206a6b985cd57d182a3a724c10d1f68a0d1c7549",
+      "size": 7055360
+    },
+    "meross-local-image-linux-arm64.tar": {
+      "sha256": "b316fb6922b35c255bd1e74bd1e7a0d8fffea538c3fa0407608bb18819b156f6",
+      "size": 6973440
+    },
+    "mysensors-mqtt-image-linux-amd64.tar": {
+      "sha256": "d3f264b3e7b970d80073b0f28beeb09a0aa02d82069ba47ec9e7a904abf6cebd",
+      "size": 6840320
+    },
+    "mysensors-mqtt-image-linux-arm64.tar": {
+      "sha256": "88d89598864d997e9d00cebc814e51073b28565abac2d1efca770b93ff860ff1",
+      "size": 7075840
+    }
+  },
+  "unsigned_catalogs": [
+    {
+      "name": "catalog-linux-amd64-containerd.json",
+      "sha256": "fea46c96e392e586e885fe287ef7f9d5676d78c3ad2577a4e5945e868f3e02b8",
+      "signed_baseline_sha256": "2d1eb70ba96fcd5604a9628d1dadeb49feab060768611a4a02ed20b5b216a9b9",
+      "old_preserved": 97,
+      "new_entries": 3,
+      "total": 100
+    },
+    {
+      "name": "catalog-linux-amd64.json",
+      "sha256": "a47d2fea8dd99a4e8651168af80934f1e7effcedcdc0967728168cb2b3ffca5b",
+      "signed_baseline_sha256": "b3fb7304b2c8fd2018475865f56d4dd785e23f4c63b170ee674deaf70c9acbbc",
+      "old_preserved": 97,
+      "new_entries": 3,
+      "total": 100
+    },
+    {
+      "name": "catalog-linux-arm64-containerd.json",
+      "sha256": "dc411d3478f91035b6cfa0ba51005f94ab77ba6de8c5e92e64616242fc2b5dd2",
+      "signed_baseline_sha256": "bf82ff2edec79995e3160c64956d7cd2d8388a74a13e1868b6540ffcf0fbbe83",
+      "old_preserved": 97,
+      "new_entries": 3,
+      "total": 100
+    },
+    {
+      "name": "catalog-linux-arm64.json",
+      "sha256": "b9749320bbc63eba1639cc4bd481c55ef56b0d2f2aba295093aab1af60e8b6c0",
+      "signed_baseline_sha256": "28f29c179864cb650c9f48b56d98ae29e51706660a975102ef5c9a403b92efc7",
+      "old_preserved": 97,
+      "new_entries": 3,
+      "total": 100
+    }
+  ]
+}

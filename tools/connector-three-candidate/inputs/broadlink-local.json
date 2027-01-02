@@ -1,0 +1,16 @@
+{
+  "run": 52410249359,
+  "commit": "b9d5629a56485f6e8827e34c68d51ea73efb4648",
+  "catalog_commit": "41f54b55367d80935f9fc971d56bf48d098f3e60",
+  "index": "sha256:11b3190a0d5c06fc7790c905c4a04ce065fbc98fec1871ef7487bccad829fcb0",
+  "architectures": {
+    "amd64": {
+      "manifest": "sha256:32ca5f01ab6dad5b5b956d52e73783300b6d3358d3555e15d5935c746592c035",
+      "config": "sha256:96dd7ee64abc36714cb0eec87889511801a63276f490b7f267902c4abb49c7e9"
+    },
+    "arm64": {
+      "manifest": "sha256:e891c45262eb0d981d47cd4f20f1c675369e9a35497f8835de7a48b7292ca57c",
+      "config": "sha256:34b0edb3684ddda98a4e498fdb3cfb11e601931f7f50d8dbb6e48e2bb52a340c"
+    }
+  }
+}

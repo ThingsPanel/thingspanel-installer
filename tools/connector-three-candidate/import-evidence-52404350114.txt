@@ -1,0 +1,17 @@
+START reconstruct exact six archives
+PASS locked 3 images, 6 immutable archives, 30 compressed layers and 30 diff IDs
+PASS isolated classic Docker vfs daemon
+PASS isolated containerd namespace tp-archive-52404350114-1
+PASS Docker load broadlink-local amd64 config=sha256:a6e784880c5d3c55545706b1f9d39db7fdcb95b52b7c8db4835abeb7b3de5f9d
+PASS containerd import broadlink-local amd64 manifest=sha256:3a230628f08ec3d66dbcf18f2a8f21bd137490175e7466d3b2e5513540057c01
+PASS Docker load broadlink-local arm64 config=sha256:3bf2eaae38930ad06f7fb172a32b38fe6f478af5f4274a34b644240a1dfe09ae
+PASS containerd import broadlink-local arm64 manifest=sha256:386342308caf353f1579a066c5651618430207c2e40cedc3482fc90587aa6b57
+PASS Docker load meross-local amd64 config=sha256:af0bec269ee0016f24142392fdc4d0706321e578d8e9ca73c5dc41cd4cba55df
+PASS containerd import meross-local amd64 manifest=sha256:b21ea82a1cf6b1efd6c01c038080dae685aca98e7b3f0f112828eff9e3f65a3a
+PASS Docker load meross-local arm64 config=sha256:d15ea299493fa9a315520e1d1499dfc7238f4aef49f208f2e2f0502a2100c5f9
+PASS containerd import meross-local arm64 manifest=sha256:23ed19da22e5da3a8698db705f44255802fadeb71f3f390182741c939ed8b3bc
+PASS Docker load mysensors-mqtt amd64 config=sha256:96281a0d19633cba8205ba314082a754b342f21046febbbf022694cd5e0c8f3d
+PASS containerd import mysensors-mqtt amd64 manifest=sha256:b1b661573c74d2eddd9790e72a2c0515ed83416dea0f5cb252e296d45fcf25d4
+PASS Docker load mysensors-mqtt arm64 config=sha256:6d77423b2dd542730ee47299909f04fb4c3e3c4e7cdbe47ac031b40d36ba2b0a
+PASS containerd import mysensors-mqtt arm64 manifest=sha256:5ce3a00705f50a2183835ca50ff6f9b30e7ca705168724b0485bdc0640b5f017
+PASS 6 Docker loads, 6 containerd imports; metadata only, no ARM runtime or production signing

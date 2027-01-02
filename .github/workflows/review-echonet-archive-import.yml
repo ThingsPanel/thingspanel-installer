@@ -1,0 +1,28 @@
+name: Verify exact ECHONET 1.1.1 installer archive imports (no release)
+on:
+  workflow_dispatch:
+  push:
+    branches: [draft/three-approved-connectors-review-20261229]
+    paths: ['.github/workflows/review-echonet-archive-import.yml']
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify reconstruction and actual image imports
+        run: |
+          command -v dockerd docker containerd ctr python3
+          bash -n tools/connector-three-candidate/import-echonet.sh
+          bash tools/connector-three-candidate/import-echonet.sh
+      - name: Evidence (sanitized)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: echonet-archive-import-${{ github.run_id }}
+          path: tools/connector-three-candidate/import-evidence.txt
+          if-no-files-found: error

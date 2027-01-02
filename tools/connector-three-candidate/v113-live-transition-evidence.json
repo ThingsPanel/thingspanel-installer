@@ -1,0 +1,98 @@
+[
+  {
+    "source": "default",
+    "file": "catalog-linux-amd64.json",
+    "version": "1.6.8",
+    "entries": 97,
+    "modbus": "1.0.2",
+    "changed": [],
+    "missing": [],
+    "new": [],
+    "sha256": "b3fb7304b2c8fd2018475865f56d4dd785e23f4c63b170ee674deaf70c9acbbc"
+  },
+  {
+    "source": "default",
+    "file": "catalog-linux-amd64-containerd.json",
+    "version": "1.6.8",
+    "entries": 97,
+    "modbus": "1.0.2",
+    "changed": [],
+    "missing": [],
+    "new": [],
+    "sha256": "2d1eb70ba96fcd5604a9628d1dadeb49feab060768611a4a02ed20b5b216a9b9"
+  },
+  {
+    "source": "default",
+    "file": "catalog-linux-arm64.json",
+    "version": "1.6.8",
+    "entries": 97,
+    "modbus": "1.0.2",
+    "changed": [],
+    "missing": [],
+    "new": [],
+    "sha256": "28f29c179864cb650c9f48b56d98ae29e51706660a975102ef5c9a403b92efc7"
+  },
+  {
+    "source": "default",
+    "file": "catalog-linux-arm64-containerd.json",
+    "version": "1.6.8",
+    "entries": 97,
+    "modbus": "1.0.2",
+    "changed": [],
+    "missing": [],
+    "new": [],
+    "sha256": "bf82ff2edec79995e3160c64956d7cd2d8388a74a13e1868b6540ffcf0fbbe83"
+  },
+  {
+    "source": "v113",
+    "file": "catalog-linux-amd64.json",
+    "version": "1.6.9",
+    "entries": 97,
+    "modbus": "1.0.4",
+    "changed": [
+      "modbus"
+    ],
+    "missing": [],
+    "new": [],
+    "sha256": "d37fea801faadf9821c5e1ece01fd5e17dff57f3f9e7294416e00ba1e2cf121d"
+  },
+  {
+    "source": "v113",
+    "file": "catalog-linux-amd64-containerd.json",
+    "version": "1.6.9",
+    "entries": 97,
+    "modbus": "1.0.4",
+    "changed": [
+      "modbus"
+    ],
+    "missing": [],
+    "new": [],
+    "sha256": "14425d57db42f7b30959eede52e48287f64b4ca4c73ffc7f58db84761dcb0ab5"
+  },
+  {
+    "source": "v113",
+    "file": "catalog-linux-arm64.json",
+    "version": "1.6.9",
+    "entries": 97,
+    "modbus": "1.0.4",
+    "changed": [
+      "modbus"
+    ],
+    "missing": [],
+    "new": [],
+    "sha256": "ad7664724d376339bb377797260ea17d6672a8bda45a413c5d3cc528023416ba"
+  },
+  {
+    "source": "v113",
+    "file": "catalog-linux-arm64-containerd.json",
+    "version": "1.6.9",
+    "entries": 97,
+    "modbus": "1.0.4",
+    "changed": [
+      "modbus"
+    ],
+    "missing": [],
+    "new": [],
+    "sha256": "3c56cfd9f10bd47b225bb24215d85633d9bfaee809173cf4d454d0bb030ecb48"
+  }
+]

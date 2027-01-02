@@ -1,0 +1,39 @@
+{
+  "baseline_public_release_id": 501755422,
+  "baseline_tag": "plugin-connectors-v1.0.13",
+  "baseline_version": "1.6.9",
+  "baseline_commit": "037dc1d01694783576a6572280736a0bc8cf1de0",
+  "live_main": "89d566ce1d0b311378aef88dd536bbc34f2dd3a4",
+  "exact_review_commit": "2efafa1c7f599c45f6f50495d9f188efdde4514c",
+  "retained_archives": 194,
+  "retained_bytes": 1110922240,
+  "all_retained_bytes_verified": true,
+  "all_four_default_signatures_match_release": true,
+  "candidate": [
+    {
+      "name": "catalog-linux-amd64-containerd.json",
+      "sha256": "b7664f995e2e652d22b3589d9743901430db3cb3851a887a238b70cd33ca95c4",
+      "entries": 100,
+      "modbus": "1.0.4"
+    },
+    {
+      "name": "catalog-linux-amd64.json",
+      "sha256": "55a8f7df6e9b631b1ca524322a93cb1b9606ecb304856dcb3190f51f33c968cb",
+      "entries": 100,
+      "modbus": "1.0.4"
+    },
+    {
+      "name": "catalog-linux-arm64-containerd.json",
+      "sha256": "597517486af58f6aab11a1f138e519e53d99c4248c032da7415870a14efc4293",
+      "entries": 100,
+      "modbus": "1.0.4"
+    },
+    {
+      "name": "catalog-linux-arm64.json",
+      "sha256": "54ccdd585d1a771d2af16e2a276a66e1e80944f4a900ab4a67b759c3e61f95f0",
+      "entries": 100,
+      "modbus": "1.0.4"
+    }
+  ],
+  "note": "Unsigned review only; retains Modbus1.0.4; not official signing or release."
+}

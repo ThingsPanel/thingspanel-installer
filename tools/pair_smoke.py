@@ -16,8 +16,8 @@ ctr = name + '-containerd.json'
 
 
 def fetch():
-    assets = validate_releases(lock, api(API+'504965385'), api(API+'507505697'),
-                               '9531fd0be36c521852bc6c9d79e85536f0a36e47')
+    assets = validate_releases(lock, api(API+'504965385'), api(API+'507548392'),
+                               'a74bfdd3ac27bd6cb6cd4017c6fd7eafe08390f1')
     require(len(assets) == 12, 'incomplete draft')
     prepare(d)
     for key, a in assets.items():

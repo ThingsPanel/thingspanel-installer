@@ -6,6 +6,7 @@ import subprocess
 import threading
 import time
 import urllib.request
+import urllib.error
 from functools import reduce
 from operator import xor
 
@@ -57,10 +58,19 @@ def callback(image, token):
     ip, = [v['IPAddress'] for v in networks.values() if v['IPAddress'].startswith('172.31.219.')]
     data = {'DevEUI_uplink':{'Time':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),'DevEUI':'0102030405060708',
                              'FPort':2,'FCntUp':12,'payload_hex':'abcd'}}
-    req = urllib.request.Request('http://'+ip+':9002/thingpark/route-a',json.dumps(data).encode(),
-                                 {'Content-Type':'application/json','Authorization':'Bearer '+token})
-    with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req,timeout=10) as response:
-        assert response.status==204
+    url = 'http://'+ip+':9002/thingpark/route-a'
+    def send(body, credential):
+        req = urllib.request.Request(url,body,{'Content-Type':'application/json','Authorization':'Bearer '+credential})
+        try:
+            with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req,timeout=10) as response:
+                return response.status
+        except urllib.error.HTTPError as exc:
+            return exc.code
+    payload = json.dumps(data).encode()
+    assert send(payload,'invalid')==401
+    assert send(b'not-json',token)==400
+    assert send(payload,token)==204
+    print('PASS isolated callback 401/400/204',flush=True)
 
 
 def exercise(plugin, tenant):

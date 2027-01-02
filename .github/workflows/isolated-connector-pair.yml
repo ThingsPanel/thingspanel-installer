@@ -1,0 +1,93 @@
+name: Isolated connector pair draft
+on:
+  workflow_dispatch:
+    inputs:
+      reviewed_commit:
+        required: true
+        type: string
+      draft:
+        required: true
+        type: string
+      reviewed_lock:
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: isolated-connector-pair-507505697
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: >-
+      github.repository == 'ThingsPanel/thingspanel-installer' &&
+      github.ref == 'refs/heads/main' && inputs.reviewed_commit == github.sha &&
+      inputs.draft == '507505697' &&
+      inputs.reviewed_lock == '57b1f398bc5304e88d61552aa1e0fd6e2e14d722baa146a338d8918b40d22cc4'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # Authoring access is required for GitHub draft asset GETs.
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - run: python3 -B tools/test_connector_pair.py
+      - name: Verify retained asset metadata, read back draft and inspect exact archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B tools/stage_connector_pair.py verify
+  sign:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      signatures: ${{ steps.sign.outputs.signatures }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Rebuild and pin the only allowed bytes
+        run: |
+          set -eu
+          python3 -B tools/review_connector_pair.py --out out
+          echo '4796db2f75ede9db59434cf107de77c67aed03b2c48a34027cdf2ecceaa00e07  out/catalog-linux-amd64-containerd.json' | sha256sum -c -
+          echo '92c8b2395e267efcaa84cb3dad2f6acc33a2ec24f0897dc98a4483f540bc5a45  out/catalog-linux-amd64.json' | sha256sum -c -
+          echo '48c5c469a7c211db4860e1f0051500cf12fd5465c2792051f365b8a663bd30f0  out/catalog-linux-arm64-containerd.json' | sha256sum -c -
+          echo 'e0bc2898f9c9b99a5e54ecad4316899210c5ff64a5523831b4cbe0a8c732ae48  out/catalog-linux-arm64.json' | sha256sum -c -
+      - name: Sign only the four approved envelopes
+        id: sign
+        env:
+          SIGNING_KEY: ${{ secrets.TP_PLUGIN_CATALOG_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$(mktemp)"
+          trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$SIGNING_KEY" > "$key"
+          unset SIGNING_KEY
+          signatures='{}'
+          for f in out/catalog-linux-{amd64,arm64}{,-containerd}.json; do
+            openssl dgst -sha256 -sign "$key" -out "$f.sig" "$f"
+            openssl dgst -sha256 -verify out/trust.pem -signature "$f.sig" "$f"
+            signatures="$(jq -c --arg file "${f#out/}" --arg sig "$(base64 -w0 "$f.sig")" '.[$file]=$sig' <<< "$signatures")"
+          done
+          echo "signatures=$signatures" >> "$GITHUB_OUTPUT"
+  stage:
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+      - name: Verify signatures, append to the exact draft and read back digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNATURES: ${{ needs.sign.outputs.signatures }}
+        run: python3 -B tools/stage_connector_pair.py stage

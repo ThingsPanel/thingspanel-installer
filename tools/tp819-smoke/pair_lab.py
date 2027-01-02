@@ -37,8 +37,16 @@ def install():
     admin, tenant = init()
     rows = api('GET','/api/v1/plugin/catalog',admin)
     print('catalog count',len(rows),flush=True)
-    for plugin in catalog['plugins'][-2:]:
+    from pair_devices import exercise
+    failures = []
+    import json, subprocess
+    control, = [p for p in catalog['plugins'] if p['id']=='fins']
+    subprocess.run(['docker','load','-i',d/'fins-image-linux-amd64.tar'],check=True)
+    for plugin in [*catalog['plugins'][-2:],control]:
         pid = plugin['id']
+        image, = json.loads(subprocess.check_output(['docker','image','inspect',plugin['image_id']]))
+        assert image['Id']==plugin['image_id']
+        print(pid,'label keys',sorted(image['Config'].get('Labels') or {}),flush=True)
         entry, = [r for r in rows if r.get('id') == pid]
         assert entry['version'] == plugin['version'] and not entry.get('installation')
         path = '/api/v1/plugin/installs'
@@ -49,7 +57,18 @@ def install():
                 break
             time.sleep(2)
         print(pid,{k:row.get(k) for k in ('state','health','version','op_step','error_code')},flush=True)
-        assert row['state']=='enabled' and row['version']==plugin['version']
+        if row['state']!='enabled' or row['version']!=plugin['version']:
+            failures.append(pid)
+            continue
+        if pid=='fins':
+            continue
+        try:
+            exercise(plugin,tenant)
+        except Exception as error:
+            import traceback
+            print(pid,'FAIL',type(error).__name__,[(f.name,f.lineno) for f in traceback.extract_tb(error.__traceback__)],flush=True)
+            failures.append(pid)
+    assert not failures
 
 
 if __name__ == '__main__':

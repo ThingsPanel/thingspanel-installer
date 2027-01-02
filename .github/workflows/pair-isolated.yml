@@ -2,6 +2,7 @@ name: Signed connector preactivation
 on:
   push:
     branches: [ci/pair-install-isolated]
+    paths-ignore: [.github/workflows/pair-regression.yml]
 permissions: {}
 jobs:
   verify:

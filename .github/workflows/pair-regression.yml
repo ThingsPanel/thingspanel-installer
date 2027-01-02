@@ -1,0 +1,31 @@
+name: Connector regression review
+on:
+  push:
+    branches: [ci/pair-install-isolated]
+    paths: [.github/workflows/pair-regression.yml]
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.repository == 'ThingsPanel/thingspanel-installer' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - plugin: abb-comli
+            revision: 97a6db540bf45674c1eeab7920117f11e1f768ad
+          - plugin: actility-thingpark
+            revision: 3abe613541edec258b663624ba8099a7f54734e5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: ThingsPanel/thingspanel-connector-${{ matrix.plugin }}
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+      - run: |
+          test "$(git rev-parse HEAD)" = "${{ matrix.revision }}"
+          go test -mod=readonly -count=1 ./...
+          go vet -mod=readonly ./...
+          go test -mod=readonly -race -count=3 -run '^TestD7' -v .

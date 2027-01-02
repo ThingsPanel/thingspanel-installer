@@ -13,15 +13,15 @@ on:
         type: string
 permissions: {}
 concurrency:
-  group: isolated-connector-pair-507505697
+  group: isolated-connector-pair-507548392
   cancel-in-progress: false
 jobs:
   verify:
     if: >-
       github.repository == 'ThingsPanel/thingspanel-installer' &&
       github.ref == 'refs/heads/main' && inputs.reviewed_commit == github.sha &&
-      inputs.draft == '507505697' &&
-      inputs.reviewed_lock == '57b1f398bc5304e88d61552aa1e0fd6e2e14d722baa146a338d8918b40d22cc4'
+      inputs.draft == '507548392' &&
+      inputs.reviewed_lock == 'b3ca8fcf76ba49a0da13a7e2b10f5e12ed07e4c07d4fdb20d5d813664b8d45cd'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -53,10 +53,10 @@ jobs:
         run: |
           set -eu
           python3 -B tools/review_connector_pair.py --out out
-          echo '4796db2f75ede9db59434cf107de77c67aed03b2c48a34027cdf2ecceaa00e07  out/catalog-linux-amd64-containerd.json' | sha256sum -c -
-          echo '92c8b2395e267efcaa84cb3dad2f6acc33a2ec24f0897dc98a4483f540bc5a45  out/catalog-linux-amd64.json' | sha256sum -c -
-          echo '48c5c469a7c211db4860e1f0051500cf12fd5465c2792051f365b8a663bd30f0  out/catalog-linux-arm64-containerd.json' | sha256sum -c -
-          echo 'e0bc2898f9c9b99a5e54ecad4316899210c5ff64a5523831b4cbe0a8c732ae48  out/catalog-linux-arm64.json' | sha256sum -c -
+          echo 'ad961eb43fb139f966ae13b3685d7db65118d76169aa588edf276214056221fd  out/catalog-linux-amd64-containerd.json' | sha256sum -c -
+          echo '8ece0c8d2f01701a098b4ce8bb9c72c11b717724453569056f43da7e713368e9  out/catalog-linux-amd64.json' | sha256sum -c -
+          echo 'ae37a16ae9b709e2e0996b5606b00096691180a6ee69784260ecbda3da3120e3  out/catalog-linux-arm64-containerd.json' | sha256sum -c -
+          echo '82a900158359ea56082054a33de942e7a188d01d5503923bd13e2b6c5e431c6f  out/catalog-linux-arm64.json' | sha256sum -c -
       - name: Sign only the four approved envelopes
         id: sign
         env:

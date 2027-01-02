@@ -1,0 +1,320 @@
+From be5f96296ffc1d4fc6ed46f3e3e05f7c57999c62 Mon Sep 17 00:00:00 2001
+From: zjhong <zjhong@gmail.com>
+Date: Wed, 30 Dec 2026 17:32:27 +0800
+Subject: [PATCH] Review exact Prepare intent readback on private authenticated
+ status
+
+---
+ agent/PREPARE-OPERATION-INTENT-WIRE-HOLD.md   |  11 ++
+ agent/current_selection_wire.go               |   7 +
+ agent/prepare_operation_intent_wire_hold.go   |  70 +++++++
+ ...prepare_operation_intent_wire_hold_test.go | 184 ++++++++++++++++++
+ 4 files changed, 272 insertions(+)
+ create mode 100644 agent/PREPARE-OPERATION-INTENT-WIRE-HOLD.md
+ create mode 100644 agent/prepare_operation_intent_wire_hold.go
+ create mode 100644 agent/prepare_operation_intent_wire_hold_test.go
+
+diff --git a/agent/PREPARE-OPERATION-INTENT-WIRE-HOLD.md b/agent/PREPARE-OPERATION-INTENT-WIRE-HOLD.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..8113c401b6635ed134cecf091faadf43291d38ce
+--- /dev/null
++++ b/agent/PREPARE-OPERATION-INTENT-WIRE-HOLD.md
+@@ -0,0 +1,11 @@
++# Selected Prepare intent readback wire — HOLD
++
++Parent 7284397f299a8c003276335e30f921a031ca466e records intent-only in the existing private Store. This review adds one opt-in branch to existing authenticated host-local POST /v1/status. No new listener, route, scope, append, dispatch, actual Prepare, completion or legacy fallback. Existing selected-observation and legacy status unchanged. The existing bearer is host/operator authentication, **not tenant authority**; CE must authenticate and bind owner/operation separately. Do not activate this candidate without that integration.
++
++Request exact JSON:
++```json
++{"capability":"prepare-operation-intent-readback-v1","request":{"reservation":{"capability":"signed-entry-reservation-v1","host_id":"…","instance":"…","service_identifier":"…","operation_id":"…","old_generation":1,"target_generation":2,"request_key":"…","selection":{"catalog_sha256":"…","entry_sha256":"…","release_tag":"…","plugin_id":"…","version":"…","image_archive_sha256":"…","image_archive_size":1,"image_id":"sha256:…","image_platform":"linux/arm64","image_store":"classic","service_identifier":"…"}},"phase":"prepare","preparation_sha256":"sha256:…","identity_record_id":"…","authority_context_sha256":"…"},"receipt_sha256":"…"}
++```
++Illustration placeholders are not valid proof. All exact request fields must match durable record; proof/hash syntax and exact nested key sets are validated. Response has exactly `ok:true,capability:"prepare-operation-intent-readback-v1",intent:{request:<exact echoed structure>,state:"intent-only",old_identity_sha256,container_name,receipt_sha256}`. No tenant/time, token, raw site configuration or Docker data. Unknown/mismatch 409, invalid/malformed/unknown/case-aliased/duplicate/trailing 400, absent/wrong bearer 401, non-POST 405, unreadable/corrupt Store fails 500 (fixed generic labels). Proof equality is exact persisted proof, not a new signed acceptance verification or authorization. Exact already-recorded intent remains readable even if the accepted watermark advances; it says only that intent bytes were persisted, not that dispatch, success, current authorization, accepted generation or historical installation occurred. No response fields imply these statuses.
++
++Actual focused test invokes the real Handler through a 0600 temporary Unix socket within a newly created 0700 directory, synthetic owned journal, no actual effect, no host socket, no external network. Exact response equality and original after denials; absent/wrong auth/method, duplicates/alias/unknown nested/malformed/invalid proof, valid foreign/mismatch fields, wrong receipt hash, legacy status, superseded watermark, unchanged journal/zero mock-engine calls. Prior current observation and all three intent tests also pass natively ARM64 and AMD64 executable emulation, cached read-only network-none Alpine lab. No CE cross-process caller yet, no stock platform acceptance. Preserve the existing candidate and prior proofs. No remote or deployment.
+diff --git a/agent/current_selection_wire.go b/agent/current_selection_wire.go
+index 2c14f3a62de91da7f9ee280f41d4f5eef3829036..ecc05d7c3e6f3b92e6e952f4bd0dba3a2b78420f 100644
+--- a/agent/current_selection_wire.go
++++ b/agent/current_selection_wire.go
+@@ -70,6 +70,13 @@ func (s *Service) tryCurrentSelectionStatus(w http.ResponseWriter, r *http.Reque
+ 	if _, ok := fields["capability"]; !ok {
+ 		return false
+ 	}
++	// Distinct opt-in readback, still behind the existing host bearer and
++	// POST checks. The strict decoder refuses duplicate/case-aliased fields.
++	var capability string
++	if json.Unmarshal(fields["capability"], &capability) == nil && capability == prepareIntentReadbackCapability {
++		s.servePrepareIntentReadback(w, raw)
++		return true
++	}
+ 	q, err := decodeCurrentSelectionStatus(raw)
+ 	if err != nil {
+ 		write(w, http.StatusBadRequest, apiResponse{Error: "current selection observation refused"})
+diff --git a/agent/prepare_operation_intent_wire_hold.go b/agent/prepare_operation_intent_wire_hold.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..d0ea402ff10be7406987626fb386043beae4f1c0
+--- /dev/null
++++ b/agent/prepare_operation_intent_wire_hold.go
+@@ -0,0 +1,70 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"encoding/json"
++	"errors"
++	"net/http"
++)
++
++const prepareIntentReadbackCapability = "prepare-operation-intent-readback-v1"
++
++type prepareIntentStatusRequest struct {
++	Capability    string               `json:"capability"`
++	Request       prepareIntentRequest `json:"request"`
++	ReceiptSHA256 string               `json:"receipt_sha256"`
++}
++type prepareIntentStatusResponse struct {
++	OK         bool                   `json:"ok"`
++	Capability string                 `json:"capability"`
++	Intent     prepareOperationIntent `json:"intent"`
++}
++
++func decodePrepareIntentStatus(raw []byte) (prepareIntentStatusRequest, error) {
++	var q prepareIntentStatusRequest
++	if len(raw) == 0 || len(raw) > 64*1024 || uniqueJSON(raw) != nil ||
++		!exactFields(raw, "capability", "request", "receipt_sha256") {
++		return q, ErrPreparationPolicy
++	}
++	var top, req, res map[string]json.RawMessage
++	if json.Unmarshal(raw, &top) != nil ||
++		!exactFields(top["request"], "reservation", "phase", "preparation_sha256", "identity_record_id", "authority_context_sha256") ||
++		json.Unmarshal(top["request"], &req) != nil ||
++		!exactFields(req["reservation"], "capability", "host_id", "instance", "service_identifier", "operation_id", "old_generation", "target_generation", "request_key", "selection") ||
++		json.Unmarshal(req["reservation"], &res) != nil ||
++		!exactFields(res["selection"], "catalog_sha256", "entry_sha256", "release_tag", "plugin_id", "version", "image_archive_sha256", "image_archive_size", "image_id", "image_platform", "image_store", "service_identifier") {
++		return q, ErrPreparationPolicy
++	}
++	d := json.NewDecoder(bytes.NewReader(raw))
++	d.DisallowUnknownFields()
++	if d.Decode(&q) != nil || q.Capability != prepareIntentReadbackCapability || !q.Request.valid() || !validHexID(q.ReceiptSHA256) {
++		return prepareIntentStatusRequest{}, ErrPreparationPolicy
++	}
++	return q, nil
++}
++
++// A read-only opt-in branch of the existing private /v1/status handler,
++// authenticated by its existing host/operator bearer. CE must independently
++// authenticate tenant, owner and operation. The immutable intent's existence
++// is NOT completion, current authorization or an accepted historical install.
++// There is no append route, current-generation fallback or runtime call.
++func (s *Service) servePrepareIntentReadback(w http.ResponseWriter, raw []byte) {
++	q, err := decodePrepareIntentStatus(raw)
++	if err != nil {
++		write(w, http.StatusBadRequest, apiResponse{Error: "prepare intent readback refused"})
++		return
++	}
++	i, err := s.store.readPrepareOperationIntent(q.Request, q.ReceiptSHA256)
++	if err != nil {
++		status := http.StatusInternalServerError
++		if errors.Is(err, errPrepareIntentUnknown) {
++			status = http.StatusConflict
++		}
++		write(w, status, apiResponse{Error: "prepare intent readback refused"})
++		return
++	}
++	w.Header().Set("Content-Type", "application/json")
++	_ = json.NewEncoder(w).Encode(prepareIntentStatusResponse{OK: true, Capability: prepareIntentReadbackCapability, Intent: i})
++}
+diff --git a/agent/prepare_operation_intent_wire_hold_test.go b/agent/prepare_operation_intent_wire_hold_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..94a1ec4ffc61d5d0e5752b66f5cb54db0f8d594d
+--- /dev/null
++++ b/agent/prepare_operation_intent_wire_hold_test.go
+@@ -0,0 +1,184 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"io"
++	"net"
++	"net/http"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++)
++
++func TestPrepareIntentStatusPrivateUnixReadback(t *testing.T) {
++	store, path, q := prepareIntentFixture(t)
++	receipt, err := store.recordPrepareOperationIntent(q)
++	if err != nil {
++		t.Fatal(err)
++	}
++	// Supersede target watermark locally; exact historical intent remains
++	// readable, but neither read nor history is authority for a new effect.
++	if err = store.AcceptGeneration(q.Reservation.Instance, q.Reservation.TargetGeneration+1); err != nil {
++		t.Fatal(err)
++	}
++	reopened, err := Open(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	mock := &selectionDocker{}
++	engine := &UnixDockerEngine{client: &http.Client{Transport: imageTransport(mock.roundTrip)}}
++	prep, err := newDockerPreparer(reopened, engine, nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	act := newActivator(reopened, prep, engine)
++	svc, err := NewService(reopened, prep, act, selectionBearer)
++	if err != nil {
++		t.Fatal(err)
++	}
++	dir, err := os.MkdirTemp("/tmp", "tp-intent-")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer os.RemoveAll(dir)
++	socket := filepath.Join(dir, "status.sock")
++	ln, err := net.Listen("unix", socket)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err = os.Chmod(socket, 0600); err != nil {
++		ln.Close()
++		t.Fatal(err)
++	}
++	info, err := os.Lstat(socket)
++	if err != nil || info.Mode().Perm() != 0600 || info.Mode()&os.ModeSocket == 0 {
++		ln.Close()
++		t.Fatal("not private Unix socket")
++	}
++	srv := &http.Server{Handler: svc.Handler(), ReadHeaderTimeout: time.Second}
++	done := make(chan error, 1)
++	go func() { done <- srv.Serve(ln) }()
++	defer func() { srv.Close(); <-done }()
++	tr := &http.Transport{DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
++		return (&net.Dialer{}).DialContext(ctx, "unix", socket)
++	}}
++	defer tr.CloseIdleConnections()
++	client := &http.Client{Transport: tr, Timeout: 5 * time.Second}
++	call := func(method, token string, raw []byte) (int, []byte) {
++		t.Helper()
++		r, e := http.NewRequest(method, "http://agent/v1/status", bytes.NewReader(raw))
++		if e != nil {
++			t.Fatal(e)
++		}
++		if token != "" {
++			r.Header.Set("Authorization", "Bearer "+token)
++		}
++		w, e := client.Do(r)
++		if e != nil {
++			t.Fatal(e)
++		}
++		defer w.Body.Close()
++		b, e := io.ReadAll(io.LimitReader(w.Body, 65536))
++		if e != nil {
++			t.Fatal(e)
++		}
++		return w.StatusCode, b
++	}
++	encode := func(x prepareIntentStatusRequest) []byte {
++		b, e := json.Marshal(x)
++		if e != nil {
++			t.Fatal(e)
++		}
++		return b
++	}
++	in := prepareIntentStatusRequest{Capability: prepareIntentReadbackCapability, Request: q, ReceiptSHA256: receipt.ReceiptSHA256}
++	raw := encode(in)
++	before, _ := os.ReadFile(path)
++	// Existing status remains legacy-shaped.
++	status, b := call("POST", selectionBearer, []byte(`{"instance":"sunspec"}`))
++	var legacy apiResponse
++	if status != 200 || json.Unmarshal(b, &legacy) != nil || !legacy.OK || legacy.Activation == nil || legacy.Activation.Generation != 0 || bytes.Contains(b, []byte(`"intent"`)) {
++		t.Fatal("legacy changed", status)
++	}
++	checkExact := func() {
++		status, b := call("POST", selectionBearer, raw)
++		var out prepareIntentStatusResponse
++		if status != 200 || json.Unmarshal(b, &out) != nil || !out.OK || out.Capability != prepareIntentReadbackCapability || out.Intent != receipt || out.Intent.State != "intent-only" ||
++			!exactFields(b, "ok", "capability", "intent") {
++			t.Fatal("exact response mismatch", status)
++		}
++		var fields map[string]json.RawMessage
++		if json.Unmarshal(b, &fields) != nil || !exactFields(fields["intent"], "request", "state", "old_identity_sha256", "container_name", "receipt_sha256") {
++			t.Fatal("unexpected response fields")
++		}
++	}
++	checkExact()
++	deny := func(method, token string, body []byte, want int) {
++		t.Helper()
++		status, b := call(method, token, body)
++		if status != want || bytes.Contains(b, []byte(`"intent":`)) || bytes.Contains(b, []byte(`"ok":true`)) {
++			t.Fatalf("denial status %d expected %d", status, want)
++		}
++	}
++	deny("POST", "", raw, 401)
++	deny("POST", "wrong-bearer", raw, 401)
++	deny("GET", selectionBearer, raw, 405)
++	text := string(raw)
++	for _, bad := range []string{
++		strings.Replace(text, `"capability":`, `"capability":"other","capability":`, 1),
++		strings.Replace(text, `"capability":`, `"Capability":`, 1),
++		strings.Replace(text, `"request":`, `"Request":`, 1),
++		strings.Replace(text, `"phase":`, `"tenant_id":"forged","phase":`, 1),
++		strings.Replace(text, `"host_id":`, `"HOST_ID":`, 1),
++		strings.Replace(text, `"host_id":`, `"host_id":"other","host_id":`, 1),
++		strings.Replace(text, `"selection":`, `"Selection":`, 1),
++		strings.Replace(text, `"plugin_id":`, `"plugin_id":"other","plugin_id":`, 1),
++		strings.Replace(text, `"plugin_id":`, `"Plugin_ID":`, 1),
++		strings.Replace(text, `"receipt_sha256":`, `"receipt_sha256":"other","receipt_sha256":`, 1),
++		strings.Replace(text, prepareIntentReadbackCapability, "unknown-capability", 1),
++		text + `{}`, text[:len(text)-1], `{"capability":"prepare-operation-intent-readback-v1"}`,
++	} {
++		deny("POST", selectionBearer, []byte(bad), 400)
++	}
++	for _, edit := range []func(*prepareIntentStatusRequest){
++		func(x *prepareIntentStatusRequest) { x.Request.Reservation.HostID = "other-host" },
++		func(x *prepareIntentStatusRequest) { x.Request.Reservation.OperationID = "other-op" },
++		func(x *prepareIntentStatusRequest) { x.Request.Reservation.RequestKey = "other-key" },
++		func(x *prepareIntentStatusRequest) {
++			x.Request.Reservation.OldGeneration++
++			x.Request.Reservation.TargetGeneration++
++		},
++		func(x *prepareIntentStatusRequest) { x.Request.Reservation.Selection.Version = "99.0.0" },
++		func(x *prepareIntentStatusRequest) { x.Request.IdentityRecordID = "other-id" },
++		func(x *prepareIntentStatusRequest) { x.Request.AuthorityContextSHA256 = strings.Repeat("d", 64) },
++		func(x *prepareIntentStatusRequest) { x.Request.PreparationSHA256 = "sha256:" + strings.Repeat("e", 64) },
++		func(x *prepareIntentStatusRequest) { x.ReceiptSHA256 = strings.Repeat("f", 64) },
++	} {
++		x := in
++		edit(&x)
++		deny("POST", selectionBearer, encode(x), 409)
++	}
++	x := in
++	x.Request.Phase = "activate"
++	deny("POST", selectionBearer, encode(x), 400)
++	x = in
++	x.ReceiptSHA256 = "invalid"
++	deny("POST", selectionBearer, encode(x), 400)
++	x = in
++	x.Request.Reservation.Selection.ArchiveSize = 0
++	deny("POST", selectionBearer, encode(x), 400)
++	checkExact()
++	after, _ := os.ReadFile(path)
++	if !bytes.Equal(before, after) || mock.count != 0 {
++		t.Fatal("readback mutated state or contacted engine")
++	}
++	if _, e := os.Stat(act.path); !os.IsNotExist(e) {
++		t.Fatal("activation created")
++	}
++}
+-- 
+2.40.0
+

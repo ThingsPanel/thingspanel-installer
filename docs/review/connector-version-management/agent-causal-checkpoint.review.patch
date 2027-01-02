@@ -1,0 +1,630 @@
+From 654d33d2d1fff7ead1bb0a57a330191ea1982eba Mon Sep 17 00:00:00 2001
+From: zjhong <zjhong@gmail.com>
+Date: Wed, 30 Dec 2026 17:46:19 +0800
+Subject: [PATCH] Review same-op Prepare attempt and response witness
+ checkpoints without dispatch
+
+---
+ agent/PREPARE-CAUSAL-CHECKPOINT-HOLD.md       |   8 +
+ agent/prepare_attempt_checkpoint_hold.go      | 258 ++++++++++++++++
+ agent/prepare_attempt_checkpoint_hold_test.go | 276 ++++++++++++++++++
+ agent/state.go                                |  26 +-
+ 4 files changed, 557 insertions(+), 11 deletions(-)
+ create mode 100644 agent/PREPARE-CAUSAL-CHECKPOINT-HOLD.md
+ create mode 100644 agent/prepare_attempt_checkpoint_hold.go
+ create mode 100644 agent/prepare_attempt_checkpoint_hold_test.go
+
+diff --git a/agent/PREPARE-CAUSAL-CHECKPOINT-HOLD.md b/agent/PREPARE-CAUSAL-CHECKPOINT-HOLD.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..8a0b741fe91befe00aa00841c681e0fcb5f7cebc
+--- /dev/null
++++ b/agent/PREPARE-CAUSAL-CHECKPOINT-HOLD.md
+@@ -0,0 +1,8 @@
++# Selected Prepare causal checkpoint — HOLD, staged test seam only
++
++Exact parent 7a90cf686790a62505589c5aea8d1e4ab18e8f29/tree6f8d0265e88dfed825739e83003faf0f9fc248d8. The previously reviewed intent-only ledger is immutable: this candidate adds independent append-only logical attempt/response checkpoints to the same durable Store file/lock/atomic rename/fsync, not a separate ledger. No endpoint, runtime caller, actual Prepare, dispatch, credential mutation, daemon call, effect completion, release or stock acceptance. Existing old executor is NOT fenced by this unregistered code.
++
++- Attempt-only spec binds exact previously persisted intent request/hash, operation/phase, host/service/instance/generation/request/selection, expected structural preparation digest, opaque identity/authority refs, unique attempt ID, explicit daemon epoch and authority receipt ID. Re-derive pure exact signed/pinned structural plan, check same local intent/uncancelled fresh reservation/current target watermark and no target legacy history before and after independent authority lookup. Verifier returns exact scope with tenant, actor and host registration tied to that spec; shape-check does not authenticate them. Store deterministic attempt hash and exact name/resource, immutable attempt-only; no permission to dispatch. Missing verifier, mismatch or replay refuses. Retain unresolved record across reopen, never overwrite.
++- Response-witness-only accepts only exact prior attempt + opaque witness reference, never a bare caller-supplied container ID, observed name, label, old Prepared state or synthetic guessed digest. Before independent lookup require exact durable pending attempt/current scope and no legacy request history; recheck after lookup. The verifier must return exact query/attempt/epoch/authority-linked evidence, actual 201 and immutable full daemon ID. Response appended once, deterministic hash, no duplicate witness or container ID across operations; mismatched/ambiguous/lost/unknown/stale/legacy/replay denied and original immutable journals preserved. No Prepared state, actual observed container, completion witness or release follows from acknowledgment bytes. Pending attempt/response alone is HOLD after crash.
++- No production verifier exists. The unexported interface is test-only injection of controlled result fixtures, not a caller callback, not a proof provider or any live authority. Future trusted CE verifier must authenticate exact tenant/actor/host registration plus daemon epoch, op/phase, intent and attempt IDs, current selected proof, identity/authority refs, signed/opaque authoritative receipt with issuer/audience/expiry/replay policy. Future Agent dispatcher must durably fence all legacy/selected paths, dispatch exactly once only after independently authorized attempt phase, commit actual same-operation 201 from trusted daemon transport before inspect, bind exact response to the durable dispatch and epoch, or use independently authoritative causal event receipt. No retrospective adoption from name/labels. This staged code refuses any target legacy request even if it appears after append; a future actual dispatcher must write an explicit linked preparation/request/resource record atomically with attempt, not reuse an unbound row. Recheck authority/freshness at actual effect. Actual strict observation and atomic completion witness/CAS are separate later work.
++- Four new controlled fixture tests and prior exact intent persistence test pass on native ARM64 and emulated AMD64 executables in cached disposable network-none/read-only Alpine container, no host socket/engine/real credential. Exact reopen and immutable prior state, denied unknown verifier/response/authority/plan/host epoch/receipt, 409 or blank ID, wrong op/attempt/witness, duplicate replay, superseded generation, legacy backfill, corrupt response/duplicate JSON. Both arch logs are sanitized. This proves persistence and negative contract semantics only; accepted synthetic witness fixture is explicitly not a real daemon response or completed operation.
+diff --git a/agent/prepare_attempt_checkpoint_hold.go b/agent/prepare_attempt_checkpoint_hold.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..ebdb607792e8d43162223fb81b911bec190ec8e8
+--- /dev/null
++++ b/agent/prepare_attempt_checkpoint_hold.go
+@@ -0,0 +1,258 @@
++//go:build linux
++
++package agent
++
++import (
++	"crypto/sha256"
++	"encoding/json"
++	"fmt"
++	"net/http"
++	"time"
++)
++
++// Staged, unregistered test seam. No real authority/daemon verifier exists in
++// this candidate. Implementations must be injected internally by a trusted
++// owner integration, never by the HTTP caller. No dispatch or completion.
++type prepareCheckpointVerifier interface {
++	verifyAttemptAuthority(prepareAttemptSpec) (prepareAttemptAuthority, error)
++	verifyCreateResponse(prepareCreateWitnessQuery) (prepareCreateWitness, error)
++}
++
++type prepareAttemptSpec struct {
++	IntentRequest       prepareIntentRequest `json:"intent_request"`
++	IntentReceiptSHA256 string               `json:"intent_receipt_sha256"`
++	AttemptID           string               `json:"attempt_id"`
++	DaemonEpoch         string               `json:"daemon_epoch"`
++	AuthorityReceiptID  string               `json:"authority_receipt_id"`
++}
++type prepareAttemptAuthority struct {
++	Spec               prepareAttemptSpec `json:"spec"`
++	TenantID           string             `json:"tenant_id"`
++	ActorID            string             `json:"actor_id"`
++	HostRegistrationID string             `json:"host_registration_id"`
++}
++type prepareAttemptRecord struct {
++	Authority     prepareAttemptAuthority `json:"authority"`
++	State         string                  `json:"state"`
++	ContainerName string                  `json:"container_name"`
++	Resource      string                  `json:"resource"`
++	AttemptSHA256 string                  `json:"attempt_sha256"`
++}
++type prepareCreateWitnessQuery struct {
++	Attempt   prepareAttemptRecord `json:"attempt"`
++	WitnessID string               `json:"witness_id"`
++}
++type prepareCreateWitness struct {
++	Query       prepareCreateWitnessQuery `json:"query"`
++	HTTPStatus  int                       `json:"http_status"`
++	ContainerID string                    `json:"container_id"`
++}
++type prepareCreateResponseCheckpoint struct {
++	Witness        prepareCreateWitness `json:"witness"`
++	State          string               `json:"state"`
++	ResponseSHA256 string               `json:"response_sha256"`
++}
++type prepareAttemptCheckpoint struct {
++	Attempt  prepareAttemptRecord             `json:"attempt"`
++	Response *prepareCreateResponseCheckpoint `json:"response,omitempty"`
++}
++
++func (s prepareAttemptSpec) valid() bool {
++	return s.IntentRequest.valid() && validHexID(s.IntentReceiptSHA256) && operationPattern.MatchString(s.AttemptID) &&
++		operationPattern.MatchString(s.DaemonEpoch) && operationPattern.MatchString(s.AuthorityReceiptID)
++}
++func (a prepareAttemptAuthority) valid() bool {
++	return a.Spec.valid() && operationPattern.MatchString(a.TenantID) && operationPattern.MatchString(a.ActorID) && operationPattern.MatchString(a.HostRegistrationID)
++}
++func (a prepareAttemptRecord) hash() string {
++	a.AttemptSHA256 = ""
++	raw, _ := json.Marshal(a)
++	return fmt.Sprintf("%x", sha256.Sum256(raw))
++}
++func (c prepareCreateResponseCheckpoint) hash() string {
++	c.ResponseSHA256 = ""
++	raw, _ := json.Marshal(c)
++	return fmt.Sprintf("%x", sha256.Sum256(raw))
++}
++func (c prepareCreateResponseCheckpoint) valid(a prepareAttemptRecord) bool {
++	return c.State == "response-witness-only" && c.Witness.Query.Attempt == a && operationPattern.MatchString(c.Witness.Query.WitnessID) &&
++		c.Witness.HTTPStatus == http.StatusCreated && validHexID(c.Witness.ContainerID) && c.ResponseSHA256 == c.hash()
++}
++func validatePrepareAttemptCheckpoints(d diskState) error {
++	if len(d.PrepareAttemptCheckpoints) > maxPrepareOperationIntents {
++		return ErrInvalidState
++	}
++	attempts, witnesses, ids := map[string]bool{}, map[string]bool{}, map[string]bool{}
++	for op, c := range d.PrepareAttemptCheckpoints {
++		a := c.Attempt
++		s := a.Authority.Spec
++		r := s.IntentRequest.Reservation
++		i, ok := d.PrepareOperationIntents[op]
++		if !ok || !a.Authority.valid() || op != r.OperationID || i.Request != s.IntentRequest || i.ReceiptSHA256 != s.IntentReceiptSHA256 ||
++			a.ContainerName != i.ContainerName || a.Resource != preparationResource(r.HostID, r.Instance) || a.State != "attempt-only" ||
++			a.AttemptSHA256 != a.hash() || attempts[s.AttemptID] {
++			return ErrInvalidState
++		}
++		attempts[s.AttemptID] = true
++		if c.Response != nil {
++			w := c.Response.Witness
++			if !c.Response.valid(a) || witnesses[w.Query.WitnessID] || ids[w.ContainerID] {
++				return ErrInvalidState
++			}
++			witnesses[w.Query.WitnessID], ids[w.ContainerID] = true, true
++		}
++	}
++	return nil
++}
++func exactCurrentPrepareIntent(d diskState, s prepareAttemptSpec) bool {
++	r := s.IntentRequest.Reservation
++	i, found := d.PrepareOperationIntents[r.OperationID]
++	res, has := d.SelectedReservations[r.OperationID]
++	now := time.Now().Unix()
++	return found && has && i.Request == s.IntentRequest && i.ReceiptSHA256 == s.IntentReceiptSHA256 &&
++		d.HostID == r.HostID && d.MaxGeneration[r.Instance] == r.TargetGeneration && res.Request == r && !res.Cancelled && now >= res.CreatedUnix && now < res.ExpiresUnix
++}
++
++// This staged journal has no operation-bound preparation record yet. A
++// legacy target request that appears at any point cannot be admitted as
++// same-op evidence. Future dispatch must add an exact linked record instead.
++func noLegacyPrepareHistory(d diskState, s prepareAttemptSpec) bool {
++	r := s.IntentRequest.Reservation
++	for _, q := range d.Requests {
++		if q.Instance == r.Instance && (q.Generation == r.TargetGeneration || q.RequestKey == r.RequestKey) {
++			return false
++		}
++	}
++	return true
++}
++
++// Durable pre-effect attempt checkpoint only. Independent authority and exact
++// pure plan are prerequisites, not proof of a daemon dispatch. Every replay
++// refuses; an unresolved existing record is deliberately retained.
++func (s *Store) recordPrepareAttemptCheckpoint(spec prepareAttemptSpec, source *CatalogSource, refs selectedPlanReferences, values map[string]string, network string, image dockerImage, v prepareCheckpointVerifier) (prepareAttemptRecord, error) {
++	var out prepareAttemptRecord
++	if !spec.valid() || v == nil {
++		return out, ErrPreparationPolicy
++	}
++	plan, err := checkSelectedStructuralPlan(source, spec.IntentRequest, refs, values, network, image)
++	if err != nil {
++		return out, err
++	}
++	// Existing local intent and candidate slot must match before an
++	// independent verifier is consulted. Recheck after the external lookup.
++	err = withLock(s.path, func() error {
++		d, e := load(s.path)
++		if e != nil {
++			return e
++		}
++		if !exactCurrentPrepareIntent(d, spec) || !noLegacyPrepareHistory(d, spec) {
++			return ErrResourceConflict
++		}
++		if _, exists := d.PrepareAttemptCheckpoints[spec.IntentRequest.Reservation.OperationID]; exists {
++			return ErrResourceConflict
++		}
++		return nil
++	})
++	if err != nil {
++		return out, err
++	}
++	authority, err := v.verifyAttemptAuthority(spec)
++	if err != nil || !authority.valid() || authority.Spec != spec {
++		return out, ErrPreparationPolicy
++	}
++	r := spec.IntentRequest.Reservation
++	err = withLock(s.path, func() error {
++		d, e := load(s.path)
++		if e != nil {
++			return e
++		}
++		if !exactCurrentPrepareIntent(d, spec) || !noLegacyPrepareHistory(d, spec) {
++			return ErrResourceConflict
++		}
++		if _, has := d.PrepareAttemptCheckpoints[r.OperationID]; has || len(d.PrepareAttemptCheckpoints) >= maxPrepareOperationIntents {
++			return ErrResourceConflict
++		}
++		for _, c := range d.PrepareAttemptCheckpoints {
++			if c.Attempt.Authority.Spec.AttemptID == spec.AttemptID {
++				return ErrResourceConflict
++			}
++		}
++		a := prepareAttemptRecord{Authority: authority, State: "attempt-only", ContainerName: plan.ContainerName, Resource: plan.Resource}
++		a.AttemptSHA256 = a.hash()
++		if d.PrepareAttemptCheckpoints == nil {
++			d.PrepareAttemptCheckpoints = map[string]prepareAttemptCheckpoint{}
++		}
++		d.PrepareAttemptCheckpoints[r.OperationID] = prepareAttemptCheckpoint{Attempt: a}
++		if e = validatePrepareAttemptCheckpoints(d); e != nil {
++			return e
++		}
++		if e = writeState(s.path, d); e != nil {
++			return e
++		}
++		out = a
++		return nil
++	})
++	return out, err
++}
++
++// The caller supplies only the exact prior attempt and opaque witness
++// reference, never a bare daemon ID or observed container name. The
++// independently trusted verifier must prove causal same-op response and
++// return the exact 201 result; this test seam has no production provider.
++func (s *Store) recordPrepareCreateResponseCheckpoint(q prepareCreateWitnessQuery, v prepareCheckpointVerifier) (prepareCreateResponseCheckpoint, error) {
++	var out prepareCreateResponseCheckpoint
++	if v == nil || !q.Attempt.Authority.valid() || q.Attempt.State != "attempt-only" || q.Attempt.AttemptSHA256 != q.Attempt.hash() ||
++		!operationPattern.MatchString(q.WitnessID) {
++		return out, ErrPreparationPolicy
++	}
++	spec := q.Attempt.Authority.Spec
++	op := spec.IntentRequest.Reservation.OperationID
++	// Reject unknown/mismatched/previously recorded attempts before asking
++	// an independent verifier, then repeat the local check after verification.
++	err := withLock(s.path, func() error {
++		d, e := load(s.path)
++		if e != nil {
++			return e
++		}
++		c, ok := d.PrepareAttemptCheckpoints[op]
++		if !ok || c.Attempt != q.Attempt || c.Response != nil || !exactCurrentPrepareIntent(d, spec) || !noLegacyPrepareHistory(d, spec) {
++			return ErrResourceConflict
++		}
++		return nil
++	})
++	if err != nil {
++		return out, err
++	}
++	w, err := v.verifyCreateResponse(q)
++	if err != nil || w.Query != q || w.HTTPStatus != http.StatusCreated || !validHexID(w.ContainerID) {
++		return out, ErrPreparationPolicy
++	}
++	err = withLock(s.path, func() error {
++		d, e := load(s.path)
++		if e != nil {
++			return e
++		}
++		c, ok := d.PrepareAttemptCheckpoints[op]
++		if !ok || c.Attempt != q.Attempt || c.Response != nil || !exactCurrentPrepareIntent(d, spec) || !noLegacyPrepareHistory(d, spec) {
++			return ErrResourceConflict
++		}
++		for _, other := range d.PrepareAttemptCheckpoints {
++			if p := other.Response; p != nil && (p.Witness.Query.WitnessID == q.WitnessID || p.Witness.ContainerID == w.ContainerID) {
++				return ErrResourceConflict
++			}
++		}
++		result := prepareCreateResponseCheckpoint{Witness: w, State: "response-witness-only"}
++		result.ResponseSHA256 = result.hash()
++		c.Response = &result
++		d.PrepareAttemptCheckpoints[op] = c
++		if e = validatePrepareAttemptCheckpoints(d); e != nil {
++			return e
++		}
++		if e = writeState(s.path, d); e != nil {
++			return e
++		}
++		out = result
++		return nil
++	})
++	return out, err
++}
+diff --git a/agent/prepare_attempt_checkpoint_hold_test.go b/agent/prepare_attempt_checkpoint_hold_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..bae499659e7e9e93b55ac6912d2146daffbc9a41
+--- /dev/null
++++ b/agent/prepare_attempt_checkpoint_hold_test.go
+@@ -0,0 +1,276 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"errors"
++	"os"
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++)
++
++// This verifier represents explicit synthetic independently supplied evidence
++// only. No production implementation, external client or daemon is invoked.
++type fixturePrepareCheckpointVerifier struct {
++	authority                    prepareAttemptAuthority
++	witness                      prepareCreateWitness
++	authorityErr, witnessErr     error
++	authorityCalls, witnessCalls int
++}
++
++func (v *fixturePrepareCheckpointVerifier) verifyAttemptAuthority(_ prepareAttemptSpec) (prepareAttemptAuthority, error) {
++	v.authorityCalls++
++	return v.authority, v.authorityErr
++}
++func (v *fixturePrepareCheckpointVerifier) verifyCreateResponse(_ prepareCreateWitnessQuery) (prepareCreateWitness, error) {
++	v.witnessCalls++
++	return v.witness, v.witnessErr
++}
++
++func checkpointFixture(t *testing.T) (*Store, string, *CatalogSource, selectedPlanReferences, map[string]string, dockerImage, prepareAttemptSpec, *fixturePrepareCheckpointVerifier) {
++	t.Helper()
++	store, path := initialized(t)
++	source, _, _, r, refs, values, image := purePlanFixture(t)
++	host, err := store.HostID()
++	if err != nil {
++		t.Fatal(err)
++	}
++	r.HostID = host
++	refs.HostID = host
++	plan, err := deriveSelectedStructuralPlan(source, r, refs, values, "tp_test", image)
++	if err != nil {
++		t.Fatal(err)
++	}
++	q := prepareIntentRequest{Reservation: r, Phase: prepareIntentPhase, PreparationSHA256: plan.PreparationSHA256, IdentityRecordID: refs.IdentityRecordID, AuthorityContextSHA256: refs.AuthorityContextSHA256}
++	if err = store.AcceptGeneration(r.Instance, r.TargetGeneration); err != nil {
++		t.Fatal(err)
++	}
++	now := time.Now().Unix()
++	if err = withLock(path, func() error {
++		d, e := load(path)
++		if e != nil {
++			return e
++		}
++		d.SelectedReservations = map[string]SelectedReservation{r.OperationID: {Request: r, OldIdentitySHA256: strings.Repeat("c", 64), CreatedUnix: now, ExpiresUnix: now + 120}}
++		return writeState(path, d)
++	}); err != nil {
++		t.Fatal(err)
++	}
++	intent, err := store.recordPrepareOperationIntent(q)
++	if err != nil {
++		t.Fatal(err)
++	}
++	s := prepareAttemptSpec{IntentRequest: q, IntentReceiptSHA256: intent.ReceiptSHA256, AttemptID: "fixture-attempt", DaemonEpoch: "fixture-epoch", AuthorityReceiptID: "fixture-authority-receipt"}
++	v := &fixturePrepareCheckpointVerifier{authority: prepareAttemptAuthority{Spec: s, TenantID: "fixture-tenant", ActorID: "fixture-actor", HostRegistrationID: "fixture-host-registration"}}
++	return store, path, source, refs, values, image, s, v
++}
++func TestPrepareCausalCheckpointImmutableAcrossReopen(t *testing.T) {
++	store, path, source, refs, values, image, s, v := checkpointFixture(t)
++	before, err := load(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	a, err := store.recordPrepareAttemptCheckpoint(s, source, refs, values, "tp_test", image, v)
++	if err != nil || a.State != "attempt-only" || a.AttemptSHA256 != a.hash() {
++		t.Fatal("attempt fixture failed")
++	}
++	reopened, err := Open(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	d, err := load(path)
++	if err != nil || d.PrepareAttemptCheckpoints[s.IntentRequest.Reservation.OperationID].Attempt != a {
++		t.Fatal("attempt not durable")
++	}
++	d.PrepareAttemptCheckpoints = nil
++	if !reflect.DeepEqual(d, before) {
++		t.Fatal("attempt altered original ledger")
++	}
++	if _, err = reopened.recordPrepareAttemptCheckpoint(s, source, refs, values, "tp_test", image, v); !errors.Is(err, ErrResourceConflict) {
++		t.Fatal("replay authorized")
++	}
++	q := prepareCreateWitnessQuery{Attempt: a, WitnessID: "fixture-response"}
++	raw, _ := os.ReadFile(path)
++	// No verifier/no witness: remains pending, no guessing or overwriting.
++	if _, err = reopened.recordPrepareCreateResponseCheckpoint(q, nil); err == nil {
++		t.Fatal("no verifier")
++	}
++	if _, err = reopened.recordPrepareCreateResponseCheckpoint(q, v); err == nil {
++		t.Fatal("empty response accepted")
++	}
++	if now, _ := os.ReadFile(path); !bytes.Equal(raw, now) {
++		t.Fatal("unknown response altered attempt")
++	}
++	v.witness = prepareCreateWitness{Query: q, HTTPStatus: 201, ContainerID: strings.Repeat("e", 64)}
++	result, err := reopened.recordPrepareCreateResponseCheckpoint(q, v)
++	if err != nil || result.State != "response-witness-only" || result.ResponseSHA256 != result.hash() {
++		t.Fatal("synthetic witness fixture")
++	}
++	reopened, err = Open(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	d, err = load(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	c := d.PrepareAttemptCheckpoints[s.IntentRequest.Reservation.OperationID]
++	if c.Attempt != a || c.Response == nil || *c.Response != result {
++		t.Fatal("response not durable")
++	}
++	d.PrepareAttemptCheckpoints = nil
++	if !reflect.DeepEqual(d, before) {
++		t.Fatal("response changed original ledger")
++	}
++	raw, _ = os.ReadFile(path)
++	calls := v.witnessCalls
++	if _, err = reopened.recordPrepareCreateResponseCheckpoint(q, v); !errors.Is(err, ErrResourceConflict) || v.witnessCalls != calls {
++		t.Fatal("witness replay accepted or reverified")
++	}
++	if now, _ := os.ReadFile(path); !bytes.Equal(raw, now) {
++		t.Fatal("duplicate changed ledger")
++	}
++}
++func TestPrepareCausalCheckpointRejectsAuthorityAndPlanMismatch(t *testing.T) {
++	store, path, source, refs, values, image, s, v := checkpointFixture(t)
++	raw, _ := os.ReadFile(path)
++	deny := func(spec prepareAttemptSpec, verifier prepareCheckpointVerifier, network string) {
++		t.Helper()
++		if a, e := store.recordPrepareAttemptCheckpoint(spec, source, refs, values, network, image, verifier); e == nil || a != (prepareAttemptRecord{}) {
++			t.Fatal("invalid attempt accepted")
++		}
++		if now, _ := os.ReadFile(path); !bytes.Equal(raw, now) {
++			t.Fatal("denial altered ledger")
++		}
++	}
++	deny(s, nil, "tp_test")
++	v.authorityErr = ErrPreparationPolicy
++	deny(s, v, "tp_test")
++	v.authorityErr = nil
++	orig := v.authority
++	v.authority.TenantID = ""
++	deny(s, v, "tp_test")
++	v.authority = orig
++	v.authority.Spec.DaemonEpoch = "foreign"
++	deny(s, v, "tp_test")
++	v.authority = orig
++	v.authority.Spec.AuthorityReceiptID = "foreign"
++	deny(s, v, "tp_test")
++	v.authority = orig
++	x := s
++	x.IntentReceiptSHA256 = strings.Repeat("d", 64)
++	v.authority.Spec = x
++	deny(x, v, "tp_test")
++	v.authority = orig
++	x = s
++	x.IntentRequest.PreparationSHA256 = "sha256:" + strings.Repeat("d", 64)
++	v.authority.Spec = x
++	deny(x, v, "tp_test")
++	v.authority = orig
++	deny(s, v, "other_network")
++}
++func TestPrepareCausalCheckpointRejectsWrongResponseAndSuperseded(t *testing.T) {
++	store, path, source, refs, values, image, s, v := checkpointFixture(t)
++	a, err := store.recordPrepareAttemptCheckpoint(s, source, refs, values, "tp_test", image, v)
++	if err != nil {
++		t.Fatal(err)
++	}
++	q := prepareCreateWitnessQuery{Attempt: a, WitnessID: "fixture-response"}
++	exact := prepareCreateWitness{Query: q, HTTPStatus: 201, ContainerID: strings.Repeat("e", 64)}
++	v.witness = exact
++	raw, _ := os.ReadFile(path)
++	deny := func(query prepareCreateWitnessQuery) {
++		t.Helper()
++		if out, e := store.recordPrepareCreateResponseCheckpoint(query, v); e == nil || out != (prepareCreateResponseCheckpoint{}) {
++			t.Fatal("invalid witness accepted")
++		}
++		if now, _ := os.ReadFile(path); !bytes.Equal(raw, now) {
++			t.Fatal("denial altered ledger")
++		}
++	}
++	v.witnessErr = ErrPreparationPolicy
++	deny(q)
++	v.witnessErr = nil
++	v.witness.HTTPStatus = 409
++	deny(q)
++	v.witness = exact
++	v.witness.ContainerID = ""
++	deny(q)
++	v.witness = exact
++	v.witness.Query.WitnessID = "foreign"
++	deny(q)
++	v.witness = exact
++	v.witness.Query.Attempt.Authority.Spec.DaemonEpoch = "foreign"
++	deny(q)
++	v.witness = exact
++	v.witness.Query.Attempt.Authority.Spec.IntentRequest.Reservation.OperationID = "foreign"
++	deny(q)
++	v.witness = exact
++	wrong := q
++	wrong.Attempt.AttemptSHA256 = strings.Repeat("f", 64)
++	deny(wrong)
++	wrong = q
++	wrong.Attempt.Authority.Spec.AttemptID = "other"
++	wrong.Attempt.AttemptSHA256 = wrong.Attempt.hash()
++	calls := v.witnessCalls
++	deny(wrong)
++	if v.witnessCalls != calls {
++		t.Fatal("unknown attempt contacted verifier")
++	}
++	r := s.IntentRequest.Reservation
++	if err = store.AcceptGeneration(r.Instance, r.TargetGeneration+1); err != nil {
++		t.Fatal(err)
++	}
++	raw, _ = os.ReadFile(path)
++	deny(q)
++}
++
++func TestPrepareCausalCheckpointNoLegacyBackfillOrCorruptResponse(t *testing.T) {
++	store, path, source, refs, values, image, s, v := checkpointFixture(t)
++	a, err := store.recordPrepareAttemptCheckpoint(s, source, refs, values, "tp_test", image, v)
++	if err != nil {
++		t.Fatal(err)
++	}
++	q := prepareCreateWitnessQuery{Attempt: a, WitnessID: "fixture-response"}
++	v.witness = prepareCreateWitness{Query: q, HTTPStatus: 201, ContainerID: strings.Repeat("e", 64)}
++	r := s.IntentRequest.Reservation
++	if _, err = store.Reserve(Request{Instance: r.Instance, Generation: r.TargetGeneration, RequestKey: r.RequestKey, Resource: "legacy-unbound", PayloadHash: "legacy"}); err != nil {
++		t.Fatal(err)
++	}
++	raw, _ := os.ReadFile(path)
++	if _, err = store.recordPrepareCreateResponseCheckpoint(q, v); !errors.Is(err, ErrResourceConflict) {
++		t.Fatal("retroactive legacy response accepted")
++	}
++	if now, _ := os.ReadFile(path); !bytes.Equal(raw, now) {
++		t.Fatal("legacy denial altered ledger")
++	}
++	store, path, source, refs, values, image, s, v = checkpointFixture(t)
++	a, err = store.recordPrepareAttemptCheckpoint(s, source, refs, values, "tp_test", image, v)
++	if err != nil {
++		t.Fatal(err)
++	}
++	q = prepareCreateWitnessQuery{Attempt: a, WitnessID: "fixture-response"}
++	v.witness = prepareCreateWitness{Query: q, HTTPStatus: 201, ContainerID: strings.Repeat("e", 64)}
++	c, err := store.recordPrepareCreateResponseCheckpoint(q, v)
++	if err != nil {
++		t.Fatal(err)
++	}
++	raw, _ = os.ReadFile(path)
++	corrupt := bytes.Replace(raw, []byte(c.ResponseSHA256), []byte(strings.Repeat("f", 64)), 1)
++	if err = os.WriteFile(path, corrupt, 0600); err != nil {
++		t.Fatal(err)
++	}
++	if _, err = Open(path); !errors.Is(err, ErrInvalidState) {
++		t.Fatal("corrupt response reopened")
++	}
++	duplicate := bytes.Replace(raw, []byte(`"prepare_attempt_checkpoints":`), []byte(`"prepare_attempt_checkpoints": {}, "prepare_attempt_checkpoints":`), 1)
++	if err = os.WriteFile(path, duplicate, 0600); err != nil {
++		t.Fatal(err)
++	}
++	if _, err = Open(path); !errors.Is(err, ErrInvalidState) {
++		t.Fatal("duplicate journal reopened")
++	}
++}
+diff --git a/agent/state.go b/agent/state.go
+index 578b6200f6768a8d2b6efd47ab56ef44279e57f2..2a70db2748328360bead39468a96b937ba52251e 100644
+--- a/agent/state.go
++++ b/agent/state.go
+@@ -45,15 +45,16 @@ type Request struct {
+ }
+ 
+ type diskState struct {
+-	SchemaVersion           int                               `json:"schema_version"`
+-	HostID                  string                            `json:"host_id"`
+-	MaxGeneration           map[string]uint64                 `json:"max_generation"`
+-	Requests                map[string]Reservation            `json:"requests"`
+-	Resources               map[string]Reservation            `json:"resources"`
+-	ReconciliationRequired  map[string]bool                   `json:"reconciliation_required"`
+-	Preparations            map[string]containerPreparation   `json:"preparations,omitempty"`
+-	SelectedReservations    map[string]SelectedReservation    `json:"selected_reservations,omitempty"`
+-	PrepareOperationIntents map[string]prepareOperationIntent `json:"prepare_operation_intents,omitempty"`
++	SchemaVersion             int                                 `json:"schema_version"`
++	HostID                    string                              `json:"host_id"`
++	MaxGeneration             map[string]uint64                   `json:"max_generation"`
++	Requests                  map[string]Reservation              `json:"requests"`
++	Resources                 map[string]Reservation              `json:"resources"`
++	ReconciliationRequired    map[string]bool                     `json:"reconciliation_required"`
++	Preparations              map[string]containerPreparation     `json:"preparations,omitempty"`
++	SelectedReservations      map[string]SelectedReservation      `json:"selected_reservations,omitempty"`
++	PrepareOperationIntents   map[string]prepareOperationIntent   `json:"prepare_operation_intents,omitempty"`
++	PrepareAttemptCheckpoints map[string]prepareAttemptCheckpoint `json:"prepare_attempt_checkpoints,omitempty"`
+ }
+ 
+ type Store struct{ path string }
+@@ -380,8 +381,8 @@ func readState(path string, v any) error {
+ 	var fields map[string]json.RawMessage
+ 	if json.Unmarshal(b, &fields) == nil {
+ 		for k := range fields {
+-			if strings.EqualFold(k, "prepare_operation_intents") {
+-				if k != "prepare_operation_intents" || bytes.Equal(bytes.TrimSpace(fields[k]), []byte("null")) || uniqueJSON(b) != nil {
++			if strings.EqualFold(k, "prepare_operation_intents") || strings.EqualFold(k, "prepare_attempt_checkpoints") {
++				if (k != "prepare_operation_intents" && k != "prepare_attempt_checkpoints") || bytes.Equal(bytes.TrimSpace(fields[k]), []byte("null")) || uniqueJSON(b) != nil {
+ 					return ErrInvalidState
+ 				}
+ 			}
+@@ -438,6 +439,9 @@ func validateState(d diskState) error {
+ 	if err := validatePrepareOperationIntents(d); err != nil {
+ 		return err
+ 	}
++	if err := validatePrepareAttemptCheckpoints(d); err != nil {
++		return err
++	}
+ 	return validatePreparations(d)
+ }
+ func writeState(path string, d diskState) error {
+-- 
+2.40.0
+

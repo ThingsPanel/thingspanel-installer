@@ -1,0 +1,281 @@
+From dbcc871243c487188b2ad8e4f380a108935e5c4b Mon Sep 17 00:00:00 2001
+From: zjhong <zjhong@gmail.com>
+Date: Wed, 30 Dec 2026 17:51:59 +0800
+Subject: [PATCH] Review authenticated local host store observation without
+ registration
+
+---
+ agent/HOST-STORE-OBSERVATION-HOLD.md      |  11 ++
+ agent/current_selection_wire.go           |  12 +-
+ agent/host_store_observation_hold.go      |  64 ++++++++++
+ agent/host_store_observation_hold_test.go | 146 ++++++++++++++++++++++
+ 4 files changed, 230 insertions(+), 3 deletions(-)
+ create mode 100644 agent/HOST-STORE-OBSERVATION-HOLD.md
+ create mode 100644 agent/host_store_observation_hold.go
+ create mode 100644 agent/host_store_observation_hold_test.go
+
+diff --git a/agent/HOST-STORE-OBSERVATION-HOLD.md b/agent/HOST-STORE-OBSERVATION-HOLD.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..eb55a5e484b9835150e34473b792831673b7e2c6
+--- /dev/null
++++ b/agent/HOST-STORE-OBSERVATION-HOLD.md
+@@ -0,0 +1,11 @@
++# Local host Store observation — HOLD, not host registration
++
++Effective prior Agent review c6d8beb3649e1d009cf44da71dc8dfef80a3dc98/treeac8712a68ba1faffb0773a2514d2742c3c8dd975. Actual source review: state.go: diskState stores schema_version=1 and operator-supplied HostID; Initialize refuses existing file and Open refuses missing/corrupt state; cmd/tp-agent/main.go initializes via explicit -init host label. There is no durable host registration, state lineage/daemon epoch, or daemon identity in this format. Existing stock status returns activation/preparation; prior selected-current observation requires the already-known host ID and active exact selected proof; it cannot independently discover host identity.
++
++Concrete installer boundary: tools/agent_host.py:81–85 and tools/plugin_install.py:178–180 initialize missing state.json with deterministic "host-" + container name. The same label can recur after state deletion/recreation or separate deployment; neither label, operator token, file timestamp, state contents/hash, Docker socket path nor new process ID establishes a durable registered daemon epoch or proves no prior history. No inspection or modification of actual user host, installer or Docker daemon.
++
++Proposed staged existing private POST /v1/status opt-in: exact request {"capability":"host-store-observation-v1"}. Authenticated by existing host/operator bearer, not tenant/actor. Response exact {ok:true,capability:"host-store-observation-v1",observation:{host_id,state_schema_version,scope:"local-store-only"}}. Reads actual Store with existing file lock/private validation, no state writes or new listener/route. No caller-supplied expected host, no epoch, no state/file/daemon fingerprint, no inventory or secret data. Scope label is explicit metadata, not authority. Missing/corrupt/invalid store 500 generic, invalid/duplicate/alias/unknown/trailing request 400, wrong/missing bearer 401, wrong method 405. Legacy status and previous selected-current/intent opt-ins unchanged.
++
++Tests compare exact host label/schema and response key set, auth/method/malformed refusal, legacy no extra fields, missing/corrupt store never recreates, journal unchanged and zero mock engine calls. Two independent synthetic stores with same deterministic label produce equal observations; separately provisioned different label is observed exactly, so independent registration owner can reject drift. Four focused tests (2 new + prior selected observation and intent private Unix tests) pass native ARM64 and emulated AMD64 in cached network-none/read-only isolated Alpine; no host Docker socket, no actual daemon/real device or installation.
++
++Next actual deployment prerequisite: separately authenticated operator/CE host registration with persistent distinct daemon epoch and installation/state lineage externally bound to trusted host deployment and authorized complete exclusive inspection, state loss/rebind/recovery and old-epoch revocation/CAS policy. CE must fail closed on absent/mismatched registration; this local readback cannot supply that source or affirm no-history. First-install negative gate remains HOLD; no further staged check can establish real registration without actual deployment integration. No remote/default/market action.
+diff --git a/agent/current_selection_wire.go b/agent/current_selection_wire.go
+index ecc05d7c3e6f3b92e6e952f4bd0dba3a2b78420f..0f3eea553ce45a7760db4dcfe1353593f505f20b 100644
+--- a/agent/current_selection_wire.go
++++ b/agent/current_selection_wire.go
+@@ -73,9 +73,15 @@ func (s *Service) tryCurrentSelectionStatus(w http.ResponseWriter, r *http.Reque
+ 	// Distinct opt-in readback, still behind the existing host bearer and
+ 	// POST checks. The strict decoder refuses duplicate/case-aliased fields.
+ 	var capability string
+-	if json.Unmarshal(fields["capability"], &capability) == nil && capability == prepareIntentReadbackCapability {
+-		s.servePrepareIntentReadback(w, raw)
+-		return true
++	if json.Unmarshal(fields["capability"], &capability) == nil {
++		switch capability {
++		case prepareIntentReadbackCapability:
++			s.servePrepareIntentReadback(w, raw)
++			return true
++		case hostStoreObservationCapability:
++			s.serveHostStoreObservation(w, raw)
++			return true
++		}
+ 	}
+ 	q, err := decodeCurrentSelectionStatus(raw)
+ 	if err != nil {
+diff --git a/agent/host_store_observation_hold.go b/agent/host_store_observation_hold.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..f04bd140f03560ef0f4ac997668473ac6c42154c
+--- /dev/null
++++ b/agent/host_store_observation_hold.go
+@@ -0,0 +1,64 @@
++//go:build linux
++
++package agent
++
++import (
++	"encoding/json"
++	"net/http"
++)
++
++const hostStoreObservationCapability = "host-store-observation-v1"
++
++type hostStoreObservation struct {
++	HostID             string `json:"host_id"`
++	StateSchemaVersion int    `json:"state_schema_version"`
++	Scope              string `json:"scope"`
++}
++type hostStoreStatusResponse struct {
++	OK          bool                 `json:"ok"`
++	Capability  string               `json:"capability"`
++	Observation hostStoreObservation `json:"observation"`
++}
++
++// Read actual durable local host label and schema under the existing Store
++// lock. HostID is operator-provisioned, can be reused or restored, and is NOT
++// a Docker daemon identity, physical host attestation, registration, epoch,
++// inventory or proof of absence. No derived epoch/fingerprint or state write.
++func (s *Store) observeHostStore() (hostStoreObservation, error) {
++	var out hostStoreObservation
++	if s == nil {
++		return out, ErrInvalidState
++	}
++	err := withLock(s.path, func() error {
++		d, e := load(s.path)
++		if e != nil {
++			return e
++		}
++		if !birthText(d.HostID, 256) {
++			return ErrInvalidState
++		}
++		out = hostStoreObservation{HostID: d.HostID, StateSchemaVersion: d.SchemaVersion, Scope: "local-store-only"}
++		return nil
++	})
++	return out, err
++}
++
++// Existing private bearer + POST checks precede this branch. No new route,
++// caller-supplied host ID, secret output, activation or daemon call.
++func (s *Service) serveHostStoreObservation(w http.ResponseWriter, raw []byte) {
++	var q struct {
++		Capability string `json:"capability"`
++	}
++	if len(raw) == 0 || len(raw) > 64*1024 || uniqueJSON(raw) != nil || !exactFields(raw, "capability") ||
++		json.Unmarshal(raw, &q) != nil || q.Capability != hostStoreObservationCapability {
++		write(w, http.StatusBadRequest, apiResponse{Error: "host store observation refused"})
++		return
++	}
++	out, e := s.store.observeHostStore()
++	if e != nil {
++		write(w, http.StatusInternalServerError, apiResponse{Error: "host store observation refused"})
++		return
++	}
++	w.Header().Set("Content-Type", "application/json")
++	_ = json.NewEncoder(w).Encode(hostStoreStatusResponse{OK: true, Capability: hostStoreObservationCapability, Observation: out})
++}
+diff --git a/agent/host_store_observation_hold_test.go b/agent/host_store_observation_hold_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..55bb37f0260e17740375d6850953a964d0c4328f
+--- /dev/null
++++ b/agent/host_store_observation_hold_test.go
+@@ -0,0 +1,146 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"encoding/json"
++	"net/http"
++	"net/http/httptest"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++)
++
++func TestHostStoreObservationExactAuthAndLegacy(t *testing.T) {
++	store, path := initialized(t)
++	mock := &selectionDocker{}
++	engine := &UnixDockerEngine{client: &http.Client{Transport: imageTransport(mock.roundTrip)}}
++	prep, err := newDockerPreparer(store, engine, nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	act := newActivator(store, prep, engine)
++	svc, err := NewService(store, prep, act, selectionBearer)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err = store.AcceptGeneration("another-instance", 7); err != nil {
++		t.Fatal(err)
++	}
++	before, _ := os.ReadFile(path)
++	body := []byte(`{"capability":"host-store-observation-v1"}`)
++	call := func(method, token string, raw []byte) *httptest.ResponseRecorder {
++		t.Helper()
++		req := httptest.NewRequest(method, "/v1/status", bytes.NewReader(raw))
++		if token != "" {
++			req.Header.Set("Authorization", "Bearer "+token)
++		}
++		w := httptest.NewRecorder()
++		svc.Handler().ServeHTTP(w, req)
++		return w
++	}
++	check := func() {
++		w := call("POST", selectionBearer, body)
++		var out hostStoreStatusResponse
++		if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &out) != nil || !out.OK || out.Capability != hostStoreObservationCapability ||
++			out.Observation.HostID != "host-reviewed-01" || out.Observation.StateSchemaVersion != 1 || out.Observation.Scope != "local-store-only" || !exactFields(w.Body.Bytes(), "ok", "capability", "observation") {
++			t.Fatal("exact host observation mismatch")
++		}
++		var fields map[string]json.RawMessage
++		if json.Unmarshal(w.Body.Bytes(), &fields) != nil || !exactFields(fields["observation"], "host_id", "state_schema_version", "scope") {
++			t.Fatal("unexpected host metadata")
++		}
++	}
++	check()
++	for _, token := range []string{"", "wrong-bearer"} {
++		if w := call("POST", token, body); w.Code != 401 || strings.Contains(w.Body.String(), "host_id") {
++			t.Fatal("unauthorized host observation")
++		}
++	}
++	if w := call("GET", selectionBearer, body); w.Code != 405 {
++		t.Fatal("wrong method accepted")
++	}
++	for _, bad := range []string{
++		`{"capability":"host-store-observation-v1","host_id":"caller-id"}`,
++		`{"capability":"host-store-observation-v1","epoch":"forged"}`,
++		`{"Capability":"host-store-observation-v1"}`,
++		`{"capability":"other","capability":"host-store-observation-v1"}`,
++		`{"capability":"host-store-observation-v1"}{}`,
++		`{"capability":"host-store-observation-v1"`,
++		`{"capability":"wrong-capability"}`,
++	} {
++		w := call("POST", selectionBearer, []byte(bad))
++		if w.Code != 400 || strings.Contains(w.Body.String(), "host_id") {
++			t.Fatal("invalid opt-in accepted", w.Code)
++		}
++	}
++	w := call("POST", selectionBearer, []byte(`{"instance":"another-instance"}`))
++	var legacy apiResponse
++	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &legacy) != nil || !legacy.OK || legacy.Activation == nil || strings.Contains(w.Body.String(), "host_id") {
++		t.Fatal("legacy status changed")
++	}
++	check()
++	after, _ := os.ReadFile(path)
++	if !bytes.Equal(before, after) || mock.count != 0 {
++		t.Fatal("observation modified store or engine")
++	}
++	if _, err = os.Stat(act.path); !os.IsNotExist(err) {
++		t.Fatal("created activation state")
++	}
++	// A missing/corrupt store must not be initialized or return any identity.
++	if err = os.Remove(path); err != nil {
++		t.Fatal(err)
++	}
++	if w = call("POST", selectionBearer, body); w.Code != 500 || strings.Contains(w.Body.String(), "host_id") {
++		t.Fatal("missing state accepted")
++	}
++	if _, err = os.Stat(path); !os.IsNotExist(err) {
++		t.Fatal("missing state recreated")
++	}
++	if err = os.WriteFile(path, []byte(`{"schema_version":1,"host_id":"host-reviewed-01"}`), 0600); err != nil {
++		t.Fatal(err)
++	}
++	if w = call("POST", selectionBearer, body); w.Code != 500 || strings.Contains(w.Body.String(), "host_id") {
++		t.Fatal("corrupt state accepted")
++	}
++}
++
++func TestHostStoreObservationSameLabelDoesNotProveEpoch(t *testing.T) {
++	a, _ := initialized(t)
++	// Two independently initialized private synthetic stores can use the
++	// same label. Their observable host label/schema are identical; no epoch
++	// can legitimately be inferred from this existing persistence format.
++	p := filepath.Join(t.TempDir(), "other.json")
++	if err := Initialize(p, "host-reviewed-01"); err != nil {
++		t.Fatal(err)
++	}
++	b, err := Open(p)
++	if err != nil {
++		t.Fatal(err)
++	}
++	x, err := a.observeHostStore()
++	if err != nil {
++		t.Fatal(err)
++	}
++	y, err := b.observeHostStore()
++	if err != nil || x != y {
++		t.Fatal("unexpected fabricated distinguishing metadata")
++	}
++	// A separately provisioned different label is read exactly; it is not
++	// silently substituted with an expected identity. Registration owner
++	// must decide how to reject host drift; no epoch can be inferred here.
++	changed := filepath.Join(t.TempDir(), "changed.json")
++	if err = Initialize(changed, "host-reviewed-02"); err != nil {
++		t.Fatal(err)
++	}
++	c, err := Open(changed)
++	if err != nil {
++		t.Fatal(err)
++	}
++	z, err := c.observeHostStore()
++	if err != nil || z.HostID != "host-reviewed-02" || z == x || z.StateSchemaVersion != x.StateSchemaVersion {
++		t.Fatal("host label drift not observed")
++	}
++}
+-- 
+2.40.0
+

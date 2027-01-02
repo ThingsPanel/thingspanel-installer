@@ -1,0 +1,323 @@
+diff --git a/agent/FIRST-SELECTION-ADMISSION-HOLD.md b/agent/FIRST-SELECTION-ADMISSION-HOLD.md
+new file mode 100644
+index 0000000..43b516c
+--- /dev/null
++++ b/agent/FIRST-SELECTION-ADMISSION-HOLD.md
+@@ -0,0 +1,54 @@
++# First-install selected admission: negative gate only (HOLD)
++Proposed internal query capability signed-entry-first-reservation-v1,
++exact host/instance/service/operation/request/current signed proof and
++target_generation=1. No old_generation/old identity: existing selected
++reservation schema requires a genuine old generation and old identity
++digest and cannot represent first install safely. No wire endpoint,
++durable affirmative reservation, generation acceptance, secret change,
++revoke or Docker call.
++
++Negative gate under existing prepare -> activation -> state locks checks
++valid exact scope/current signed proof, persisted watermark, activation
++records, any request/resource/reconciliation/preparation or prior
++selected reservation for same instance/operation, profiles and presence
++of secret namespace (never returns values). Malformed or conflicting
++history fails closed; exact local journal absence is explicitly
++ErrFirstHistoryUnverified, NOT affirmative authority. Existing ledger's
++validation and old reservation implementation unchanged.
++
++Why no safe positive receipt yet: a missing activation file loads an
++empty map and secret keys can be cleared. Host journal initialization is
++separate; re-registration/lost journal may conceal orphaned runtime.
++Container name preparationName(host,instance,requestKey) hashes the
++request key; current create path inspect-by-known-name refuses only that
++specific orphan, not unknown historic key/legacy name/network alias.
++A clean local journal is insufficient; no false old identity or proof
++digest from absence.
++
++Minimum authoritative prerequisites for any later affirmative reservation:
++* CE actual authenticated platform/tenant/actor/host/instance/service
++  binding, under durable checked CAS and never-provisioned row/identity/
++  historical operation/tombstone check. Explicit registered host epoch;
++  lost/reinitialized/reassigned host identity must not stand for absence.
++  Verify exactly once operation+request+gen1 and exact signed release pin.
++* Agent owner-authorized complete read-only runtime inventory on its
++  registered daemon/epoch, including stopped and unresolved containers,
++  all matching host/instance labels, deterministic prefixed names,
++  previously managed and legacy service names and network aliases; inspect
++  conflicting/ambiguous entries including unknown request keys, missing
++  labels or partial/inaccessible inventory as HOLD, not absence. Exact
++  single-host scope and no wildcard access to unrelated systems.
++* Only then separate first-only durable receipt bound to host epoch, CE
++  operation/identity and exact proof/inventory result, valid short expiry,
++  exclusive/idempotent lock and no prior identity. Secret/config staging
++  and gen1 acceptance must follow matching receipt; recheck authoritative
++  absence under scope/locks immediately before effect (race/unknown
++  reconciliation stops). Do not adopt an orphan or use receipt as
++  accepted historical evidence. This is a prerequisite, not implemented.
++
++Focused native ARM64/emulated AMD64 synthetic tests: genuinely initialized
++empty host still refuses with absence-unverified, malformed generation/
++operation and foreign/wrong proof deny, stored secret namespace and
++actual accepted watermark deny, genuine selected running synthetic state
++denies. No state/activation/secret bytes or mock engine count change.
++No real hardware, host Docker inventory or actual CE installation.
+diff --git a/agent/first_selection_admission_hold.go b/agent/first_selection_admission_hold.go
+new file mode 100644
+index 0000000..54d5295
+--- /dev/null
++++ b/agent/first_selection_admission_hold.go
+@@ -0,0 +1,151 @@
++//go:build linux
++
++package agent
++
++import (
++	"context"
++	"errors"
++	"strings"
++)
++
++// Negative-only, internal first-install admission boundary. No endpoint,
++// durable affirmative reservation, new generation, or runtime mutation.
++// Absence from the local journal is not proof that the host has no orphan.
++const FirstSelectionReservationCapability = "signed-entry-first-reservation-v1"
++
++var ErrFirstHistoryUnverified = errors.New("first-install absence not independently verified; refuse reservation")
++
++type firstSelectionQuery struct {
++	Capability        string           `json:"capability"`
++	HostID            string           `json:"host_id"`
++	Instance          string           `json:"instance"`
++	ServiceIdentifier string           `json:"service_identifier"`
++	OperationID       string           `json:"operation_id"`
++	TargetGeneration  uint64           `json:"target_generation"`
++	RequestKey        string           `json:"request_key"`
++	Selection         SignedEntryProof `json:"selection"`
++}
++
++func (q firstSelectionQuery) valid() bool {
++	return q.Capability == FirstSelectionReservationCapability && valid(q.HostID) && len(q.HostID) <= 256 && q.TargetGeneration == 1 && q.Selection.valid() && q.Instance == q.Selection.PluginID && q.ServiceIdentifier == q.Selection.ServiceIdentifier && operationPattern.MatchString(q.OperationID) && operationPattern.MatchString(q.RequestKey)
++}
++
++// Nil means only that this local snapshot contains no conflicting instance
++// history; it MUST NOT be interpreted as affirmative first-install proof.
++func firstLedgerConflict(d diskState, a activationDisk, q firstSelectionQuery) error {
++	if !q.valid() {
++		return ErrPreparationPolicy
++	}
++	if validateState(d) != nil || a.Version != activationVersion || a.Instances == nil {
++		return ErrInvalidState
++	}
++	if d.HostID != q.HostID {
++		return ErrResourceConflict
++	}
++	if _, ok := d.MaxGeneration[q.Instance]; ok {
++		return ErrResourceConflict
++	}
++	if _, ok := a.Instances[q.Instance]; ok {
++		return ErrResourceConflict
++	}
++	for k, v := range a.Instances {
++		if v == nil || v.Instance != k {
++			return ErrInvalidState
++		}
++	}
++	resource := preparationResource(d.HostID, q.Instance)
++	if _, ok := d.Resources[resource]; ok {
++		return ErrResourceConflict
++	}
++	if _, ok := d.ReconciliationRequired[resource]; ok {
++		return ErrResourceConflict
++	}
++	for _, v := range d.Requests {
++		if v.Instance == q.Instance || v.Resource == resource {
++			return ErrResourceConflict
++		}
++	}
++	for _, v := range d.Resources {
++		if v.Instance == q.Instance {
++			return ErrResourceConflict
++		}
++	}
++	for _, v := range d.Preparations {
++		if v.Instance == q.Instance {
++			return ErrResourceConflict
++		}
++	}
++	for _, v := range d.SelectedReservations {
++		if v.Request.Instance == q.Instance || v.Request.OperationID == q.OperationID {
++			return ErrResourceConflict
++		}
++	}
++	return nil
++}
++
++// Checks exact signature-verified selection and local identity fences using
++// the established prepare -> activation -> state lock order. Even if all
++// checks pass, no existing authoritative inventory/CE absence proof exists.
++func (s *Service) checkFirstSelectionAdmission(ctx context.Context, q firstSelectionQuery) error {
++	if s == nil || s.activator == nil || s.store == nil || s.preparer == nil || s.catalog == nil || !q.valid() {
++		return ErrPreparationPolicy
++	}
++	unlock, err := s.lockPrepare(ctx, q.Instance)
++	if err != nil {
++		return err
++	}
++	defer unlock()
++	return withLock(s.activator.path, func() error {
++		a, err := s.activator.loadLocked()
++		if err != nil {
++			return err
++		}
++		return withLock(s.store.path, func() error {
++			d, err := load(s.store.path)
++			if err != nil {
++				return err
++			}
++			if err = firstLedgerConflict(d, a, q); err != nil {
++				return err
++			}
++			if err = ctx.Err(); err != nil {
++				return err
++			}
++			if _, err = s.catalog.selectExact(q.Selection); err != nil {
++				return err
++			}
++			// Static/recovered profile records are potential prior preparation
++			// evidence. Do not inspect or mutate their secret values.
++			s.preparer.profMu.RLock()
++			conflicting := false
++			for name, p := range s.preparer.profiles {
++				if name == q.Instance || strings.HasPrefix(name, q.Instance+".g") || (p.Selection != nil && p.Selection.PluginID == q.Instance) {
++					conflicting = true
++					break
++				}
++			}
++			s.preparer.profMu.RUnlock()
++			if conflicting {
++				return ErrResourceConflict
++			}
++			if s.preparer.secrets == nil {
++				return ErrFirstHistoryUnverified
++			}
++			ss := s.preparer.secrets
++			ss.mu.Lock()
++			data, err := ss.read()
++			_, existing := data[q.Instance]
++			ss.mu.Unlock()
++			if err != nil {
++				return err
++			}
++			if existing {
++				return ErrResourceConflict
++			}
++			if err = ctx.Err(); err != nil {
++				return err
++			}
++			return ErrFirstHistoryUnverified
++		})
++	})
++}
+diff --git a/agent/first_selection_admission_hold_test.go b/agent/first_selection_admission_hold_test.go
+new file mode 100644
+index 0000000..7ae9980
+--- /dev/null
++++ b/agent/first_selection_admission_hold_test.go
+@@ -0,0 +1,100 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"net/http"
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++func TestFirstAdmissionNeverPromotesLocalAbsence(t *testing.T) {
++	source, _, _ := selectedFixtureCatalog(t)
++	entries, err := source.Selections()
++	if err != nil || len(entries) != 1 {
++		t.Fatal("signed fixture")
++	}
++	store, _ := initialized(t) // actual never-used synthetic host journal
++	host, err := store.HostID()
++	if err != nil {
++		t.Fatal(err)
++	}
++	ss, err := OpenSecretStore(filepath.Join(t.TempDir(), "secrets.json"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	mock := &selectionDocker{}
++	engine := &UnixDockerEngine{client: &http.Client{Transport: imageTransport(mock.roundTrip)}}
++	prep, err := newDockerPreparer(store, engine, nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	act := newActivator(store, prep, engine)
++	svc, err := NewService(store, prep, act, selectionBearer)
++	if err != nil {
++		t.Fatal(err)
++	}
++	svc.EnableCatalog(source, ProfileBuilder{Secrets: ss, Network: "tp_net"})
++	proof := entries[0].proof
++	q := firstSelectionQuery{Capability: FirstSelectionReservationCapability, HostID: host, Instance: proof.PluginID, ServiceIdentifier: proof.ServiceIdentifier, TargetGeneration: 1, OperationID: "first-op", RequestKey: "first-key", Selection: proof}
++	checkUnchanged := func(want error, query firstSelectionQuery) {
++		before, _ := os.ReadFile(store.path)
++		priorAct, _ := os.ReadFile(act.path)
++		priorSecrets, _ := os.ReadFile(ss.path)
++		n := mock.count
++		err := svc.checkFirstSelectionAdmission(context.Background(), query)
++		if err == nil || (want != nil && !errors.Is(err, want)) {
++			t.Fatalf("unexpected first admission result: %v; want %v", err, want)
++		}
++		after, _ := os.ReadFile(store.path)
++		aa, _ := os.ReadFile(act.path)
++		sec, _ := os.ReadFile(ss.path)
++		if !bytes.Equal(before, after) || !bytes.Equal(priorAct, aa) || !bytes.Equal(priorSecrets, sec) || mock.count != n {
++			t.Fatal("negative gate mutated state or engine")
++		}
++	}
++	checkUnchanged(ErrFirstHistoryUnverified, q)
++	wrong := q
++	wrong.TargetGeneration = 2
++	checkUnchanged(ErrPreparationPolicy, wrong)
++	wrong = q
++	wrong.HostID = "foreign-host"
++	checkUnchanged(ErrResourceConflict, wrong)
++	wrong = q
++	wrong.Selection.Version = "99.0.0"
++	checkUnchanged(nil, wrong)
++	wrong = q
++	wrong.OperationID = ""
++	checkUnchanged(ErrPreparationPolicy, wrong)
++	// An orphaned namespace (regardless of value) is an actual conflict.
++	if err = ss.Put(q.Instance, "config/fixture", "synthetic"); err != nil {
++		t.Fatal(err)
++	}
++	checkUnchanged(ErrResourceConflict, q)
++	// Actual accepted watermark, with no preparation, is still prior history.
++	if err = store.AcceptGeneration(q.Instance, 1); err != nil {
++		t.Fatal(err)
++	}
++	checkUnchanged(ErrResourceConflict, q)
++}
++func TestFirstLedgerRejectsStartedSelectedHistory(t *testing.T) {
++	svc, _, _, _, engine, secrets, store, _, r := reservationFixture(t)
++	q := firstSelectionQuery{Capability: FirstSelectionReservationCapability, HostID: r.HostID, Instance: r.Instance, ServiceIdentifier: r.ServiceIdentifier, TargetGeneration: 1, OperationID: "first-op", RequestKey: "first-key", Selection: r.Selection}
++	before, _ := os.ReadFile(store.path)
++	a, _ := os.ReadFile(svc.activator.path)
++	s, _ := os.ReadFile(secrets.path)
++	n := engine.count
++	if err := svc.checkFirstSelectionAdmission(context.Background(), q); !errors.Is(err, ErrResourceConflict) {
++		t.Fatal("active history did not conflict", err)
++	}
++	after, _ := os.ReadFile(store.path)
++	aa, _ := os.ReadFile(svc.activator.path)
++	ss, _ := os.ReadFile(secrets.path)
++	if !bytes.Equal(before, after) || !bytes.Equal(a, aa) || !bytes.Equal(s, ss) || engine.count != n {
++		t.Fatal("history refusal mutated state")
++	}
++}

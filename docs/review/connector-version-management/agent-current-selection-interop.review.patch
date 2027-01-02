@@ -1,0 +1,214 @@
+diff --git a/agent/CURRENT-SELECTION-INTEROP-HOLD.md b/agent/CURRENT-SELECTION-INTEROP-HOLD.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..e6f7653279ed779f7c73d9d08b89405ae28c061b
+--- /dev/null
++++ b/agent/CURRENT-SELECTION-INTEROP-HOLD.md
+@@ -0,0 +1,42 @@
++# Opt-in actual cross-process Unix wire fixture (review only)
++Test-only companion for Agent 778428b7e706fbfb77102c6377faa09a40d81470
++and CE typed client 39c338212a851428ff884d7cc607b477b067b578. CE test
++checkpoint b7cd20e1b153db0d4a5acb865a7cf7f87137946e. No production code,
++real user credential/token, host Docker socket, live device, public
++endpoint, default catalogue, installer deployment or historical receipt.
++
++Agent creates two real Unix listeners (mode0600), in a private 0700
++directory, with its actual Service.Handler. Selected instance genuinely
++goes through verified synthetic signed selection, prepare/grant/activate
++on existing fake engine, and catalog is then refreshed without changing
++old bound proof. Separate legacy instance genuinely prepares through the
++ordinary legacy endpoint, grants and activates, with no persisted
++selection; it cannot supply historical or selected evidence. All
++generated fixture files and random prefix-marked synthetic bearer use
++0600. The CE test process reads query and expected observation from
++fixture.json (expected obtained from actual Agent internal observation)
++and uses actual UnixAgent selected observer, not mock response JSON.
++
++In one cached Alpine3.21 native ARM64 Linux container, no network, read-only
++root filesystem, tmpfs /tmp, no host sockets, mount two exact test
++executables read-only. Set TP_TEST_INTEROP_LOCAL=isolated-container and
++TP_TEST_INTEROP_DIR=/tmp/tp819-interop. mkdir mode0700, invoke Agent
++-test.run '^TestCurrentSelectionInteropServe$' in background, wait for
++ready marker, execute CE -test.run '^TestCurrentObservationAgentServiceInterop$',
++touch done, wait for Agent, require both exit0; container --rm discards
++all private fixture state. Tests must not be enabled outside disposable
++local test container. Normal test run skips this opt-in fixture.
++
++Actual result: both processes exit0, exact selected proof and scope
++observed via real temporary Unix wire; wrong bearer rejected, empty token
++refused by CE client before wire, wrong host/key/grant/gen/signed proof
++and true legacy absent persisted proof rejected. CE re-read exact selected
++observation unchanged after denials; Agent compared state/activation/
++secret bytes and fake-engine operation count for BOTH instances unchanged.
++No secrets or fixture payload in sanitized output. Actual transcript SHA256
++6623b715697dfdc7ced9cbc702382b6787c758d9c3232a4f8cd0b5ca3988f8b6.
++Agent ARM64 binary SHA dd6e12bc968deb77d209447f54eda6712aa8b14a172d94a8caeffe2a86ce6824;
++CE ARM64 binary SHA ef44ee0e87bc11335f67511a49133ab3aa365c05638c74c5d3c1ba76d22ff1a4.
++This proves actual selected observation wire compatibility only, not actual
++CE install transaction, authenticated tenant/time, historical readback or
++real hardware acceptance. No cross-process atomicity inferred.
+diff --git a/agent/current_selection_interop_test.go b/agent/current_selection_interop_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..5d2f3de091643ca5a1625922d975587bd46fc935
+--- /dev/null
++++ b/agent/current_selection_interop_test.go
+@@ -0,0 +1,160 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"context"
++	"crypto/rand"
++	"encoding/hex"
++	"encoding/json"
++	"net"
++	"net/http"
++	"os"
++	"path/filepath"
++	"syscall"
++	"testing"
++	"time"
++)
++
++// Opt-in cross-process fixture only. Actual Agent Handler, actual synthetic
++// selected/legacy prepared states, no Docker socket or real tenant.
++func TestCurrentSelectionInteropServe(t *testing.T) {
++	dir := os.Getenv("TP_TEST_INTEROP_DIR")
++	if dir == "" || os.Getenv("TP_TEST_INTEROP_LOCAL") != "isolated-container" {
++		t.Skip("private cross-process fixture not requested")
++	}
++	if !filepath.IsAbs(dir) || filepath.Clean(dir) != dir {
++		t.Fatal("absolute private fixture directory required")
++	}
++	st, err := os.Lstat(dir)
++	if err != nil || !st.IsDir() || st.Mode().Perm() != 0700 || st.Sys().(*syscall.Stat_t).Uid != uint32(os.Getuid()) {
++		t.Fatal("private fixture directory required")
++	}
++	write := func(name string, data []byte) {
++		f, e := os.OpenFile(filepath.Join(dir, name), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0600)
++		if e != nil {
++			t.Fatal(e)
++		}
++		if _, e = f.Write(data); e != nil {
++			f.Close()
++			t.Fatal(e)
++		}
++		if e = f.Close(); e != nil {
++			t.Fatal(e)
++		}
++	}
++	serve := func(name string, svc *Service) {
++		path := filepath.Join(dir, name)
++		if _, e := os.Lstat(path); !os.IsNotExist(e) {
++			t.Fatal("socket path exists")
++		}
++		mask := syscall.Umask(0177)
++		ln, e := net.Listen("unix", path)
++		syscall.Umask(mask)
++		if e != nil {
++			t.Fatal(e)
++		}
++		s, e := os.Stat(path)
++		if e != nil || s.Mode().Perm() != 0600 || s.Mode()&os.ModeSocket == 0 {
++			ln.Close()
++			t.Fatal("socket must be 0600")
++		}
++		server := &http.Server{Handler: svc.Handler(), ReadHeaderTimeout: 5 * time.Second}
++		t.Cleanup(func() { server.Close(); ln.Close(); os.Remove(path) })
++		go server.Serve(ln)
++	}
++	svc, _, _, _, engine, secrets, store, _, r := reservationFixture(t)
++	a, e := svc.activator.Status(r.Instance)
++	if e != nil {
++		t.Fatal(e)
++	}
++	disk, e := load(store.path)
++	if e != nil {
++		t.Fatal(e)
++	}
++	p := disk.Preparations[r.Instance+"\x00"+a.RequestKey]
++	q := currentSelectionQuery{HostID: r.HostID, Instance: r.Instance, Generation: a.Generation, RequestKey: a.RequestKey, GrantID: a.GrantID, Proof: *p.Profile.Selection}
++	expected, e := svc.observeCurrentSelection(context.Background(), q)
++	if e != nil {
++		t.Fatal(e)
++	}
++	// Separate genuine legacy preparation through existing legacy endpoint,
++	// then grant/activate through actual existing Agent methods. It has no
++	// persisted signed selection; supplied catalog proof must not be inferred.
++	legacy, source, _, _, legacyEngine, legacySecrets, legacyStore := selectionService(t)
++	old := selectionRequest(t, source)
++	legacyBody, _ := json.Marshal(apiRequest{Instance: old.Instance, Generation: old.Generation, RequestKey: old.RequestKey, Profile: old.Profile, IdentityToken: old.IdentityToken, Values: old.Values, ServiceIdentifier: old.ServiceIdentifier})
++	if w := selectionRPC(legacy, "/v1/prepare", legacyBody, true); w.Code != 200 {
++		t.Fatalf("legacy prepare denied: %d %s", w.Code, w.Body.String())
++	}
++	if _, e = legacy.activator.Grant(context.Background(), old.Instance, old.Generation, old.RequestKey, "grant-legacy", 10*time.Minute); e != nil {
++		t.Fatal(e)
++	}
++	la, e := legacy.activator.Activate(context.Background(), old.Instance, old.Generation, old.RequestKey)
++	if e != nil || !la.Started {
++		t.Fatal("legacy start refused", e)
++	}
++	lh, e := legacyStore.HostID()
++	if e != nil {
++		t.Fatal(e)
++	}
++	lq := currentSelectionQuery{HostID: lh, Instance: old.Instance, Generation: old.Generation, RequestKey: old.RequestKey, GrantID: la.GrantID, Proof: old.Selection}
++	ld, e := load(legacyStore.path)
++	if e != nil || ld.Preparations[old.Instance+"\x00"+old.RequestKey].Profile.Selection != nil {
++		t.Fatal("legacy unexpectedly has selection")
++	}
++	if _, e = legacy.observeCurrentSelection(context.Background(), lq); e == nil {
++		t.Fatal("legacy observation accepted")
++	}
++	// Snapshot before the cross-process observer accesses either service.
++	files := []string{store.path, svc.activator.path, secrets.path, legacyStore.path, legacy.activator.path, legacySecrets.path}
++	before := make([][]byte, len(files))
++	for i, f := range files {
++		before[i], e = os.ReadFile(f)
++		if e != nil {
++			t.Fatal(e)
++		}
++	}
++	n, ln := engine.count, legacyEngine.count
++	var nonce [24]byte
++	if _, e = rand.Read(nonce[:]); e != nil {
++		t.Fatal(e)
++	}
++	token := "tp819-interop-fixture-" + hex.EncodeToString(nonce[:])
++	svc.token = []byte(token)
++	legacy.token = []byte(token)
++	serve("agent.sock", svc)
++	serve("legacy.sock", legacy)
++	write("agent-token", []byte(token))
++	fixture, e := json.Marshal(struct {
++		Query       currentSelectionQuery       `json:"query"`
++		Expected    currentSelectionObservation `json:"expected"`
++		LegacyQuery currentSelectionQuery       `json:"legacy_query"`
++	}{q, expected, lq})
++	if e != nil {
++		t.Fatal(e)
++	}
++	write("fixture.json", fixture)
++	write("ready", []byte("ready\n"))
++	deadline := time.Now().Add(90 * time.Second)
++	for {
++		if _, e = os.Stat(filepath.Join(dir, "done")); e == nil {
++			break
++		}
++		if time.Now().After(deadline) {
++			t.Fatal("cross-process fixture timeout")
++		}
++		time.Sleep(50 * time.Millisecond)
++	}
++	for i, f := range files {
++		after, e := os.ReadFile(f)
++		if e != nil || !bytes.Equal(before[i], after) {
++			t.Fatal("interop observation mutated ledger/secret")
++		}
++	}
++	if engine.count != n || legacyEngine.count != ln {
++		t.Fatal("interop observation invoked engine")
++	}
++	t.Log("PASS actual host-local socket selected and legacy fixture, no ledger/secret/engine mutation")
++}

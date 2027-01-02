@@ -1,0 +1,168 @@
+From f1a1bbf3489caced8740ae17a190f7d84e635338 Mon Sep 17 00:00:00 2001
+From: zjhong <zjhong@gmail.com>
+Date: Wed, 30 Dec 2026 17:33:44 +0800
+Subject: [PATCH] Add opt-in independent synthetic Agent intent-only interop
+ fixture
+
+---
+ ...pare_operation_intent_interop_hold_test.go | 148 ++++++++++++++++++
+ 1 file changed, 148 insertions(+)
+ create mode 100644 agent/prepare_operation_intent_interop_hold_test.go
+
+diff --git a/agent/prepare_operation_intent_interop_hold_test.go b/agent/prepare_operation_intent_interop_hold_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..3d963e0ddc6d67ba33e5e97940f9e4afa2118a4c
+--- /dev/null
++++ b/agent/prepare_operation_intent_interop_hold_test.go
+@@ -0,0 +1,148 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"context"
++	"crypto/rand"
++	"encoding/hex"
++	"encoding/json"
++	"errors"
++	"net"
++	"net/http"
++	"os"
++	"path/filepath"
++	"syscall"
++	"testing"
++	"time"
++)
++
++// Explicit separate-process synthetic fixture only. Never opens Docker host
++// socket, existing state, real owner credentials or production listener.
++func TestPrepareIntentInteropServe(t *testing.T) {
++	dir := os.Getenv("TP_TEST_PREPARE_INTENT_INTEROP_DIR")
++	if dir == "" || os.Getenv("TP_TEST_PREPARE_INTENT_INTEROP_LOCAL") != "isolated-container" {
++		t.Skip("isolated private fixture not requested")
++	}
++	if dir != "/tmp/tp819-prepare-intent-interop" {
++		t.Fatal("wrong fixture path")
++	}
++	info, err := os.Lstat(dir)
++	if err != nil || !info.IsDir() || info.Mode().Perm() != 0700 || info.Sys().(*syscall.Stat_t).Uid != uint32(os.Geteuid()) {
++		t.Fatal("private fixture directory required")
++	}
++	rows, err := os.ReadDir(dir)
++	if err != nil || len(rows) != 0 {
++		t.Fatal("fixture directory must be empty")
++	}
++	writeFixture := func(name string, b []byte) {
++		t.Helper()
++		f, e := os.OpenFile(filepath.Join(dir, name), os.O_WRONLY|os.O_CREATE|os.O_EXCL|syscall.O_NOFOLLOW, 0600)
++		if e != nil {
++			t.Fatal("fixture file create failed")
++		}
++		if _, e = f.Write(b); e != nil {
++			f.Close()
++			t.Fatal("fixture file write failed")
++		}
++		if e = f.Close(); e != nil {
++			t.Fatal("fixture file close failed")
++		}
++	}
++	store, path, request := prepareIntentFixture(t)
++	receipt, err := store.recordPrepareOperationIntent(request)
++	if err != nil {
++		t.Fatal("synthetic intent append failed")
++	}
++	if err = store.AcceptGeneration(request.Reservation.Instance, request.Reservation.TargetGeneration+1); err != nil {
++		t.Fatal("synthetic generation supersede failed")
++	}
++	reopened, err := Open(path)
++	if err != nil {
++		t.Fatal("synthetic state reopen failed")
++	}
++	before, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal("synthetic state read failed")
++	}
++	mock := &selectionDocker{}
++	engine := &UnixDockerEngine{client: &http.Client{Transport: imageTransport(mock.roundTrip)}}
++	prep, err := newDockerPreparer(reopened, engine, nil)
++	if err != nil {
++		t.Fatal("synthetic prepare adapter init failed")
++	}
++	act := newActivator(reopened, prep, engine)
++	random := make([]byte, 32)
++	if _, err = rand.Read(random); err != nil {
++		t.Fatal("fixture randomness failed")
++	}
++	token := "tp819-interop-fixture-" + hex.EncodeToString(random)
++	svc, err := NewService(reopened, prep, act, token)
++	if err != nil {
++		t.Fatal("synthetic service init failed")
++	}
++	// The trusted test expectation is captured from actual persisted intent
++	// creation, separate from the future wire response. CE verifies its hash
++	// and immutable fields independently. The server never supplies a result
++	// as its own expected value after the query.
++	expectation := struct {
++		Request           prepareIntentRequest `json:"request"`
++		OldIdentitySHA256 string               `json:"old_identity_sha256"`
++		ReceiptSHA256     string               `json:"receipt_sha256"`
++	}{request, receipt.OldIdentitySHA256, receipt.ReceiptSHA256}
++	raw, err := json.Marshal(expectation)
++	if err != nil {
++		t.Fatal("fixture expectation serialization failed")
++	}
++	writeFixture("token", []byte(token))
++	writeFixture("expectation.json", raw)
++	socket := filepath.Join(dir, "status.sock")
++	mask := syscall.Umask(0177)
++	ln, err := net.Listen("unix", socket)
++	syscall.Umask(mask)
++	if err != nil {
++		t.Fatal("private socket listener failed")
++	}
++	defer ln.Close()
++	info, err = os.Lstat(socket)
++	if err != nil || info.Mode()&os.ModeSocket == 0 || info.Mode().Perm() != 0600 {
++		t.Fatal("socket must be private 0600")
++	}
++	srv := &http.Server{Handler: svc.Handler(), ReadHeaderTimeout: time.Second}
++	done := make(chan error, 1)
++	go func() { done <- srv.Serve(ln) }()
++	defer srv.Close()
++	writeFixture("ready", nil)
++	deadline := time.Now().Add(90 * time.Second)
++	for {
++		info, err = os.Lstat(filepath.Join(dir, "done"))
++		if err == nil {
++			if !info.Mode().IsRegular() || info.Mode().Perm() != 0600 || info.Size() != 0 ||
++				info.Sys().(*syscall.Stat_t).Uid != uint32(os.Geteuid()) {
++				t.Fatal("invalid completion sentinel")
++			}
++			break
++		}
++		if !errors.Is(err, os.ErrNotExist) || time.Now().After(deadline) {
++			t.Fatal("fixture completion timeout/refusal")
++		}
++		time.Sleep(25 * time.Millisecond)
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	defer cancel()
++	if err = srv.Shutdown(ctx); err != nil {
++		t.Fatal("fixture shutdown failed")
++	}
++	if err = <-done; !errors.Is(err, http.ErrServerClosed) {
++		t.Fatal("fixture listener did not close")
++	}
++	after, err := os.ReadFile(path)
++	if err != nil || !bytes.Equal(before, after) || mock.count != 0 {
++		t.Fatal("fixture journal or synthetic engine modified")
++	}
++	if _, err = os.Stat(act.path); !os.IsNotExist(err) {
++		t.Fatal("unexpected activation record")
++	}
++	t.Log("private Unix Agent intent-only server: durable state unchanged; no activation or synthetic engine calls")
++}
+-- 
+2.40.0
+

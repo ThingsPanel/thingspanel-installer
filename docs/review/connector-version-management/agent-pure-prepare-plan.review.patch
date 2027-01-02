@@ -1,0 +1,418 @@
+From 7a90cf686790a62505589c5aea8d1e4ab18e8f29 Mon Sep 17 00:00:00 2001
+From: zjhong <zjhong@gmail.com>
+Date: Wed, 30 Dec 2026 17:43:14 +0800
+Subject: [PATCH] Review pure selected Prepare placeholder plan without secret
+ writes
+
+---
+ agent/PURE-SELECTED-PREPARE-PLAN-HOLD.md      |   9 +
+ agent/pure_selected_prepare_plan_hold.go      | 162 ++++++++++++++
+ agent/pure_selected_prepare_plan_hold_test.go | 211 ++++++++++++++++++
+ 3 files changed, 382 insertions(+)
+ create mode 100644 agent/PURE-SELECTED-PREPARE-PLAN-HOLD.md
+ create mode 100644 agent/pure_selected_prepare_plan_hold.go
+ create mode 100644 agent/pure_selected_prepare_plan_hold_test.go
+
+diff --git a/agent/PURE-SELECTED-PREPARE-PLAN-HOLD.md b/agent/PURE-SELECTED-PREPARE-PLAN-HOLD.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0287bbcc496b13383288e9130b3bfd6f4e2b2839
+--- /dev/null
++++ b/agent/PURE-SELECTED-PREPARE-PLAN-HOLD.md
+@@ -0,0 +1,9 @@
++# Pure selected Prepare structural plan — HOLD
++
++Exact prior Agent b3c9cbf92ade5b128aad8801bb7a4fb5770e487c/tree d5e2e0e496d6c3686a473db0aebc14c7ae07b703. This is an unregistered alternative pure planning helper for an existing selected replacement transition only; legacy ProfileBuilder.Build and selected/runtime paths unchanged. No actual Prepare, identity/token issuance, SecretStore mutation, runtime registration, image pull, socket or external device in the new planning helpers.
++
++- Source boundary: service_selection.go:293–342 resolves current signed entry then calls prepareCatalogEntry, service.go:201–225; ProfileBuilder.Build in catalog.go:235–309 writes stack/generated/identity secrets prior to profile validation or actual create intent. The new helper selects exact current signature-verified catalog proof, follows the legacy deterministic env ordering (signed static env, sorted stack targets, generated keys, sorted user/default/optional fields, per-generation identity and service identifier), and derives exactly the existing placeholder-profile host/request preparationDigest, deterministic container name and resource. No secret-store pointer, token, credential values, IO callback or engine argument; only signed source read and typed structural inputs. No guessed secret value or digest over actual credential contents.
++- Input authority still needed: independently reviewed host/instance/service/CE op/target generation, authenticated opaque identity record ID and authority-context digest, explicit exhaustive secret-field presence snapshot (including absent optional fields), exact present signed stack source keys, operator-approved actual network, freshly inspected pinned image config/complete env baseline, public values under confirmed non-secret manifest fields. Generated placeholders describe future authorized generation; no generation/creation here. Presence bits, digest/identity syntax, and a signature alone are **not** caller or credential authority. The trusted owner/secret authority must bind these presence and versioned opaque references to this exact generation/op, recheck current before effect; caller cannot submit arbitrary bits. Missing/incomplete source or credential evidence refuses; no live claims.
++- Signed static or public user placeholders are refused; user keys unknown/secret denied, mandatory missing/default/invalid public fields denied, missing/extra secret or stack reference denied, duplicate env across groups rejected by existing profile validator, bounded generated lengths, invalid/missing network, wrong image, unknown nil/duplicate pinned baseline rejected. Exact proof verified from current source incl expiry and image identity. Explicit planned digest must equal independently expected intent; alternate environment/network/selection changes digest. Opaque identity and authority references must match expected fields, not derived from prep hash. Existing secret placeholders mean this digest does NOT prove credential value/broker identity or complete resolved runtime config. New strict observation validator and actual causal create receipt remain distinct.
++- Tests: signature-verified synthetic fixture including stack/required and optional site secret, generated field/default public field; pure plan produces no files and signed catalog unchanged. Separately, after the pure plan, existing legacy Build on a different synthetic temporary store uses literal fixture credentials and no actual identity issuance/engine as exact comparison oracle: full profile, digest, resource/name match. Three focused tests plus scoped negatives (19 cases, wrong expected digest/opaque refs, expired proof, signed cross-group env duplication). Both native ARM64 and emulated AMD64 executables pass in cached disposable Alpine network-none container with no host socket. No real acceptance, completion, release or historical claim.
++- Future integration must obtain trusted current owner/identity inventory, persist operation-scoped pure plan and credential phase before any side effect, separate secret commit from plan, exact input check and old-path fence under existing locks, then durable dispatch and actual daemon acknowledgment/strict observed result. No production registration or new endpoint until those prerequisites are verified.
+diff --git a/agent/pure_selected_prepare_plan_hold.go b/agent/pure_selected_prepare_plan_hold.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..1082d6a4738f5a01bde68535c0fa99abdb3640fa
+--- /dev/null
++++ b/agent/pure_selected_prepare_plan_hold.go
+@@ -0,0 +1,162 @@
++//go:build linux
++
++package agent
++
++import (
++	"fmt"
++	"sort"
++)
++
++// No credential values, store handles, callbacks, or identity token enter this
++// staged plan. The explicit owner references must be supplied from separately
++// authenticated, generation-scoped inventory/identity authority. Matching
++// fields and presence bits alone cannot establish that authority.
++type selectedPlanReferences struct {
++	HostID, Instance, ServiceIdentifier, OperationID string
++	Generation                                       uint64
++	IdentityRecordID, AuthorityContextSHA256         string
++	ConfigSecretPresent                              map[string]bool // exactly all declared secret fields, incl optional false
++	StackSourcePresent                               map[string]bool // exactly all distinct signed stack source keys, all true
++}
++
++type selectedStructuralPlan struct {
++	Profile           PreparationProfile
++	PreparationSHA256 string
++	ContainerName     string
++	Resource          string
++}
++
++// deriveSelectedStructuralPlan reselects one current signed entry and derives
++// exact placeholder profile semantics. It reads only the signed catalog; the
++// pinned image inspection metadata and operator-approved network are explicit
++// inputs. It neither invokes ProfileBuilder.Build nor opens/reads/writes a
++// SecretStore, generates keys, contacts Docker, or accepts any generation.
++func deriveSelectedStructuralPlan(source *CatalogSource, r SelectedReservationRequest, refs selectedPlanReferences, values map[string]string, approvedNetwork string, image dockerImage) (selectedStructuralPlan, error) {
++	var out selectedStructuralPlan
++	if source == nil || !r.valid() || refs.HostID != r.HostID || refs.Instance != r.Instance ||
++		refs.ServiceIdentifier != r.ServiceIdentifier || refs.OperationID != r.OperationID ||
++		refs.Generation != r.TargetGeneration || !operationPattern.MatchString(refs.IdentityRecordID) ||
++		!validHexID(refs.AuthorityContextSHA256) || approvedNetwork == "" || !validPreparationNetwork(approvedNetwork) {
++		return out, ErrPreparationPolicy
++	}
++	e, err := source.selectExact(r.Selection)
++	if err != nil {
++		return out, err
++	}
++	for k := range values {
++		spec, ok := e.EnvUser[k]
++		if !ok || spec.Secret {
++			return out, ErrPreparationPolicy
++		}
++	}
++	if hasPlaceholder(e.Env) {
++		return out, ErrPreparationPolicy
++	}
++	env := append([]string{}, e.Env...)
++	targets := make([]string, 0, len(e.EnvFromStack))
++	needStack := map[string]bool{}
++	for target, sourceKey := range e.EnvFromStack {
++		if !validEnvKey(target) || !validEnvKey(sourceKey) {
++			return out, ErrPreparationPolicy
++		}
++		targets = append(targets, target)
++		needStack[sourceKey] = true
++	}
++	if len(refs.StackSourcePresent) != len(needStack) {
++		return out, ErrPreparationPolicy
++	}
++	for key := range needStack {
++		if !refs.StackSourcePresent[key] {
++			return out, ErrPreparationPolicy
++		}
++	}
++	sort.Strings(targets)
++	for _, k := range targets {
++		env = append(env, k+"="+secretPrefix+"stack/"+k)
++	}
++	generated := make([]string, 0, len(e.EnvGenerated))
++	for k, length := range e.EnvGenerated {
++		if !validEnvKey(k) || length <= 0 || length > 8192 {
++			return out, ErrPreparationPolicy
++		}
++		generated = append(generated, k)
++	}
++	sort.Strings(generated)
++	for _, k := range generated {
++		env = append(env, k+"="+secretPrefix+"generated/"+k)
++	}
++	user := make([]string, 0, len(e.EnvUser))
++	needSecrets := map[string]bool{}
++	for k, spec := range e.EnvUser {
++		user = append(user, k)
++		if spec.Secret {
++			needSecrets[k] = true
++		}
++	}
++	if len(refs.ConfigSecretPresent) != len(needSecrets) {
++		return out, ErrPreparationPolicy
++	}
++	for k := range needSecrets {
++		if _, ok := refs.ConfigSecretPresent[k]; !ok {
++			return out, ErrPreparationPolicy
++		}
++	}
++	sort.Strings(user)
++	for _, k := range user {
++		spec := e.EnvUser[k]
++		if spec.Secret {
++			if !refs.ConfigSecretPresent[k] {
++				if spec.Required {
++					return out, ErrPreparationPolicy
++				}
++				continue
++			}
++			env = append(env, k+"="+secretPrefix+"config/"+k)
++			continue
++		}
++		v := values[k]
++		if v == "" {
++			v = spec.Default
++		}
++		if v == "" {
++			if spec.Required {
++				return out, ErrPreparationPolicy
++			}
++			continue
++		}
++		if err := checkUserValue(spec, v); err != nil || hasPlaceholder([]string{k + "=" + v}) {
++			return out, ErrPreparationPolicy
++		}
++		env = append(env, k+"="+v)
++	}
++	env = append(env, e.tokenEnv()+"="+secretPrefix+fmt.Sprintf("identity/%d", r.TargetGeneration), "TP_PLUGIN_SERVICE_IDENTIFIER="+e.ServiceIdentifier())
++	proof := r.Selection
++	p := PreparationProfile{Name: fmt.Sprintf("%s.g%d", e.ID, r.TargetGeneration), ImageID: e.ImageID, Entrypoint: e.Entrypoint,
++		Args: append([]string{}, e.Args...), Network: approvedNetwork, NetworkAlias: e.NetworkAlias(), Env: env, ReviewedImageMetadata: true, Selection: &proof}
++	if !validPreparationProfile(p) || !safePreparationImage(image, p) || image.Config.Env == nil {
++		return out, ErrPreparationPolicy
++	}
++	if _, ok := strictEnvMap(image.Config.Env); !ok {
++		return out, ErrPreparationPolicy
++	}
++	request := PrepareContainerRequest{Instance: r.Instance, Generation: r.TargetGeneration, RequestKey: r.RequestKey, Profile: p.Name}
++	out = selectedStructuralPlan{Profile: p, PreparationSHA256: preparationDigest(r.HostID, request, p), ContainerName: preparationName(r.HostID, r.Instance, r.RequestKey), Resource: preparationResource(r.HostID, r.Instance)}
++	return out, nil
++}
++
++// Compare a separately expected intent hash and exact identity/authority
++// references. A successful match is structural only, not an affirmative
++// reservation, credential authorization, Create permission or completion.
++func checkSelectedStructuralPlan(source *CatalogSource, q prepareIntentRequest, refs selectedPlanReferences, values map[string]string, approvedNetwork string, image dockerImage) (selectedStructuralPlan, error) {
++	if !q.valid() || q.IdentityRecordID != refs.IdentityRecordID || q.AuthorityContextSHA256 != refs.AuthorityContextSHA256 {
++		return selectedStructuralPlan{}, ErrPreparationPolicy
++	}
++	p, err := deriveSelectedStructuralPlan(source, q.Reservation, refs, values, approvedNetwork, image)
++	if err != nil {
++		return selectedStructuralPlan{}, err
++	}
++	if p.PreparationSHA256 != q.PreparationSHA256 {
++		return selectedStructuralPlan{}, ErrResourceConflict
++	}
++	return p, nil
++}
+diff --git a/agent/pure_selected_prepare_plan_hold_test.go b/agent/pure_selected_prepare_plan_hold_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..eefff5a829054c9c7273ed7cfbf5bab19c9e08a8
+--- /dev/null
++++ b/agent/pure_selected_prepare_plan_hold_test.go
+@@ -0,0 +1,211 @@
++//go:build linux
++
++package agent
++
++import (
++	"bytes"
++	"crypto/ecdsa"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++)
++
++func purePlanFixture(t *testing.T) (*CatalogSource, *ecdsa.PrivateKey, map[string]any, SelectedReservationRequest, selectedPlanReferences, map[string]string, dockerImage) {
++	t.Helper()
++	source, key, doc := selectedFixtureCatalog(t)
++	e := doc["plugins"].([]any)[0].(map[string]any)
++	e["env_generated"] = map[string]any{"GENERATED_FIXTURE": 32}
++	e["env_user"].(map[string]any)["OPTIONAL_SECRET"] = map[string]any{"secret": true, "required": false}
++	e["env_user"].(map[string]any)["DEFAULT_FIELD"] = map[string]any{"secret": false, "required": false, "default": "test-default"}
++	writeSelectionFixture(t, source, key, doc)
++	rows, err := source.Selections()
++	if err != nil || len(rows) != 1 {
++		t.Fatal("signed fixture")
++	}
++	p := rows[0].proof
++	r := SelectedReservationRequest{Capability: SignedEntryReservationCapability, HostID: "fixture-host", Instance: p.PluginID, ServiceIdentifier: p.ServiceIdentifier,
++		OperationID: "fixture-op", OldGeneration: 1, TargetGeneration: 2, RequestKey: "fixture-key", Selection: p}
++	refs := selectedPlanReferences{HostID: r.HostID, Instance: r.Instance, ServiceIdentifier: r.ServiceIdentifier, OperationID: r.OperationID, Generation: r.TargetGeneration,
++		IdentityRecordID: "fixture-identity", AuthorityContextSHA256: strings.Repeat("a", 64), ConfigSecretPresent: map[string]bool{"SITE_ACCESS_SECRET": true, "OPTIONAL_SECRET": false},
++		StackSourcePresent: map[string]bool{"TP_PROTOCOL_MQTT_PASSWORD": true}}
++	image := dockerImage{ID: p.ImageID, OS: "linux", Config: dockerConfig{Env: []string{"PATH=/image", "IMAGE_BASE=fixture"}}}
++	return source, key, doc, r, refs, map[string]string{"SITE_BASE_URL": "http://site:8123"}, image
++}
++
++func TestPureSelectedPlanMatchesLegacyPlaceholderSemantics(t *testing.T) {
++	source, _, _, r, refs, values, image := purePlanFixture(t)
++	// The plan has no SecretStore/StackEnv/token parameter. Assert the
++	// directory is unchanged and no credential file exists during the plan.
++	dir := t.TempDir()
++	catalogBefore, _ := os.ReadFile(source.path)
++	sigBefore, _ := os.ReadFile(source.path + ".sig")
++	sourceDirBefore, _ := os.ReadDir(filepath.Dir(source.path))
++	p, err := deriveSelectedStructuralPlan(source, r, refs, values, "tp_test", image)
++	if err != nil {
++		t.Fatal("pure plan refused", err)
++	}
++	catalogAfter, _ := os.ReadFile(source.path)
++	sigAfter, _ := os.ReadFile(source.path + ".sig")
++	sourceDirAfter, _ := os.ReadDir(filepath.Dir(source.path))
++	if !bytes.Equal(catalogBefore, catalogAfter) || !bytes.Equal(sigBefore, sigAfter) || len(sourceDirBefore) != len(sourceDirAfter) {
++		t.Fatal("pure plan changed signed source")
++	}
++	before, err := os.ReadDir(dir)
++	if err != nil || len(before) != 0 {
++		t.Fatal("pure plan unexpectedly wrote a file")
++	}
++	q := prepareIntentRequest{Reservation: r, Phase: prepareIntentPhase, PreparationSHA256: p.PreparationSHA256, IdentityRecordID: refs.IdentityRecordID, AuthorityContextSHA256: refs.AuthorityContextSHA256}
++	if check, e := checkSelectedStructuralPlan(source, q, refs, values, "tp_test", image); e != nil || !reflect.DeepEqual(check, p) {
++		t.Fatal("exact plan mismatch")
++	}
++	// Legacy Build is a separate test oracle, AFTER the pure plan and only
++	// on this synthetic isolated store. The literal token and stack value
++	// are test fixtures, no authority/identity issuance or actual Prepare.
++	ss, e := OpenSecretStore(filepath.Join(dir, "legacy-oracle.json"))
++	if e != nil {
++		t.Fatal(e)
++	}
++	if e = ss.Put(r.Instance, "config/SITE_ACCESS_SECRET", testSecret); e != nil {
++		t.Fatal(e)
++	}
++	entry, e := source.selectExact(r.Selection)
++	if e != nil {
++		t.Fatal(e)
++	}
++	builder := ProfileBuilder{Secrets: ss, Network: "tp_test", StackEnv: func() (map[string]string, error) {
++		return map[string]string{"TP_PROTOCOL_MQTT_PASSWORD": mqttPass}, nil
++	}}
++	legacy, e := builder.Build(entry, r.Instance, r.TargetGeneration, values, identityToken)
++	if e != nil {
++		t.Fatal(e)
++	}
++	proof := r.Selection
++	legacy.Selection = &proof
++	if !reflect.DeepEqual(legacy, p.Profile) {
++		t.Fatal("pure plan differs from exact existing placeholder profile")
++	}
++	req := PrepareContainerRequest{Instance: r.Instance, Generation: r.TargetGeneration, RequestKey: r.RequestKey, Profile: legacy.Name}
++	if preparationDigest(r.HostID, req, legacy) != p.PreparationSHA256 || p.ContainerName != preparationName(r.HostID, r.Instance, r.RequestKey) || p.Resource != preparationResource(r.HostID, r.Instance) {
++		t.Fatal("legacy digest/name/resource mismatch")
++	}
++	for _, line := range p.Profile.Env {
++		if strings.Contains(line, testSecret) || strings.Contains(line, mqttPass) || strings.Contains(line, identityToken) {
++			t.Fatal("credential in pure plan")
++		}
++	}
++}
++
++func TestPureSelectedPlanRefusesMissingAuthorityInputsAndAmbiguity(t *testing.T) {
++	type edit func(*SelectedReservationRequest, *selectedPlanReferences, map[string]string, *string, *dockerImage)
++	cases := map[string]edit{
++		"wrong-proof": func(r *SelectedReservationRequest, _ *selectedPlanReferences, _ map[string]string, _ *string, _ *dockerImage) {
++			r.Selection.Version = "9.9.9"
++		},
++		"wrong-host": func(_ *SelectedReservationRequest, x *selectedPlanReferences, _ map[string]string, _ *string, _ *dockerImage) {
++			x.HostID = "foreign"
++		},
++		"wrong-operation": func(_ *SelectedReservationRequest, x *selectedPlanReferences, _ map[string]string, _ *string, _ *dockerImage) {
++			x.OperationID = "foreign"
++		},
++		"wrong-generation": func(_ *SelectedReservationRequest, x *selectedPlanReferences, _ map[string]string, _ *string, _ *dockerImage) {
++			x.Generation++
++		},
++		"missing-identity": func(_ *SelectedReservationRequest, x *selectedPlanReferences, _ map[string]string, _ *string, _ *dockerImage) {
++			x.IdentityRecordID = ""
++		},
++		"missing-authority": func(_ *SelectedReservationRequest, x *selectedPlanReferences, _ map[string]string, _ *string, _ *dockerImage) {
++			x.AuthorityContextSHA256 = ""
++		},
++		"missing-required-secret": func(_ *SelectedReservationRequest, x *selectedPlanReferences, _ map[string]string, _ *string, _ *dockerImage) {
++			x.ConfigSecretPresent["SITE_ACCESS_SECRET"] = false
++		},
++		"unknown-optional-secret": func(_ *SelectedReservationRequest, x *selectedPlanReferences, _ map[string]string, _ *string, _ *dockerImage) {
++			delete(x.ConfigSecretPresent, "OPTIONAL_SECRET")
++		},
++		"extra-secret-ref": func(_ *SelectedReservationRequest, x *selectedPlanReferences, _ map[string]string, _ *string, _ *dockerImage) {
++			x.ConfigSecretPresent["OTHER"] = true
++		},
++		"missing-stack-ref": func(_ *SelectedReservationRequest, x *selectedPlanReferences, _ map[string]string, _ *string, _ *dockerImage) {
++			delete(x.StackSourcePresent, "TP_PROTOCOL_MQTT_PASSWORD")
++		},
++		"missing-user-value": func(_ *SelectedReservationRequest, _ *selectedPlanReferences, v map[string]string, _ *string, _ *dockerImage) {
++			delete(v, "SITE_BASE_URL")
++		},
++		"raw-secret-value": func(_ *SelectedReservationRequest, _ *selectedPlanReferences, v map[string]string, _ *string, _ *dockerImage) {
++			v["SITE_ACCESS_SECRET"] = "synthetic"
++		},
++		"unknown-user-value": func(_ *SelectedReservationRequest, _ *selectedPlanReferences, v map[string]string, _ *string, _ *dockerImage) {
++			v["OTHER"] = "synthetic"
++		},
++		"bad-url": func(_ *SelectedReservationRequest, _ *selectedPlanReferences, v map[string]string, _ *string, _ *dockerImage) {
++			v["SITE_BASE_URL"] = "ftp://site"
++		},
++		"blank-network": func(_ *SelectedReservationRequest, _ *selectedPlanReferences, _ map[string]string, n *string, _ *dockerImage) {
++			*n = ""
++		},
++		"host-network": func(_ *SelectedReservationRequest, _ *selectedPlanReferences, _ map[string]string, n *string, _ *dockerImage) {
++			*n = "host"
++		},
++		"wrong-image": func(_ *SelectedReservationRequest, _ *selectedPlanReferences, _ map[string]string, _ *string, i *dockerImage) {
++			i.ID = "sha256:" + strings.Repeat("d", 64)
++		},
++		"missing-baseline": func(_ *SelectedReservationRequest, _ *selectedPlanReferences, _ map[string]string, _ *string, i *dockerImage) {
++			i.Config.Env = nil
++		},
++		"duplicate-baseline": func(_ *SelectedReservationRequest, _ *selectedPlanReferences, _ map[string]string, _ *string, i *dockerImage) {
++			i.Config.Env = append(i.Config.Env, "PATH=duplicate")
++		},
++	}
++	for name, mut := range cases {
++		t.Run(name, func(t *testing.T) {
++			source, _, _, r, refs, v, i := purePlanFixture(t)
++			n := "tp_test"
++			mut(&r, &refs, v, &n, &i)
++			if p, e := deriveSelectedStructuralPlan(source, r, refs, v, n, i); e == nil || p.PreparationSHA256 != "" {
++				t.Fatal("invalid plan accepted")
++			}
++		})
++	}
++	source, key, doc, r, refs, v, i := purePlanFixture(t)
++	p, e := deriveSelectedStructuralPlan(source, r, refs, v, "tp_test", i)
++	if e != nil {
++		t.Fatal(e)
++	}
++	q := prepareIntentRequest{Reservation: r, Phase: prepareIntentPhase, PreparationSHA256: "sha256:" + strings.Repeat("d", 64), IdentityRecordID: refs.IdentityRecordID, AuthorityContextSHA256: refs.AuthorityContextSHA256}
++	if _, e = checkSelectedStructuralPlan(source, q, refs, v, "tp_test", i); e == nil {
++		t.Fatal("wrong expected digest accepted")
++	}
++	q.PreparationSHA256 = p.PreparationSHA256
++	q.IdentityRecordID = "foreign"
++	if _, e = checkSelectedStructuralPlan(source, q, refs, v, "tp_test", i); e == nil {
++		t.Fatal("wrong opaque identity accepted")
++	}
++	q.IdentityRecordID = refs.IdentityRecordID
++	q.AuthorityContextSHA256 = strings.Repeat("b", 64)
++	if _, e = checkSelectedStructuralPlan(source, q, refs, v, "tp_test", i); e == nil {
++		t.Fatal("wrong authority digest accepted")
++	}
++	doc["expires_at"] = time.Now().Add(-time.Second).Unix()
++	writeSelectionFixture(t, source, key, doc)
++	if _, e = deriveSelectedStructuralPlan(source, r, refs, v, "tp_test", i); e == nil {
++		t.Fatal("expired signed proof accepted")
++	}
++}
++
++func TestPureSelectedPlanRejectsSignedDuplicateEnv(t *testing.T) {
++	source, key, doc, r, refs, values, image := purePlanFixture(t)
++	e := doc["plugins"].([]any)[0].(map[string]any)
++	e["env"] = []string{"LOG_LEVEL=info", "SITE_BASE_URL=http://conflict"}
++	writeSelectionFixture(t, source, key, doc)
++	rows, err := source.Selections()
++	if err != nil || len(rows) != 1 {
++		t.Fatal("fixture proof")
++	}
++	r.Selection = rows[0].proof
++	if _, err = deriveSelectedStructuralPlan(source, r, refs, values, "tp_test", image); err == nil {
++		t.Fatal("cross-group duplicate accepted")
++	}
++}
+-- 
+2.40.0
+

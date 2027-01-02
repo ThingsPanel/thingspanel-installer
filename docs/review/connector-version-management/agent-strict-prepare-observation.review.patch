@@ -1,0 +1,276 @@
+From b3c9cbf92ade5b128aad8801bb7a4fb5770e487c Mon Sep 17 00:00:00 2001
+From: zjhong <zjhong@gmail.com>
+Date: Wed, 30 Dec 2026 17:38:41 +0800
+Subject: [PATCH] Review strict selected Prepare structural observation without
+ completion
+
+---
+ agent/STRICT-PREPARE-OBSERVATION-HOLD.md      |  23 +++
+ agent/strict_prepare_observation_hold.go      |  83 +++++++++++
+ agent/strict_prepare_observation_hold_test.go | 134 ++++++++++++++++++
+ 3 files changed, 240 insertions(+)
+ create mode 100644 agent/STRICT-PREPARE-OBSERVATION-HOLD.md
+ create mode 100644 agent/strict_prepare_observation_hold.go
+ create mode 100644 agent/strict_prepare_observation_hold_test.go
+
+diff --git a/agent/STRICT-PREPARE-OBSERVATION-HOLD.md b/agent/STRICT-PREPARE-OBSERVATION-HOLD.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0ecd22fc9f94a8be509e2d20214d9d4a122209e1
+--- /dev/null
++++ b/agent/STRICT-PREPARE-OBSERVATION-HOLD.md
+@@ -0,0 +1,23 @@
++# Strict same-operation Prepare observation — HOLD
++
++Reviewed exact Agent f1a1bbf3489caced8740ae17a190f7d84e635338/tree8d2ac4efcf06fa95d0ad2fc15f523f1c27f386d9 with intent-only parent 7284397 and readback be5f962. This new helper is entirely unregistered and returns only a structural validation result, not a cryptographic receipt, completed phase, actual operation, current authorization or accepted installation.
++
++## Concrete causal boundary
++
++- service_selection.go:62–72,293–342 lacks CE operation/intent hash/authenticated authority/opaque identity fields and converts into legacy apiRequest. Existing start shortcut can return activation, not same-operation Prepare.
++- service.go:201–225 and catalog.go:235–309 mutate secrets in ProfileBuilder.Build before the create ledger. preparationDigest (prepare.go:300–307) binds host/request/profile but includes secret placeholders, not credential ownership. Split pure profile planning from credential mutation and bind independently authenticated exact identity. Existing intent digest syntax is not authentication.
++- prepare.go:337–410 saves durable create-only intent/reservation before one daemon create under Store lock. docker_prepare.go:211–225 verifies actual 201 and immutable ID, but ID is only in memory until queryLocked (466–486) writes. On uncertain create or crash before response persistence, queryLocked may accept a matching container by deterministic name/full config despite missing captured ID. That is not proof of causal same-op acknowledgment. Label "operation" hashes request key, not CE operation ID. Old rows and names are not a completion witness.
++- safePreparedContainer (prepare.go:532–558) checks config/security limits, but permits an empty Networks map; reviewed-metadata preparedEnvMatches (591–607) checks expected string presence but does not reject extra/duplicate environment keys.
++
++## Actual isolated prerequisite implemented
++
++strictSelectedPrepareObservation uses real existing dockerImage/containerPreparation/dockerContainer types, an explicitly supplied captured daemon create ID and trusted expected **resolved** preparation. It checks selected proof/image/profile identity, deterministic host-bound name, exact captured full ID and any already recorded ID, exact existing created/not-started/config/security checks, required one named network and alias and enabled networking. Environment is the exact merged immutable image baseline plus planned overrides; all keys must be valid and unique, missing/extra/duplicate/wrong values refuse. Missing nil baseline rejects; explicit empty baseline is allowed. Caller must freshly inspect the exact pinned image and resolve credentials via independently authorized plan; helper cannot prove provenance itself. No caller-supplied hash is promoted to authority, no secrets are returned/logged, no changes to legacy validation or any API, no effect, no completion method. Restricted to selected reviewed networked plugin preparations with explicit alias. Docker's implicit extra aliases are not considered authorization: the required exact alias must exist on the one correct network.
++
++## Minimal future same-op transaction (not implemented)
++
++1. Explicit negotiated selected Prepare request independently authenticated by CE tenant/actor, host registration and daemon epoch, immutable op/phase, target generation, request key, selected proof, exact intent receipt and opaque identity record + canonical authority-context reference. Agent verifies trusted issuer/audience/scope, current selected proof and pure planned preparation digest independently; no arbitrary digest or host bearer as tenant authority. Legacy and old selected v1 paths must refuse pending new-operation generation; no downgrade. Secret issuance/mutation separate durable phase, no inferred atomicity.
++2. Under existing per-instance preparation gate + Store lock, verify exact pre-recorded intent and authorize before effect; append durable same-op dispatch checkpoint (intent hash, approved authority/identity reference, one-use dispatch identity, epoch, resource/name, exact input digest) together with create-only preparation/request/resource using existing atomic writeState. Recheck ownership, exact prior absence/authorized scope, no conflicting legacy row, then the one actual create. No new dispatch on ambiguous retry.
++3. Persist actual 201 immutable response ID as same-op acknowledgment checkpoint before inspect. Crash/uncertain response before durable ID remains unresolved; never re-create or adopt from names/labels/full config. Only independently authoritative causal daemon receipt bound to exact dispatch+epoch could resolve. Once durable ID exists, fresh read of exact ID (or name inspect requiring exact ID) must pass strict validator, including independently established baseline/plan and current authority. No historical inference.
++4. Under same validated Store transaction, write exact prepared record and append immutable observed-phase witness (schema, phase, op/intent/dispatch/ack hashes, scope, signed proof, preparation digest, exact container ID/name and non-secret observation verdict/result hash). Fsync/rename/directory fsync before response. No raw environment/config/token or filesystem-derived historical timestamp. CE independently validates exact expected phase and CAS advances; Prepare is not activation/registration/health/accepted installation/release. Crash/ambiguity, wrong epoch or incomplete evidence remain HOLD.
++
++Only structural validator tests use controlled synthetic image and container metadata, not actual Docker or authority; fixture code never calls Prepare, host socket or engine. Native ARM64 and emulated AMD64 static tests executed in cached Alpine network-none read-only isolated container, no host socket. Two top-level tests (exact merged baseline/override and explicit empty baseline passes; 23 ambiguity negatives refuse). No real stock acceptance. No runtime integration, remote, default or market action.
+diff --git a/agent/strict_prepare_observation_hold.go b/agent/strict_prepare_observation_hold.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..6c4b8ec5cbec7f2f7e3dd6964cb843824290aa30
+--- /dev/null
++++ b/agent/strict_prepare_observation_hold.go
+@@ -0,0 +1,83 @@
++//go:build linux
++
++package agent
++
++import (
++	"fmt"
++	"strings"
++)
++
++// strictSelectedPrepareObservation is a staged, unregistered structural
++// validator only. The caller must separately prove capturedCreateID is from
++// the same authorized operation's durable create acknowledgement, and that
++// image is freshly inspected pinned config and resolved is its independently
++// authorized exact preparation plan. This function cannot establish either
++// provenance, effect dispatch, or any completion/acceptance receipt.
++func strictSelectedPrepareObservation(host, capturedCreateID string, resolved containerPreparation, image dockerImage, container dockerContainer) error {
++	p := resolved.Profile
++	if !valid(host) || len(host) > 256 || !validHexID(capturedCreateID) ||
++		resolved.ContainerName != preparationName(host, resolved.Instance, resolved.RequestKey) ||
++		resolved.Version != 1 || !valid(resolved.RequestKey) || len(resolved.RequestKey) > 128 || resolved.Generation == 0 ||
++		p.Name != fmt.Sprintf("%s.g%d", resolved.Instance, resolved.Generation) ||
++		!validImageID(resolved.PayloadHash) || !validPreparationProfile(p) || p.Selection == nil ||
++		resolved.Instance != p.Selection.PluginID || !p.ReviewedImageMetadata ||
++		p.Network == "" || p.NetworkAlias == "" || hasPlaceholder(p.Env) ||
++		(resolved.ContainerID != "" && resolved.ContainerID != capturedCreateID) ||
++		container.ID != capturedCreateID || !safePreparationImage(image, p) ||
++		// nil image environment is absent/unknown rather than a confirmed
++		// empty baseline. Explicit [] is allowed.
++		image.Config.Env == nil || container.Config.NetworkDisabled {
++		return ErrPreparationPolicy
++	}
++	// Existing checks cover exact captured immutable image, config, name,
++	// created/not-started state, and security limits. Reuse but do not change
++	// their legacy behavior; bind exact daemon acknowledgement ID here.
++	resolved.ContainerID = capturedCreateID
++	if !safePreparedContainer(container, resolved, host) {
++		return ErrPreparationPolicy
++	}
++	networks := container.NetworkSettings.Networks
++	endpoint, ok := networks[p.Network]
++	if !ok || len(networks) != 1 || !containsString(endpoint.Aliases, p.NetworkAlias) {
++		return ErrPreparationPolicy
++	}
++	baseline, ok := strictEnvMap(image.Config.Env)
++	if !ok {
++		return ErrPreparationPolicy
++	}
++	override, ok := strictEnvMap(preparationCreate(resolved, host).Env)
++	if !ok {
++		return ErrPreparationPolicy
++	}
++	// Docker create variables override the image's environment by key.
++	// Require exact merged keys/values, not merely presence of expected
++	// strings. Never return or log the maps or credential values.
++	for k, v := range override {
++		baseline[k] = v
++	}
++	actual, ok := strictEnvMap(container.Config.Env)
++	if !ok || len(actual) != len(baseline) {
++		return ErrPreparationPolicy
++	}
++	for k, v := range baseline {
++		if got, found := actual[k]; !found || got != v {
++			return ErrPreparationPolicy
++		}
++	}
++	return nil
++}
++
++func strictEnvMap(entries []string) (map[string]string, bool) {
++	result := make(map[string]string, len(entries))
++	for _, entry := range entries {
++		k, v, ok := strings.Cut(entry, "=")
++		if !ok || !validEnvKey(k) || strings.ContainsRune(entry, '\x00') {
++			return nil, false
++		}
++		if _, found := result[k]; found {
++			return nil, false
++		}
++		result[k] = v
++	}
++	return result, true
++}
+diff --git a/agent/strict_prepare_observation_hold_test.go b/agent/strict_prepare_observation_hold_test.go
+new file mode 100644
+index 0000000000000000000000000000000000000000..95d6d2525e3ecec93d31fe6bded503935d374b8d
+--- /dev/null
++++ b/agent/strict_prepare_observation_hold_test.go
+@@ -0,0 +1,134 @@
++//go:build linux
++
++package agent
++
++import (
++	"strings"
++	"testing"
++)
++
++func strictPrepareFixture(t *testing.T) (string, string, containerPreparation, dockerImage, dockerContainer) {
++	t.Helper()
++	source, _, _ := selectedFixtureCatalog(t)
++	rows, err := source.Selections()
++	if err != nil || len(rows) != 1 {
++		t.Fatal("synthetic signed entry")
++	}
++	proof := rows[0].proof
++	host, id := "synthetic-host", strings.Repeat("c", 64)
++	p := PreparationProfile{Name: proof.PluginID + ".g2", ImageID: proof.ImageID, Entrypoint: "/app", Args: []string{}, Network: "tp_test", NetworkAlias: "tp-sunspec",
++		Env: []string{"TZ=UTC", "SITE_TEST=synthetic-value"}, ReviewedImageMetadata: true, Selection: &proof}
++	r := containerPreparation{Version: 1, Instance: proof.PluginID, Generation: 2, RequestKey: "same-op-fixture", Profile: p, ContainerName: preparationName(host, proof.PluginID, "same-op-fixture"), State: "intent"}
++	r.PayloadHash = preparationDigest(host, r.request(), p)
++	image := dockerImage{ID: p.ImageID, OS: "linux", Config: dockerConfig{Env: []string{"PATH=/image/bin", "TZ=old", "BASE_ONLY=baseline"}}}
++	create := preparationCreate(r, host)
++	c := dockerContainer{ID: id, Name: "/" + r.ContainerName, Image: p.ImageID, Config: create.dockerConfig, HostConfig: create.HostConfig}
++	c.State.Status = "created"
++	c.Config.Env = append([]string{"BASE_ONLY=baseline"}, create.Env...)
++	c.NetworkSettings.Networks = map[string]struct{ Aliases []string }{p.Network: {Aliases: []string{p.NetworkAlias}}}
++	return host, id, r, image, c
++}
++
++func TestStrictSelectedPrepareObservationStructuralOnly(t *testing.T) {
++	host, id, r, image, c := strictPrepareFixture(t)
++	if err := strictSelectedPrepareObservation(host, id, r, image, c); err != nil {
++		t.Fatal("exact structural observation refused")
++	}
++	// Explicit empty baseline is distinguishable from omitted/unknown nil.
++	image.Config.Env = []string{}
++	c.Config.Env = preparationCreate(r, host).Env
++	if err := strictSelectedPrepareObservation(host, id, r, image, c); err != nil {
++		t.Fatal("explicit empty baseline rejected")
++	}
++	// The exact captured ID may have been durably placed into the preparation
++	// record, but an unset captured acknowledgement is always denied.
++	r.ContainerID = id
++	if err := strictSelectedPrepareObservation(host, id, r, image, c); err != nil {
++		t.Fatal("exact persisted captured ID refused")
++	}
++	if err := strictSelectedPrepareObservation(host, "", r, image, c); err == nil {
++		t.Fatal("blank acknowledgement accepted")
++	}
++}
++
++func TestStrictSelectedPrepareObservationRejectsAmbiguity(t *testing.T) {
++	type mutation func(*string, *string, *containerPreparation, *dockerImage, *dockerContainer)
++	cases := map[string]mutation{
++		"blank-captured-id": func(_ *string, id *string, _ *containerPreparation, _ *dockerImage, _ *dockerContainer) { *id = "" },
++		"wrong-captured-id": func(_ *string, id *string, _ *containerPreparation, _ *dockerImage, _ *dockerContainer) {
++			*id = strings.Repeat("d", 64)
++		},
++		"wrong-record-id": func(_ *string, _ *string, r *containerPreparation, _ *dockerImage, _ *dockerContainer) {
++			r.ContainerID = strings.Repeat("d", 64)
++		},
++		"wrong-container-id": func(_ *string, _ *string, _ *containerPreparation, _ *dockerImage, c *dockerContainer) {
++			c.ID = strings.Repeat("d", 64)
++		},
++		"wrong-name": func(_ *string, _ *string, _ *containerPreparation, _ *dockerImage, c *dockerContainer) {
++			c.Name = "/foreign"
++		},
++		"foreign-host": func(host *string, _ *string, _ *containerPreparation, _ *dockerImage, _ *dockerContainer) {
++			*host = "foreign"
++		},
++		"wrong-image": func(_ *string, _ *string, _ *containerPreparation, im *dockerImage, _ *dockerContainer) {
++			im.ID = "sha256:" + strings.Repeat("d", 64)
++		},
++		"unknown-image-env": func(_ *string, _ *string, _ *containerPreparation, im *dockerImage, _ *dockerContainer) {
++			im.Config.Env = nil
++		},
++		"duplicate-baseline-key": func(_ *string, _ *string, _ *containerPreparation, im *dockerImage, _ *dockerContainer) {
++			im.Config.Env = append(im.Config.Env, "TZ=another")
++		},
++		"malformed-baseline-key": func(_ *string, _ *string, _ *containerPreparation, im *dockerImage, _ *dockerContainer) {
++			im.Config.Env = append(im.Config.Env, "MALFORMED")
++		},
++		"extra-env": func(_ *string, _ *string, _ *containerPreparation, _ *dockerImage, c *dockerContainer) {
++			c.Config.Env = append(c.Config.Env, "UNAPPROVED=extra")
++		},
++		"duplicate-env": func(_ *string, _ *string, _ *containerPreparation, _ *dockerImage, c *dockerContainer) {
++			c.Config.Env = append(c.Config.Env, "TZ=another")
++		},
++		"duplicate-identical-env": func(_ *string, _ *string, _ *containerPreparation, _ *dockerImage, c *dockerContainer) {
++			c.Config.Env = append(c.Config.Env, "TZ=UTC")
++		},
++		"missing-image-baseline": func(_ *string, _ *string, _ *containerPreparation, _ *dockerImage, c *dockerContainer) {
++			c.Config.Env = c.Config.Env[1:]
++		},
++		"wrong-baseline-value": func(_ *string, _ *string, _ *containerPreparation, _ *dockerImage, c *dockerContainer) {
++			c.Config.Env[0] = "BASE_ONLY=wrong"
++		},
++		"missing-planned-value": func(_ *string, _ *string, _ *containerPreparation, _ *dockerImage, c *dockerContainer) {
++			c.Config.Env = c.Config.Env[:len(c.Config.Env)-1]
++		},
++		"unresolved-secret": func(_ *string, _ *string, r *containerPreparation, _ *dockerImage, _ *dockerContainer) {
++			r.Profile.Env = append(r.Profile.Env, "SECRET=@secret:fixture")
++		},
++		"missing-endpoint": func(_ *string, _ *string, _ *containerPreparation, _ *dockerImage, c *dockerContainer) {
++			c.NetworkSettings.Networks = nil
++		},
++		"wrong-network": func(_ *string, _ *string, r *containerPreparation, _ *dockerImage, c *dockerContainer) {
++			c.NetworkSettings.Networks = map[string]struct{ Aliases []string }{"foreign": {Aliases: []string{r.Profile.NetworkAlias}}}
++		},
++		"missing-alias": func(_ *string, _ *string, r *containerPreparation, _ *dockerImage, c *dockerContainer) {
++			c.NetworkSettings.Networks[r.Profile.Network] = struct{ Aliases []string }{[]string{"other"}}
++		},
++		"extra-network": func(_ *string, _ *string, _ *containerPreparation, _ *dockerImage, c *dockerContainer) {
++			c.NetworkSettings.Networks["extra"] = struct{ Aliases []string }{}
++		},
++		"network-disabled": func(_ *string, _ *string, _ *containerPreparation, _ *dockerImage, c *dockerContainer) {
++			c.Config.NetworkDisabled = true
++		},
++		"running": func(_ *string, _ *string, _ *containerPreparation, _ *dockerImage, c *dockerContainer) {
++			c.State.Running = true
++		},
++	}
++	for name, mutate := range cases {
++		t.Run(name, func(t *testing.T) {
++			host, id, r, image, c := strictPrepareFixture(t)
++			mutate(&host, &id, &r, &image, &c)
++			if err := strictSelectedPrepareObservation(host, id, r, image, c); err != ErrPreparationPolicy {
++				t.Fatal("ambiguous observation accepted")
++			}
++		})
++	}
++}
+-- 
+2.40.0
+

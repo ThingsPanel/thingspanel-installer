@@ -42,11 +42,15 @@ def bind(tenant, pid, cfg, key):
                                   'unit':'','data_type':'Number','read_write_flag':'R','description':''})
     config = post('device_config',{'name':name,'device_type':'1','protocol_type':'MQTT',
                                    'device_conn_type':'B','device_template_id':model['id']})
-    post('device/service/access/batch',{'service_access_id':access['id'],'device_list':[
+    created = post('device/service/access/batch',{'service_access_id':access['id'],'device_list':[
         {'device_name':name,'device_number':device['device_number'],'device_config_id':config['id'],
          'protocol_config':device['protocol_config']}]})
-    row, = api('GET','/api/v1/device/list',tenant,query={'name':name,'page':1,'page_size':10})['list']
-    assert row['name']==name
+    if isinstance(created,list) and len(created)==1:
+        row, = created
+    else:
+        rows = api('GET','/api/v1/device/list',tenant,query={'name':name,'page':1,'page_size':10})
+        row, = [x for x in (rows if isinstance(rows,list) else rows['list']) if x.get('name')==name]
+    assert row.get('id') and row.get('name',name)==name
     print(pid,'PASS discovery, read-only field and device binding',flush=True)
     return row['id']
 

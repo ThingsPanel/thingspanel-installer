@@ -19,7 +19,7 @@ class TestPair(unittest.TestCase):
                 name = p['id'] + '-image-linux-' + arch + '.tar'
                 assets.append(dict(name=name, state='uploaded', id=stage.PINNED[name],
                                    size=p['image_archive_size'], digest='sha256:' + p['image_archive_sha256']))
-        self.draft = dict(id=507505697, draft=True, prerelease=True, tag_name=review.TAG,
+        self.draft = dict(id=507548392, draft=True, prerelease=True, tag_name=review.TAG,
                           target_commitish=self.lock['source'], assets=assets)
 
     def check(self):

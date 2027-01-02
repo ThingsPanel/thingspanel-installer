@@ -11,10 +11,10 @@ import connector_bundle as bundle
 import plugin_catalog
 
 ROOT = Path(__file__).resolve().parents[1]
-LOCK = ROOT / 'packaging/pair-v122/review.json'
-LOCK_SHA = '57b1f398bc5304e88d61552aa1e0fd6e2e14d722baa146a338d8918b40d22cc4'
+LOCK = ROOT / 'packaging/pair-v123/review.json'
+LOCK_SHA = 'b3ca8fcf76ba49a0da13a7e2b10f5e12ed07e4c07d4fdb20d5d813664b8d45cd'
 PLUGINS = {'abb-comli': '1.0.0', 'actility-thingpark': '0.1.0'}
-TAG = 'plugin-connectors-v1.0.22'
+TAG = 'plugin-connectors-v1.0.23'
 
 
 def require(ok, message):
@@ -32,7 +32,7 @@ def reviewed():
     return json.loads(raw)
 
 
-def verify_tar(path, entry, manifest_id):
+def verify_tar(path, entry, manifest_id, *, original=False):
     raw = path.read_bytes()
     require(digest(raw) == entry['image_archive_sha256'] and len(raw) == entry['image_archive_size'], 'archive drift')
     with tarfile.open(path, 'r:') as archive:
@@ -62,15 +62,35 @@ def verify_tar(path, entry, manifest_id):
     require(runtime['User'] == '65534:65534' and runtime['Entrypoint'] == ['/app']
             and not any(runtime.get(x) for x in ('Volumes', 'OnBuild', 'Cmd', 'ExposedPorts', 'Privileged', 'CapAdd', 'Devices')),
             'unexpected runtime configuration')
-    require(runtime.get('Labels') == {
-        'org.opencontainers.image.source': 'https://github.com/ThingsPanel/thingspanel-connector-' + key,
-        'org.opencontainers.image.revision': entry['source_commit']}, 'unexpected labels')
+    if original:
+        require(runtime.pop('Labels', None) == {
+            'org.opencontainers.image.source': 'https://github.com/ThingsPanel/thingspanel-connector-' + key,
+            'org.opencontainers.image.revision': entry['source_commit']}, 'unexpected original labels')
+    else:
+        require('Labels' not in runtime, 'stock agent rejects inherited labels')
     docker, = json.loads(parts['manifest.json'])
     tag = entry['version'] + '-' + config['architecture']
     layers = ['blobs/sha256/' + digest(read(layer)) for layer in manifest['layers']]
     require(layers and docker['Layers'] == layers and docker['Config'] == 'blobs/sha256/' + entry['image_id'][7:]
             and docker['RepoTags'] == [key + ':' + tag], 'Docker image mismatch')
     require(json.loads(parts['repositories']) == {key: {tag: layers[-1].split('/')[-1]}}, 'repositories mismatch')
+
+    return config, layers
+
+
+def verify_derivation(originals, stock):
+    raw = (ROOT / 'packaging/pair-v122/review.json').read_bytes()
+    require(digest(raw) == '57b1f398bc5304e88d61552aa1e0fd6e2e14d722baa146a338d8918b40d22cc4', 'original lock drift')
+    old, new = json.loads(raw), reviewed()
+    for arch in ('amd64', 'arm64'):
+        def rows(plan, suffix):
+            return plan['catalogs'][f'catalog-linux-{arch}{suffix}.json']['additions']
+        for a, b, x, y in zip(rows(old, ''), rows(old, '-containerd'), rows(new, ''), rows(new, '-containerd'), strict=True):
+            name = bundle._release_image_name(a['id'], arch)
+            require(dict(a, image_id=x['image_id'], image_archive_size=x['image_archive_size'],
+                         image_archive_sha256=x['image_archive_sha256']) == x, 'catalog metadata drift')
+            require(verify_tar(originals / name, a, b['image_id'], original=True) ==
+                    verify_tar(stock / name, x, y['image_id']), 'config or layer drift')
 
 
 def prepare(out, stock=None):

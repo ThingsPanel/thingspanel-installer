@@ -1,0 +1,40 @@
+name: Signed connector preactivation
+on:
+  push:
+    branches: [ci/pair-install-isolated]
+permissions: {}
+jobs:
+  verify:
+    if: github.repository == 'ThingsPanel/thingspanel-installer' && github.event.repository.private == false
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 28
+    permissions:
+      contents: write # unpublished assets require push access, only GET in fetch
+    env:
+      TP819_PROJECT: tp819-ci-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify unpublished assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/pair_smoke.py fetch
+      - run: python3 tools/pair_smoke.py stock
+      - run: python3 tools/pair_smoke.py load
+      - name: Native runtime
+        run: |
+          set -eu
+          for image in abb-comli:1.0.0 actility-thingpark:0.1.0; do
+            id=$(docker run -d --pull never --network none --read-only --cap-drop ALL --security-opt no-new-privileges -e TP_PLUGIN_RUNTIME_TOKEN="$(openssl rand -hex 32)" "$image-$(dpkg --print-architecture)")
+            trap 'docker rm -f "$id"' EXIT
+            pid=$(docker inspect -f '{{.State.Pid}}' "$id")
+            sudo nsenter -t "$pid" -n curl --noproxy '*' -fsS --retry 4 --retry-connrefused --max-time 5 http://127.0.0.1:9001/health >/dev/null
+            docker rm -f "$id"
+            trap - EXIT
+            echo "PASS $image health"
+          done
